@@ -7,3 +7,4 @@
 - CAL-005: repetir el seed después de renombrar Categoría y Fabricante mediante los repositorios reales sin revertir nombres ni dejar reservas sobrantes.
 - CAL-006: corregir el aviso crítico de `cross-spawn` en Windows mediante la resolución transitiva del lockfile y verificar la instalación y las pruebas locales.
 - CAL-007: resolver `websocket-driver@0.8.0` y su dependencia mínima de extensiones en el lockfile y comprobar la compatibilidad con el cliente de Firebase.
+- CAL-008: actualizar la resolución de `websocket-driver` a `0.8.1` y verificar la auditoría de runtime y las pruebas en frío.

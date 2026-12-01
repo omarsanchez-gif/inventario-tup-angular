@@ -32,3 +32,7 @@ En la base `cb2c3a5`, la auditoría de runtime detectó un crítico en `cross-sp
 ## Corrección de websocket-driver — 1 de diciembre de 2026
 
 La auditoría de `main` en `3f225a9` detectó un crítico en `websocket-driver@0.7.5`. Firebase lo incorpora a través de `@firebase/database` y `faye-websocket@0.11.4`. Este último admite `websocket-driver >=0.5.1`. Se fija en el lockfile el driver `0.8.0` y su dependencia `websocket-extensions@0.2.0`, mínimo que exige el nuevo driver. [Aviso crítico GHSA-v36f-rjg3-3v46](https://github.com/advisories/GHSA-v36f-rjg3-3v46) · [Auditoría de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46731370124).
+
+### Parche 0.8.1 — 1 de diciembre de 2026
+
+La auditoría de runtime en `b3bf546` señaló dos avisos altos para `websocket-driver@0.8.0`. Ambos se corrigen en `0.8.1`. El parche admite las mismas versiones de Node y de sus dependencias, incluida `websocket-extensions@0.2.0`. Por eso basta con actualizar la versión, la URL y la integridad del driver en el lockfile. [Auditoría de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46753432015/attempts/2) · [GHSA-7487-9gcw-9w8w](https://github.com/advisories/GHSA-7487-9gcw-9w8w) · [GHSA-v674-7268-hvqh](https://github.com/advisories/GHSA-v674-7268-hvqh).
