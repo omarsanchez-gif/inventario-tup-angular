@@ -24,3 +24,7 @@ npm no ofrece una corrección compatible dentro de los rangos de `@google-cloud/
 - La auditoría completa reporta 29 moderadas concentradas en Firebase CLI, ESLint y utilidades transitivas; no reporta altas ni críticas.
 - `firebase-admin 14.5.0` y `@google-cloud/firestore 9.4.0` son las versiones publicadas vigentes. Firestore todavía declara `@google-cloud/firestore-api ^0.2.0`, que conserva `google-gax 5.0.8`; forzar `firestore-api 0.7.1` cruza una versión mayor `0.x` sin garantía de compatibilidad.
 - Se mantiene la decisión de no forzar overrides. CI fallará ante vulnerabilidades altas o críticas y esta ADR se revisará antes de producción o cuando Firebase publique una cadena compatible.
+
+## Corrección de cross-spawn en Windows — 1 de diciembre de 2026
+
+En la base `cb2c3a5`, la auditoría de runtime detectó un crítico en `cross-spawn@7.0.6` y los cuatro moderados de la cadena de `google-gax`. El aviso afecta a la ejecución de archivos batch en Windows. Se actualiza la resolución transitiva del lockfile a `7.1.2`, compatible con los cinco rangos existentes. Esta versión incluye los ajustes de comillas y resolución de rutas de archivos batch posteriores al primer parche. [Aviso GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [Cambios entre 7.1.0 y 7.1.2](https://github.com/moxystudio/node-cross-spawn/compare/v7.1.0...v7.1.2).
