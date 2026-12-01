@@ -1,5 +1,14 @@
 # Matriz de trazabilidad
 
+## CAL-007 · Corrección local de websocket-driver — 1 de diciembre de 2026
+
+La rama `fix/websocket-driver-0.8.0` parte de `main` en `3f225a9`. El commit verificado `fb45695c4d0814d613c29045f93e8a85632f67b1` cambia dos entradas del lockfile según [ADR-002](decisiones/ADR-002-dependencias-tooling.md).
+
+- `npm ci` instaló 1247 paquetes y enlazó el workspace de Functions. `npm ls websocket-driver websocket-extensions --all` confirmó `faye-websocket@0.11.4 → websocket-driver@0.8.0 → websocket-extensions@0.2.0`. El cliente que usa `@firebase/database` envió y recibió un mensaje de texto por localhost y cerró la conexión con código 1000.
+- `npm audit --omit=dev --audit-level=high` pasó con cuatro moderadas, cero altas y cero críticas. La auditoría completa al mismo umbral salió con código 1 por dos altas en `minimatch` y `ws`, además de 22 moderadas. La comparación con el lockfile de `3f225a9` confirmó que el único hallazgo eliminado fue el crítico de `websocket-driver` y que los otros 24 paquetes conservaban la misma severidad.
+- Pasaron 128 pruebas Angular, 53 unitarias de Functions y ocho de trazabilidad. El verificador reconoció los 132 criterios obligatorios entre 318 inventariados. Pasaron formato, lint con guardia visual y las compilaciones locales de Functions y Angular para staging.
+- Con arranque en frío de `demo-inventario-tup`, `npm run test:emulators` pasó las 45 pruebas de integración. `npm run test:e2e` inició sus servidores y pasó los ocho recorridos Chromium al primer intento.
+
 ## CAL-006 · Corrección local de cross-spawn en Windows — 1 de diciembre de 2026
 
 La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verificado `008269c916eca5a45d587b7ab619566a89b1f046` actualiza `cross-spawn` de `7.0.6` a `7.1.2` según [ADR-002](decisiones/ADR-002-dependencias-tooling.md). El lockfile solo cambia la versión, la URL y la integridad de ese paquete.

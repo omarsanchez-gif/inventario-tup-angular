@@ -23,6 +23,30 @@
   ],
   "executionEvidence": [
     {
+      "id": "runtime-audit-fb45695",
+      "sha": "fb45695c4d0814d613c29045f93e8a85632f67b1",
+      "status": "passed",
+      "command": "npm audit --omit=dev --audit-level=high",
+      "result": "Código 0. Cuatro moderadas, cero altas y cero críticas. El aviso de websocket-driver quedó resuelto.",
+      "criteria": []
+    },
+    {
+      "id": "full-audit-fb45695",
+      "sha": "fb45695c4d0814d613c29045f93e8a85632f67b1",
+      "status": "failed",
+      "command": "npm audit --audit-level=high",
+      "result": "Código 1. Quedan 22 moderadas y dos altas en minimatch y ws, también presentes en la base 3f225a9. Cero críticas.",
+      "criteria": []
+    },
+    {
+      "id": "local-regression-fb45695",
+      "sha": "fb45695c4d0814d613c29045f93e8a85632f67b1",
+      "status": "passed",
+      "command": "npm test, npm run test:functions, npm run test:emulators, npm run test:e2e, npm run traceability:check",
+      "result": "Pasaron 128 Angular, 53 unitarias de Functions, 45 de integración, 8 Chromium y 8 de trazabilidad. Las suites de integración y navegador arrancaron sus servidores locales en frío.",
+      "criteria": []
+    },
+    {
       "id": "runtime-audit-008269c",
       "sha": "008269c916eca5a45d587b7ab619566a89b1f046",
       "status": "passed",

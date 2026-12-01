@@ -28,3 +28,7 @@ npm no ofrece una corrección compatible dentro de los rangos de `@google-cloud/
 ## Corrección de cross-spawn en Windows — 1 de diciembre de 2026
 
 En la base `cb2c3a5`, la auditoría de runtime detectó un crítico en `cross-spawn@7.0.6` y los cuatro moderados de la cadena de `google-gax`. El aviso afecta a la ejecución de archivos batch en Windows. Se actualiza la resolución transitiva del lockfile a `7.1.2`, compatible con los cinco rangos existentes. Esta versión incluye los ajustes de comillas y resolución de rutas de archivos batch posteriores al primer parche. [Aviso GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) · [Cambios entre 7.1.0 y 7.1.2](https://github.com/moxystudio/node-cross-spawn/compare/v7.1.0...v7.1.2).
+
+## Corrección de websocket-driver — 1 de diciembre de 2026
+
+La auditoría de `main` en `3f225a9` detectó un crítico en `websocket-driver@0.7.5`. Firebase lo incorpora a través de `@firebase/database` y `faye-websocket@0.11.4`. Este último admite `websocket-driver >=0.5.1`. Se fija en el lockfile el driver `0.8.0` y su dependencia `websocket-extensions@0.2.0`, mínimo que exige el nuevo driver. [Aviso crítico GHSA-v36f-rjg3-3v46](https://github.com/advisories/GHSA-v36f-rjg3-3v46) · [Auditoría de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46731370124).

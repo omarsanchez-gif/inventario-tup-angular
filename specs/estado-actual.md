@@ -2,7 +2,9 @@
 
 ## Corrección local de dependencias — 1 de diciembre de 2026
 
-La rama local `fix/cross-spawn-windows`, creada desde `main` en `cb2c3a5`, contiene la corrección de `cross-spawn` en `008269c`. La auditoría de runtime queda en cero altas y críticas y cuatro moderadas. La sección CAL-006 de la [matriz de trazabilidad](matriz-trazabilidad.md) registra las pruebas locales y las incidencias de arranque en frío. La publicación de la rama y la integración en `main` siguen pendientes. Este cambio quedó sin despliegue.
+La corrección de `cross-spawn` (CAL-006) se integró en `main` en `3f225a9` mediante el [PR #5](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/5). El workflow de ese commit pasó las pruebas y falló en la auditoría de runtime por `websocket-driver@0.7.5`. [Ejecución de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46731370124).
+
+La rama local `fix/websocket-driver-0.8.0` corrige el crítico en `fb45695`. La auditoría de runtime pasó con cuatro moderadas y cero altas o críticas. La auditoría completa conserva dos altas de desarrollo en `minimatch` y `ws`. Las pruebas locales, incluida la integración y Chromium en frío, pasaron. La corrección de CAL-007 queda validada en la laptop y sin despliegue. [Matriz de trazabilidad](matriz-trazabilidad.md).
 
 ## Corte documental
 

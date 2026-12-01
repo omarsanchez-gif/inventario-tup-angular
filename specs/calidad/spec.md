@@ -8,6 +8,8 @@ El seed preserva una Categoría o Fabricante sintéticos que hayan sido renombra
 
 El control de dependencias instala el lockfile con `npm ci` y comprueba el umbral de altas y críticas con `npm audit --omit=dev --audit-level=high`, conforme a [ADR-002](../decisiones/ADR-002-dependencias-tooling.md).
 
+La validación de la actualización del transporte WebSocket de Firebase incluye el envío y la recepción de mensajes entre cliente y servidor locales con la versión de `faye-websocket` que utiliza `@firebase/database`.
+
 ## Revisión técnica Angular
 
 Las revisiones asistidas por `angular-developer` deben contrastar primero la versión y los patrones reales del repositorio. Una recomendación de la skill solo produce cambios cuando corrige un defecto, reduce un riesgo demostrado o implementa un criterio aprobado; no habilita migraciones opcionales ni refactorizaciones cosméticas.

@@ -1,5 +1,7 @@
 # Pruebas de calidad
 
+Para CAL-007, instalar con `npm ci`, verificar las dos versiones con `npm ls websocket-driver websocket-extensions --all` y probar un intercambio de mensajes con `faye-websocket` en localhost. Ejecutar la auditoría y las suites de Angular, Functions, emuladores, Chromium y trazabilidad.
+
 Para CAL-006, instalar con `npm ci`, comprobar con `npm ls cross-spawn --all` que los consumidores usan la versión corregida y ejecutar la auditoría de runtime, las pruebas unitarias, las de emuladores y las de Playwright. La [matriz de trazabilidad](../matriz-trazabilidad.md) registra los resultados de la revisión.
 
 - DEV-001: ejecutar dos veces la preparación sintética no duplica datos ni rompe reservas; los registros pueden editarse y eliminarse con lógica canónica, un nombre equivalente se rechaza y un proyecto no demo se bloquea. <!-- trace:required -->
