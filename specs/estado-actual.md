@@ -4,7 +4,9 @@
 
 La corrección de `cross-spawn` (CAL-006) se integró en `main` en `3f225a9` mediante el [PR #5](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/5). El workflow de ese commit pasó las pruebas y falló en la auditoría de runtime por `websocket-driver@0.7.5`. [Ejecución de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46731370124).
 
-La rama local `fix/websocket-driver-0.8.0` corrige el crítico en `fb45695`. La auditoría de runtime pasó con cuatro moderadas y cero altas o críticas. La auditoría completa conserva dos altas de desarrollo en `minimatch` y `ws`. Las pruebas locales, incluida la integración y Chromium en frío, pasaron. La corrección de CAL-007 queda validada en la laptop y sin despliegue. [Matriz de trazabilidad](matriz-trazabilidad.md).
+La corrección del crítico de `websocket-driver` (CAL-007) se integró en `b3bf546` mediante el [PR #6](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/6). El primer intento de CI falló en MOD-036. En el segundo pasaron las pruebas y las compilaciones, y la auditoría de runtime detectó una alta en `websocket-driver@0.8.0`. [Ejecución de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46753432015/attempts/2).
+
+La rama local `fix/websocket-driver-0.8.1` corrige esa alta en `32b80ea` (CAL-008). La auditoría de runtime pasó con cuatro moderadas y cero altas o críticas. Pasaron las pruebas unitarias y las compilaciones. Las suites de integración y de navegador en frío siguen presentando fallos. El cambio queda en la laptop, sin despliegue. [Matriz de trazabilidad](matriz-trazabilidad.md).
 
 ## Corte documental
 

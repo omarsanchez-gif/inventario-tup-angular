@@ -23,6 +23,30 @@
   ],
   "executionEvidence": [
     {
+      "id": "runtime-audit-32b80ea",
+      "sha": "32b80ea650acd1edcc2177292db856a52024dde4",
+      "status": "passed",
+      "command": "npm audit --omit=dev --audit-level=high",
+      "result": "Código 0. Cero altas, cero críticas y cuatro moderadas. En la base b3bf546 se reprodujo la alta de websocket-driver.",
+      "criteria": []
+    },
+    {
+      "id": "unit-regression-32b80ea",
+      "sha": "32b80ea650acd1edcc2177292db856a52024dde4",
+      "status": "passed",
+      "command": "npm test (VITEST_MAX_WORKERS=1), npm run test:functions, npm run traceability:check",
+      "result": "128 pruebas Angular, 53 unitarias de Functions y ocho de trazabilidad aprobadas.",
+      "criteria": []
+    },
+    {
+      "id": "cold-regression-32b80ea",
+      "sha": "32b80ea650acd1edcc2177292db856a52024dde4",
+      "status": "failed",
+      "command": "npm run test:emulators, npm run test:e2e -- --retries=0",
+      "result": "En los dos arranques estándar pasaron 44/45 y 43/45 de integración, y 6/8 de Chromium en ambos. Con paralelismo limitado pasaron 42/45 y 7/8. Incidencias detalladas en CAL-008 de la matriz.",
+      "criteria": []
+    },
+    {
       "id": "runtime-audit-fb45695",
       "sha": "fb45695c4d0814d613c29045f93e8a85632f67b1",
       "status": "passed",
