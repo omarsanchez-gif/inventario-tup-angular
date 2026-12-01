@@ -1,5 +1,15 @@
 # Matriz de trazabilidad
 
+## CAL-006 · Corrección local de cross-spawn en Windows — 1 de diciembre de 2026
+
+La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verificado `008269c916eca5a45d587b7ab619566a89b1f046` actualiza `cross-spawn` de `7.0.6` a `7.1.2` según [ADR-002](decisiones/ADR-002-dependencias-tooling.md). El lockfile solo cambia la versión, la URL y la integridad de ese paquete.
+
+- `npm ci` instaló 1247 paquetes y enlazó el workspace de Functions. `npm ls cross-spawn --all` confirmó una resolución para los cinco consumidores. En Windows, `cross-spawn` ejecutó `eslint.cmd --version` y obtuvo `v10.14.0`.
+- Auditoría al umbral `high`: cero altas y críticas tanto en runtime como en el árbol completo. Quedan cuatro moderadas en runtime y 23 al incluir desarrollo.
+- Pasaron 128 pruebas Angular, 53 unitarias de Functions y ocho del verificador de trazabilidad. El verificador reconoció 132 de 132 criterios obligatorios entre 318 inventariados. Pasaron formato, lint con guardia visual y las compilaciones locales de Functions y Angular para staging.
+- En el arranque en frío de `demo-inventario-tup` pasaron 41 de 45 pruebas de integración. Tres de Usuarios excedieron su tiempo y MOD-036 devolvió un error de reconciliación de imagen durante reemplazos concurrentes. En Chromium pasaron cuatro recorridos al primer intento y dos al reintentar. Fallaron el ciclo de Áreas y MOD-041.
+- Se repitieron los nueve archivos de `test:emulators` después de inicializar mediante peticiones OPTIONS las callables de la suite. Pasaron las 45 pruebas. Con Angular y esos emuladores en ejecución, `npm run test:e2e` pasó los ocho recorridos Chromium al primer intento. Se conservaron las aserciones y los tiempos de espera del repositorio.
+
 ## Estado vigente — 23 de noviembre de 2026
 
 | Alcance            | Reglas          | Implementación o propuesta                             | Pruebas                            |
