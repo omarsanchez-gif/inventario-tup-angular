@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Corrección local de dependencias — 1 de diciembre de 2026
+
+La rama local `fix/cross-spawn-windows`, creada desde `main` en `cb2c3a5`, contiene la corrección de `cross-spawn` en `008269c`. La auditoría de runtime queda en cero altas y críticas y cuatro moderadas. La sección CAL-006 de la [matriz de trazabilidad](matriz-trazabilidad.md) registra las pruebas locales y las incidencias de arranque en frío. La publicación de la rama y la integración en `main` siguen pendientes. Este cambio quedó sin despliegue.
+
 ## Corte documental
 
 - Fecha del corte: 24 de noviembre de 2026.

@@ -23,6 +23,22 @@
   ],
   "executionEvidence": [
     {
+      "id": "runtime-audit-008269c",
+      "sha": "008269c916eca5a45d587b7ab619566a89b1f046",
+      "status": "passed",
+      "command": "npm audit --omit=dev --audit-level=high",
+      "result": "El aviso crítico de cross-spawn desapareció. Runtime registra 4 moderadas, 0 altas y 0 críticas. El árbol completo registra 23 moderadas, 0 altas y 0 críticas.",
+      "criteria": []
+    },
+    {
+      "id": "local-regression-008269c",
+      "sha": "008269c916eca5a45d587b7ab619566a89b1f046",
+      "status": "passed",
+      "command": "npm test, npm run test:functions, npm run traceability:check, suite Vitest de test:emulators con callables inicializadas y npm run test:e2e con servidores locales disponibles",
+      "result": "Pasaron 128 Angular, 53 unitarias de Functions, 8 de trazabilidad, 45 de integración y 8 Chromium. En frío fallaron 4 de integración y 2 de Chromium. Otros 2 recorridos de Chromium requirieron reintento en frío. Detalle en CAL-006 de la matriz.",
+      "criteria": []
+    },
+    {
       "id": "angular-1706695",
       "sha": "1706695cc3d2a302ac490c3b917417bf4d6dacd2",
       "status": "passed",
