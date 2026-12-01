@@ -10,6 +10,8 @@ El control de dependencias instala el lockfile con `npm ci` y comprueba el umbra
 
 La validación de la actualización del transporte WebSocket de Firebase incluye el envío y la recepción de mensajes entre cliente y servidor locales con la versión de `faye-websocket` que utiliza `@firebase/database`.
 
+En CAL-008, cada suite en frío inicia los servidores locales que necesita con sus puertos libres y los cierra al terminar.
+
 ## Revisión técnica Angular
 
 Las revisiones asistidas por `angular-developer` deben contrastar primero la versión y los patrones reales del repositorio. Una recomendación de la skill solo produce cambios cuando corrige un defecto, reduce un riesgo demostrado o implementa un criterio aprobado; no habilita migraciones opcionales ni refactorizaciones cosméticas.
