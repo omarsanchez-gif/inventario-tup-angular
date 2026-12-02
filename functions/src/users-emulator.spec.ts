@@ -126,6 +126,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         names: Object.keys(functions),
         minimum: functions.listCategories.__endpoint.minInstances,
         loadsImages: loaded.some(file => file.includes('/sharp/') || file.includes('/firebase-admin/lib/storage/') || file.endsWith('/firebase-asset-model-images.service.js')),
+        loadsStorageTrigger: loaded.some(file => file.endsWith('/firebase-functions/lib/v2/providers/storage.js')),
       }));
     `;
     const output = execFileSync(process.execPath, ['-e', probe], {
@@ -136,6 +137,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       names: ['listCategories'],
       minimum: 0,
       loadsImages: false,
+      loadsStorageTrigger: false,
     });
   });
 

@@ -172,6 +172,8 @@ Al entrar en Categorías con sesión iniciada, el guard solicita el perfil canó
 
 Cuando el servidor devuelve `claimsUpdated: false`, el cliente consulta el token vigente del mismo UID mediante el SDK. Si el rol o la autorización difieren, lo renueva una sola vez. Cuando el servidor actualiza los claims, fuerza la renovación directamente. La matriz canónica rige las capacidades incluso si el token se reutiliza. Login, foco, negativas y otros catálogos conservan su política de renovación.
 
+El proceso de lectura importa el registrador directamente desde `firebase-functions/logger`. Así evita inicializar los proveedores de eventos ajenos a la callable, incluido el de Storage.
+
 ## Migración
 
 La pantalla no importa ni sincroniza Snipe-IT. Una herramienta backend futura migrará primero Categorías, conservará su correspondencia externa fuera del formulario y producirá evidencia de creados, coincidencias, conflictos y errores antes de migrar Fabricantes o Modelos de activos.

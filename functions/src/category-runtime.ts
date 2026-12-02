@@ -1,4 +1,4 @@
-import { logger } from 'firebase-functions';
+import * as logger from 'firebase-functions/logger';
 import { HttpsError } from 'firebase-functions/v2/https';
 
 import { AdminCategoriesError, type AdminCategoriesDependencies } from './admin-categories.js';
