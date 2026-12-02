@@ -1,8 +1,8 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Piloto local de Categorías — 2 de diciembre de 2026
+## Piloto de Categorías en staging — 2 de diciembre de 2026
 
-La rama `perf/categorias-autorizacion` aplica la revalidación y la carga aislada únicamente al entrar en Categorías. En el emulador eliminó la renovación redundante del token y acortó las dos visitas repetidas. La primera apertura continuó alrededor de 4–5 segundos. El piloto mantiene `minInstances: 0` y su comprobación en staging está pendiente. [Pruebas de Categorías](modulo-categorias/pruebas.md#medición-local-del-2-de-diciembre-de-2026).
+`inventario-stg` sirve el commit `dbb74bcabbcafb714b6f1fef782fca1845aa8b9a` de la rama `perf/categorias-autorizacion`. Solo la navegación a Categorías usa la autorización aislada y la renovación condicional. La revisión `listcategories-00005-qev` recibe el 100 % del tráfico con cero instancias mínimas. Hosting sirve la versión `db28c907f799aeed`. Queda pendiente medir del clic a la primera fila con una sesión de pruebas en staging. [Evidencia de la publicación](modulo-categorias/pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
 
 ## Corrección local de dependencias — 1 de diciembre de 2026
 

@@ -23,6 +23,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "categorias-staging-dbb74bc",
+      "sha": "dbb74bcabbcafb714b6f1fef782fca1845aa8b9a",
+      "status": "passed",
+      "command": "Firebase CLI con --project staging, primero --only functions:listCategories y después --only hosting. Verificación por las API de Functions, Cloud Run, Hosting y HTTP.",
+      "result": "Revisión listcategories-00005-qev al 100 %, mínimo cero. El listado y la autorización sin sesión devolvieron 401. El contrato inválido devolvió 400. Versión de Hosting db28c907f799aeed y 15 archivos verificados. La primera fila autenticada en staging queda pendiente de medición.",
+      "criteria": []
+    },
+    {
       "id": "categorias-primera-apertura-3c30a7b",
       "sha": "3c30a7bc901549fb95a7e4524468e6df9dd46112",
       "status": "passed",

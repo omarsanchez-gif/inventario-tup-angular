@@ -174,6 +174,8 @@ Cuando el servidor devuelve `claimsUpdated: false`, el cliente consulta el token
 
 El proceso de lectura importa el registrador directamente desde `firebase-functions/logger`. Así evita inicializar los proveedores de eventos ajenos a la callable, incluido el de Storage.
 
+El piloto está disponible en `inventario-stg` desde el 2 de diciembre de 2026. La latencia de la primera fila con sesión iniciada en staging sigue pendiente de medición. [Publicación y verificaciones](pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
+
 ## Migración
 
 La pantalla no importa ni sincroniza Snipe-IT. Una herramienta backend futura migrará primero Categorías, conservará su correspondencia externa fuera del formulario y producirá evidencia de creados, coincidencias, conflictos y errores antes de migrar Fabricantes o Modelos de activos.

@@ -55,9 +55,23 @@ Chromium midió desde el evento de clic, con sesión iniciada, hasta que la prim
 | main 2            |          4945 ms |          225 ms |                                1 |
 | Piloto 2          |          4275 ms |          181 ms |                                0 |
 
-En la primera apertura del piloto, la autorización ocupó 4511 y 4066 ms. El listado posterior tardó 70 ms en ambas corridas. Los dos rangos en frío se solapan. La medición en staging queda pendiente de publicación y aceptación. Una variante exploratoria del transporte de Firestore falló al validar la navegación en emuladores y se descartó.
+En la primera apertura del piloto, la autorización ocupó 4511 y 4066 ms. El listado posterior tardó 70 ms en ambas corridas. Los dos rangos en frío se solapan. Una variante exploratoria del transporte de Firestore falló al validar la navegación en emuladores y se descartó.
 
 La validación final aprobó 134 pruebas Angular y 53 unitarias de Functions. La integración en serie aprobó las 47 pruebas en la repetición. En el arranque previo, una prueba transversal de Usuarios superó su límite de 20 s. CAT-029 aprobó directamente en las dos corridas de Chromium del piloto final. En el recorrido completo anterior, Áreas necesitó un reintento. El build de Functions, el build Angular para staging, lint, formato y la guardia visual aprobaron localmente.
+
+## Publicación en staging del 2 de diciembre de 2026
+
+Se publicaron `listCategories` y después Hosting desde `dbb74bcabbcafb714b6f1fef782fca1845aa8b9a` de la rama `perf/categorias-autorizacion`. Se cotejaron 159 archivos de código y configuración con ese commit. En la comprobación local previa con Chromium y emuladores, CAT-029 pasó en el primer intento. Desde el clic hasta la primera fila transcurrieron 2877 ms en la primera apertura y 176 ms en la repetición. La autorización ocupó 2730 y 98 ms respectivamente. El listado ocupó 25 y 55 ms. También pasaron las 53 pruebas unitarias de Functions.
+
+| Comprobación en `inventario-stg` | Resultado                                                                                                                                                                                                                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cloud Build de Functions         | `eb1121b6-bf88-4e54-b6e6-6c5a7d7dd468`. El punto de entrada, la callable compilada, el módulo compilado de autorización, el manifiesto y el lockfile publicados coincidieron byte por byte con el paquete local. SHA-256 del lockfile: `4bf57a22193b6c4ac82c89130da7872409054efdc4af88230b1593b90e7e77fe`. |
+| Revisión y tráfico               | `listcategories-00005-qev`, activa al 100 % en `us-central1`, Node.js 22, mínimo 0 y máximo 20 instancias. Las otras 37 Functions de la región conservaron su revisión, estado y fecha de actualización.                                                                                                   |
+| Contrato callable                | Sin sesión, el listado y la autorización de navegación respondieron HTTP 401 con `UNAUTHENTICATED`. La operación de autorización con una clave adicional devolvió HTTP 400 con `INVALID_ARGUMENT`.                                                                                                         |
+| Hosting                          | Release `1796230183594000`, versión `db28c907f799aeed`, publicada a las 11:49 de Cancún (16:49 UTC). La ruta respondió HTTP 200. El HTML, el icono y los 13 archivos JS/CSS coincidieron con el build, incluidos `main-GCHVV5ML.js` y `styles-TYZCJRJC.css`.                                               |
+| Navegador sin sesión             | Abrir `/configuraciones/categorias` llevó a `/login` y mostró el acceso institucional. La medición autenticada en staging queda abierta.                                                                                                                                                                   |
+
+Para medir el efecto en staging, usar una cuenta de pruebas con `categorias.ver` y una categoría de prueba existente. Desde el Dashboard, registrar el tiempo desde el clic en Categorías hasta la primera fila visible. Volver al Dashboard y repetir. Registrar por separado autorización, renovación del token si la hubo y listado. Para clasificar una apertura como fría, correlacionar la solicitud con el arranque de una instancia de la revisión en Cloud Run.
 
 ## Evidencia local — 7 de noviembre de 2026
 
