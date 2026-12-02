@@ -142,6 +142,25 @@ Se prueba la misma callable empaquetada a través de una reescritura de Hosting.
 
 El emulador de Hosting remitió `/api/listCategories` a la función regional. Las lecturas y autorizaciones anónimas devolvieron 401 y una autorización con campos adicionales devolvió 400.
 
+CAT-029 aprobó en Chromium con el cliente final y los emuladores. La navegación local usó la callable por nombre y la segunda apertura mostró la primera fila a los 202 ms.
+
+Pasaron las 135 pruebas Angular, lint, la guardia visual, las ocho pruebas de trazabilidad y el build de staging. El primer arranque del proceso de Vitest agotó su plazo antes de ejecutar pruebas. La repetición completó los 23 archivos. La publicación desde `dbc393a3b5e875becc7c0a925c121d868733e758` usó `firebase deploy --only hosting --project staging` tras verificar 162 archivos contra Git. La release `1796248254911000` quedó finalizada a las 21:50:54.911 UTC en la versión `568e99d9a7345c09`. Coincidieron el HTML, el icono y los 13 archivos JS/CSS, incluido `main-F5CTI23D.js`. Las 38 revisiones de Functions coincidieron con el inventario inmediatamente anterior a esta publicación.
+
+| Visita por Hosting | Clic UTC     | Clic a primera fila | POST autorización, incluye arranque si está frío | POST listado | Tramo Cloud Run |
+| ------------------ | ------------ | ------------------: | -----------------------------------------------: | -----------: | --------------: |
+| Frío 1             | 22:02:34.225 |             4051 ms |                                          2994 ms |       150 ms |         3752 ms |
+| Repetición 1       | 22:02:43.264 |              886 ms |                                           364 ms |        93 ms |          609 ms |
+| Frío 2             | 22:22:50.449 |             3824 ms |                                          2750 ms |       185 ms |         3472 ms |
+| Repetición 2       | 22:22:59.019 |              868 ms |                                           259 ms |       103 ms |          543 ms |
+
+Cloud Monitoring registró cero instancias activas y ociosas a las 22:00 y 22:01 UTC. Cloud Run creó la instancia a las 22:02:34.693 durante el primer POST y su sonda de arranque tuvo éxito a los 2379 ms. Las dos visitas sumaron cuatro POST exitosos en `/api/listCategories` y cero OPTIONS. Después, la ruta pública devolvió 401 para las dos llamadas anónimas y 400 para el formato inválido.
+
+En el segundo ciclo se observaron ceros a las 22:20 y 22:21 UTC. Cloud Run creó una nueva instancia a las 22:22:50.966 durante la autorización. La sonda tuvo éxito a los 2203 ms. La apertura y la repetición volvieron a sumar cuatro POST con HTTP 200 por la ruta de Hosting y cero OPTIONS. El navegador conservaba la sesión y el código de Categorías cargado en el primer ciclo.
+
+**Resultado del piloto.** El promedio del clic a primera fila en frío pasó de 4081 ms en los dos controles a 3937,5 ms en los dos ciclos finales, una reducción observada de 143,5 ms (3,5 %). Ambas aperturas finales quedaron por debajo de los 4425 ms originales, y el control de 3737 ms fue más rápido que ambas. Los rangos se solapan y dos ciclos por configuración son insuficientes para atribuir una reducción estable del tiempo total. El promedio del tramo completo medido en Cloud Run pasó de 3743 a 3612 ms. Al volver a entrar, el promedio visible pasó de 989,5 a 877 ms.
+
+La ruta del mismo origen eliminó una petición en las cuatro visitas finales. El primer POST todavía necesita iniciar la instancia y validar la sesión y los permisos. Ocupó entre 2750 y 2994 ms en frío. El POST de listado ocupó entre 150 y 185 ms. La espera principal sigue en el arranque y la autorización. El ajuste queda en staging únicamente para Categorías, con mínimo cero.
+
 ## Evidencia local — 7 de noviembre de 2026
 
 - 8 suites y 18 pruebas Angular aprobaron, incluidas presentación, modales, acciones, cantidad, búsqueda, paginación y navegación de Configuraciones.

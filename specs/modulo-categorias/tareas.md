@@ -43,4 +43,4 @@
 - [x] Medir del clic a la primera fila en staging con sesión autorizada, en primera apertura y repetición, e identificar en Cloud Run el estado de la instancia.
 - [x] Medir el recorrido tras la escala natural a cero y decidir sobre Fabricantes. El resultado en frío de 4425 ms mantiene el ajuste limitado a Categorías.
 - [x] Verificar el paquete de arranque de `listCategories` y medir dos arranques en staging tras la escala natural a cero.
-- [ ] Verificar la ruta de Hosting del mismo origen y repetir la medición frente a los dos controles iniciales.
+- [x] Verificar la ruta de Hosting del mismo origen y medir dos arranques reales con sus repeticiones. La primera fila tardó 4051 y 3824 ms en frío, y 886 y 868 ms en la repetición.

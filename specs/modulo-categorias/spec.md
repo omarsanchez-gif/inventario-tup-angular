@@ -180,6 +180,8 @@ En los dominios oficiales de Hosting de staging, el SDK invoca la autorización 
 
 El piloto está disponible en `inventario-stg` desde el 2 de diciembre de 2026. La primera apertura y la repetición se midieron desde el Dashboard con sesión iniciada y se correlacionaron con Cloud Run. [Prueba visual con sesión iniciada](pruebas.md#prueba-visual-con-sesión-iniciada).
 
+La versión de Hosting `568e99d9a7345c09` dirige los dos POST a la revisión `listcategories-00006-hug`. [Antes y después del ajuste de arranque](pruebas.md#ruta-de-lectura-en-el-mismo-origen).
+
 ## Migración
 
 La pantalla no importa ni sincroniza Snipe-IT. Una herramienta backend futura migrará primero Categorías, conservará su correspondencia externa fuera del formulario y producirá evidencia de creados, coincidencias, conflictos y errores antes de migrar Fabricantes o Modelos de activos.

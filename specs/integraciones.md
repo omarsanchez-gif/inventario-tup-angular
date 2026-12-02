@@ -4,7 +4,7 @@
 
 El predeploy compila TypeScript y genera la entrada empaquetada de `listCategories` con las dependencias de desarrollo del workspace raíz. En runtime, el cliente generado y el transporte se resuelven desde la instalación de Firestore identificada por Admin SDK. [Especificación de Categorías](modulo-categorias/spec.md#piloto-de-primera-apertura).
 
-La reescritura exacta de Hosting `/api/listCategories` precede a la ruta comodín de Angular. El SDK envía la sesión de Firebase a esa ruta para la lectura y la autorización de Categorías cuando coinciden el proyecto y el dominio oficial de staging. La respuesta viaja por POST con control de caché de Hosting para rutas sin extensión. [Hosting y Cloud Functions](https://firebase.google.com/docs/hosting/functions).
+La reescritura exacta de Hosting `/api/listCategories` precede a la ruta comodín de Angular. El SDK envía la sesión de Firebase a esa ruta cuando coinciden el proyecto y el dominio oficial de staging. El servidor valida los permisos en los dos POST del recorrido, primero para la navegación y después para el listado. [Hosting y Cloud Functions](https://firebase.google.com/docs/hosting/functions).
 
 - Angular usa Firebase Authentication y Cloud Functions callable.
 - Firestore conserva el perfil canónico.
