@@ -23,6 +23,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "categorias-primera-apertura-3c30a7b",
+      "sha": "3c30a7bc901549fb95a7e4524468e6df9dd46112",
+      "status": "passed",
+      "command": "npm test, npm run test:emulators y Playwright Chromium sobre demo-inventario-tup",
+      "result": "CAT-029 y CAT-030 aprobados localmente. Chromium confirmó la secuencia de autorización y listado sin renovar el token compatible. Un proceso nuevo cargó solo listCategories, con mínimo cero y sin el servicio de imágenes. La negativa canónica, la revocación y la renovación por discrepancia quedaron cubiertas.",
+      "criteria": ["CAT-029", "CAT-030"]
+    },
+    {
       "id": "runtime-audit-fb45695",
       "sha": "fb45695c4d0814d613c29045f93e8a85632f67b1",
       "status": "passed",
@@ -553,14 +561,16 @@
         "src/app/core/guards/capability.guard.spec.ts",
         "e2e/inventory.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "verified-local",
+      "evidenceId": "categorias-primera-apertura-3c30a7b"
     },
     {
       "requirement": "RN-PER-023",
       "criterion": "CAT-030",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "verified-local",
+      "evidenceId": "categorias-primera-apertura-3c30a7b"
     },
     {
       "requirement": "RN-AUT-007",

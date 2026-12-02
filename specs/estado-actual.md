@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Piloto local de Categorías — 2 de diciembre de 2026
+
+La rama `perf/categorias-autorizacion` aplica la revalidación y la carga aislada únicamente al entrar en Categorías. En el emulador eliminó la renovación redundante del token y acortó las dos visitas repetidas. La primera apertura continuó alrededor de 4–5 segundos. El piloto mantiene `minInstances: 0` y su comprobación en staging está pendiente. [Pruebas de Categorías](modulo-categorias/pruebas.md#medición-local-del-2-de-diciembre-de-2026).
+
 ## Corrección local de dependencias — 1 de diciembre de 2026
 
 La corrección de `cross-spawn` (CAL-006) se integró en `main` en `3f225a9` mediante el [PR #5](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/5). El workflow de ese commit pasó las pruebas y falló en la auditoría de runtime por `websocket-driver@0.7.5`. [Ejecución de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46731370124).

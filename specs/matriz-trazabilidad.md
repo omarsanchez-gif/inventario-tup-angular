@@ -1,5 +1,9 @@
 # Matriz de trazabilidad
 
+## Piloto local de apertura de Categorías — 2 de diciembre de 2026
+
+CAT-029 y CAT-030 cubren la autorización canónica en la instancia de `listCategories`, la renovación condicional del token y el arranque aislado con mínimo cero. El commit medido fue `3c30a7bc901549fb95a7e4524468e6df9dd46112`. Chromium observó cero renovaciones con el token vigente en el piloto y una por visita en el control. Las mediciones en frío se solapan. [Mediciones y condiciones del piloto](modulo-categorias/pruebas.md#medición-local-del-2-de-diciembre-de-2026).
+
 ## CAL-007 · Corrección local de websocket-driver — 1 de diciembre de 2026
 
 La rama `fix/websocket-driver-0.8.0` parte de `main` en `3f225a9`. El commit verificado `fb45695c4d0814d613c29045f93e8a85632f67b1` cambia dos entradas del lockfile según [ADR-002](decisiones/ADR-002-dependencias-tooling.md).

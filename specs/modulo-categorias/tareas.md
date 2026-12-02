@@ -37,5 +37,5 @@
 
 ## Piloto de primera apertura
 
-- [ ] Verificar el token y el arranque aislado de la autorización al navegar a Categorías.
+- [x] Verificar el token y el arranque aislado de la autorización al navegar a Categorías (CAT-029 y CAT-030).
 - [ ] Medir del clic a la primera fila en staging cuando se autorice publicar el piloto.

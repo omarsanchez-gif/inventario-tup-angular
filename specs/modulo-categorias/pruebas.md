@@ -42,6 +42,21 @@
 - CAT-029: el guard de Categorías utiliza la autorización aislada, reutiliza el token compatible y fuerza una renovación ante cambio o discrepancia. Una revocación o una respuesta tardía no concede acceso. <!-- trace:required -->
 - CAT-030: el proceso de autorización de Categorías arranca con cero instancias mínimas y sin cargar Storage ni imágenes. En emuladores conserva la validación canónica y el contrato de la autorización ordinaria. <!-- trace:required -->
 
+### Medición local del 2 de diciembre de 2026
+
+Chromium midió desde el evento de clic, con sesión iniciada, hasta que la primera fila sintética fue visible. Cada corrida inició de nuevo los emuladores de `demo-inventario-tup`. La segunda visita volvió desde Dashboard en la misma sesión. El control `b3bf546` y el piloto `3c30a7b` utilizaron el mismo árbol de dependencias instalado desde el lockfile.
+
+| Versión y corrida | Primera apertura | Visita repetida | Renovaciones de token por visita |
+| ----------------- | ---------------: | --------------: | -------------------------------: |
+| main 1            |          4348 ms |          199 ms |                                1 |
+| Piloto 1          |          4712 ms |          159 ms |                                0 |
+| main 2            |          4945 ms |          225 ms |                                1 |
+| Piloto 2          |          4275 ms |          181 ms |                                0 |
+
+En la primera apertura del piloto, la autorización ocupó 4511 y 4066 ms. El listado posterior tardó 70 ms en ambas corridas. Los dos rangos en frío se solapan. La medición en staging queda pendiente de publicación y aceptación. Una variante exploratoria del transporte de Firestore falló al validar la navegación en emuladores y se descartó.
+
+La validación final aprobó 134 pruebas Angular y 53 unitarias de Functions. La integración en serie aprobó las 47 pruebas en la repetición. En el arranque previo, una prueba transversal de Usuarios superó su límite de 20 s. CAT-029 aprobó directamente en las dos corridas de Chromium del piloto final. En el recorrido completo anterior, Áreas necesitó un reintento. El build de Functions, el build Angular para staging, lint, formato y la guardia visual aprobaron localmente.
+
 ## Evidencia local — 7 de noviembre de 2026
 
 - 8 suites y 18 pruebas Angular aprobaron, incluidas presentación, modales, acciones, cantidad, búsqueda, paginación y navegación de Configuraciones.
