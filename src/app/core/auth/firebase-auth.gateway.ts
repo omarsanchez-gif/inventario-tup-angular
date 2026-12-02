@@ -44,8 +44,8 @@ export class FirebaseAuthGateway implements AuthGateway {
     return onAuthStateChanged(this.auth, onSession, onError);
   }
 
-  refreshClaims(user: User): Promise<IdTokenResult> {
-    return getIdTokenResult(user, true);
+  refreshClaims(user: User, forceRefresh = true): Promise<IdTokenResult> {
+    return getIdTokenResult(user, forceRefresh);
   }
 
   signOut(): Promise<void> {

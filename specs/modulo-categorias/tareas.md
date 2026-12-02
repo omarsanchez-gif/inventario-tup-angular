@@ -34,3 +34,10 @@
 - [x] Adaptar guard, submenú y acciones visibles sin confiar en ellos como autoridad.
 - [x] Probar cada concesión y denegación con rol `usuario`, además de la regresión de `admin` y anónimo.
 - [x] Invalidar respuestas pendientes y cerrar el diálogo exacto ante reducción del mismo UID sin limpiar otros módulos.
+
+## Piloto de primera apertura
+
+- [x] Verificar el token y el arranque aislado de la autorización al navegar a Categorías (CAT-029 y CAT-030).
+- [x] Preparar y auditar el paquete autónomo de Functions usado por Cloud Build.
+- [x] Publicar `listCategories` en staging, comprobar su revisión y su contrato, y verificar los 15 archivos de Hosting tras publicar el cliente.
+- [ ] Medir del clic a la primera fila con una cuenta de pruebas autorizada en staging, en primera apertura y repetición.

@@ -6,6 +6,12 @@ La comprobación estructural no equivale a una ejecución aprobada. Los estados 
 
 El seed preserva una Categoría o Fabricante sintéticos que hayan sido renombrados mediante los repositorios canónicos. Valida que `nombre` y `nombreNormalizado` coincidan, repara únicamente una reserva faltante libre y elimina una reserva inicial sobrante solo si pertenece al mismo documento; una inconsistencia o propiedad ajena produce error visible.
 
+El control de dependencias instala el lockfile con `npm ci` y comprueba el umbral de altas y críticas con `npm audit --omit=dev --audit-level=high`, conforme a [ADR-002](../decisiones/ADR-002-dependencias-tooling.md).
+
+La validación de la actualización del transporte WebSocket de Firebase incluye el envío y la recepción de mensajes entre cliente y servidor locales con la versión de `faye-websocket` que utiliza `@firebase/database`.
+
+En CAL-008, cada suite en frío inicia los servidores locales que necesita con sus puertos libres y los cierra al terminar.
+
 ## Revisión técnica Angular
 
 Las revisiones asistidas por `angular-developer` deben contrastar primero la versión y los patrones reales del repositorio. Una recomendación de la skill solo produce cambios cuando corrige un defecto, reduce un riesgo demostrado o implementa un criterio aprobado; no habilita migraciones opcionales ni refactorizaciones cosméticas.

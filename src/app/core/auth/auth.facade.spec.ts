@@ -206,6 +206,98 @@ describe('AuthFacade session lifecycle', () => {
     expect(sessionScope.isCapabilityCurrent(manufacturerContext)).toBe(true);
   });
 
+  describe('CAT-029 Categories navigation', () => {
+    const uid = 'catalog-user';
+    const user = { uid } as User;
+    const canonical = {
+      ...profile(uid, 'Capturista'),
+      rol: 'usuario' as const,
+      permisos: { ...emptyPermissionMap(), categorias: ['ver' as const] },
+    };
+    const currentToken = {
+      claims: { sub: uid, authorized: true, role: 'usuario' },
+    } as unknown as IdTokenResult;
+    let facade: AuthFacade;
+
+    beforeEach(async () => {
+      bootstrap.mockResolvedValue(canonical);
+      vi.mocked(authGateway.refreshClaims).mockResolvedValue(currentToken);
+      facade = TestBed.inject(AuthFacade);
+      const initialized = facade.initialize();
+      emitSession(user);
+      await initialized;
+      expect(bootstrap).toHaveBeenCalledWith('bootstrapAuthorization');
+      expect(authGateway.refreshClaims).toHaveBeenCalledWith(user, true);
+      vi.clearAllMocks();
+    });
+
+    it('applies a canonical revocation even when the current token matches', async () => {
+      bootstrap.mockResolvedValue({ ...canonical, permisos: emptyPermissionMap() });
+      expect(facade.can('categorias', 'ver')).toBe(true);
+      await expect(facade.refreshAuthorization('categories')).resolves.toBe(true);
+      expect(bootstrap).toHaveBeenCalledWith('listCategories');
+      expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([[user, false]]);
+      expect(facade.can('categorias', 'ver')).toBe(false);
+    });
+
+    it('forces only one renewal when the server changed the claims', async () => {
+      bootstrap.mockResolvedValue({ ...canonical, claimsUpdated: true });
+      await expect(facade.refreshAuthorization('categories')).resolves.toBe(true);
+      expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([[user, true]]);
+    });
+
+    it('retries a stale role once and accepts the corrected token', async () => {
+      vi.mocked(authGateway.refreshClaims).mockResolvedValueOnce({
+        claims: { sub: uid, authorized: true, role: 'admin' },
+      } as unknown as IdTokenResult);
+      await expect(facade.refreshAuthorization('categories')).resolves.toBe(true);
+      expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([
+        [user, false],
+        [user, true],
+      ]);
+    });
+
+    it('fails closed when the renewed token still belongs to another UID', async () => {
+      vi.mocked(authGateway.refreshClaims).mockResolvedValue({
+        claims: { sub: 'other', authorized: true, role: 'usuario' },
+      } as unknown as IdTokenResult);
+      await expect(facade.refreshAuthorization('categories')).resolves.toBe(false);
+      expect(authGateway.signOut).toHaveBeenCalledOnce();
+      expect(facade.user()).toBeNull();
+    });
+
+    it('preserves ordinary refreshes queued behind Categories', async () => {
+      const pending = deferred<BootstrapAuthorizationResult>();
+      bootstrap.mockReturnValueOnce(pending.promise);
+      const pilot = facade.refreshAuthorization('categories');
+      await vi.waitFor(() => expect(bootstrap).toHaveBeenCalledOnce());
+      const other = facade.refreshAuthorization();
+      pending.resolve(canonical);
+      await expect(Promise.all([pilot, other])).resolves.toEqual([true, true]);
+      expect(bootstrap.mock.calls).toEqual([['listCategories'], ['bootstrapAuthorization']]);
+      expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([
+        [user, false],
+        [user, true],
+      ]);
+    });
+
+    it('discards a pilot response superseded by a permission denial', async () => {
+      const pending = deferred<BootstrapAuthorizationResult>();
+      bootstrap
+        .mockReturnValueOnce(pending.promise)
+        .mockResolvedValueOnce({ ...canonical, permisos: emptyPermissionMap() });
+      const pilot = facade.refreshAuthorization('categories');
+      await vi.waitFor(() => expect(bootstrap).toHaveBeenCalledOnce());
+      await expect(
+        facade.revalidatePermissionDenial({ code: 'functions/permission-denied' }),
+      ).resolves.toBe(true);
+      pending.resolve(canonical);
+      await expect(pilot).resolves.toBe(false);
+      expect(facade.can('categorias', 'ver')).toBe(false);
+      expect(authGateway.signOut).not.toHaveBeenCalled();
+    });
+  });
+
   it('AUT-019 deduplicates concurrent revalidation after permission-denied', async () => {
     const current = profile('catalog-admin', 'Administración');
     const pending = deferred<BootstrapAuthorizationResult>();

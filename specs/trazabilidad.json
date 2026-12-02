@@ -6,8 +6,8 @@
   "delivery": {
     "localValidation": "complete",
     "branchPublication": "complete",
-    "stagingDeployment": "not-requested-for-current-increment",
-    "continuousIntegration": "not-triggered-without-pull-request",
+    "stagingDeployment": "complete-three-image-functions-and-hosting-on-main-33ddd6d",
+    "continuousIntegration": "validate-passed-main-33ddd6d-run-45418542861",
     "manualAcceptance": "complete-area-granular-grant-revoke-and-restoration"
   },
   "matrixScopes": [
@@ -22,6 +22,86 @@
     { "prefix": "DEV", "label": "Calidad local" }
   ],
   "executionEvidence": [
+    {
+      "id": "categorias-staging-dbb74bc",
+      "sha": "dbb74bcabbcafb714b6f1fef782fca1845aa8b9a",
+      "status": "passed",
+      "command": "Firebase CLI con --project staging, primero --only functions:listCategories y después --only hosting. Verificación por las API de Functions, Cloud Run, Hosting y HTTP.",
+      "result": "Revisión listcategories-00005-qev al 100 %, mínimo cero. El listado y la autorización sin sesión devolvieron 401. El contrato inválido devolvió 400. Versión de Hosting db28c907f799aeed y 15 archivos verificados. La primera fila autenticada en staging queda pendiente de medición.",
+      "criteria": []
+    },
+    {
+      "id": "categorias-primera-apertura-3c30a7b",
+      "sha": "3c30a7bc901549fb95a7e4524468e6df9dd46112",
+      "status": "passed",
+      "command": "npm test, npm run test:emulators y Playwright Chromium sobre demo-inventario-tup",
+      "result": "CAT-029 y CAT-030 aprobados localmente. Chromium confirmó la secuencia de autorización y listado sin renovar el token compatible. Un proceso nuevo cargó solo listCategories, con mínimo cero y sin el servicio de imágenes. La negativa canónica, la revocación y la renovación por discrepancia quedaron cubiertas.",
+      "criteria": ["CAT-029", "CAT-030"]
+    },
+    {
+      "id": "runtime-audit-32b80ea",
+      "sha": "32b80ea650acd1edcc2177292db856a52024dde4",
+      "status": "passed",
+      "command": "npm audit --omit=dev --audit-level=high",
+      "result": "Código 0. Cero altas, cero críticas y cuatro moderadas. En la base b3bf546 se reprodujo la alta de websocket-driver.",
+      "criteria": []
+    },
+    {
+      "id": "unit-regression-32b80ea",
+      "sha": "32b80ea650acd1edcc2177292db856a52024dde4",
+      "status": "passed",
+      "command": "npm test (VITEST_MAX_WORKERS=1), npm run test:functions, npm run traceability:check",
+      "result": "128 pruebas Angular, 53 unitarias de Functions y ocho de trazabilidad aprobadas.",
+      "criteria": []
+    },
+    {
+      "id": "cold-regression-32b80ea",
+      "sha": "32b80ea650acd1edcc2177292db856a52024dde4",
+      "status": "failed",
+      "command": "npm run test:emulators, npm run test:e2e -- --retries=0",
+      "result": "En los dos arranques estándar pasaron 44/45 y 43/45 de integración, y 6/8 de Chromium en ambos. Con paralelismo limitado pasaron 42/45 y 7/8. Incidencias detalladas en CAL-008 de la matriz.",
+      "criteria": []
+    },
+    {
+      "id": "runtime-audit-fb45695",
+      "sha": "fb45695c4d0814d613c29045f93e8a85632f67b1",
+      "status": "passed",
+      "command": "npm audit --omit=dev --audit-level=high",
+      "result": "Código 0. Cuatro moderadas, cero altas y cero críticas. El aviso de websocket-driver quedó resuelto.",
+      "criteria": []
+    },
+    {
+      "id": "full-audit-fb45695",
+      "sha": "fb45695c4d0814d613c29045f93e8a85632f67b1",
+      "status": "failed",
+      "command": "npm audit --audit-level=high",
+      "result": "Código 1. Quedan 22 moderadas y dos altas en minimatch y ws, también presentes en la base 3f225a9. Cero críticas.",
+      "criteria": []
+    },
+    {
+      "id": "local-regression-fb45695",
+      "sha": "fb45695c4d0814d613c29045f93e8a85632f67b1",
+      "status": "passed",
+      "command": "npm test, npm run test:functions, npm run test:emulators, npm run test:e2e, npm run traceability:check",
+      "result": "Pasaron 128 Angular, 53 unitarias de Functions, 45 de integración, 8 Chromium y 8 de trazabilidad. Las suites de integración y navegador arrancaron sus servidores locales en frío.",
+      "criteria": []
+    },
+    {
+      "id": "runtime-audit-008269c",
+      "sha": "008269c916eca5a45d587b7ab619566a89b1f046",
+      "status": "passed",
+      "command": "npm audit --omit=dev --audit-level=high",
+      "result": "El aviso crítico de cross-spawn desapareció. Runtime registra 4 moderadas, 0 altas y 0 críticas. El árbol completo registra 23 moderadas, 0 altas y 0 críticas.",
+      "criteria": []
+    },
+    {
+      "id": "local-regression-008269c",
+      "sha": "008269c916eca5a45d587b7ab619566a89b1f046",
+      "status": "passed",
+      "command": "npm test, npm run test:functions, npm run traceability:check, suite Vitest de test:emulators con callables inicializadas y npm run test:e2e con servidores locales disponibles",
+      "result": "Pasaron 128 Angular, 53 unitarias de Functions, 8 de trazabilidad, 45 de integración y 8 Chromium. En frío fallaron 4 de integración y 2 de Chromium. Otros 2 recorridos de Chromium requirieron reintento en frío. Detalle en CAL-006 de la matriz.",
+      "criteria": []
+    },
     {
       "id": "angular-1706695",
       "sha": "1706695cc3d2a302ac490c3b917417bf4d6dacd2",
@@ -493,9 +573,37 @@
       "command": "npm run test:emulators",
       "result": "9 archivos y 45 pruebas con Auth, Firestore, Functions y Storage Emulator aprobadas; 51 limpiezas demostraron reconciliación tras el primer lote y convergencia sin dañar la versión canónica.",
       "criteria": ["MOD-063"]
+    },
+    {
+      "id": "image-cleanup-staging-33ddd6d",
+      "sha": "33ddd6d86058108401fd1b99f3f8e0ebbdcb70a6",
+      "status": "passed",
+      "command": "firebase deploy --only functions:setAssetModelImage,functions:removeAssetModelImage,functions:deleteAssetModel --project staging; firebase deploy --only hosting --project staging; remote technical verification",
+      "result": "Tres Functions ACTIVE en nodejs22/us-central1 y HTTP 401 anónimo; Hosting HTTP 200 con main-HXAPQR7E.js y styles-TYZCJRJC.css idénticos al build local. Sin aceptación autenticada nueva.",
+      "criteria": []
     }
   ],
   "entries": [
+    {
+      "requirement": "RN-PER-023",
+      "criterion": "CAT-029",
+      "verification": "automated",
+      "tests": [
+        "src/app/core/auth/auth.facade.spec.ts",
+        "src/app/core/guards/capability.guard.spec.ts",
+        "e2e/inventory.spec.ts"
+      ],
+      "state": "verified-local",
+      "evidenceId": "categorias-primera-apertura-3c30a7b"
+    },
+    {
+      "requirement": "RN-PER-023",
+      "criterion": "CAT-030",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "verified-local",
+      "evidenceId": "categorias-primera-apertura-3c30a7b"
+    },
     {
       "requirement": "RN-AUT-007",
       "criterion": "AUT-010",
