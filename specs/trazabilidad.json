@@ -23,6 +23,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "categorias-mejora-en-frio-staging-dbb74bc",
+      "sha": "dbb74bcabbcafb714b6f1fef782fca1845aa8b9a",
+      "status": "failed",
+      "command": "Comprobar si baja el tiempo de apertura en frío en inventario-stg. Medir desde Dashboard hasta la primera fila, volver a Dashboard y repetir. Correlacionar el recorrido con Cloud Monitoring y Cloud Logging.",
+      "result": "El recorrido autenticado terminó en las cuatro visitas. Con instancia activa se midieron 1475 y 848 ms. Tras escala a cero se midieron 4425 y 1219 ms. El criterio de mejora en frío para extender el piloto a Fabricantes no quedó demostrado frente a los 4–5 s observados previamente.",
+      "criteria": []
+    },
+    {
       "id": "categorias-staging-dbb74bc",
       "sha": "dbb74bcabbcafb714b6f1fef782fca1845aa8b9a",
       "status": "passed",

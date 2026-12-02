@@ -40,4 +40,5 @@
 - [x] Verificar el token y el arranque aislado de la autorización al navegar a Categorías (CAT-029 y CAT-030).
 - [x] Preparar y auditar el paquete autónomo de Functions usado por Cloud Build.
 - [x] Publicar `listCategories` en staging, comprobar su revisión y su contrato, y verificar los 15 archivos de Hosting tras publicar el cliente.
-- [ ] Medir del clic a la primera fila con una cuenta de pruebas autorizada en staging, en primera apertura y repetición.
+- [x] Medir del clic a la primera fila en staging con sesión autorizada, en primera apertura y repetición, e identificar en Cloud Run el estado de la instancia.
+- [x] Medir el recorrido tras la escala natural a cero y decidir sobre Fabricantes. El resultado en frío de 4425 ms mantiene el ajuste limitado a Categorías.

@@ -69,9 +69,39 @@ Se publicaron `listCategories` y después Hosting desde `dbb74bcabbcafb714b6f1fe
 | Revisión y tráfico               | `listcategories-00005-qev`, activa al 100 % en `us-central1`, Node.js 22, mínimo 0 y máximo 20 instancias. Las otras 37 Functions de la región conservaron su revisión, estado y fecha de actualización.                                                                                                   |
 | Contrato callable                | Sin sesión, el listado y la autorización de navegación respondieron HTTP 401 con `UNAUTHENTICATED`. La operación de autorización con una clave adicional devolvió HTTP 400 con `INVALID_ARGUMENT`.                                                                                                         |
 | Hosting                          | Release `1796230183594000`, versión `db28c907f799aeed`, publicada a las 11:49 de Cancún (16:49 UTC). La ruta respondió HTTP 200. El HTML, el icono y los 13 archivos JS/CSS coincidieron con el build, incluidos `main-GCHVV5ML.js` y `styles-TYZCJRJC.css`.                                               |
-| Navegador sin sesión             | Abrir `/configuraciones/categorias` llevó a `/login` y mostró el acceso institucional. La medición autenticada en staging queda abierta.                                                                                                                                                                   |
+| Navegador sin sesión             | Abrir `/configuraciones/categorias` llevó a `/login` y mostró el acceso institucional. La medición autenticada se registró posteriormente en la prueba visual.                                                                                                                                             |
 
 Para medir el efecto en staging, usar una cuenta de pruebas con `categorias.ver` y una categoría de prueba existente. Desde el Dashboard, registrar el tiempo desde el clic en Categorías hasta la primera fila visible. Volver al Dashboard y repetir. Registrar por separado autorización, renovación del token si la hubo y listado. Para clasificar una apertura como fría, correlacionar la solicitud con el arranque de una instancia de la revisión en Cloud Run.
+
+## Medición de rendimiento en staging — 2 de diciembre de 2026
+
+**Pregunta de aceptación.** ¿Aparece antes la primera fila de Categorías tras una primera apertura con sesión iniciada y la función en frío? La referencia comunicada por el usuario fue de unos 4–5 s. La decisión de extender el ajuste a Fabricantes queda condicionada al resultado de la medición en navegador.
+
+**Telemetría del servidor.** Se consultaron los registros de solicitudes y de arranque de Cloud Run en `inventario-stg` entre el 18 de noviembre y el 2 de diciembre a las 19:55 UTC. Se verificaron la versión de Hosting `db28c907f799aeed`, la revisión `listcategories-00005-qev`, su 100 % de tráfico y el mínimo de cero instancias. Solo se usaron tiempos, revisiones y metadatos HTTP. Cada fila mide desde el comienzo del `OPTIONS` hasta el final del segundo `POST` exitoso en la misma instancia. La secuencia es compatible con autorización y listado. Se clasificó una apertura como fría cuando el arranque de esa instancia ocurrió durante el primer `OPTIONS`.
+
+| Inicio UTC | Estado observado            | Tramo en el servidor |
+| ---------- | --------------------------- | -------------------: |
+| 16:54:17   | Instancia ya iniciada       |              1731 ms |
+| 16:54:28   | Repetición en esa instancia |               562 ms |
+| 19:50:31   | Arranque confirmado         |              3643 ms |
+| 19:50:49   | Repetición en esa instancia |               581 ms |
+
+**Referencia anterior.** Se identificaron 11 arranques de `listcategories-00004-tas` con un listado exitoso posterior al preflight y una autorización exitosa de `bootstrapAuthorization` en los dos segundos previos al preflight. Desde el inicio de esa autorización (incluido su preflight inmediato cuando se pudo identificar) hasta el final del listado, la mediana fue 3323 ms y el rango 2927–4914 ms. El emparejamiento entre servicios se infiere por proximidad temporal. Los registros carecen de una marca de clic y de primera fila visible.
+
+### Prueba visual con sesión iniciada
+
+Se partió del Dashboard de staging con Configuraciones abierto. El cronómetro de la automatización empezó al enviar el clic en Categorías y terminó en la primera observación de una celda visible de la primera fila del cuerpo de la tabla (`tbody`, fila 0, columna 1 con índices desde cero). Se volvió al Dashboard antes de repetir. Las cuatro visitas usaron la misma sesión, equipo y navegador. El tiempo incluye el envío del clic y la detección de visibilidad mediante sondeo. La hora UTC sirve para localizar la pareja de solicitudes en Cloud Run. Cada duración se calculó con el reloj de su propia fuente.
+
+| Clic UTC     | Apertura                               | Clic a fila visible | Cloud Run, preflight a fin del listado | Autorización, POST | Listado, POST |
+| ------------ | -------------------------------------- | ------------------: | -------------------------------------: | -----------------: | ------------: |
+| 20:00:28.104 | Primera de la sesión, instancia activa |             1475 ms |                                1056 ms |             531 ms |        120 ms |
+| 20:00:51.127 | Repetición, misma instancia            |              848 ms |                                 564 ms |             260 ms |         85 ms |
+| 20:20:20.794 | Apertura tras escala a cero            |             4425 ms |                                4002 ms |             955 ms |        152 ms |
+| 20:20:31.827 | Repetición tras el arranque            |             1219 ms |                                 610 ms |             277 ms |        100 ms |
+
+En cada visita se observaron dos `POST` con HTTP 200. Las dos primeras utilizaron la instancia iniciada a las 19:50 UTC. Cloud Monitoring registró cero instancias activas y cero ociosas a las 20:17 y 20:18 UTC. A las 20:20:21.530 UTC, Cloud Run inició otra instancia durante el `OPTIONS` de la tercera visita. Ese preflight duró 2359 ms. En la repetición duró 4 ms y ambas solicitudes se atendieron en la instancia recién iniciada. La sesión y la caché del navegador se conservaron al esperar el apagado del servidor.
+
+**Decisión sobre Fabricantes.** Con un arranque en frío confirmado, la primera fila tardó 4,43 s, dentro de los 4–5 s que motivaron el piloto. El tramo observado en el servidor fue de 4002 ms, también dentro del rango previo. La espera se concentró en la solicitud que arrancó la instancia y en la autorización. El listado tardó 152 ms. La repetición de 1,22 s muestra la ventaja de volver con el servidor activo. Hay una medición visual en frío en la versión nueva y la referencia visual previa es aproximada. La mejora en frío sigue sin confirmarse y el piloto se mantiene limitado a Categorías.
 
 ## Evidencia local — 7 de noviembre de 2026
 

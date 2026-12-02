@@ -2,7 +2,9 @@
 
 ## Piloto de Categorías en staging — 2 de diciembre de 2026
 
-`inventario-stg` sirve el commit `dbb74bcabbcafb714b6f1fef782fca1845aa8b9a` de la rama `perf/categorias-autorizacion`. Solo la navegación a Categorías usa la autorización aislada y la renovación condicional. La revisión `listcategories-00005-qev` recibe el 100 % del tráfico con cero instancias mínimas. Hosting sirve la versión `db28c907f799aeed`. Queda pendiente medir del clic a la primera fila con una sesión de pruebas en staging. [Evidencia de la publicación](modulo-categorias/pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
+`inventario-stg` sirve el commit `dbb74bcabbcafb714b6f1fef782fca1845aa8b9a` de la rama `perf/categorias-autorizacion`. Solo la navegación a Categorías usa la autorización aislada y la renovación condicional. La revisión `listcategories-00005-qev` recibe el 100 % del tráfico con cero instancias mínimas. Hosting sirve la versión `db28c907f799aeed`. [Evidencia de la publicación](modulo-categorias/pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
+
+En la primera visita autenticada del 2 de diciembre, la primera fila apareció en 1475 ms y en 848 ms al repetir, ambas con instancia activa. Tras la escala a cero, la apertura tardó 4425 ms y la repetición 1219 ms. El resultado en frío sigue dentro de la referencia de 4–5 s. El piloto se mantiene limitado a Categorías. [Mediciones del navegador y del servidor](modulo-categorias/pruebas.md#prueba-visual-con-sesión-iniciada).
 
 ## Corrección local de dependencias — 1 de diciembre de 2026
 
