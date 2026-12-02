@@ -1,5 +1,31 @@
 # Matriz de trazabilidad
 
+## Piloto de apertura de Categorías — 2 de diciembre de 2026
+
+CAT-029 y CAT-030 cubren la autorización canónica en la instancia de `listCategories`, la renovación condicional del token y el arranque aislado con mínimo cero. El commit medido fue `3c30a7bc901549fb95a7e4524468e6df9dd46112`. Chromium observó cero renovaciones con el token vigente en el piloto y una por visita en el control. Las mediciones en frío se solapan. [Mediciones y condiciones del piloto](modulo-categorias/pruebas.md#medición-local-del-2-de-diciembre-de-2026).
+
+En staging se verificaron la publicación de `dbb74bc`, los contratos sin sesión, el mínimo de cero instancias y los artefactos del cliente. La medición autenticada del clic a la primera fila en staging continúa pendiente. [Evidencia del despliegue](modulo-categorias/pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
+
+## CAL-008 · Parche de websocket-driver 0.8.1 — 1 de diciembre de 2026
+
+La rama local `fix/websocket-driver-0.8.1` parte de `main` en `b3bf546`. En `32b80ea650acd1edcc2177292db856a52024dde4` solo cambian tres campos de la entrada de `websocket-driver` en el lockfile. [ADR-002](decisiones/ADR-002-dependencias-tooling.md).
+
+- `npm ci` instaló 1247 paquetes y enlazó el workspace de Functions. Se verificó la cadena `faye-websocket@0.11.4 → websocket-driver@0.8.1 → websocket-extensions@0.2.0`. El cliente de Firebase intercambió texto en localhost y cerró la conexión con código 1000.
+- `npm audit --omit=dev --audit-level=high` pasó con cero altas, cero críticas y cuatro moderadas. El mismo comando sobre el lockfile de `b3bf546` devolvió código 1 por la alta de `websocket-driver@0.8.0`.
+- Pasaron 53 pruebas unitarias de Functions, ocho de trazabilidad, formato, lint y ambas compilaciones locales. La compilación Angular se repitió después de un error de permisos en el directorio de salida. En dos ejecuciones de `npm test` se interrumpió un proceso de Vitest durante el cierre. Con `VITEST_MAX_WORKERS=1` pasaron las 128 pruebas Angular en 22 archivos.
+
+Cada suite en frío arrancó con los puertos libres, levantó y cerró sus propios servicios para `demo-inventario-tup`. Chromium se ejecutó con `--retries=0`. Los tiempos de espera y las aserciones fueron los del repositorio.
+
+| Ejecución local      | Integración | Chromium | Fallos observados                                                                                                             |
+| -------------------- | ----------: | -------: | ----------------------------------------------------------------------------------------------------------------------------- |
+| Primera              |       44/45 |      6/8 | Tiempo agotado al aplicar permisos de Usuarios. En Chromium fallaron el ciclo de Áreas y la recuperación de imagen MOD-041.   |
+| Segunda              |       43/45 |      6/8 | Dos tiempos agotados en Usuarios, de 15 y 20 segundos. En Chromium fallaron los mismos dos recorridos.                        |
+| Paralelismo limitado |       42/45 |      7/8 | Los dos casos de Usuarios y MOD-036, por reconciliación durante reemplazos concurrentes. En Chromium falló el ciclo de Áreas. |
+
+La tercera ejecución usó `VITEST_MAX_WORKERS=1`, `NG_BUILD_MAX_WORKERS=2` y `JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2`. La validación en frío de CAL-008 sigue pendiente de una ejecución completa aprobada.
+
+Como control, se extrajo `main` en `b3bf546` en un directorio independiente, se instaló su lockfile con `npm ci` y se verificó el driver `0.8.0`. Con el paralelismo habitual, los puertos libres y Chromium sin reintentos, pasaron 43/45 en integración y 6/8 en Chromium. Se reprodujeron los dos tiempos agotados en Usuarios y los fallos de Áreas y MOD-041 de la segunda ejecución.
+
 ## CAL-007 · Corrección local de websocket-driver — 1 de diciembre de 2026
 
 La rama `fix/websocket-driver-0.8.0` parte de `main` en `3f225a9`. El commit verificado `fb45695c4d0814d613c29045f93e8a85632f67b1` cambia dos entradas del lockfile según [ADR-002](decisiones/ADR-002-dependencias-tooling.md).
@@ -27,7 +53,7 @@ La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verifi
 | Dashboard inicial  | RN-DASH-001–003 | `features/dashboard`                                   | DASH-001–004                       |
 | Usuarios           | RN-USR-001–012  | Base, matriz y contexto administrativo implementados   | USR-001–USR-042                    |
 | Layout privado     | RN-LAY-001–013  | Navegación y revocación derivadas del registro         | LAY-001–LAY-033                    |
-| Categorías         | RN-CAT-001–012  | Base y autorización granular implementadas             | CAT-001–CAT-028                    |
+| Categorías         | RN-CAT-001–012  | Autorización granular y piloto de primera apertura     | CAT-001–CAT-030                    |
 | Fabricantes        | RN-FAB-001–012  | Base y autorización granular implementadas             | FAB-001–FAB-024                    |
 | Modelos de activos | RN-MOD-001–031  | Base, autorización y limpieza por lotes implementadas  | MOD-001–MOD-063                    |
 | Permisos           | RN-PER-001–026  | Autorización y revocación funcional implementadas      | Cubiertos por criterios de módulos |

@@ -5,7 +5,7 @@ import { AuthFacade } from '../auth/auth.facade';
 import { capabilityGuard } from './capability.guard';
 
 describe('capabilityGuard', () => {
-  it('LAY-024 revalidates before allowing a module route', async () => {
+  it('LAY-024 CAT-029 revalidates before allowing the pilot route', async () => {
     const auth = {
       refreshAuthorization: vi.fn().mockResolvedValue(true),
       can: vi.fn().mockReturnValue(true),
@@ -22,7 +22,7 @@ describe('capabilityGuard', () => {
       capabilityGuard('categorias')({} as never, {} as never),
     );
     expect(result).toBe(true);
-    expect(auth.refreshAuthorization).toHaveBeenCalledOnce();
+    expect(auth.refreshAuthorization).toHaveBeenCalledWith('categories');
     expect(auth.can).toHaveBeenCalledWith('categorias', 'ver');
   });
 
@@ -43,6 +43,7 @@ describe('capabilityGuard', () => {
       capabilityGuard('fabricantes')({} as never, {} as never),
     );
     expect(result).toEqual({ commands: ['/dashboard'] });
+    expect(auth.refreshAuthorization).toHaveBeenCalledWith('standard');
   });
 
   it('LAY-030 checks exactly areas.ver for the Areas route', async () => {

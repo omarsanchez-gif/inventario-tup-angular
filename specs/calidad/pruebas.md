@@ -1,6 +1,6 @@
 # Pruebas de calidad
 
-Para CAL-007, instalar con `npm ci`, verificar las dos versiones con `npm ls websocket-driver websocket-extensions --all` y probar un intercambio de mensajes con `faye-websocket` en localhost. Ejecutar la auditoría y las suites de Angular, Functions, emuladores, Chromium y trazabilidad.
+Para CAL-007 y CAL-008, instalar con `npm ci`, verificar las dos versiones con `npm ls websocket-driver websocket-extensions --all` y probar un intercambio de mensajes con `faye-websocket` en localhost. Ejecutar la auditoría de runtime y las suites de Angular, Functions, emuladores, Chromium y trazabilidad. Para CAL-008, comprobar el arranque en frío antes de cada suite de integración y de navegador.
 
 Para CAL-006, instalar con `npm ci`, comprobar con `npm ls cross-spawn --all` que los consumidores usan la versión corregida y ejecutar la auditoría de runtime, las pruebas unitarias, las de emuladores y las de Playwright. La [matriz de trazabilidad](../matriz-trazabilidad.md) registra los resultados de la revisión.
 

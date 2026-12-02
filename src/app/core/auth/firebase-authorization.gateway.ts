@@ -9,11 +9,14 @@ import type { AuthorizationGateway } from './gateways';
 export class FirebaseAuthorizationGateway implements AuthorizationGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
 
-  async bootstrap(): Promise<BootstrapAuthorizationResult> {
-    const callable = httpsCallable<Record<string, never>, BootstrapAuthorizationResult>(
-      this.functions,
-      'bootstrapAuthorization',
-    );
-    return (await callable({})).data;
+  async bootstrap(
+    target: 'bootstrapAuthorization' | 'listCategories' = 'bootstrapAuthorization',
+  ): Promise<BootstrapAuthorizationResult> {
+    const callable = httpsCallable<
+      { operation?: 'authorizeNavigation' },
+      BootstrapAuthorizationResult
+    >(this.functions, target);
+    return (await callable(target === 'listCategories' ? { operation: 'authorizeNavigation' } : {}))
+      .data;
   }
 }

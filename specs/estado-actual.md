@@ -1,10 +1,16 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Piloto de Categorías en staging — 2 de diciembre de 2026
+
+`inventario-stg` sirve el commit `dbb74bcabbcafb714b6f1fef782fca1845aa8b9a` de la rama `perf/categorias-autorizacion`. Solo la navegación a Categorías usa la autorización aislada y la renovación condicional. La revisión `listcategories-00005-qev` recibe el 100 % del tráfico con cero instancias mínimas. Hosting sirve la versión `db28c907f799aeed`. Queda pendiente medir del clic a la primera fila con una sesión de pruebas en staging. [Evidencia de la publicación](modulo-categorias/pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
+
 ## Corrección local de dependencias — 1 de diciembre de 2026
 
 La corrección de `cross-spawn` (CAL-006) se integró en `main` en `3f225a9` mediante el [PR #5](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/5). El workflow de ese commit pasó las pruebas y falló en la auditoría de runtime por `websocket-driver@0.7.5`. [Ejecución de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46731370124).
 
-La rama local `fix/websocket-driver-0.8.0` corrige el crítico en `fb45695`. La auditoría de runtime pasó con cuatro moderadas y cero altas o críticas. La auditoría completa conserva dos altas de desarrollo en `minimatch` y `ws`. Las pruebas locales, incluida la integración y Chromium en frío, pasaron. La corrección de CAL-007 queda validada en la laptop y sin despliegue. [Matriz de trazabilidad](matriz-trazabilidad.md).
+La corrección del crítico de `websocket-driver` (CAL-007) se integró en `b3bf546` mediante el [PR #6](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/6). El primer intento de CI falló en MOD-036. En el segundo pasaron las pruebas y las compilaciones, y la auditoría de runtime detectó una alta en `websocket-driver@0.8.0`. [Ejecución de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46753432015/attempts/2).
+
+La rama `fix/websocket-driver-0.8.1` corrigió esa alta en `32b80ea` (CAL-008). La auditoría de runtime de ese commit pasó con cuatro moderadas y cero altas o críticas. Pasaron las pruebas unitarias y las compilaciones. Las corridas en frío del 1 de diciembre registraron fallos en integración y navegador, varios reproducibles también en `main`. La entrega de Categorías del 2 de diciembre incorporó ese parche y verificó la versión 0.8.1 en el paquete publicado en staging. [Matriz de trazabilidad](matriz-trazabilidad.md).
 
 ## Corte documental
 

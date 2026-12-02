@@ -23,6 +23,46 @@
   ],
   "executionEvidence": [
     {
+      "id": "categorias-staging-dbb74bc",
+      "sha": "dbb74bcabbcafb714b6f1fef782fca1845aa8b9a",
+      "status": "passed",
+      "command": "Firebase CLI con --project staging, primero --only functions:listCategories y después --only hosting. Verificación por las API de Functions, Cloud Run, Hosting y HTTP.",
+      "result": "Revisión listcategories-00005-qev al 100 %, mínimo cero. El listado y la autorización sin sesión devolvieron 401. El contrato inválido devolvió 400. Versión de Hosting db28c907f799aeed y 15 archivos verificados. La primera fila autenticada en staging queda pendiente de medición.",
+      "criteria": []
+    },
+    {
+      "id": "categorias-primera-apertura-3c30a7b",
+      "sha": "3c30a7bc901549fb95a7e4524468e6df9dd46112",
+      "status": "passed",
+      "command": "npm test, npm run test:emulators y Playwright Chromium sobre demo-inventario-tup",
+      "result": "CAT-029 y CAT-030 aprobados localmente. Chromium confirmó la secuencia de autorización y listado sin renovar el token compatible. Un proceso nuevo cargó solo listCategories, con mínimo cero y sin el servicio de imágenes. La negativa canónica, la revocación y la renovación por discrepancia quedaron cubiertas.",
+      "criteria": ["CAT-029", "CAT-030"]
+    },
+    {
+      "id": "runtime-audit-32b80ea",
+      "sha": "32b80ea650acd1edcc2177292db856a52024dde4",
+      "status": "passed",
+      "command": "npm audit --omit=dev --audit-level=high",
+      "result": "Código 0. Cero altas, cero críticas y cuatro moderadas. En la base b3bf546 se reprodujo la alta de websocket-driver.",
+      "criteria": []
+    },
+    {
+      "id": "unit-regression-32b80ea",
+      "sha": "32b80ea650acd1edcc2177292db856a52024dde4",
+      "status": "passed",
+      "command": "npm test (VITEST_MAX_WORKERS=1), npm run test:functions, npm run traceability:check",
+      "result": "128 pruebas Angular, 53 unitarias de Functions y ocho de trazabilidad aprobadas.",
+      "criteria": []
+    },
+    {
+      "id": "cold-regression-32b80ea",
+      "sha": "32b80ea650acd1edcc2177292db856a52024dde4",
+      "status": "failed",
+      "command": "npm run test:emulators, npm run test:e2e -- --retries=0",
+      "result": "En los dos arranques estándar pasaron 44/45 y 43/45 de integración, y 6/8 de Chromium en ambos. Con paralelismo limitado pasaron 42/45 y 7/8. Incidencias detalladas en CAL-008 de la matriz.",
+      "criteria": []
+    },
+    {
       "id": "runtime-audit-fb45695",
       "sha": "fb45695c4d0814d613c29045f93e8a85632f67b1",
       "status": "passed",
@@ -544,6 +584,26 @@
     }
   ],
   "entries": [
+    {
+      "requirement": "RN-PER-023",
+      "criterion": "CAT-029",
+      "verification": "automated",
+      "tests": [
+        "src/app/core/auth/auth.facade.spec.ts",
+        "src/app/core/guards/capability.guard.spec.ts",
+        "e2e/inventory.spec.ts"
+      ],
+      "state": "verified-local",
+      "evidenceId": "categorias-primera-apertura-3c30a7b"
+    },
+    {
+      "requirement": "RN-PER-023",
+      "criterion": "CAT-030",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "verified-local",
+      "evidenceId": "categorias-primera-apertura-3c30a7b"
+    },
     {
       "requirement": "RN-AUT-007",
       "criterion": "AUT-010",

@@ -1,9 +1,5 @@
-import { getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
-import { defineString } from 'firebase-functions/params';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 import {
@@ -34,13 +30,10 @@ import {
   type AssetModelImageDependencies,
 } from './asset-model-images.js';
 import {
-  AdminCategoriesError,
   createCategory as createCategoryRecord,
   deleteCategory as deleteCategoryRecord,
-  listCategories as listCategoryRecords,
   setCategoryStatus as setCategoryRecordStatus,
   updateCategory as updateCategoryRecord,
-  type AdminCategoriesDependencies,
 } from './admin-categories.js';
 import {
   AdminCampusesError,
@@ -59,7 +52,6 @@ import {
   setAuthorizedUserStatus as setUserStatus,
   setAuthorizedUserPermissions as setUserPermissions,
   updateAuthorizedUser as updateUser,
-  type AdminIdentity,
   type AdminUsersDependencies,
 } from './admin-users.js';
 import {
@@ -72,31 +64,21 @@ import {
   type AdminManufacturersDependencies,
 } from './admin-manufacturers.js';
 import {
-  AuthorizationError,
-  bootstrapAuthorization as authorize,
-} from './bootstrap-authorization.js';
-import { createAdminCategoriesRepository } from './firestore-categories.repository.js';
+  adminIdentity,
+  authorizeRequest,
+  claims,
+  firestore,
+  institutionalDomain,
+} from './authorization-runtime.js';
+import { categoryDependencies, executeCategories } from './category-runtime.js';
 import { createAdminAreasRepository } from './firestore-areas.repository.js';
 import { createAdminCampusesRepository } from './firestore-campuses.repository.js';
 import { createAdminAssetModelsRepository } from './firestore-asset-models.repository.js';
 import { createAssetModelImagesService } from './firebase-asset-model-images.service.js';
 import { createAdminManufacturersRepository } from './firestore-manufacturers.repository.js';
-import {
-  createAdminUsersRepository,
-  createAuthorizationRepository,
-} from './firestore-repositories.js';
+import { createAdminUsersRepository } from './firestore-repositories.js';
 
-if (getApps().length === 0) initializeApp();
-
-const institutionalDomain = defineString('INSTITUTIONAL_DOMAIN', {
-  default: 'tecplayacar.edu.mx',
-  description: 'Dominio institucional permitido para autenticación.',
-});
-const firestore = getFirestore();
-const auth = getAuth();
-const authorizationRepository = createAuthorizationRepository(firestore);
 const adminUsersRepository = createAdminUsersRepository(firestore);
-const adminCategoriesRepository = createAdminCategoriesRepository(firestore);
 const adminAreasRepository = createAdminAreasRepository(firestore);
 const adminCampusesRepository = createAdminCampusesRepository(firestore);
 const adminManufacturersRepository = createAdminManufacturersRepository(firestore);
@@ -108,30 +90,6 @@ const options = {
   region: 'us-central1' as const,
 };
 
-const claims = {
-  async getClaims(uid: string) {
-    return (await auth.getUser(uid)).customClaims ?? {};
-  },
-  async setClaims(uid: string, value: { authorized: boolean; role: 'admin' | 'usuario' | null }) {
-    await auth.setCustomUserClaims(uid, value);
-  },
-  async revokeRefreshTokens(uid: string) {
-    await auth.revokeRefreshTokens(uid);
-  },
-};
-
-function adminIdentity(
-  requestAuth: Readonly<{ uid: string; token: Readonly<Record<string, unknown>> }> | undefined,
-): AdminIdentity | null {
-  return requestAuth
-    ? {
-        uid: requestAuth.uid,
-        authorized: requestAuth.token['authorized'] === true,
-        role: requestAuth.token['role'],
-      }
-    : null;
-}
-
 function adminDependencies(): AdminUsersDependencies {
   return {
     repository: adminUsersRepository,
@@ -139,10 +97,6 @@ function adminDependencies(): AdminUsersDependencies {
     institutionalDomain: institutionalDomain.value(),
     logger,
   };
-}
-
-function categoryDependencies(): AdminCategoriesDependencies {
-  return { repository: adminCategoriesRepository };
 }
 
 function campusDependencies(): AdminCampusesDependencies {
@@ -175,24 +129,6 @@ async function executeAdmin<T>(operation: () => Promise<T>): Promise<T> {
       });
     }
     logger.error('Error no controlado en Usuarios.', {
-      cause: error instanceof Error ? error.name : 'unknown',
-    });
-    throw new HttpsError('unavailable', 'El servicio no está disponible.', {
-      functionalCode: 'service-unavailable',
-    });
-  }
-}
-
-async function executeCategories<T>(operation: () => Promise<T>): Promise<T> {
-  try {
-    return await operation();
-  } catch (error) {
-    if (error instanceof AdminCategoriesError) {
-      throw new HttpsError(error.functionsCode, error.message, {
-        functionalCode: error.functionalCode,
-      });
-    }
-    logger.error('Error no controlado en Categorías.', {
       cause: error instanceof Error ? error.name : 'unknown',
     });
     throw new HttpsError('unavailable', 'El servicio no está disponible.', {
@@ -273,44 +209,7 @@ async function executeAssetModels<T>(operation: () => Promise<T>): Promise<T> {
   }
 }
 
-export const bootstrapAuthorization = onCall(options, async (request) => {
-  try {
-    if (
-      request.data &&
-      (typeof request.data !== 'object' || Object.keys(request.data as object).length > 0)
-    ) {
-      throw new HttpsError('invalid-argument', 'La solicitud debe estar vacía.');
-    }
-    return await authorize(
-      request.auth
-        ? {
-            uid: request.auth.uid,
-            email: typeof request.auth.token.email === 'string' ? request.auth.token.email : null,
-            emailVerified: request.auth.token.email_verified === true,
-          }
-        : null,
-      {
-        repository: authorizationRepository,
-        claims,
-        logger,
-        institutionalDomain: institutionalDomain.value(),
-      },
-    );
-  } catch (error) {
-    if (error instanceof HttpsError) throw error;
-    if (error instanceof AuthorizationError) {
-      throw new HttpsError(error.functionsCode, error.message, {
-        functionalCode: error.functionalCode,
-      });
-    }
-    logger.error('Error no controlado en autorización.', {
-      cause: error instanceof Error ? error.name : 'unknown',
-    });
-    throw new HttpsError('unavailable', 'El servicio no está disponible.', {
-      functionalCode: 'service-unavailable',
-    });
-  }
-});
+export const bootstrapAuthorization = onCall(options, authorizeRequest);
 
 export const listAuthorizedUsers = onCall(options, async (request) =>
   executeAdmin(() => listUsers(adminIdentity(request.auth), adminDependencies())),
@@ -338,9 +237,7 @@ export const deleteAuthorizedUser = onCall(options, async (request) =>
   executeAdmin(() => deleteUser(adminIdentity(request.auth), request.data, adminDependencies())),
 );
 
-export const listCategories = onCall(options, async (request) =>
-  executeCategories(() => listCategoryRecords(adminIdentity(request.auth), categoryDependencies())),
-);
+export { listCategories } from './list-categories.callable.js';
 
 export const createCategory = onCall(options, async (request) =>
   executeCategories(() =>
