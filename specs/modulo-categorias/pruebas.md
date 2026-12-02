@@ -39,6 +39,8 @@
 
 ## Piloto de primera apertura
 
+Para la entrega a staging se comprobó el paquete autónomo de Functions con `npm ci --dry-run --offline --omit=dev` y `npm audit --omit=dev --audit-level=high`. Tanto el workspace como el paquete de Cloud Build registraron cinco avisos moderados, cero altos y cero críticos.
+
 - CAT-029: el guard de Categorías utiliza la autorización aislada, reutiliza el token compatible y fuerza una renovación ante cambio o discrepancia. Una revocación o una respuesta tardía no concede acceso. <!-- trace:required -->
 - CAT-030: el proceso de autorización de Categorías arranca con cero instancias mínimas y sin cargar Storage ni imágenes. En emuladores conserva la validación canónica y el contrato de la autorización ordinaria. <!-- trace:required -->
 

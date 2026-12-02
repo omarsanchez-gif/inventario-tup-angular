@@ -38,4 +38,6 @@
 ## Piloto de primera apertura
 
 - [x] Verificar el token y el arranque aislado de la autorización al navegar a Categorías (CAT-029 y CAT-030).
+- [x] Preparar y auditar el paquete autónomo de Functions usado por Cloud Build.
+- [ ] Publicar `listCategories` en staging, comprobar la revisión y después publicar y verificar Hosting.
 - [ ] Medir del clic a la primera fila en staging cuando se autorice publicar el piloto.
