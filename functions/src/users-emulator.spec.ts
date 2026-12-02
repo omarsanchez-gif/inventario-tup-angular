@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -116,6 +117,58 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     );
     expect(directRead.status).toBe(403);
   }, 15_000);
+
+  it('CAT-030 loads only the Categories bootstrap in its targeted process', () => {
+    const probe = `
+      const functions = require('./functions');
+      const loaded = Object.keys(require.cache).map(file => file.split(require('node:path').sep).join('/'));
+      console.log(JSON.stringify({
+        names: Object.keys(functions),
+        minimum: functions.listCategories.__endpoint.minInstances,
+        loadsImages: loaded.some(file => file.includes('/sharp/') || file.includes('/firebase-admin/lib/storage/') || file.endsWith('/firebase-asset-model-images.service.js')),
+      }));
+    `;
+    const output = execFileSync(process.execPath, ['-e', probe], {
+      env: { ...process.env, FUNCTION_TARGET: 'listCategories' },
+      encoding: 'utf8',
+    });
+    expect(JSON.parse(output)).toEqual({
+      names: ['listCategories'],
+      minimum: 0,
+      loadsImages: false,
+    });
+  });
+
+  it('CAT-030 returns the canonical profile and enforces revocation on the pilot callable', async () => {
+    const name = 'listCategories';
+    const navigation = { operation: 'authorizeNavigation' };
+    expect((await callFunction(name, navigation)).status).toBe(401);
+    expect((await callFunction(name, { ...navigation, uid: 'other' })).status).toBe(400);
+    const email = 'category-pilot@tecplayacar.edu.mx';
+    const user = await createIdentity(email, { authorized: true, role: 'usuario' });
+    const ref = firestore.collection('usuarios').doc('category-pilot');
+    await ref.set({
+      uid: user.localId,
+      nombre: 'Piloto',
+      correo: email,
+      rol: 'usuario',
+      activo: true,
+      permisos: { categorias: ['ver'] },
+    });
+    const standard = await callFunction('bootstrapAuthorization', {}, user.idToken);
+    const pilot = await callFunction(name, navigation, user.idToken);
+    expect(standard.status).toBe(200);
+    expect(pilot.status).toBe(200);
+    expect(await pilot.json()).toEqual(await standard.json());
+    await ref.update({ permisos: { categorias: [] } });
+    const reduced = await callFunction(name, navigation, user.idToken);
+    expect(await reduced.json()).toMatchObject({
+      result: { claimsUpdated: false, permisos: { categorias: [] } },
+    });
+    expect((await callFunction('listCategories', {}, user.idToken)).status).toBe(403);
+    await ref.update({ activo: false });
+    expect((await callFunction(name, navigation, user.idToken)).status).toBe(403);
+  }, 30_000);
 
   it('rejects usuario role and synchronizes deactivation through the callable', async () => {
     const admin = await createIdentity('admin-2@tecplayacar.edu.mx', {

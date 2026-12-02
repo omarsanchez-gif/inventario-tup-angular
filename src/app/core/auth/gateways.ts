@@ -9,12 +9,14 @@ export interface AuthGateway {
     onSession: (user: User | null) => void,
     onError: (error: unknown) => void,
   ): Unsubscribe;
-  refreshClaims(user: User): Promise<IdTokenResult>;
+  refreshClaims(user: User, forceRefresh?: boolean): Promise<IdTokenResult>;
   signOut(): Promise<void>;
 }
 
 export interface AuthorizationGateway {
-  bootstrap(): Promise<BootstrapAuthorizationResult>;
+  bootstrap(
+    target?: 'bootstrapAuthorization' | 'listCategories',
+  ): Promise<BootstrapAuthorizationResult>;
 }
 
 export const AUTH_GATEWAY = new InjectionToken<AuthGateway>('AUTH_GATEWAY');

@@ -73,6 +73,7 @@ Callable → Authentication + claim base + usuarios canónico + permiso de acci�
 - `admin` satisface todas las capacidades vigentes. `usuario` requiere una acción explícita y activa.
 - El shell filtra enlaces y las páginas filtran acciones para claridad, pero cada callable vuelve a resolver la capacidad.
 - `bootstrapAuthorization` entrega permisos sanitizados y toda revalidación conserva UID y generación de sesión.
+- Al entrar en Categorías, `listCategories` ejecuta la misma autorización canónica en su propia instancia y luego comprueba el permiso de listado. El punto de entrada selecciona solo ese módulo si `FUNCTION_TARGET=listCategories`. El descubrimiento de Firebase y los demás destinos reciben el registro completo de Functions.
 - Permisos y alcance son capas independientes. La autorización granular vigente contiene Categorías, Fabricantes, Modelos de activos, Campus y Áreas; no contiene todavía Coordinaciones ni alcance operativo de Activos.
 - La revalidación, las revisiones por módulo/acción, el descarte de respuestas tardías y la incorporación de módulos futuros siguen `specs/patrones/permisos-modulares.md`.
 - El registro tipado de permisos del frontend incluye identificador, etiqueta y ruta. El acordeón de Usuarios, controles, navegación, resolución de ruta y listeners de revocación se proyectan desde ese registro; el registro separado de Functions se mantiene equivalente mediante prueba de contrato.

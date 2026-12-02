@@ -34,3 +34,8 @@
 - [x] Adaptar guard, submenú y acciones visibles sin confiar en ellos como autoridad.
 - [x] Probar cada concesión y denegación con rol `usuario`, además de la regresión de `admin` y anónimo.
 - [x] Invalidar respuestas pendientes y cerrar el diálogo exacto ante reducción del mismo UID sin limpiar otros módulos.
+
+## Piloto de primera apertura
+
+- [ ] Verificar el token y el arranque aislado de la autorización al navegar a Categorías.
+- [ ] Medir del clic a la primera fila en staging cuando se autorice publicar el piloto.

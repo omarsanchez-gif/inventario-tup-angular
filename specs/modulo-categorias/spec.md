@@ -166,6 +166,12 @@ La interfaz traduce estos códigos a mensajes institucionales y no expone stack 
 - Guardado y acciones concurrentes permanecen deshabilitados mientras exista una operación en curso.
 - El diseño funciona desde 320 px; la tabla permite desplazamiento horizontal sin recortar acciones.
 
+## Piloto de primera apertura
+
+Al entrar en Categorías con sesión iniciada, el guard solicita el perfil canónico completo mediante `listCategories({ operation: 'authorizeNavigation' })` y aplica `categorias.ver`. La operación comparte la validación de `bootstrapAuthorization`. Después, `listCategories({})` comprueba la capacidad canónica y devuelve las filas. Las dos solicitudes llegan al mismo servicio, con un mínimo de cero instancias y un arranque independiente de Storage e imágenes.
+
+Cuando el servidor devuelve `claimsUpdated: false`, el cliente consulta el token vigente del mismo UID mediante el SDK. Si el rol o la autorización difieren, lo renueva una sola vez. Cuando el servidor actualiza los claims, fuerza la renovación directamente. La matriz canónica rige las capacidades incluso si el token se reutiliza. Login, foco, negativas y otros catálogos conservan su política de renovación.
+
 ## Migración
 
 La pantalla no importa ni sincroniza Snipe-IT. Una herramienta backend futura migrará primero Categorías, conservará su correspondencia externa fuera del formulario y producirá evidencia de creados, coincidencias, conflictos y errores antes de migrar Fabricantes o Modelos de activos.

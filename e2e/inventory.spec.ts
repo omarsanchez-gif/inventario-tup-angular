@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -69,6 +69,53 @@ async function cleanupOwnedAreas(): Promise<void> {
 test.afterEach(async () => {
   await cleanupOwnedAreas();
   await setSyntheticAccess('admin');
+});
+
+test('CAT-029 opens Categories with a canonical check and a current token', async ({ page }) => {
+  test.slow();
+  await login(page);
+  const settings = page.getByRole('button', { name: 'Configuraciones' });
+  const categoryLink = page.getByRole('link', { name: 'Categorías' });
+  const requests: Request[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') requests.push(request);
+  });
+  for (const visit of ['primera', 'repetida']) {
+    if (!(await categoryLink.isVisible())) await settings.click();
+    await categoryLink.evaluate((link) =>
+      link.addEventListener('click', () => performance.mark('click-categorias'), { once: true }),
+    );
+    requests.length = 0;
+    await categoryLink.click();
+    const firstRow = await page.waitForFunction(() => {
+      const cell = Array.from(document.querySelectorAll('tbody td')).find(
+        (element) =>
+          element.textContent.trim() === 'Categoría E2E' && element.getClientRects().length,
+      );
+      if (cell) return performance.measure('clic-a-fila', 'click-categorias').duration;
+      return false;
+    });
+    const categoryRequests = requests.filter((item) =>
+      new URL(item.url()).pathname.endsWith('/listCategories'),
+    );
+    expect(categoryRequests.map((item) => item.postDataJSON().data)).toEqual([
+      { operation: 'authorizeNavigation' },
+      {},
+    ]);
+    const [authorization, list] = categoryRequests.map((item) =>
+      Math.round(item.timing().responseEnd),
+    );
+    console.log(
+      `Categorías (${visit}), clic a primera fila ${Math.round(Number(await firstRow.jsonValue()))} ms, autorización ${authorization} ms, listado ${list} ms`,
+    );
+    expect(
+      requests
+        .map((item) => new URL(item.url()).pathname)
+        .some((path) => path.endsWith('/bootstrapAuthorization') || path.endsWith('/v1/token')),
+    ).toBe(false);
+    await page.getByRole('link', { name: 'Dashboard' }).click();
+    await expect(page.getByRole('heading', { name: /Bienvenido/u })).toBeVisible();
+  }
 });
 
 test('ARE-026 ARE-027 ARE-028 ARE-029 ARE-043 completes the administrative Areas cycle', async ({
