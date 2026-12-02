@@ -4,6 +4,8 @@
 
 CAT-030 incluye la carga del artefacto empaquetado en un proceso nuevo y su acceso a Auth y Firestore en emuladores. [Comparación con la referencia en frío](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).
 
+CAT-029 cubre la selección del origen oficial de staging para los dos POST de Categorías. La rama registra por separado la compilación empaquetada y el recorrido mediante Hosting. [Mediciones y condiciones de red](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).
+
 CAT-029 y CAT-030 cubren la autorización canónica en la instancia de `listCategories`, la renovación condicional del token y el arranque aislado con mínimo cero. El commit medido fue `3c30a7bc901549fb95a7e4524468e6df9dd46112`. Chromium observó cero renovaciones con el token vigente en el piloto y una por visita en el control. Las mediciones en frío se solapan. [Mediciones y condiciones del piloto](modulo-categorias/pruebas.md#medición-local-del-2-de-diciembre-de-2026).
 
 En staging se verificaron la publicación de `dbb74bc`, los contratos sin sesión, el mínimo de cero instancias y los artefactos del cliente. La medición autenticada registra por separado el tiempo hasta la primera fila y las duraciones del servidor en la misma revisión. [Evidencia de publicación y rendimiento](modulo-categorias/pruebas.md#prueba-visual-con-sesión-iniciada).

@@ -23,6 +23,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "categorias-paquete-frio-454c9e9",
+      "sha": "454c9e98306426f3373d36d074eb0958d51f17d7",
+      "status": "failed",
+      "command": "Medir una reducción de clic a primera fila mediante empaquetado en dos arranques independientes tras escala a cero en inventario-stg.",
+      "result": "El paquete pasó CAT-030 y la integración. En listcategories-00006-hug la primera fila tardó 4229 y 5217 ms con llamada entre orígenes, frente a los controles de 4425 y 3737 ms. La reducción de módulos por sí sola no acreditó una mejora visual repetible.",
+      "criteria": []
+    },
+    {
       "id": "categorias-mejora-en-frio-staging-dbb74bc",
       "sha": "dbb74bcabbcafb714b6f1fef782fca1845aa8b9a",
       "status": "failed",

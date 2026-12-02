@@ -109,9 +109,38 @@ La referencia es la pareja de 4425 y 1219 ms de la prueba visual. En el recorrid
 
 La comparación usa el mismo Dashboard, cliente de Hosting, recorrido y celda visible. Se contrastan el arranque en Cloud Run y los dos POST exitosos de la misma instancia. La repetición vuelve a empezar en el Dashboard con esa instancia activa.
 
-Antes del despliegue se repitió el control en la laptop, abriendo el Dashboard en una pestaña del mismo navegador con la sesión conservada. A las 20:55:03.246 UTC la primera fila apareció en 3737 ms. El arranque ocurrió a las 20:55:03.698 durante el preflight de 2036 ms. La autorización ocupó 819 ms, el listado 162 ms y el tramo en Cloud Run 3484 ms. Desde el clic de las 20:55:11.004, la repetición tardó 760 ms, con 4 ms de preflight, 246 ms de autorización, 110 ms de listado y un tramo total de 561 ms en el servidor.
+Antes del despliegue se repitió el control en la laptop, abriendo el Dashboard en una pestaña del mismo navegador con la sesión conservada. Esa pestaña se usó también para las mediciones posteriores. En ambos despliegues Cloud Run configuró `FUNCTION_TARGET=listCategories` y la aceleración de CPU durante el arranque.
+
+| Versión y visita          | Clic UTC     | Clic a primera fila | Preflight | Autorización | Listado | Tramo Cloud Run |
+| ------------------------- | ------------ | ------------------: | --------: | -----------: | ------: | --------------: |
+| Anterior, frío 1          | 20:20:20.794 |             4425 ms |   2359 ms |       955 ms |  152 ms |         4002 ms |
+| Anterior, repetición 1    | 20:20:31.827 |             1219 ms |      4 ms |       277 ms |  100 ms |          610 ms |
+| Anterior, frío 2          | 20:55:03.246 |             3737 ms |   2036 ms |       819 ms |  162 ms |         3484 ms |
+| Anterior, repetición 2    | 20:55:11.004 |              760 ms |      4 ms |       246 ms |  110 ms |          561 ms |
+| Empaquetada, frío 1       | 21:23:00.006 |             4229 ms |   2268 ms |       971 ms |  212 ms |         3870 ms |
+| Empaquetada, repetición 1 | 21:23:09.746 |              890 ms |      4 ms |       318 ms |  178 ms |          721 ms |
+| Empaquetada, frío 2       | 21:42:46.556 |             5217 ms |   1867 ms |       745 ms |  138 ms |         4759 ms |
+| Empaquetada, repetición 2 | 21:42:59.251 |             1875 ms |     13 ms |       295 ms |  102 ms |          639 ms |
+
+Cloud Monitoring registró cero instancias activas y ociosas en la revisión empaquetada a las 21:20 y 21:21 UTC. Cloud Run creó una instancia a las 21:23:00.534 durante el preflight. Entre el aviso de inicio y el primer éxito de la sonda TCP transcurrieron 2297 ms, frente a 2478 y 2154 ms en los controles. La sonda y el preflight son observaciones que se solapan. En cada visita, los dos POST devolvieron 200 en la misma instancia.
+
+En el segundo ciclo se observaron ceros a las 21:40 y 21:41 UTC. La instancia se creó a las 21:42:47.133 y su sonda tuvo éxito a los 2049 ms. Entre el fin del preflight y el inicio del primer POST transcurrieron 1876 ms, frente a 308 ms en el primer ciclo y 321 y 323 ms en los controles. Cloud Logging muestra el intervalo entre solicitudes. Con esos registros no se puede repartir la pausa entre red y navegador. El empaquetado por sí solo dejó el promedio de las dos aperturas en 4723 ms, frente a 4081 ms en los controles.
 
 En la laptop, tres pares de procesos Node 22 nuevos alternaron el orden de carga, con la caché de compilación desactivada. Las medianas de importación fueron 2177 ms con la entrada anterior y 1458 ms con el paquete. Las entradas en `require.cache` bajaron de 789 a 530. Esta microprueba mide la carga de Node con el sistema de archivos local. La medición del navegador incluye también red, autorización, Firestore y renderizado.
+
+**Validación del commit `454c9e9`.** Pasaron las 53 pruebas unitarias de Functions, las dos de CAT-030 y las ocho de trazabilidad y contrato. Se ejercitó el paquete que se publica con el dominio de prueba, Auth y Firestore del emulador. En la doble ejecución de integración, dos pruebas transversales de Usuarios superaron sus límites de 15 y 20 segundos en el primer pase. Las ocho pasaron en la repetición sobre los mismos emuladores. La auditoría de runtime del lockfile autónomo registró cinco avisos moderados, cero altos y cero críticos. La copia limpia coincidió con los 160 archivos de código y configuración del commit.
+
+**Publicación.** El 2 de diciembre de 2026 se ejecutó `firebase deploy --only functions:listCategories --project staging` desde el commit `454c9e98306426f3373d36d074eb0958d51f17d7`. El build `92dfbc44-a035-4fbc-b25d-4f11121b5b60` publicó la revisión `listcategories-00006-hug`. La revisión recibió el 100 % del tráfico en `us-central1` con Node 22, 1 CPU, 256 MiB, mínimo 0 y máximo 20. Se cotejaron las otras 37 Functions regionales y la release de Hosting `1796230183594000` con el inventario previo. El cliente siguió en `db28c907f799aeed`. Las dos solicitudes sin sesión devolvieron 401 y la autorización con una clave adicional devolvió 400.
+
+La entrada, el paquete, los módulos compilados de listado y autorización, el manifiesto y el lockfile remitidos a Cloud Build coincidieron byte por byte con la copia local. El SHA-256 del paquete es `ba1c512749018ce5cb667567164235ee4f5fd745c8f56fb26f6b85a4fa32f42a`. El SHA-256 del lockfile es `4bf57a22193b6c4ac82c89130da7872409054efdc4af88230b1593b90e7e77fe`.
+
+El recorrido CAT-029 de Chromium con emuladores, el lint y el formato del repositorio pasaron. En staging se verificó la sesión antes de la espera. El clic de las 21:03:52.556 UTC llegó a una instancia creada al publicar y mostró la fila en 1759 ms. El preflight ocupó 8 ms, la autorización 951 ms y el listado 286 ms. Esta observación se clasifica como primera lectura con instancia activa.
+
+### Ruta de lectura en el mismo origen
+
+Se prueba la misma callable empaquetada a través de una reescritura de Hosting. El navegador puede enviar los POST de autorización y listado al dominio que sirve el Dashboard. El primer POST puede incluir el arranque en frío. Por eso se comparan el clic a primera fila y el intervalo completo en Cloud Run, desde la primera solicitud hasta el fin del listado. El piloto conserva el SDK de Firebase para adjuntar la sesión y procesar errores.
+
+El emulador de Hosting remitió `/api/listCategories` a la función regional. Las lecturas y autorizaciones anónimas devolvieron 401 y una autorización con campos adicionales devolvió 400.
 
 ## Evidencia local — 7 de noviembre de 2026
 
