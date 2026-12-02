@@ -2,6 +2,8 @@
 
 ## Firebase
 
+El predeploy compila TypeScript y genera la entrada empaquetada de `listCategories` con las dependencias de desarrollo del workspace raíz. En runtime, el cliente generado y el transporte se resuelven desde la instalación de Firestore identificada por Admin SDK. [Especificación de Categorías](modulo-categorias/spec.md#piloto-de-primera-apertura).
+
 - Angular usa Firebase Authentication y Cloud Functions callable.
 - Firestore conserva el perfil canónico.
 - Emulator Suite usa `demo-inventario-tup`.

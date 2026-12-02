@@ -103,6 +103,16 @@ En cada visita se observaron dos `POST` con HTTP 200. Las dos primeras utilizaro
 
 **Decisión sobre Fabricantes.** Con un arranque en frío confirmado, la primera fila tardó 4,43 s, dentro de los 4–5 s que motivaron el piloto. El tramo observado en el servidor fue de 4002 ms, también dentro del rango previo. La espera se concentró en la solicitud que arrancó la instancia y en la autorización. El listado tardó 152 ms. La repetición de 1,22 s muestra la ventaja de volver con el servidor activo. Hay una medición visual en frío en la versión nueva y la referencia visual previa es aproximada. La mejora en frío sigue sin confirmarse y el piloto se mantiene limitado a Categorías.
 
+## Paquete de arranque de Categorías
+
+La referencia es la pareja de 4425 y 1219 ms de la prueba visual. En el recorrido frío, el preflight que inició la instancia ocupó 2359 ms, la autorización canónica 955 ms y el listado 152 ms. El build agrupa módulos JavaScript para reducir el trabajo del cargador de Node durante la inicialización. El tiempo del preflight incluye también la asignación del contenedor y la puesta en marcha de la plataforma. [Recomendaciones de Cloud Run para Node.js](https://docs.cloud.google.com/run/docs/tips/nodejs).
+
+La comparación usa el mismo Dashboard, cliente de Hosting, recorrido y celda visible. Se contrastan el arranque en Cloud Run y los dos POST exitosos de la misma instancia. La repetición vuelve a empezar en el Dashboard con esa instancia activa.
+
+Antes del despliegue se repitió el control en la laptop, abriendo el Dashboard en una pestaña del mismo navegador con la sesión conservada. A las 20:55:03.246 UTC la primera fila apareció en 3737 ms. El arranque ocurrió a las 20:55:03.698 durante el preflight de 2036 ms. La autorización ocupó 819 ms, el listado 162 ms y el tramo en Cloud Run 3484 ms. Desde el clic de las 20:55:11.004, la repetición tardó 760 ms, con 4 ms de preflight, 246 ms de autorización, 110 ms de listado y un tramo total de 561 ms en el servidor.
+
+En la laptop, tres pares de procesos Node 22 nuevos alternaron el orden de carga, con la caché de compilación desactivada. Las medianas de importación fueron 2177 ms con la entrada anterior y 1458 ms con el paquete. Las entradas en `require.cache` bajaron de 789 a 530. Esta microprueba mide la carga de Node con el sistema de archivos local. La medición del navegador incluye también red, autorización, Firestore y renderizado.
+
 ## Evidencia local — 7 de noviembre de 2026
 
 - 8 suites y 18 pruebas Angular aprobaron, incluidas presentación, modales, acciones, cantidad, búsqueda, paginación y navegación de Configuraciones.

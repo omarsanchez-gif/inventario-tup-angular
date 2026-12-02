@@ -125,6 +125,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       console.log(JSON.stringify({
         names: Object.keys(functions),
         minimum: functions.listCategories.__endpoint.minInstances,
+          loadsBundle: loaded.some(file => file.endsWith('/list-categories.bundle.mjs')),
         loadsImages: loaded.some(file => file.includes('/sharp/') || file.includes('/firebase-admin/lib/storage/') || file.endsWith('/firebase-asset-model-images.service.js')),
         loadsStorageTrigger: loaded.some(file => file.endsWith('/firebase-functions/lib/v2/providers/storage.js')),
       }));
@@ -136,6 +137,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect(JSON.parse(output)).toEqual({
       names: ['listCategories'],
       minimum: 0,
+      loadsBundle: true,
       loadsImages: false,
       loadsStorageTrigger: false,
     });
@@ -162,6 +164,38 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect(standard.status).toBe(200);
     expect(pilot.status).toBe(200);
     expect(await pilot.json()).toEqual(await standard.json());
+    // Ejecuta el artefacto de producción contra Auth y Firestore del emulador.
+    // El descubrimiento de Firebase también puede cargar el índice de todas las funciones.
+    const checkBundle = `
+      const { listCategories } = require('./functions');
+      const auth = {
+        uid: process.env.CATEGORY_TEST_UID,
+        token: { email: process.env.CATEGORY_TEST_EMAIL, email_verified: true, authorized: true, role: 'usuario' },
+      };
+      (async () => {
+        const profile = await listCategories.run({ auth, data: { operation: 'authorizeNavigation' } });
+        const list = await listCategories.run({ auth, data: {} });
+        console.log(JSON.stringify({ permissions: profile.permisos.categorias, hasItems: Array.isArray(list.items) }));
+      })().catch(error => { console.error(error); process.exitCode = 1; });
+    `;
+    const bundledResult = execFileSync(
+      process.execPath,
+      ['--env-file=functions/.env.demo-inventario-tup', '-e', checkBundle],
+      {
+        env: {
+          ...process.env,
+          FUNCTION_TARGET: 'listCategories',
+          CATEGORY_TEST_UID: user.localId,
+          CATEGORY_TEST_EMAIL: email,
+        },
+        encoding: 'utf8',
+        timeout: 30_000,
+      },
+    );
+    expect(JSON.parse(bundledResult.trim().split('\n').at(-1)!)).toEqual({
+      permissions: ['ver'],
+      hasItems: true,
+    });
     await ref.update({ permisos: { categorias: [] } });
     const reduced = await callFunction(name, navigation, user.idToken);
     expect(await reduced.json()).toMatchObject({
@@ -170,7 +204,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('listCategories', {}, user.idToken)).status).toBe(403);
     await ref.update({ activo: false });
     expect((await callFunction(name, navigation, user.idToken)).status).toBe(403);
-  }, 30_000);
+  }, 60_000);
 
   it('rejects usuario role and synchronizes deactivation through the callable', async () => {
     const admin = await createIdentity('admin-2@tecplayacar.edu.mx', {

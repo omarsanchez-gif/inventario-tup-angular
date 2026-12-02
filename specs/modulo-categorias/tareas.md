@@ -42,3 +42,4 @@
 - [x] Publicar `listCategories` en staging, comprobar su revisión y su contrato, y verificar los 15 archivos de Hosting tras publicar el cliente.
 - [x] Medir del clic a la primera fila en staging con sesión autorizada, en primera apertura y repetición, e identificar en Cloud Run el estado de la instancia.
 - [x] Medir el recorrido tras la escala natural a cero y decidir sobre Fabricantes. El resultado en frío de 4425 ms mantiene el ajuste limitado a Categorías.
+- [ ] Verificar el paquete de arranque de `listCategories` y comparar la primera fila en staging tras otra escala natural a cero.
