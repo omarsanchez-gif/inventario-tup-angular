@@ -2,7 +2,7 @@
 
 ## Fabricantes en staging — 3 de diciembre de 2026
 
-La versión de Hosting `d3017b5c836c3a80` y la revisión `listmanufacturers-00003-dip` sirven la lectura de Fabricantes con mínimo cero desde el merge de main `946ab80`. El guard y el listado verifican permisos en la misma función. [Publicación y mediciones desde Dashboard](modulo-fabricantes/pruebas.md#medición-con-sesión-iniciada).
+La versión de Hosting `d3017b5c836c3a80` y la revisión `listmanufacturers-00003-dip` sirven la lectura de Fabricantes con mínimo cero desde el merge de main `946ab80`. El guard y el listado verifican permisos en la misma función. Dos ciclos por versión midieron un promedio en frío de 7,23 s antes y 4,34 s después, y repeticiones de 1,27 y 1,55 s respectivamente. [Publicación y mediciones desde Dashboard](modulo-fabricantes/pruebas.md#medición-con-sesión-iniciada).
 
 ## Piloto de Categorías en staging — 2 de diciembre de 2026
 

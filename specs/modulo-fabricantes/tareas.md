@@ -41,4 +41,4 @@
 - [x] Documentar el recorrido, los permisos y la comparación desde el Dashboard.
 - [x] Implementar y validar la autorización, el listado y el arranque aislado.
 - [x] Integrar por desarrollo y main y verificar CI.
-- [ ] Publicar listManufacturers y Hosting en staging y comparar la primera apertura y la repetición.
+- [x] Publicar listManufacturers y Hosting en staging y comparar la primera apertura y la repetición.
