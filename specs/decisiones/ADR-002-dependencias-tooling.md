@@ -36,3 +36,7 @@ La auditoría de `main` en `3f225a9` detectó un crítico en `websocket-driver@0
 ### Parche 0.8.1 — 1 de diciembre de 2026
 
 La auditoría de runtime en `b3bf546` señaló dos avisos altos para `websocket-driver@0.8.0`. Ambos se corrigen en `0.8.1`. El parche admite las mismas versiones de Node y de sus dependencias, incluida `websocket-extensions@0.2.0`. Por eso basta con actualizar la versión, la URL y la integridad del driver en el lockfile. [Auditoría de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/46753432015/attempts/2) · [GHSA-7487-9gcw-9w8w](https://github.com/advisories/GHSA-7487-9gcw-9w8w) · [GHSA-v674-7268-hvqh](https://github.com/advisories/GHSA-v674-7268-hvqh).
+
+## Empaquetado de Categorías — 2 de diciembre de 2026
+
+El workspace declara `esbuild@0.28.2` como dependencia directa de desarrollo. Es la versión ya resuelta para Angular. El build agrupa la entrada de `listCategories` para Node 22 y conserva la resolución nativa del transporte de Firestore y sus protocolos. El lockfile autónomo de runtime sigue suministrando esas dependencias a Cloud Build.

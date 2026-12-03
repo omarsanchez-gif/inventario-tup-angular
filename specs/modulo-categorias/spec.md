@@ -174,7 +174,13 @@ Cuando el servidor devuelve `claimsUpdated: false`, el cliente consulta el token
 
 El proceso de lectura importa el registrador directamente desde `firebase-functions/logger`. Así evita inicializar los proveedores de eventos ajenos a la callable, incluido el de Storage.
 
-El piloto está disponible en `inventario-stg` desde el 2 de diciembre de 2026. La latencia de la primera fila con sesión iniciada en staging sigue pendiente de medición. [Publicación y verificaciones](pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
+El build agrupa el código de la callable y sus dependencias JavaScript para reducir las lecturas de módulos al crear la instancia. Firestore resuelve desde su propio paquete el cliente generado, los protocolos y el transporte de Google. La prueba de rendimiento conserva la CPU, la memoria y el mínimo de cero, y mide desde el clic en el Dashboard hasta la primera fila visible después de una escala natural a cero.
+
+En los dominios oficiales de Hosting de staging, el SDK invoca la autorización de navegación y el listado mediante `/api/listCategories` en el mismo origen. Hosting reenvía los POST a la callable de `us-central1`. Los emuladores y el servidor de desarrollo usan la resolución ordinaria del SDK. La comprobación de sesión, los permisos canónicos y la renovación condicional se ejecutan en cada recorrido.
+
+El piloto está disponible en `inventario-stg` desde el 2 de diciembre de 2026. La primera apertura y la repetición se midieron desde el Dashboard con sesión iniciada y se correlacionaron con Cloud Run. [Prueba visual con sesión iniciada](pruebas.md#prueba-visual-con-sesión-iniciada).
+
+La versión de Hosting `568e99d9a7345c09` dirige los dos POST a la revisión `listcategories-00006-hug`. [Antes y después del ajuste de arranque](pruebas.md#ruta-de-lectura-en-el-mismo-origen).
 
 ## Migración
 

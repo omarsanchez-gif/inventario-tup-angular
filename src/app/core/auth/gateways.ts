@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import type { IdTokenResult, Unsubscribe, User } from 'firebase/auth';
 
+import type { CatalogReadTarget } from '../firebase/catalog-read-callable';
 import type { BootstrapAuthorizationResult } from '../../shared/models/authorized-user';
 
 export interface AuthGateway {
@@ -13,10 +14,10 @@ export interface AuthGateway {
   signOut(): Promise<void>;
 }
 
+export type AuthorizationTarget = 'bootstrapAuthorization' | CatalogReadTarget;
+
 export interface AuthorizationGateway {
-  bootstrap(
-    target?: 'bootstrapAuthorization' | 'listCategories',
-  ): Promise<BootstrapAuthorizationResult>;
+  bootstrap(target?: AuthorizationTarget): Promise<BootstrapAuthorizationResult>;
 }
 
 export const AUTH_GATEWAY = new InjectionToken<AuthGateway>('AUTH_GATEWAY');

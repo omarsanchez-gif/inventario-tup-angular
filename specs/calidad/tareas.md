@@ -8,3 +8,5 @@
 - CAL-006: corregir el aviso crítico de `cross-spawn` en Windows mediante la resolución transitiva del lockfile y verificar la instalación y las pruebas locales.
 - CAL-007: resolver `websocket-driver@0.8.0` y su dependencia mínima de extensiones en el lockfile y comprobar la compatibilidad con el cliente de Firebase.
 - CAL-008: actualizar la resolución de `websocket-driver` a `0.8.1` y verificar la auditoría de runtime y las pruebas en frío.
+
+- CAL-009: aplicar la corrección 0.8.2 en ambos lockfiles y comprobar instalación, transporte local, auditoría y CI.
