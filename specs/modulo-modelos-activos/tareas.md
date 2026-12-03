@@ -71,4 +71,4 @@
 - [x] Analizar la autorización, las referencias del listado, los selectores y las miniaturas.
 - [x] Validar autorización, paquete aislado y carga de las opciones al abrir el formulario.
 - [x] Integrar por desarrollo y main y verificar GitHub Actions.
-- [ ] Publicar la función de listado y Hosting en staging y comparar frío y repetición.
+- [x] Publicar la función de listado y Hosting en staging y comparar frío y repetición.

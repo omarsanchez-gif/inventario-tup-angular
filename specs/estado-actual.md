@@ -2,7 +2,7 @@
 
 ## Modelos de activos en staging — 3 de diciembre de 2026
 
-El merge de main df132e7 se publicó en inventario-stg. La revisión listassetmodels-00004-tov sirve la autorización y el listado con mínimo cero, y Hosting 9a7b4dd24091a5a9 sirve el cliente que carga los selectores al abrir Nuevo o Editar. [Publicación y mediciones](modulo-modelos-activos/pruebas.md#mediciones-con-sesión-iniciada).
+El merge de main df132e7 se publicó en inventario-stg. La revisión listassetmodels-00004-tov sirve la autorización y el listado con mínimo cero, y Hosting 9a7b4dd24091a5a9 sirve el cliente que carga los selectores al abrir Nuevo o Editar. En dos ciclos por versión, el promedio desde el clic hasta la primera fila pasó de 6,24 a 3,22 s en frío y de 1,50 a 0,89 s en la repetición. [Publicación y mediciones](modulo-modelos-activos/pruebas.md#mediciones-con-sesión-iniciada).
 
 ## Fabricantes en staging — 3 de diciembre de 2026
 

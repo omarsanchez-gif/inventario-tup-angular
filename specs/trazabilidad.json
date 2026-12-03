@@ -27,7 +27,7 @@
       "sha": "df132e7b52c3e4374acc899f9ddb064fded5a5be",
       "status": "passed",
       "command": "npm ci, builds, lint, pruebas Angular, Functions, emuladores y Chromium. Publicación limitada a listAssetModels y Hosting en inventario-stg y comprobaciones autenticadas y anónimas.",
-      "result": "MOD-064 a MOD-066 aprobados. La revisión listassetmodels-00004-tov recibe los dos POST por Hosting con mínimo cero. El listado se muestra antes de solicitar los selectores y las opciones se verificaron en Nuevo y Editar. Los tiempos y estados de las instancias están en las pruebas del módulo.",
+      "result": "MOD-064 a MOD-066 aprobados. La revisión listassetmodels-00004-tov recibe los dos POST por Hosting con mínimo cero. El listado se muestra antes de solicitar los selectores y las opciones se verificaron en Nuevo y Editar. En dos ciclos por versión, la media hasta la primera fila pasó de 6244 a 3216 ms en frío y de 1495 a 888 ms al repetir.",
       "criteria": ["MOD-064", "MOD-065", "MOD-066"]
     },
     {
