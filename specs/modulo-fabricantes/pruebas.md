@@ -61,3 +61,32 @@ Estos escenarios definen la aceptación del módulo aprobado.
 - FAB-026: el proceso dirigido a listManufacturers carga la autorización y el listado con mínimo cero, valida la revocación y rechaza al anónimo. <!-- trace:required -->
 
 El 3 de diciembre, antes del cambio, el navegador autenticado midió 1213 ms y 1055 ms desde Dashboard hasta la primera fila de datos. Cloud Run confirmó que ambas visitas reutilizaron las instancias activas de bootstrapAuthorization y listManufacturers (revisión listmanufacturers-00002-vev). Cada visita envió OPTIONS y POST por función.
+
+### Entrega y controles del 3 de diciembre de 2026
+
+El ajuste pasó de la rama de Fabricantes a desarrollo mediante el [PR #9](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/9) y de desarrollo a main mediante el [PR #10](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/10). Pasaron Actions sobre el [merge de desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47158503658) y sobre el [merge de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47160482916). El árbol de `c32da20` instalado con npm ci en una copia limpia coincidió con el del merge `946ab80`.
+
+Pasaron las 144 pruebas de Angular, 53 unitarias de Functions, 49 de integración en emuladores, ocho de trazabilidad, diez de navegador en GitHub Actions, lint, formato y build de staging. Chromium comprobó en ambos catálogos dos POST por visita, ausencia de renovación forzada con claims vigentes y visualización de la fila sintética. En la laptop, la primera ejecución paralela de Angular perdió un worker. Las 144 pruebas pasaron en serie. Una ejecución preliminar de integración falló en la prueba concurrente de imágenes MOD-036. Las 49 pasaron en la copia limpia. Las pruebas de navegador y emuladores de GitHub también pasaron. Las pruebas de revocación y discrepancia de UID usaron cuentas sintéticas en emuladores.
+
+Se publicaron por separado `functions:listManufacturers` y `hosting` con `--project staging`. La revisión `listmanufacturers-00003-dip` recibió el 100 % del tráfico con Node 22, una CPU, 256 MiB, mínimo cero y máximo 20. El build de Functions fue `b0a9b5a5-59c6-457c-ba25-a61851f6dfe3`. Se cotejaron byte por byte la entrada, el paquete de lectura, los módulos compilados de lectura y autorización, el manifiesto y el lockfile remitidos a Cloud Build. El lockfile contiene websocket-driver 0.8.2 y su SHA-256 es `39eb823cb6a700ae1d992940ecad3a64bc77f5ad2fce78c9771ecf655dccff02`. Las otras 37 funciones conservaron su revisión y fecha de actualización. Hosting pasó de `568e99d9a7345c09` a `d3017b5c836c3a80` y sirvió los mismos bytes que el build en el HTML de la ruta, favicon y 13 JS/CSS, incluido `main-U5CUE2EL.js`. Listado y autorización anónimos devolvieron 401 y la autorización con un campo adicional devolvió 400 en la ruta de Hosting. En la misma versión, una sesión autenticada también volvió a mostrar las filas de Categorías.
+
+### Medición con sesión iniciada
+
+Se usaron el mismo navegador, la misma cuenta ya autenticada y el mismo enlace desde Dashboard. El cronómetro abarca el envío del clic y la espera de la primera fila de datos visible e incluye la sobrecarga del control del navegador. Cada repetición volvió primero a Dashboard. Se consultaron el conteo de instancias y los eventos de creación de Cloud Run para clasificar cada ciclo. Las pruebas de staging solo leyeron registros existentes.
+
+| Configuración | Clic UTC     | Estado al entrar                       | Primera fila | Clic de repetición UTC | Repetición |
+| ------------- | ------------ | -------------------------------------- | -----------: | ---------------------- | ---------: |
+| Anterior      | 16:47:54.719 | Instancias activas                     |      1213 ms | 16:48:00.951           |    1055 ms |
+| Anterior      | 17:06:20.198 | Dos arranques en frío                  |      7709 ms | 17:06:28.257           |    1786 ms |
+| Anterior      | 17:24:29.305 | Dos arranques en frío                  |      6757 ms | 17:24:36.212           |     756 ms |
+| Publicada     | 17:27:59.091 | Instancia creada durante el despliegue |      3226 ms | 17:28:02.505           |     894 ms |
+| Publicada     | 17:46:29.625 | Un arranque en frío                    |      4781 ms | 17:46:34.777           |    1545 ms |
+| Publicada     | 18:04:53.170 | Un arranque en frío                    |      3890 ms | 18:04:57.412           |    1551 ms |
+
+En los dos controles en frío el guard invocó bootstrapAuthorization y después el listado invocó listManufacturers. Cada OPTIONS inició una instancia. En el primer control ocuparon 2344 y 1943 ms y en el segundo 2051 y 2036 ms. Al publicar, la primera autorización y el listado pasaron por `/api/listManufacturers` con HTTP 200 y tardaron 1056 y 173 ms en el servidor. La instancia ya existía desde las 17:26:45 UTC.
+
+En el primer ciclo posterior a la escala a cero, el POST de autorización inició una instancia y ocupó 3732 ms. El POST de listado usó esa misma instancia y ocupó 177 ms. Ambos devolvieron 200 en /api/listManufacturers. La repetición ocupó 227 y 94 ms respectivamente en el servidor.
+
+En el segundo ciclo publicado, el POST de autorización inició otra instancia y ocupó 2924 ms. La misma instancia entregó el listado en 168 ms. En ambos ciclos, la primera fila apareció después de un único arranque. Se conserva la comprobación canónica de fabricantes.ver antes de entregar los datos.
+
+**Resultado.** Las dos aperturas en frío anteriores promediaron 7233 ms y las dos posteriores 4335,5 ms. La reducción observada fue de 2897,5 ms (40,1 %). En las repeticiones emparejadas con esos ciclos, el promedio pasó de 1271 a 1548 ms, 277 ms más. Las cuatro visitas en frío corresponden a una cuenta, una laptop y una ubicación. Permiten constatar la eliminación del segundo arranque y la mejora observada en staging. Harían falta más muestras para fijar un objetivo general o estimar qué fracción de visitas cotidianas arranca en frío.
