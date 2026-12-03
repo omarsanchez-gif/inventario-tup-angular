@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Campus en staging — 3 de diciembre de 2026
+
+El merge `28fd933` se publicó en `inventario-stg`. La revisión `listcampuses-00003-zeh` recibe el 100 % del tráfico con mínimo cero. La versión de Hosting `15be5e2d622b8d82` dirige tanto la autorización como el listado a `/api/listCampuses`. Con cuatro filas y dos ciclos por versión, la primera fila tardó en promedio 4,11 s antes y 4,42 s después en frío. La repetición pasó de 1,00 a 1,56 s. La medición no acreditó una mejora de la espera visible. [Publicación y mediciones](modulo-campus/pruebas.md#publicación-y-mediciones-en-staging).
+
 ## Modelos de activos en staging — 3 de diciembre de 2026
 
 El merge de main df132e7 se publicó en inventario-stg. La revisión listassetmodels-00004-tov sirve la autorización y el listado con mínimo cero, y Hosting 9a7b4dd24091a5a9 sirve el cliente que carga los selectores al abrir Nuevo o Editar. En dos ciclos por versión, el promedio desde el clic hasta la primera fila pasó de 6,24 a 3,22 s en frío y de 1,50 a 0,89 s en la repetición. [Publicación y mediciones](modulo-modelos-activos/pruebas.md#mediciones-con-sesión-iniciada).

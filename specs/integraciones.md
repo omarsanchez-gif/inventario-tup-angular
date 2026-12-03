@@ -159,3 +159,5 @@ Desde la versión 9a7b4dd24091a5a9, Hosting reenvía /api/listAssetModels en los
 ## Lectura de Campus en staging
 
 Hosting dirige `/api/listCampuses` a la callable del mismo nombre en us-central1 antes de la regla general de la aplicación. Publicar primero la función compatible con el listado anterior y después el cliente de Hosting. [Contrato y alcance de Campus](modulo-campus/spec.md#primera-apertura-desde-dashboard).
+
+El 3 de diciembre de 2026 se publicaron la revisión `listcampuses-00003-zeh` y Hosting `15be5e2d622b8d82` desde el árbol integrado en `28fd933`. [Evidencia de publicación y rendimiento](modulo-campus/pruebas.md#publicación-y-mediciones-en-staging).
