@@ -151,3 +151,7 @@ Si se necesita retirar el piloto, restaurar primero la versión de Hosting `86bd
 ## Lectura de Fabricantes en staging
 
 Hosting reenvía /api/listManufacturers a la callable del mismo nombre en us-central1 antes de la regla de la SPA. La navegación y el listado usan esta ruta en los dominios oficiales de inventario-stg. El contrato y los controles de acceso se describen en [Fabricantes](modulo-fabricantes/spec.md#primera-apertura-con-mínimo-cero).
+
+## Lectura de Modelos en staging
+
+Hosting debe reenviar /api/listAssetModels en los dos dominios oficiales a la callable listAssetModels de us-central1 antes de la regla de la SPA. Solo se publican el listado y Hosting para este incremento. [Contrato de lectura](modulo-modelos-activos/spec.md#primera-apertura-con-mínimo-cero).

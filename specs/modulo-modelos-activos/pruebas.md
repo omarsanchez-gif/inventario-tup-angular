@@ -125,3 +125,15 @@ El primer intento del 12 de noviembre de 2026 preparó la Categoría `QA Imagen 
 - El responsable eliminó `QA-EXP-20261113-A`; la comprobación posterior confirmó su ausencia. La Categoría `QA Imagen cierre 121126` y el Fabricante `QA Fabricante imágenes 121126` permanecieron intactos.
 - Esta ejecución acepta el ciclo funcional real de imágenes en escritorio y la renovación prevista por MOD-029/MOD-043. No sustituye la revisión visual móvil integral ni se interpreta como una nueva prueba automatizada.
 - La cuenta `PROFESOR`, con Modelos `Ver + Crear` y sin Editar, pudo crear datos sin ver controles de imagen ni acciones no concedidas. La revocación posterior de `Ver` y de Editar confirmó redirección/cierre selectivo sin cerrar la sesión; al finalizar quedó `Sin permisos`.
+
+## Primera fila desde Dashboard
+
+- MOD-064: el guard y el listado usan listAssetModels con autorización canónica y token vigente. La tabla aparece sin solicitar los selectores del formulario. <!-- trace:required -->
+- MOD-065: el paquete de listado usa mínimo cero, excluye imágenes y Storage y respeta anónimo, revocación y contrato del perfil. <!-- trace:required -->
+- MOD-066: Nuevo y Editar cargan los selectores bajo demanda, permiten reintento y descartan respuestas de diálogos o sesiones anteriores. <!-- trace:required -->
+
+La medición de staging abarca del clic con sesión iniciada a la primera fila visible. Cada repetición parte otra vez del Dashboard. Se correlacionan los clics UTC con las revisiones y los eventos de creación de instancias. La aparición de una miniatura y la disponibilidad de las opciones del formulario son eventos distintos de la primera fila.
+
+### Referencia de staging del 3 de diciembre de 2026
+
+En Hosting d3017b5c836c3a80, la apertura a las 18:31:06.970 UTC tardó 7807 ms y la repetición a las 18:31:21.486 UTC tardó 1893 ms. Bootstrap ya tenía una instancia activa. Después del guard arrancaron en paralelo el listado (listassetmodels-00003-mef) y los catálogos (getassetmodelcatalogs-00002-zik). Sus preflights ocuparon 5500 y 4933 ms respectivamente. La solicitud de miniatura empezó después de aparecer la fila. Ambos recorridos usaron la misma cuenta y la misma laptop.

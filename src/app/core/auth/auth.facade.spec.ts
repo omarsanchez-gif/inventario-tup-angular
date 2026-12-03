@@ -209,7 +209,8 @@ describe('AuthFacade session lifecycle', () => {
   describe.each([
     ['categories', 'categorias', 'listCategories'],
     ['manufacturers', 'fabricantes', 'listManufacturers'],
-  ] as const)('CAT-029 FAB-025 %s navigation', (round, module, target) => {
+    ['assetModels', 'modelosActivos', 'listAssetModels'],
+  ] as const)('CAT-029 FAB-025 MOD-064 %s navigation', (round, module, target) => {
     const uid = 'catalog-user';
     const user = { uid } as User;
     const canonical = {

@@ -3,6 +3,8 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { createHash } from 'node:crypto';
 
+import { AdminAssetModelsError, createAssetModel } from '../functions/lib/admin-asset-models.js';
+import { createAdminAssetModelsRepository } from '../functions/lib/firestore-asset-models.repository.js';
 import { normalizeCategoryName } from '../functions/lib/admin-categories.js';
 import { normalizeManufacturerName } from '../functions/lib/admin-manufacturers.js';
 import { normalizeCampusCode, normalizeCampusName } from '../functions/lib/admin-campuses.js';
@@ -168,6 +170,40 @@ await upsertCanonicalCatalog({
   normalizedName: normalizeManufacturerName('Fabricante E2E'),
   normalizeName: normalizeManufacturerName,
 });
+
+if (process.argv.includes('--with-asset-model')) {
+  // La misma operación de alta crea el modelo y su reserva en una transacción.
+  const modelSeed = {
+    nombre: 'Modelo E2E',
+    categoriaId: 'synthetic-category',
+    fabricanteId: 'synthetic-manufacturer',
+    modeloNo: 'E2E-LECTURA',
+    notas: null,
+  };
+  try {
+    await createAssetModel({ uid, authorized: true, role: 'admin' }, modelSeed, {
+      repository: createAdminAssetModelsRepository(firestore),
+    });
+  } catch (error) {
+    if (
+      !(error instanceof AdminAssetModelsError) ||
+      error.functionalCode !== 'asset-model-identity-exists'
+    )
+      throw error;
+    const matches = await firestore
+      .collection('modelos_activos')
+      .where('fabricanteId', '==', modelSeed.fabricanteId)
+      .where('modeloNo', '==', modelSeed.modeloNo)
+      .limit(2)
+      .get();
+    if (
+      matches.size !== 1 ||
+      matches.docs[0].get('nombre') !== modelSeed.nombre ||
+      matches.docs[0].get('categoriaId') !== modelSeed.categoriaId
+    )
+      throw error;
+  }
+}
 
 const campusId = 'synthetic-campus';
 const campusCode = normalizeCampusCode('TUP-E2E');

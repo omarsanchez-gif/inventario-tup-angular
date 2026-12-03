@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { httpsCallable } from 'firebase/functions';
 
+import { catalogReadCallable } from '../../../core/firebase/catalog-read-callable';
 import { FIREBASE_FUNCTIONS } from '../../../core/firebase/firebase.tokens';
 import type {
   AssetModelCatalogs,
@@ -17,7 +18,7 @@ export class FirebaseAssetModelsGateway implements AssetModelsGateway {
 
   async list(): Promise<AssetModelsListResult> {
     return (
-      await httpsCallable<Record<string, never>, AssetModelsListResult>(
+      await catalogReadCallable<Record<string, never>, AssetModelsListResult>(
         this.functions,
         'listAssetModels',
       )({})

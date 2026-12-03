@@ -65,3 +65,10 @@
 - [x] Separar Crear de Editar para que un alta sin Editar no exponga ni inicie operaciones de imagen.
 - [x] Invalidar respuestas, URLs y temporizadores del módulo ante revocación y revalidar negativas de imagen de forma deduplicada.
 - [x] Limitar cada ronda de limpiezas y rechazar éxito mientras exista otro lote pendiente, cubriendo más de 50 trabajos con Firestore Emulator.
+
+## Primera apertura de Modelos
+
+- [x] Analizar la autorización, las referencias del listado, los selectores y las miniaturas.
+- [ ] Validar autorización, paquete aislado y carga de las opciones al abrir el formulario.
+- [ ] Integrar por desarrollo y main y verificar GitHub Actions.
+- [ ] Publicar la función de listado y Hosting en staging y comparar frío y repetición.
