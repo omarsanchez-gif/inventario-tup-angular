@@ -23,6 +23,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "campus-staging-28fd933",
+      "sha": "28fd933cadc6bed847f9d4fb205a78ac95e2db13",
+      "status": "passed",
+      "command": "Compilar, ejecutar pruebas Angular, Functions, emuladores y Chromium. Publicar exclusivamente listCampuses y Hosting en inventario-stg. Verificar acceso autenticado, mínimo cero, tráfico, artefactos y acceso anónimo.",
+      "result": "CAM-040 y CAM-041 aprobados. Las peticiones de autorización y listado devolvieron 200 en el mismo origen. Se verificaron cuatro registros, mínimo cero y las respuestas 401 y 400 del contrato. En dos ciclos por versión, el promedio en frío subió de 4114,5 a 4420,5 ms y la repetición de 1003,5 a 1555,5 ms.",
+      "criteria": ["CAM-040", "CAM-041"]
+    },
+    {
       "id": "modelos-staging-df132e7",
       "sha": "df132e7b52c3e4374acc899f9ddb064fded5a5be",
       "status": "passed",
@@ -637,14 +645,16 @@
       "criterion": "CAM-040",
       "verification": "automated",
       "tests": ["src/app/core/auth/auth.facade.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "campus-staging-28fd933"
     },
     {
       "requirement": "RN-CAM-017",
       "criterion": "CAM-041",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "campus-staging-28fd933"
     },
     {
       "requirement": "RN-PER-023",

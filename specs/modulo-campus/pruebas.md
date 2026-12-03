@@ -93,3 +93,46 @@ Los escenarios CAM-026 a CAM-030 se implementarán en los módulos consumidores 
 - CAM-041: en los dos dominios oficiales de staging el guard y la lista usan `/api/listCampuses`. El proceso dirigido conserva mínimo cero, ejecuta el paquete de Campus y excluye imágenes y Storage. El emulador conserva el transporte del SDK. <!-- trace:required -->
 
 En staging, cronometrar desde el clic en Campus con sesión iniciada en Dashboard hasta la primera fila visible o el estado vacío confirmado. Volver al Dashboard para repetir el recorrido. Correlacionar las horas con los POST y el arranque de la revisión en Cloud Run. Registrar por separado el estado de la función de autorización anterior.
+
+## Publicación y mediciones en staging
+
+El 3 de diciembre de 2026 se compararon dos versiones con la misma sesión administrativa, laptop, ubicación y los cuatro Campus existentes. Antes de cada ciclo se recargó el Dashboard y se esperó la bienvenida. El cronómetro empezó al enviar el clic en Campus y terminó al detectar la primera fila visible con acciones. Para la repetición se regresó al Dashboard y se volvió a pulsar Campus, sin recargar. El inicio de sesión y la preparación del Dashboard quedaron fuera de los tiempos.
+
+Las métricas del número de instancias de Cloud Run permitieron identificar dos minutos en cero antes de cada muestra en frío. Los eventos de inicio y las solicitudes del servidor se cotejaron con el reloj UTC del navegador. La lectura se distinguió de la autorización por su posición en el recorrido y por el contrato de los dos POST ya comprobado en Chromium.
+
+El [PR #17](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/17) llevó el ajuste a desarrollo y el [PR #18](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/18) lo integró en main. GitHub Actions aprobó los merges de [desarrollo efdf3c9](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47198100443) y [main 28fd933](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47198803362).
+
+Se compiló una copia limpia de `d98ec8f` con `npm ci`, cuyo árbol coincide con el commit integrado. Se publicó primero `functions:listCampuses` y luego Hosting en `inventario-stg`. La nueva revisión `listcampuses-00003-zeh` recibió el 100 % del tráfico en us-central1 con Node 22, mínimo cero, máximo 20, una CPU y 256 MiB. Las otras 37 funciones mantuvieron sus revisiones y fechas. Se cotejaron seis archivos del paquete de Functions. El HTML, el favicon y los 13 archivos JS/CSS de Hosting coincidieron byte por byte con el build local, incluido `main-KGKLPTVJ.js`. La versión de Hosting `15be5e2d622b8d82` se publicó a las 21:01:11 UTC.
+
+Pasaron 162 pruebas Angular, 53 unitarias de Functions, 53 de integración con emuladores y ocho de trazabilidad. Formato, lint, compilaciones y auditoría de runtime aprobaron (cinco moderadas, cero altas y cero críticas). El primer comando local de Angular apuntó a una configuración inexistente y el siguiente agotó el tiempo de arranque de Vitest. La suite completa pasó en serie. Chromium aprobó la primera apertura y la repetición de Campus. En Windows, el recorrido de Áreas alcanzó los 30 s mientras esperaba a sus funciones locales. Al iniciar esas funciones con peticiones anónimas en el emulador antes del recorrido, pasaron los doce casos de Chromium con sus límites originales.
+
+El listado y la modalidad de autorización devolvieron 401 sin sesión, tanto en la URL directa como a través de Hosting. Un campo extra en la modalidad de navegación devolvió 400 en ambas rutas.
+
+### Comparación desde Dashboard
+
+Hosting servía la versión `9a7b4dd24091a5a9` y el listado usaba `listcampuses-00002-rok`. El Dashboard ya había completado la autenticación antes de cada clic. El guard hizo una segunda consulta a `bootstrapAuthorization`, cuya instancia estaba disponible, y luego llamó al listado en otro origen. La petición OPTIONS de Campus arrancó una instancia en cada ciclo y tardó 2969 y 1937 ms, respectivamente. Los POST posteriores del listado tardaron 533 y 471 ms. Al repetir, los POST del listado se resolvieron en 121 y 114 ms.
+
+| Versión   | Clic UTC     | Listado antes del clic                  | Primera fila | Repetición UTC | Primera fila al repetir |
+| --------- | ------------ | --------------------------------------- | -----------: | -------------- | ----------------------: |
+| Anterior  | 20:34:46.903 | Cero instancias a las 20:32 y 20:33     |      4819 ms | 20:34:52.107   |                 1070 ms |
+| Anterior  | 20:53:47.881 | Cero instancias a las 20:51 y 20:52     |      3410 ms | 20:53:51.589   |                  937 ms |
+| Publicada | 21:02:43.203 | Instancia disponible tras el despliegue |      2909 ms | 21:02:47.261   |                 1642 ms |
+| Publicada | 21:18:20.785 | Cero instancias a las 21:16 y 21:17     |      4808 ms | 21:18:26.863   |                 1551 ms |
+| Publicada | 21:37:21.816 | Cero instancias a las 21:35 y 21:36     |      4033 ms | 21:37:26.846   |                 1560 ms |
+
+La verificación inmediata se registra aparte y queda excluida de los promedios comparativos. La instancia existente atendió los cuatro POST, se vieron los cuatro Campus en ambas visitas y el diálogo Nuevo campus abrió y se canceló. Las comprobaciones en staging fueron de lectura.
+
+En el primer arranque publicado, la autorización inició una nueva instancia y su POST duró 3025 ms. Esa instancia sirvió el listado en 153 ms. En la repetición los POST duraron 230 y 133 ms. Ambas aperturas mostraron las cuatro filas y usaron la ruta de Hosting sin OPTIONS para Campus.
+
+En el segundo arranque publicado, la autorización inició otra instancia. Sus POST de autorización y listado tardaron 2561 y 122 ms. Al repetir tardaron 206 y 103 ms. Se visualizaron los mismos cuatro registros en ambas visitas. Los cuatro POST devolvieron 200 en la ruta de Hosting. En los dos ciclos publicados, el arranque de `bootstrapAuthorization` correspondió a la recarga previa del Dashboard y quedó fuera del cronómetro.
+
+### Resultado
+
+| Promedio de dos ciclos  |     Antes |   Después |  Cambio observado |
+| ----------------------- | --------: | --------: | ----------------: |
+| Primera fila en frío    | 4114,5 ms | 4420,5 ms |  +306 ms (+7,4 %) |
+| Primera fila al repetir | 1003,5 ms | 1555,5 ms | +552 ms (+55,0 %) |
+
+Los dos tiempos en frío publicados están dentro del rango de los controles anteriores. Las dos repeticiones publicadas superaron la repetición anterior más lenta. En las repeticiones, la suma media de los dos POST en Cloud Run pasó de 355 a 336 ms. La mayor espera visible quedó fuera de esos intervalos. Los registros disponibles no permiten atribuir la diferencia a Hosting, la red o el navegador por separado.
+
+La muestra confirmó el mínimo cero, los permisos canónicos y la eliminación del preflight de Campus. En esta cuenta, laptop y ubicación, con cuatro filas, el ajuste no demostró una mejora del tiempo hasta visualizar los datos.

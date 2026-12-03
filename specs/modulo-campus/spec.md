@@ -247,3 +247,5 @@ Firestore Rules, las cinco callables y Hosting fueron desplegados por separado �
 El guard usa el perfil canónico para comprobar `campus.ver`. Reutiliza el token vigente cuando coinciden UID, rol y autorización y el servidor indica que los claims siguen vigentes. Si los claims cambian o hay discrepancia, fuerza la renovación. El listado vuelve a comprobar el permiso en el servidor y conserva el orden, el límite de 100 y los contadores. La revocación conserva la revalidación ordinaria.
 
 En los dos dominios oficiales de inventario-stg, Hosting dirige ambas solicitudes a `/api/listCampuses` en us-central1. El proceso dirigido a Campus usa un paquete dedicado con mínimo cero y máximo 20. El formulario de Campus solo requiere Código, Nombre y Notas. La apertura de la tabla no requiere consultar catálogos auxiliares.
+
+La entrega de `28fd933` se publicó en staging con la revisión `listcampuses-00003-zeh` y la versión de Hosting `15be5e2d622b8d82`. [Publicación y mediciones](pruebas.md#publicación-y-mediciones-en-staging).
