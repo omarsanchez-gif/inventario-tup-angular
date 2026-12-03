@@ -134,6 +134,34 @@ El primer intento del 12 de noviembre de 2026 preparó la Categoría `QA Imagen 
 
 La medición de staging abarca del clic con sesión iniciada a la primera fila visible. Cada repetición parte otra vez del Dashboard. Se correlacionan los clics UTC con las revisiones y los eventos de creación de instancias. La aparición de una miniatura y la disponibilidad de las opciones del formulario son eventos distintos de la primera fila.
 
-### Referencia de staging del 3 de diciembre de 2026
+### Publicación y verificación del 3 de diciembre de 2026
 
-En Hosting d3017b5c836c3a80, la apertura a las 18:31:06.970 UTC tardó 7807 ms y la repetición a las 18:31:21.486 UTC tardó 1893 ms. Bootstrap ya tenía una instancia activa. Después del guard arrancaron en paralelo el listado (listassetmodels-00003-mef) y los catálogos (getassetmodelcatalogs-00002-zik). Sus preflights ocuparon 5500 y 4933 ms respectivamente. La solicitud de miniatura empezó después de aparecer la fila. Ambos recorridos usaron la misma cuenta y la misma laptop.
+El [PR #13](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/13) llevó el ajuste a desarrollo y el [PR #14](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/14) lo integró en main. GitHub Actions aprobó el [merge de desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47177661346) y el [merge de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47179139202). Pasaron 154 pruebas Angular, 53 unitarias de Functions, 51 de integración con emuladores, ocho de trazabilidad y once recorridos de Chromium, además de formato, lint y los builds. La auditoría de runtime registró cinco moderadas, cero altas y cero críticas.
+
+La primera ejecución del PR #14 encontró el fallo intermitente MOD-036 durante dos sustituciones concurrentes de imagen. La [repetición sobre el mismo commit](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47177811168/attempts/2) aprobó. En Windows, un worker de Angular y pruebas de Usuarios con emuladores recién iniciados agotaron su tiempo. Las 154 pruebas de Angular pasaron en serie, las 51 de integración pasaron con los procesos del emulador preparados y los once recorridos de Chromium pasaron en una ejecución independiente. La prueba de frío real se hizo en staging.
+
+Se instaló con npm ci y se compiló una copia limpia de cb94e70, con el mismo árbol que el merge desplegado df132e7. Se publicaron primero functions:listAssetModels y después Hosting con --project staging. La revisión listassetmodels-00004-tov recibe el 100 % del tráfico con mínimo cero, máximo 20, una CPU y 256 MiB en us-central1. Las otras 37 funciones conservaron su revisión y su fecha de actualización. Se cotejaron seis archivos del paquete recibido por Cloud Build con el artefacto local. Hosting pasó de d3017b5c836c3a80 a 9a7b4dd24091a5a9. El HTML de la ruta, el favicon y los 13 JS/CSS coincidieron byte por byte, incluido main-VDKWVFCM.js.
+
+El listado y la autorización anónimos devolvieron 401 en la ruta de Hosting. Un campo adicional en la operación de autorización devolvió 400. En una sesión autenticada se mostraron dos filas y una miniatura. Nuevo modelo mostró la espera y bloqueó Guardar hasta recibir las opciones. En Nuevo y Editar se verificaron las opciones de categorías y fabricantes y se cancelaron ambos diálogos. El servidor recibió getAssetModelCatalogs al abrir cada diálogo. Las pruebas de staging se limitaron a lectura.
+
+### Mediciones con sesión iniciada
+
+Se utilizó la misma cuenta, laptop, ubicación y ruta desde Dashboard. El cronómetro incluye el envío del clic por el control del navegador y termina al detectar la primera fila visible con acciones. La lista mantuvo sus dos registros existentes. Los eventos de creación de instancia y el identificador de la instancia que sirvió cada petición permitieron distinguir frío y repetición.
+
+| Versión   | Clic UTC     | Estado del listado al entrar   | Primera fila | Repetición UTC | Primera fila al repetir |
+| --------- | ------------ | ------------------------------ | -----------: | -------------- | ----------------------: |
+| Anterior  | 18:31:06.970 | Frío                           |      7807 ms | 18:31:21.486   |                 1893 ms |
+| Anterior  | 18:49:54.460 | Frío                           |      4681 ms | 18:49:59.369   |                 1097 ms |
+| Publicada | 19:03:16.736 | Instancia activa tras publicar |      2004 ms | 19:03:18.909   |                 1000 ms |
+| Publicada | 19:22:41.651 | Frío                           |      3416 ms | 19:22:45.229   |                  874 ms |
+| Publicada | 19:42:41.368 | Frío                           |      3016 ms | 19:42:44.560   |                  902 ms |
+
+En ambos controles anteriores, bootstrapAuthorization reutilizó una instancia. Después arrancaron en paralelo listassetmodels-00003-mef y getassetmodelcatalogs-00002-zik. En el primer ciclo sus peticiones OPTIONS ocuparon 5500 y 4933 ms. En el segundo ocuparon 2500 y 2152 ms. La solicitud de imagen empezó después de aparecer la fila. Las referencias de Categoría y Fabricante necesarias para la tabla ya venían en el listado. En ambos controles el listado terminó después que los selectores. Diferir los selectores evita una lectura y un arranque para quien solo consulta. Al haberse ejecutado en paralelo, sus tiempos no se suman al tiempo del listado.
+
+En la verificación inmediata de la versión publicada, los dos POST de autorización y listado devolvieron 200 en /api/listAssetModels. Las primeras filas aparecieron en una instancia que ya atendía peticiones. Esta pareja se registra por separado y se excluye de ambos promedios comparativos.
+
+En el primer ciclo publicado después de la escala a cero, Cloud Run registró cero instancias activas e inactivas a las 19:20 y 19:21 UTC. El POST de autorización creó una instancia y tardó 2505 ms. Esa misma instancia entregó el listado en 168 ms. En la repetición los tiempos en servidor fueron 266 y 159 ms. Los cuatro POST de Hosting devolvieron 200. El acceso a la imagen tuvo un arranque separado después de que apareció la primera fila.
+
+En el segundo ciclo publicado, Cloud Run registró cero instancias activas e inactivas a las 19:39 y 19:40 UTC. El POST de autorización arrancó otra instancia y tardó 2067 ms. El listado en esa instancia tardó 179 ms. En la repetición se midieron 253 y 134 ms en el servidor. Los cuatro POST devolvieron 200. En ambos ciclos de la versión publicada la lista se obtuvo sin preflight ni petición de selectores. La miniatura se solicitó después de la primera fila.
+
+El promedio hasta la primera fila en frío pasó de 6244 a 3216 ms, una reducción de 3028 ms (48,5 %). En las repeticiones, el promedio pasó de 1495 a 888 ms, una reducción de 607 ms (40,6 %). Los dos arranques nuevos terminaron antes que el más rápido de los controles anteriores. La muestra abarca dos ciclos por versión con una cuenta, un equipo y dos filas. Describe la experiencia observada en staging y deja abierta la variación entre redes, sesiones y volúmenes de datos.

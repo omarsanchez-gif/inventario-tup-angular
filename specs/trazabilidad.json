@@ -23,6 +23,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "modelos-staging-df132e7",
+      "sha": "df132e7b52c3e4374acc899f9ddb064fded5a5be",
+      "status": "passed",
+      "command": "npm ci, builds, lint, pruebas Angular, Functions, emuladores y Chromium. Publicación limitada a listAssetModels y Hosting en inventario-stg y comprobaciones autenticadas y anónimas.",
+      "result": "MOD-064 a MOD-066 aprobados. La revisión listassetmodels-00004-tov recibe los dos POST por Hosting con mínimo cero. El listado se muestra antes de solicitar los selectores y las opciones se verificaron en Nuevo y Editar. En dos ciclos por versión, la media hasta la primera fila pasó de 6244 a 3216 ms en frío y de 1495 a 888 ms al repetir.",
+      "criteria": ["MOD-064", "MOD-065", "MOD-066"]
+    },
+    {
       "id": "fabricantes-staging-946ab80",
       "sha": "946ab805a6928e6fa355dcfa22ee178afb250e2e",
       "status": "passed",
@@ -629,21 +637,24 @@
       "criterion": "MOD-064",
       "verification": "automated",
       "tests": ["src/app/core/auth/auth.facade.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "modelos-staging-df132e7"
     },
     {
       "requirement": "RN-PER-023",
       "criterion": "MOD-065",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "modelos-staging-df132e7"
     },
     {
       "requirement": "RN-MOD-023",
       "criterion": "MOD-066",
       "verification": "automated",
       "tests": ["src/app/features/asset-models/asset-models-page/asset-models-page.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "modelos-staging-df132e7"
     },
     {
       "requirement": "RN-PER-023",
