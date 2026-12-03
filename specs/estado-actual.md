@@ -1,8 +1,12 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Fabricantes en staging — 3 de diciembre de 2026
+
+La versión de Hosting `d3017b5c836c3a80` y la revisión `listmanufacturers-00003-dip` sirven la lectura de Fabricantes con mínimo cero desde el merge de main `946ab80`. El guard y el listado verifican permisos en la misma función. [Publicación y mediciones desde Dashboard](modulo-fabricantes/pruebas.md#medición-con-sesión-iniciada).
+
 ## Piloto de Categorías en staging — 2 de diciembre de 2026
 
-Hosting de `inventario-stg` sirve la versión `568e99d9a7345c09` del commit `dbc393a`. La navegación y el listado de Categorías llegan a `/api/listCategories` desde el mismo origen. La revisión empaquetada `listcategories-00006-hug` de `454c9e9` recibe el 100 % del tráfico con cero instancias mínimas. [Evidencia de ambas publicaciones](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).
+El 2 de diciembre, Hosting de `inventario-stg` publicó la versión `568e99d9a7345c09` del commit `dbc393a`. La navegación y el listado de Categorías llegan a `/api/listCategories` desde el mismo origen. La revisión empaquetada `listcategories-00006-hug` de `454c9e9` recibe el 100 % del tráfico con cero instancias mínimas. [Evidencia de ambas publicaciones](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).
 
 En la revisión anterior `listcategories-00005-qev`, la primera visita con instancia activa tardó 1475 ms y la repetición 848 ms. Tras la escala a cero se registraron dos controles de 4425 y 3737 ms, con repeticiones de 1219 y 760 ms. [Mediciones del navegador y del servidor](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).
 

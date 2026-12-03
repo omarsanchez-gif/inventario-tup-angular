@@ -190,3 +190,5 @@ Al navegar desde el Dashboard, el guard solicita el perfil canónico con listMan
 La navegación reutiliza el token vigente del mismo usuario cuando el servidor confirma que sus claims siguen vigentes y coinciden UID, rol y autorización. Ante discrepancia o claims actualizados fuerza la renovación. El inicio de sesión, foco y las denegaciones conservan la revalidación ordinaria. La función de lectura usa us-central1 y mínimo cero y carga únicamente el código de lectura y autorización. En los dos dominios oficiales de Hosting de staging ambos POST usan /api/listManufacturers. Los emuladores y el desarrollo local conservan la resolución del SDK.
 
 La aceptación funcional exige autorización, listado y revocación verificables. La evaluación de rendimiento compara por separado del clic a la primera fila y la repetición desde el Dashboard, con la revisión del servidor y la creación de instancia identificadas. La mejora de Categorías no establece un umbral de Fabricantes.
+
+La revisión listmanufacturers-00003-dip y la versión de Hosting d3017b5c836c3a80 sirven el recorrido en inventario-stg. [Verificación y mediciones](pruebas.md#medición-con-sesión-iniciada).

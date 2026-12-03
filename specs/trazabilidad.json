@@ -23,6 +23,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "fabricantes-staging-946ab80",
+      "sha": "946ab805a6928e6fa355dcfa22ee178afb250e2e",
+      "status": "passed",
+      "command": "npm ci, Angular, Functions, emuladores, Chromium y verificación autenticada y anónima tras publicar functions:listManufacturers y Hosting en inventario-stg.",
+      "result": "FAB-025 y FAB-026 aprobados. La revisión listmanufacturers-00003-dip sirve ambos POST de Hosting con autorización canónica y mínimo cero. Se verificaron los 15 archivos de Hosting y las otras 37 funciones. Los tiempos del navegador y las condiciones constan en las pruebas del módulo.",
+      "criteria": ["FAB-025", "FAB-026"]
+    },
+    {
       "id": "categorias-contrato-origen-dbc393a",
       "sha": "dbc393a3b5e875becc7c0a925c121d868733e758",
       "status": "passed",
@@ -625,14 +633,16 @@
         "src/app/core/guards/capability.guard.spec.ts",
         "e2e/inventory.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "fabricantes-staging-946ab80"
     },
     {
       "requirement": "RN-PER-023",
       "criterion": "FAB-026",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "fabricantes-staging-946ab80"
     },
     {
       "requirement": "RN-PER-023",

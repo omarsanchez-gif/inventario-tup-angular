@@ -170,7 +170,7 @@ La interfaz traduce estos códigos a mensajes institucionales y no expone stack 
 
 Al entrar en Categorías con sesión iniciada, el guard solicita el perfil canónico completo mediante `listCategories({ operation: 'authorizeNavigation' })` y aplica `categorias.ver`. La operación comparte la validación de `bootstrapAuthorization`. Después, `listCategories({})` comprueba la capacidad canónica y devuelve las filas. Las dos solicitudes llegan al mismo servicio, con un mínimo de cero instancias y un arranque independiente de Storage e imágenes.
 
-Cuando el servidor devuelve `claimsUpdated: false`, el cliente consulta el token vigente del mismo UID mediante el SDK. Si el rol o la autorización difieren, lo renueva una sola vez. Cuando el servidor actualiza los claims, fuerza la renovación directamente. La matriz canónica rige las capacidades incluso si el token se reutiliza. Login, foco, negativas y otros catálogos conservan su política de renovación.
+Cuando el servidor devuelve `claimsUpdated: false`, el cliente consulta el token vigente del mismo UID mediante el SDK. Si el rol o la autorización difieren, lo renueva una sola vez. Cuando el servidor actualiza los claims, fuerza la renovación directamente. La matriz canónica rige las capacidades incluso si el token se reutiliza. Login, foco y negativas conservan su política de renovación. Fabricantes adoptó su propio recorrido de lectura el 3 de diciembre. [Especificación de Fabricantes](../modulo-fabricantes/spec.md#primera-apertura-con-mínimo-cero).
 
 El proceso de lectura importa el registrador directamente desde `firebase-functions/logger`. Así evita inicializar los proveedores de eventos ajenos a la callable, incluido el de Storage.
 
