@@ -4,13 +4,20 @@ import { type CanActivateFn, Router } from '@angular/router';
 import { AuthFacade } from '../auth/auth.facade';
 import type { PermissionModule } from '../../shared/models/catalog-permissions';
 
+const navigationRounds = {
+  categorias: 'categories',
+  fabricantes: 'manufacturers',
+  modelosActivos: 'assetModels',
+  campus: 'standard',
+  areas: 'standard',
+} as const;
+
 export function capabilityGuard(module: PermissionModule): CanActivateFn {
   return async () => {
     const auth = inject(AuthFacade);
     const router = inject(Router);
-    const rounds = { categorias: 'categories', fabricantes: 'manufacturers' } as const;
-    const round = module === 'categorias' || module === 'fabricantes' ? rounds[module] : 'standard';
-    if (!(await auth.refreshAuthorization(round))) return router.createUrlTree(['/login']);
+    if (!(await auth.refreshAuthorization(navigationRounds[module])))
+      return router.createUrlTree(['/login']);
     return auth.can(module, 'ver') ? true : router.createUrlTree(['/dashboard']);
   };
 }

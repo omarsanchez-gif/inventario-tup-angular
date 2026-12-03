@@ -22,6 +22,7 @@ class StaleSessionError extends Error {}
 const catalogTargets = {
   categories: 'listCategories',
   manufacturers: 'listManufacturers',
+  assetModels: 'listAssetModels',
 } as const;
 type CatalogRound = keyof typeof catalogTargets;
 type AuthorizationRound = 'standard' | CatalogRound | 'after-denial';

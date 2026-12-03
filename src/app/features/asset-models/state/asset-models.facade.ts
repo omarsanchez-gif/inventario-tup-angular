@@ -57,7 +57,6 @@ export class AssetModelsFacade {
   private readonly sessionScope = inject(SessionScope);
   private readonly auth = inject(AuthFacade);
   private readonly modelsState = signal<readonly InventoryAssetModel[]>([]);
-  private readonly catalogsState = signal<AssetModelCatalogs>({ categorias: [], fabricantes: [] });
   private readonly queryState = signal('');
   private readonly loadingState = signal(false);
   private readonly savingState = signal(false);
@@ -67,7 +66,6 @@ export class AssetModelsFacade {
   private activeAction: PermissionAction | null = null;
 
   readonly models = this.modelsState.asReadonly();
-  readonly catalogs = this.catalogsState.asReadonly();
   readonly query = this.queryState.asReadonly();
   readonly loading = this.loadingState.asReadonly();
   readonly saving = this.savingState.asReadonly();
@@ -107,16 +105,22 @@ export class AssetModelsFacade {
     this.loadingState.set(true);
     this.errorState.set(null);
     try {
-      const [list, catalogs] = await Promise.all([this.gateway.list(), this.gateway.catalogs()]);
-      if (this.isCurrent(context)) {
-        this.modelsState.set(list.items);
-        this.catalogsState.set(catalogs);
-      }
+      const list = await this.gateway.list();
+      if (this.isCurrent(context)) this.modelsState.set(list.items);
     } catch (error) {
       await this.revalidateDenial(error);
       if (this.isCurrent(context)) this.errorState.set(errorMessage(error));
     } finally {
       if (this.isCurrent(context)) this.loadingState.set(false);
+    }
+  }
+
+  async loadCatalogs(): Promise<AssetModelCatalogs> {
+    try {
+      return await this.gateway.catalogs();
+    } catch (error) {
+      await this.revalidateDenial(error);
+      throw error;
     }
   }
 
@@ -262,7 +266,6 @@ export class AssetModelsFacade {
     this.operationGeneration += 1;
     this.activeAction = null;
     this.modelsState.set([]);
-    this.catalogsState.set({ categorias: [], fabricantes: [] });
     this.queryState.set('');
     this.loadingState.set(false);
     this.savingState.set(false);

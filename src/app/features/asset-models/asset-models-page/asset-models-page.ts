@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  linkedSignal,
   OnDestroy,
   signal,
 } from '@angular/core';
@@ -19,6 +20,7 @@ import type { InventoryAssetModel } from '../../../shared/models/inventory-asset
 import { AppDialog } from '../../../shared/ui/dialog/app-dialog';
 import { AppIcon } from '../../../shared/ui/icon/app-icon';
 import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
+import type { AssetModelCatalogs } from '../data/asset-models.gateway';
 import { AssetModelsFacade } from '../state/asset-models.facade';
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
@@ -52,6 +54,11 @@ export class AssetModelsPage implements OnDestroy {
   protected readonly auth = inject(AuthFacade);
   private readonly sessionScope = inject(SessionScope);
   protected readonly assetModels = inject(AssetModelsFacade);
+  protected readonly formCatalogs = linkedSignal<number, AssetModelCatalogs | null>({
+    source: this.sessionScope.generation,
+    computation: () => null,
+  });
+  protected readonly catalogLoadFailed = signal(false);
   protected readonly formVisible = signal(false);
   protected readonly editingId = signal<string | null>(null);
   protected readonly pendingDeletion = signal<InventoryAssetModel | null>(null);
@@ -91,7 +98,9 @@ export class AssetModelsPage implements OnDestroy {
     return this.assetModels.filteredModels().slice(start, start + this.pageSize);
   });
   protected readonly categoryOptions = computed(() => {
-    const options = [...this.assetModels.catalogs().categorias];
+    const catalogs = this.formCatalogs();
+    if (!catalogs) return [];
+    const options = [...catalogs.categorias];
     const current = this.currentModel()?.categoria;
     if (current && !options.some((item) => item.documentId === current.documentId)) {
       options.push({ documentId: current.documentId, nombre: `${current.nombre} (inactiva)` });
@@ -99,7 +108,9 @@ export class AssetModelsPage implements OnDestroy {
     return options;
   });
   protected readonly manufacturerOptions = computed(() => {
-    const options = [...this.assetModels.catalogs().fabricantes];
+    const catalogs = this.formCatalogs();
+    if (!catalogs) return [];
+    const options = [...catalogs.fabricantes];
     const current = this.currentModel()?.fabricante;
     if (current && !options.some((item) => item.documentId === current.documentId)) {
       options.push({ documentId: current.documentId, nombre: `${current.nombre} (inactivo)` });
@@ -143,6 +154,7 @@ export class AssetModelsPage implements OnDestroy {
     this.editingId.set(null);
     this.form.reset({ nombre: '', categoriaId: '', fabricanteId: '', modeloNo: '', notas: '' });
     this.formVisible.set(true);
+    void this.loadFormCatalogs();
   }
 
   protected edit(model: InventoryAssetModel): void {
@@ -159,13 +171,36 @@ export class AssetModelsPage implements OnDestroy {
       notas: model.notas ?? '',
     });
     this.formVisible.set(true);
+    void this.loadFormCatalogs();
     if (model.tieneImagen) void this.loadCurrentImage(model.documentId, generation);
+  }
+
+  protected async loadFormCatalogs(): Promise<void> {
+    const dialog = this.dialogGeneration;
+    const action = this.editingId() ? 'editar' : 'crear';
+    const context = this.sessionScope.captureCapability('modelosActivos', action);
+    const isCurrent = () =>
+      this.isDialogOperationCurrent(context, dialog) && this.auth.can('modelosActivos', 'ver');
+    this.formCatalogs.set(null);
+    this.catalogLoadFailed.set(false);
+    if (!isCurrent()) return;
+    try {
+      const catalogs = await this.assetModels.loadCatalogs();
+      if (isCurrent()) {
+        this.formCatalogs.set(catalogs);
+      }
+    } catch {
+      if (isCurrent()) {
+        this.catalogLoadFailed.set(true);
+      }
+    }
   }
 
   protected closeForm(): void {
     if (this.busy()) return;
     this.dialogGeneration += 1;
     this.formVisible.set(false);
+    this.formCatalogs.set(null);
     this.editingId.set(null);
     this.resetImageState();
   }
@@ -206,7 +241,7 @@ export class AssetModelsPage implements OnDestroy {
   }
 
   protected async submit(): Promise<void> {
-    if (this.form.invalid || this.fileError() || this.busy()) {
+    if (!this.formCatalogs() || this.form.invalid || this.fileError() || this.busy()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -268,6 +303,7 @@ export class AssetModelsPage implements OnDestroy {
       if (!this.isDialogCurrent(dialog)) return;
       this.operationPending.set(false);
       this.formVisible.set(false);
+      this.formCatalogs.set(null);
       this.resetImageState();
       this.authorizationNotice.set(
         'El Modelo quedó guardado, pero el permiso de edición cambió antes de procesar la imagen. No se inició una carga ni eliminación de imagen.',
@@ -530,6 +566,7 @@ export class AssetModelsPage implements OnDestroy {
   private forceCloseDialogs(): void {
     this.dialogGeneration += 1;
     this.formVisible.set(false);
+    this.formCatalogs.set(null);
     this.editingId.set(null);
     this.pendingDeletion.set(null);
     this.operationPending.set(false);

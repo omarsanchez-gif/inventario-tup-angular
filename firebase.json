@@ -53,6 +53,10 @@
         "source": "/api/listManufacturers",
         "function": { "functionId": "listManufacturers", "region": "us-central1" }
       },
+      {
+        "source": "/api/listAssetModels",
+        "function": { "functionId": "listAssetModels", "region": "us-central1" }
+      },
       { "source": "**", "destination": "/index.html" }
     ]
   },

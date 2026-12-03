@@ -350,3 +350,11 @@ La interfaz traduce estos códigos a mensajes institucionales y no expone stack 
 3. Aprobar carga binaria mediante callable y Storage completamente cerrado a clientes.
 4. Aprobar URLs firmadas de cinco minutos solicitadas solo para registros visibles.
 5. Aprobar las nueve callables y la compensación documentada para operaciones Firestore/Storage.
+
+## Primera apertura con mínimo cero
+
+Desde Dashboard, el guard obtiene el perfil canónico mediante `listAssetModels({ operation: 'authorizeNavigation' })` y comprueba `modelosActivos.ver`. Solo se reutiliza el token vigente si coinciden su UID, rol y autorización y el servidor confirma que los claims siguen vigentes. El listado con entrada vacía vuelve a comprobar el permiso en el servidor y conserva la resolución por lotes de las referencias. Una denegación activa la revalidación ordinaria.
+
+En los dominios oficiales de inventario-stg ambas lecturas usan la ruta de Hosting `/api/listAssetModels` en us-central1. La función usa mínimo cero y un paquete dedicado que excluye el procesamiento de imágenes y Storage. El SDK resuelve los demás entornos como antes. Las miniaturas conservan su autorización y se cargan después de las filas.
+
+Nuevo modelo y Editar solicitan los catálogos sanitizados al abrir el diálogo. Se indica la espera, se permite cancelar o reintentar una lectura fallida y se habilita guardar cuando las opciones están disponibles. Una lectura tardía solo se aplica al diálogo y sesión vigentes. Al editar se conserva la opción histórica inactiva conforme al contrato existente.

@@ -37,6 +37,14 @@
         @if (formOperationError(); as error) {
           <div class="alert alert--error" role="alert" aria-live="assertive">{{ error }}</div>
         }
+        @if (catalogLoadFailed()) {
+          <p role="alert">No fue posible cargar las categorías y fabricantes.</p>
+          <button class="button button--secondary" type="button" (click)="loadFormCatalogs()">
+            Reintentar catálogos
+          </button>
+        } @else if (!formCatalogs()) {
+          <p role="status">Cargando categorías y fabricantes…</p>
+        }
         <div class="form-grid form-grid--single">
           <div class="field">
             <label for="asset-model-name">Nombre del modelo de activo</label>
@@ -140,7 +148,11 @@
           >
             Cancelar
           </button>
-          <button class="button button--primary" type="submit" [disabled]="busy()">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="busy() || !formCatalogs()"
+          >
             {{ busy() ? 'Guardando…' : 'Guardar modelo' }}
           </button>
         </div>

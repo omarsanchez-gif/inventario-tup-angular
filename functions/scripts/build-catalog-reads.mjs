@@ -4,6 +4,7 @@ import { build } from 'esbuild';
 await build({
   absWorkingDir: fileURLToPath(new URL('../', import.meta.url)),
   entryPoints: {
+    'list-asset-models.bundle': 'lib/list-asset-models.callable.js',
     'list-categories.bundle': 'lib/list-categories.callable.js',
     'list-manufacturers.bundle': 'lib/list-manufacturers.callable.js',
   },
