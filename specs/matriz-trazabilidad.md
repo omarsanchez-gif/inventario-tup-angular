@@ -155,3 +155,5 @@ El manifiesto [trazabilidad.json](trazabilidad.json) y `npm run traceability:che
 El resumen operativo, discrepancias y limitaciones están en [estado-actual.md](estado-actual.md); la evolución propuesta está en [plan-siguientes-modulos.md](plan-siguientes-modulos.md).
 
 FAB-025 y FAB-026 vinculan RN-PER-023 con el guard, la lectura por Hosting y el arranque aislado de Fabricantes. [Pruebas y tiempos](modulo-fabricantes/pruebas.md#rendimiento-de-la-primera-apertura).
+
+CAL-009 registra la corrección de la auditoría de runtime que bloqueó el PR de Fabricantes. [Verificación del transporte](calidad/pruebas.md).
