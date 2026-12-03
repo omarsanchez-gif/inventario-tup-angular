@@ -97,3 +97,16 @@ Los criterios siguientes son obligatorios. Su presencia en una prueba no acredit
 - ARE-061: la función dirigida sirve el listado y la autorización en un paquete dedicado con mínimo cero. Se verifican revocación, listado vacío, Campus repetidos e inexistentes y la ruta del mismo origen en los dominios oficiales de staging. <!-- trace:required -->
 
 En staging se mide desde el clic en Áreas hasta la primera fila visible desde Dashboard con sesión iniciada. Para repetir se vuelve al Dashboard sin recargar. Se cotejan los tiempos con los registros de arranque de la revisión, se indica el número de muestras y se excluye el acceso inmediato a una instancia disponible tras el despliegue.
+
+### Control de staging previo a la publicación
+
+El 3 de diciembre de 2026 se midió la versión de Hosting `15be5e2d622b8d82` y la revisión `listareas-00002-rar`. Se recargó Dashboard antes de cada ciclo, se esperó su bienvenida, y desde el clic en Áreas se contó hasta detectar una fila visible con acciones. La repetición volvió desde Dashboard sin recarga. La misma sesión administrativa en esta laptop mostró tres filas en las cuatro visitas.
+
+| Ciclo | Clic en frío (UTC) | Primera fila | Clic al repetir (UTC) | Primera fila al repetir |
+| ----- | ------------------ | -----------: | --------------------- | ----------------------: |
+| 1     | 22:00:53.365       |      4701 ms | 22:01:02.145          |                 1180 ms |
+| 2     | 22:26:46.383       |      3426 ms | 22:26:50.093          |                  880 ms |
+
+Cloud Logging registró el arranque de instancias distintas para las dos peticiones OPTIONS del listado (2604 y 1940 ms). Sus POST del listado tardaron 626 y 529 ms. En el primer control faltaban puntos recientes de Monitoring. En el segundo registró cero instancias activas e inactivas a las 22:24 y 22:25 UTC. La consulta del filtro `getAreaCatalogs` se ejecutó en paralelo. El control de referencia fue **4063,5 ms en frío y 1030 ms al repetir**, como promedio de los dos ciclos.
+
+El navegador local y [Actions del primer merge en main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47216467519) detectaron que el selector de la prueba podía identificar dos encabezados al mostrarse la tabla vacía. El recorrido ahora selecciona el encabezado exacto Áreas.
