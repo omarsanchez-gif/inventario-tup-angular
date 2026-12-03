@@ -54,3 +54,10 @@ Estos escenarios definen la aceptación del módulo aprobado.
 ## Evidencia de revocación en sesión — 11 de noviembre de 2026
 
 - FAB-022 aprobó en facade, página y Chromium sobre `4013c35ae9e8d6eb95bbcefe9321706a876ce5af`: retirar una acción cierra solo el diálogo dependiente, conserva el listado y permite continuar en el módulo.
+
+## Rendimiento de la primera apertura
+
+- FAB-025: al navegar a Fabricantes, la ruta y el listado usan su callable de lectura, aplican el perfil canónico y conservan la renovación ante discrepancia. Solo Hosting oficial de staging usa la ruta del mismo origen. <!-- trace:required -->
+- FAB-026: el proceso dirigido a listManufacturers carga la autorización y el listado con mínimo cero, valida la revocación y rechaza al anónimo. <!-- trace:required -->
+
+El 3 de diciembre, antes del cambio, el navegador autenticado midió 1213 ms y 1055 ms desde Dashboard hasta la primera fila de datos. Cloud Run confirmó que ambas visitas reutilizaron las instancias activas de bootstrapAuthorization y listManufacturers (revisión listmanufacturers-00002-vev). Cada visita envió OPTIONS y POST por función.

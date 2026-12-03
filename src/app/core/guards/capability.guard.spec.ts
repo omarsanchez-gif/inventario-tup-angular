@@ -26,7 +26,7 @@ describe('capabilityGuard', () => {
     expect(auth.can).toHaveBeenCalledWith('categorias', 'ver');
   });
 
-  it('LAY-025 redirects when canonical revalidation removes access', async () => {
+  it('LAY-025 FAB-025 redirects when canonical revalidation removes access', async () => {
     const auth = {
       refreshAuthorization: vi.fn().mockResolvedValue(true),
       can: vi.fn().mockReturnValue(false),
@@ -43,7 +43,8 @@ describe('capabilityGuard', () => {
       capabilityGuard('fabricantes')({} as never, {} as never),
     );
     expect(result).toEqual({ commands: ['/dashboard'] });
-    expect(auth.refreshAuthorization).toHaveBeenCalledWith('standard');
+    expect(auth.refreshAuthorization).toHaveBeenCalledWith('manufacturers');
+    expect(auth.can).toHaveBeenCalledWith('fabricantes', 'ver');
   });
 
   it('LAY-030 checks exactly areas.ver for the Areas route', async () => {
@@ -62,6 +63,7 @@ describe('capabilityGuard', () => {
     await expect(
       TestBed.runInInjectionContext(() => capabilityGuard('areas')({} as never, {} as never)),
     ).resolves.toBe(true);
+    expect(auth.refreshAuthorization).toHaveBeenCalledWith('standard');
     expect(auth.can).toHaveBeenCalledWith('areas', 'ver');
   });
 });

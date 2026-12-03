@@ -1,7 +1,10 @@
 import { httpsCallable, httpsCallableFromURL, type Functions } from 'firebase/functions';
 
-export function categoriesReadCallable<Input, Output>(
+export type CatalogReadTarget = 'listCategories' | 'listManufacturers';
+
+export function catalogReadCallable<Input, Output>(
   functions: Functions,
+  target: CatalogReadTarget,
   origin = globalThis.location.origin,
 ) {
   if (
@@ -9,7 +12,7 @@ export function categoriesReadCallable<Input, Output>(
     (origin === 'https://inventario-stg.web.app' ||
       origin === 'https://inventario-stg.firebaseapp.com')
   ) {
-    return httpsCallableFromURL<Input, Output>(functions, origin + '/api/listCategories');
+    return httpsCallableFromURL<Input, Output>(functions, origin + '/api/' + target);
   }
-  return httpsCallable<Input, Output>(functions, 'listCategories');
+  return httpsCallable<Input, Output>(functions, target);
 }

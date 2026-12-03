@@ -3,8 +3,12 @@ import { build } from 'esbuild';
 
 await build({
   absWorkingDir: fileURLToPath(new URL('../', import.meta.url)),
-  entryPoints: ['lib/list-categories.callable.js'],
-  outfile: 'lib/list-categories.bundle.mjs',
+  entryPoints: {
+    'list-categories.bundle': 'lib/list-categories.callable.js',
+    'list-manufacturers.bundle': 'lib/list-manufacturers.callable.js',
+  },
+  outdir: 'lib',
+  outExtension: { '.js': '.mjs' },
   bundle: true,
   platform: 'node',
   target: 'node22',

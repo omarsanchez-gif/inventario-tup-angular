@@ -206,13 +206,16 @@ describe('AuthFacade session lifecycle', () => {
     expect(sessionScope.isCapabilityCurrent(manufacturerContext)).toBe(true);
   });
 
-  describe('CAT-029 Categories navigation', () => {
+  describe.each([
+    ['categories', 'categorias', 'listCategories'],
+    ['manufacturers', 'fabricantes', 'listManufacturers'],
+  ] as const)('CAT-029 FAB-025 %s navigation', (round, module, target) => {
     const uid = 'catalog-user';
     const user = { uid } as User;
     const canonical = {
       ...profile(uid, 'Capturista'),
       rol: 'usuario' as const,
-      permisos: { ...emptyPermissionMap(), categorias: ['ver' as const] },
+      permisos: { ...emptyPermissionMap(), [module]: ['ver' as const] },
     };
     const currentToken = {
       claims: { sub: uid, authorized: true, role: 'usuario' },
@@ -233,16 +236,16 @@ describe('AuthFacade session lifecycle', () => {
 
     it('applies a canonical revocation even when the current token matches', async () => {
       bootstrap.mockResolvedValue({ ...canonical, permisos: emptyPermissionMap() });
-      expect(facade.can('categorias', 'ver')).toBe(true);
-      await expect(facade.refreshAuthorization('categories')).resolves.toBe(true);
-      expect(bootstrap).toHaveBeenCalledWith('listCategories');
+      expect(facade.can(module, 'ver')).toBe(true);
+      await expect(facade.refreshAuthorization(round)).resolves.toBe(true);
+      expect(bootstrap).toHaveBeenCalledWith(target);
       expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([[user, false]]);
-      expect(facade.can('categorias', 'ver')).toBe(false);
+      expect(facade.can(module, 'ver')).toBe(false);
     });
 
     it('forces only one renewal when the server changed the claims', async () => {
       bootstrap.mockResolvedValue({ ...canonical, claimsUpdated: true });
-      await expect(facade.refreshAuthorization('categories')).resolves.toBe(true);
+      await expect(facade.refreshAuthorization(round)).resolves.toBe(true);
       expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([[user, true]]);
     });
 
@@ -250,7 +253,7 @@ describe('AuthFacade session lifecycle', () => {
       vi.mocked(authGateway.refreshClaims).mockResolvedValueOnce({
         claims: { sub: uid, authorized: true, role: 'admin' },
       } as unknown as IdTokenResult);
-      await expect(facade.refreshAuthorization('categories')).resolves.toBe(true);
+      await expect(facade.refreshAuthorization(round)).resolves.toBe(true);
       expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([
         [user, false],
         [user, true],
@@ -261,7 +264,7 @@ describe('AuthFacade session lifecycle', () => {
       vi.mocked(authGateway.refreshClaims).mockResolvedValue({
         claims: { sub: 'other', authorized: true, role: 'usuario' },
       } as unknown as IdTokenResult);
-      await expect(facade.refreshAuthorization('categories')).resolves.toBe(false);
+      await expect(facade.refreshAuthorization(round)).resolves.toBe(false);
       expect(authGateway.signOut).toHaveBeenCalledOnce();
       expect(facade.user()).toBeNull();
     });
@@ -269,15 +272,30 @@ describe('AuthFacade session lifecycle', () => {
     it('preserves ordinary refreshes queued behind Categories', async () => {
       const pending = deferred<BootstrapAuthorizationResult>();
       bootstrap.mockReturnValueOnce(pending.promise);
-      const pilot = facade.refreshAuthorization('categories');
+      const pilot = facade.refreshAuthorization(round);
       await vi.waitFor(() => expect(bootstrap).toHaveBeenCalledOnce());
       const other = facade.refreshAuthorization();
       pending.resolve(canonical);
       await expect(Promise.all([pilot, other])).resolves.toEqual([true, true]);
-      expect(bootstrap.mock.calls).toEqual([['listCategories'], ['bootstrapAuthorization']]);
+      expect(bootstrap.mock.calls).toEqual([[target], ['bootstrapAuthorization']]);
       expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([
         [user, false],
         [user, true],
+      ]);
+    });
+
+    it('authorizes the next catalog on its own function after a pending visit', async () => {
+      const pending = deferred<BootstrapAuthorizationResult>();
+      bootstrap.mockReturnValueOnce(pending.promise);
+      const first = facade.refreshAuthorization(round);
+      await vi.waitFor(() => expect(bootstrap).toHaveBeenCalledOnce());
+      const next = round === 'categories' ? 'manufacturers' : 'categories';
+      const second = facade.refreshAuthorization(next);
+      pending.resolve(canonical);
+      await expect(Promise.all([first, second])).resolves.toEqual([true, true]);
+      expect(bootstrap.mock.calls).toEqual([
+        [target],
+        [next === 'categories' ? 'listCategories' : 'listManufacturers'],
       ]);
     });
 
@@ -286,14 +304,14 @@ describe('AuthFacade session lifecycle', () => {
       bootstrap
         .mockReturnValueOnce(pending.promise)
         .mockResolvedValueOnce({ ...canonical, permisos: emptyPermissionMap() });
-      const pilot = facade.refreshAuthorization('categories');
+      const pilot = facade.refreshAuthorization(round);
       await vi.waitFor(() => expect(bootstrap).toHaveBeenCalledOnce());
       await expect(
         facade.revalidatePermissionDenial({ code: 'functions/permission-denied' }),
       ).resolves.toBe(true);
       pending.resolve(canonical);
       await expect(pilot).resolves.toBe(false);
-      expect(facade.can('categorias', 'ver')).toBe(false);
+      expect(facade.can(module, 'ver')).toBe(false);
       expect(authGateway.signOut).not.toHaveBeenCalled();
     });
   });

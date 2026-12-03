@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { httpsCallable } from 'firebase/functions';
 
+import { catalogReadCallable } from '../../../core/firebase/catalog-read-callable';
 import { FIREBASE_FUNCTIONS } from '../../../core/firebase/firebase.tokens';
 import type {
   ManufacturerDraft,
@@ -14,7 +15,7 @@ export class FirebaseManufacturersGateway implements ManufacturersGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
 
   async list(): Promise<ManufacturersListResult> {
-    const callable = httpsCallable<Record<string, never>, ManufacturersListResult>(
+    const callable = catalogReadCallable<Record<string, never>, ManufacturersListResult>(
       this.functions,
       'listManufacturers',
     );

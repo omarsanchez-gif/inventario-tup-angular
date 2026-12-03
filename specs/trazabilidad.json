@@ -618,6 +618,24 @@
   "entries": [
     {
       "requirement": "RN-PER-023",
+      "criterion": "FAB-025",
+      "verification": "automated",
+      "tests": [
+        "src/app/core/auth/auth.facade.spec.ts",
+        "src/app/core/guards/capability.guard.spec.ts",
+        "e2e/inventory.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-PER-023",
+      "criterion": "FAB-026",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-PER-023",
       "criterion": "CAT-029",
       "verification": "automated",
       "tests": [

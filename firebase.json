@@ -49,6 +49,10 @@
         "source": "/api/listCategories",
         "function": { "functionId": "listCategories", "region": "us-central1" }
       },
+      {
+        "source": "/api/listManufacturers",
+        "function": { "functionId": "listManufacturers", "region": "us-central1" }
+      },
       { "source": "**", "destination": "/index.html" }
     ]
   },

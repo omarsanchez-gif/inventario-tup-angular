@@ -19,7 +19,12 @@ import {
 
 class StaleSessionError extends Error {}
 
-type AuthorizationRound = 'standard' | 'categories' | 'after-denial';
+const catalogTargets = {
+  categories: 'listCategories',
+  manufacturers: 'listManufacturers',
+} as const;
+type CatalogRound = keyof typeof catalogTargets;
+type AuthorizationRound = 'standard' | CatalogRound | 'after-denial';
 
 function matchesProfile(
   token: IdTokenResult,
@@ -45,7 +50,7 @@ export class AuthFacade {
   private readonly errorState = signal<string | null>(null);
   private initializationPromise: Promise<void> | null = null;
   private authorizationPromise: Promise<BootstrapAuthorizationResult> | null = null;
-  private categoryRound = false;
+  private catalogRound: CatalogRound | null = null;
   private denialAuthorizationPromise: Promise<boolean> | null = null;
   private denialRevision = 0;
   private denialCoveredRevision = 0;
@@ -87,8 +92,13 @@ export class AuthFacade {
     const user = this.firebaseUser;
     if (!user) return false;
     const generation = this.authorizationGeneration;
-    // El foco y los otros catálogos necesitan su propia renovación ordinaria.
-    if (round === 'standard' && this.categoryRound && this.authorizationPromise) {
+    // Una ronda de otro catálogo o de foco espera la ronda de lectura anterior.
+    while (
+      round !== 'after-denial' &&
+      this.catalogRound &&
+      round !== this.catalogRound &&
+      this.authorizationPromise
+    ) {
       await this.authorizationPromise.catch(() => undefined);
       if (!this.isCurrentSession(user.uid, generation)) return false;
     }
@@ -226,7 +236,7 @@ export class AuthFacade {
   ): Promise<BootstrapAuthorizationResult> {
     if (
       round !== 'after-denial' &&
-      (!this.categoryRound || round === 'categories') &&
+      (!this.catalogRound || round === this.catalogRound) &&
       this.authorizationPromise &&
       this.authorizationUid === user.uid &&
       this.authorizationGeneration === generation
@@ -234,22 +244,19 @@ export class AuthFacade {
       return this.authorizationPromise;
     }
     this.authorizationUid = user.uid;
-    this.categoryRound = round === 'categories';
+    this.catalogRound = round === 'standard' || round === 'after-denial' ? null : round;
     const attempt = ++this.authorizationAttempt;
-    const operation = this.performAuthorization(
-      user,
-      generation,
-      attempt,
-      this.categoryRound,
-    ).catch((error) => {
-      this.requireCurrentAuthorization(user.uid, generation, attempt);
-      throw error;
-    });
+    const operation = this.performAuthorization(user, generation, attempt, this.catalogRound).catch(
+      (error) => {
+        this.requireCurrentAuthorization(user.uid, generation, attempt);
+        throw error;
+      },
+    );
     this.authorizationPromise = operation;
     const cleanup = (): void => {
       if (this.authorizationPromise !== operation) return;
       this.authorizationPromise = null;
-      this.categoryRound = false;
+      this.catalogRound = null;
       this.authorizationUid = null;
     };
     void operation.then(cleanup, cleanup);
@@ -260,22 +267,22 @@ export class AuthFacade {
     user: User,
     generation: number,
     attempt: number,
-    categoryRound: boolean,
+    catalogRound: CatalogRound | null,
   ): Promise<BootstrapAuthorizationResult> {
     const profile = await this.authorizationGateway.bootstrap(
-      categoryRound ? 'listCategories' : 'bootstrapAuthorization',
+      catalogRound ? catalogTargets[catalogRound] : 'bootstrapAuthorization',
     );
     this.requireCurrentAuthorization(user.uid, generation, attempt);
-    if (categoryRound && profile.uid !== user.uid)
+    if (catalogRound !== null && profile.uid !== user.uid)
       throw { details: { functionalCode: 'service-unavailable' } };
-    const reuseToken = categoryRound && profile.claimsUpdated === false;
+    const reuseToken = catalogRound !== null && profile.claimsUpdated === false;
     let token = await this.authGateway.refreshClaims(user, !reuseToken);
     this.requireCurrentAuthorization(user.uid, generation, attempt);
     if (reuseToken && !matchesProfile(token, profile, true)) {
       token = await this.authGateway.refreshClaims(user, true);
       this.requireCurrentAuthorization(user.uid, generation, attempt);
     }
-    if (!matchesProfile(token, profile, categoryRound)) {
+    if (!matchesProfile(token, profile, catalogRound !== null)) {
       throw { details: { functionalCode: 'service-unavailable' } };
     }
     const previous = this.userState();
@@ -326,7 +333,7 @@ export class AuthFacade {
     this.sessionScope.reconcileAdminAccess(previous?.rol ?? null, null);
     this.userState.set(null);
     this.authorizationPromise = null;
-    this.categoryRound = false;
+    this.catalogRound = null;
     this.authorizationUid = null;
     this.denialAuthorizationPromise = null;
     this.denialRevision = 0;

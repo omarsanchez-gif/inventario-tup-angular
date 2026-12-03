@@ -55,13 +55,10 @@ import {
   type AdminUsersDependencies,
 } from './admin-users.js';
 import {
-  AdminManufacturersError,
   createManufacturer as createManufacturerRecord,
   deleteManufacturer as deleteManufacturerRecord,
-  listManufacturers as listManufacturerRecords,
   setManufacturerStatus as setManufacturerRecordStatus,
   updateManufacturer as updateManufacturerRecord,
-  type AdminManufacturersDependencies,
 } from './admin-manufacturers.js';
 import {
   adminIdentity,
@@ -75,13 +72,12 @@ import { createAdminAreasRepository } from './firestore-areas.repository.js';
 import { createAdminCampusesRepository } from './firestore-campuses.repository.js';
 import { createAdminAssetModelsRepository } from './firestore-asset-models.repository.js';
 import { createAssetModelImagesService } from './firebase-asset-model-images.service.js';
-import { createAdminManufacturersRepository } from './firestore-manufacturers.repository.js';
+import { manufacturerDependencies, executeManufacturers } from './manufacturer-runtime.js';
 import { createAdminUsersRepository } from './firestore-repositories.js';
 
 const adminUsersRepository = createAdminUsersRepository(firestore);
 const adminAreasRepository = createAdminAreasRepository(firestore);
 const adminCampusesRepository = createAdminCampusesRepository(firestore);
-const adminManufacturersRepository = createAdminManufacturersRepository(firestore);
 const adminAssetModelsRepository = createAdminAssetModelsRepository(firestore);
 const assetModelImagesService = createAssetModelImagesService(firestore, getStorage().bucket());
 const options = {
@@ -105,10 +101,6 @@ function campusDependencies(): AdminCampusesDependencies {
 
 function areaDependencies(): AdminAreasDependencies {
   return { repository: adminAreasRepository };
-}
-
-function manufacturerDependencies(): AdminManufacturersDependencies {
-  return { repository: adminManufacturersRepository };
 }
 
 function assetModelDependencies(): AdminAssetModelsDependencies {
@@ -165,24 +157,6 @@ async function executeAreas<T>(operation: () => Promise<T>): Promise<T> {
       });
     }
     logger.error('Error no controlado en Áreas.', {
-      cause: error instanceof Error ? error.name : 'unknown',
-    });
-    throw new HttpsError('unavailable', 'El servicio no está disponible.', {
-      functionalCode: 'service-unavailable',
-    });
-  }
-}
-
-async function executeManufacturers<T>(operation: () => Promise<T>): Promise<T> {
-  try {
-    return await operation();
-  } catch (error) {
-    if (error instanceof AdminManufacturersError) {
-      throw new HttpsError(error.functionsCode, error.message, {
-        functionalCode: error.functionalCode,
-      });
-    }
-    logger.error('Error no controlado en Fabricantes.', {
       cause: error instanceof Error ? error.name : 'unknown',
     });
     throw new HttpsError('unavailable', 'El servicio no está disponible.', {
@@ -331,11 +305,7 @@ export const reconcileAreaCounts = onCall(options, async (request) =>
   ),
 );
 
-export const listManufacturers = onCall(options, async (request) =>
-  executeManufacturers(() =>
-    listManufacturerRecords(adminIdentity(request.auth), manufacturerDependencies()),
-  ),
-);
+export { listManufacturers } from './list-manufacturers.callable.js';
 
 export const createManufacturer = onCall(options, async (request) =>
   executeManufacturers(() =>
