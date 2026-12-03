@@ -149,9 +149,9 @@ Estado, identificadores, normalización, claves de unicidad, metadata de imagen 
 
 ### `listAssetModels`
 
-Entrada: objeto vacío.
+El listado recibe un objeto vacío. La entrada alternativa `{ operation: 'authorizeNavigation' }` solicita el perfil canónico de la sesión. Esta operación admite únicamente ese campo y delega en el mismo caso de uso que bootstrapAuthorization.
 
-Salida:
+El listado devuelve los siguientes campos.
 
 ```text
 items[]
@@ -358,3 +358,5 @@ Desde Dashboard, el guard obtiene el perfil canónico mediante `listAssetModels(
 En los dominios oficiales de inventario-stg ambas lecturas usan la ruta de Hosting `/api/listAssetModels` en us-central1. La función usa mínimo cero y un paquete dedicado que excluye el procesamiento de imágenes y Storage. El SDK resuelve los demás entornos como antes. Las miniaturas conservan su autorización y se cargan después de las filas.
 
 Nuevo modelo y Editar solicitan los catálogos sanitizados al abrir el diálogo. Se indica la espera, se permite cancelar o reintentar una lectura fallida y se habilita guardar cuando las opciones están disponibles. Una lectura tardía solo se aplica al diálogo y sesión vigentes. Al editar se conserva la opción histórica inactiva conforme al contrato existente.
+
+La revisión `listassetmodels-00004-tov` y la versión de Hosting `9a7b4dd24091a5a9` sirven el incremento en inventario-stg. [Mediciones y verificación](pruebas.md#primera-fila-desde-dashboard).

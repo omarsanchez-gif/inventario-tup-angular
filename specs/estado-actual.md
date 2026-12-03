@@ -1,8 +1,12 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Modelos de activos en staging — 3 de diciembre de 2026
+
+El merge de main df132e7 se publicó en inventario-stg. La revisión listassetmodels-00004-tov sirve la autorización y el listado con mínimo cero, y Hosting 9a7b4dd24091a5a9 sirve el cliente que carga los selectores al abrir Nuevo o Editar. [Publicación y mediciones](modulo-modelos-activos/pruebas.md#mediciones-con-sesión-iniciada).
+
 ## Fabricantes en staging — 3 de diciembre de 2026
 
-La versión de Hosting `d3017b5c836c3a80` y la revisión `listmanufacturers-00003-dip` sirven la lectura de Fabricantes con mínimo cero desde el merge de main `946ab80`. El guard y el listado verifican permisos en la misma función. Dos ciclos por versión midieron un promedio en frío de 7,23 s antes y 4,34 s después, y repeticiones de 1,27 y 1,55 s respectivamente. [Publicación y mediciones desde Dashboard](modulo-fabricantes/pruebas.md#medición-con-sesión-iniciada).
+La entrega de Fabricantes desde el merge de main `946ab80` usó la versión de Hosting `d3017b5c836c3a80` y la revisión `listmanufacturers-00003-dip` con mínimo cero. El guard y el listado verifican permisos en la misma función. Dos ciclos por versión midieron un promedio en frío de 7,23 s antes y 4,34 s después, y repeticiones de 1,27 y 1,55 s respectivamente. [Publicación y mediciones desde Dashboard](modulo-fabricantes/pruebas.md#medición-con-sesión-iniciada).
 
 ## Piloto de Categorías en staging — 2 de diciembre de 2026
 
