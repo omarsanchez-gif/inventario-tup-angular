@@ -153,7 +153,7 @@ test('ARE-026 ARE-027 ARE-028 ARE-029 ARE-043 ARE-060 completes the administrati
   ownedAreaTokens.add(token);
   await login(page);
   await page.goto('/configuraciones/areas');
-  await expect(page.getByRole('heading', { name: 'Áreas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Áreas', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Nueva área' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Campus').selectOption('synthetic-campus');
