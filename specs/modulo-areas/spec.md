@@ -132,7 +132,7 @@ Estos recursos son canónicos y permanecen cerrados a clientes mediante Firestor
 ## Autorización
 
 - `admin` autenticado, autorizado y activo conserva todas las capacidades ordinarias por rol. `usuario` requiere asignación explícita en `permisos.areas`; perfiles inactivos y solicitudes anónimas se deniegan.
-- `listAreas` y `getAreaCatalogs` exigen `areas.ver`; crear exige además `areas.crear`, actualizar o transferir `areas.editar`, cambiar estado `areas.cambiarEstado` y eliminar `areas.eliminar`.
+- La lectura de filas de `listAreas` y `getAreaCatalogs` exigen `areas.ver`; crear exige además `areas.crear`, actualizar o transferir `areas.editar`, cambiar estado `areas.cambiarEstado` y eliminar `areas.eliminar`.
 - `reconcileAreaCounts` permanece exclusivo de `admin` canónico activo aunque un usuario tenga las cinco acciones ordinarias.
 - Cada callable revalida Authentication, claim base y documento canónico `usuarios`; cada mutación revalida su acción exacta dentro de la transacción.
 - La interfaz captura generaciones por módulo y acción. Perder `ver` limpia datos, cierra diálogos, retira el enlace y redirige a Dashboard sin cerrar sesión; perder otra acción invalida solo su operación y diálogo dependiente.
@@ -146,11 +146,9 @@ Estos recursos son canónicos y permanecen cerrados a clientes mediante Firestor
 
 ### `listAreas`
 
-Autorización: `areas.ver`.
+Con `{operation: 'authorizeNavigation'}` devuelve exclusivamente el perfil canónico para el guard. La modalidad exige una sesión institucional y rechaza campos adicionales.
 
-Entrada: objeto vacío.
-
-Salida propuesta:
+Con `{}` exige `areas.ver` y devuelve el listado siguiente.
 
 ```text
 items[]
@@ -267,3 +265,9 @@ Autorización exclusiva de `admin` canónico activo. No se concede por poseer la
 6. Se conoce el estado de CI y la aceptación pendiente de la base.
 
 Las decisiones funcionales quedaron resueltas en [decisiones-pendientes.md](decisiones-pendientes.md). La aceptación manual real de staging se registra separada de la compilación, HTTP 200 y emuladores.
+
+## Primera apertura desde Dashboard
+
+La navegación consulta el perfil canónico mediante `listAreas({operation: 'authorizeNavigation'})`. El guard exige `areas.ver` y reutiliza el token solo si coinciden UID, rol y autorización y el servidor indica que sus claims siguen vigentes. Ante un cambio o discrepancia, renueva el token. El listado ordinario vuelve a comprobar `areas.ver` antes de leer datos. Mantiene el límite de 500, el orden por Campus y nombre, los Campus históricos y el error de reconciliación para referencias sin Campus.
+
+En los dos dominios oficiales de staging, el guard y el listado usan la ruta de Hosting `/api/listAreas`. El proceso de lectura dirigido usa Node 22 en us-central1 con mínimo cero y máximo 20. El listado agrupa la lectura de Campus referenciados. El filtro solicita en paralelo su catálogo habitual, incluidos los Campus activos sin áreas. Alta y edición vuelven a consultar el catálogo aplicable a su operación.

@@ -120,6 +120,19 @@ suite('areas firestore repository', () => {
     ).toBe(0);
   });
 
+  it('ARE-061 hydrates repeated Campus references and rejects a missing Campus', async () => {
+    expect(await areas.list(501)).toEqual([]);
+    const campusId = await campuses.create(uid, campus('B', 'Base'));
+    await areas.create(uid, area(campusId, 'Aula A'));
+    await areas.create(uid, area(campusId, 'Aula B'));
+    const rows = await areas.list(501);
+    expect(rows.map((row) => row.campus.documentId)).toEqual([campusId, campusId]);
+    await firestore.collection('campus').doc(campusId).delete();
+    await expect(areas.list(501)).rejects.toMatchObject({
+      functionalCode: 'area-reconciliation-required',
+    });
+  });
+
   it('ARE-048 rejects every mutation when its exact capability is revoked after preliminary authorization', async () => {
     const sourceCampusId = await campuses.create(uid, campus('CAP', 'Capacidades'));
     const targetCampusId = await campuses.create(uid, campus('DST', 'Destino'));

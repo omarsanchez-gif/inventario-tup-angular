@@ -144,9 +144,10 @@ for (const [criterion, label, target, seed] of [
   });
 }
 
-test('ARE-026 ARE-027 ARE-028 ARE-029 ARE-043 completes the administrative Areas cycle', async ({
+test('ARE-026 ARE-027 ARE-028 ARE-029 ARE-043 ARE-060 completes the administrative Areas cycle', async ({
   page,
 }) => {
+  test.slow();
   const token = `owned-area-${Date.now()}-${test.info().workerIndex}`;
   const areaName = `Laboratorio E2E ${Date.now()}-${test.info().workerIndex}`;
   ownedAreaTokens.add(token);
@@ -160,6 +161,32 @@ test('ARE-026 ARE-027 ARE-028 ARE-029 ARE-043 completes the administrative Areas
   await dialog.getByLabel('Notas').fill(token);
   await dialog.getByRole('button', { name: 'Guardar área' }).click();
   await expect(dialog).toBeHidden();
+  const requests: Request[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') requests.push(request);
+  });
+  for (let visit = 0; visit < 2; visit++) {
+    await page.getByRole('link', { name: 'Dashboard' }).click();
+    await expect(page.getByRole('heading', { name: /Bienvenido/u })).toBeVisible();
+    const areasLink = page.getByRole('link', { name: 'Áreas', exact: true });
+    if (!(await areasLink.isVisible()))
+      await page.getByRole('button', { name: 'Configuraciones' }).click();
+    requests.length = 0;
+    await areasLink.click();
+    await expect(page.getByRole('cell', { name: areaName, exact: true })).toBeVisible();
+    const paths = requests.map((request) => new URL(request.url()).pathname);
+    expect(
+      requests
+        .filter((request) => new URL(request.url()).pathname.endsWith('/listAreas'))
+        .map((request) => request.postDataJSON().data),
+    ).toEqual([{ operation: 'authorizeNavigation' }, {}]);
+    expect(
+      paths.some((path) => path.endsWith('/bootstrapAuthorization') || path.endsWith('/v1/token')),
+    ).toBe(false);
+    await expect(
+      page.getByLabel('Filtrar por Campus').locator('option[value="synthetic-campus"]'),
+    ).toBeAttached();
+  }
   await page.getByLabel('Buscar por nombre, Campus o notas').fill(areaName);
   await expect(page.getByText(areaName, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: `Editar ${areaName}` }).click();

@@ -65,7 +65,7 @@ La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verifi
 | Permisos           | RN-PER-001–026  | Autorización y revocación funcional implementadas      | Cubiertos por criterios de módulos |
 | Campus             | RN-CAM-001–017  | Base y permiso funcional implementados                 | CAM-001–CAM-041                    |
 | Calidad local      | RN-DEV-001–003  | seed, emuladores, Playwright y verificador estructural | DEV-001–DEV-003                    |
-| Áreas              | RN-ARE-001–020  | Catálogo, permisos, transacciones y reconciliación     | ARE-001–ARE-059                    |
+| Áreas              | RN-ARE-001–021  | Catálogo, permisos, transacciones y reconciliación     | ARE-001–ARE-061                    |
 
 Áreas incorpora criterios obligatorios estructurales y manuales. La evidencia automatizada se vincula al SHA validado y ARE-033 conserva evidencia manual separada; emuladores, HTTP 200 o una Function `ACTIVE` no sustituyen esa aceptación.
 
@@ -161,3 +161,5 @@ CAL-009 registra la corrección de la auditoría de runtime que bloqueó el PR d
 MOD-064 a MOD-066 cubren autorización y listado con mínimo cero, carga de opciones al abrir el formulario y descarte de respuestas tardías. [Pruebas de Modelos](modulo-modelos-activos/pruebas.md#primera-fila-desde-dashboard).
 
 CAM-040 y CAM-041 cubren el permiso canónico, la reutilización del token, la ruta de Hosting y el arranque con mínimo cero. [Pruebas de Campus](modulo-campus/pruebas.md#primera-apertura-desde-dashboard).
+
+ARE-060 y ARE-061 cubren autorización canónica, transporte del listado, lecturas de Campus y rendimiento con mínimo cero. [Pruebas de Áreas](modulo-areas/pruebas.md#primera-apertura-desde-dashboard).
