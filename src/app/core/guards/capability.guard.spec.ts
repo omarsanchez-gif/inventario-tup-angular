@@ -47,7 +47,7 @@ describe('capabilityGuard', () => {
     expect(auth.can).toHaveBeenCalledWith('fabricantes', 'ver');
   });
 
-  it('LAY-030 checks exactly areas.ver for the Areas route', async () => {
+  it('LAY-030 ARE-060 checks exactly areas.ver for the Areas route', async () => {
     const auth = {
       refreshAuthorization: vi.fn().mockResolvedValue(true),
       can: vi.fn().mockReturnValue(true),
@@ -63,7 +63,7 @@ describe('capabilityGuard', () => {
     await expect(
       TestBed.runInInjectionContext(() => capabilityGuard('areas')({} as never, {} as never)),
     ).resolves.toBe(true);
-    expect(auth.refreshAuthorization).toHaveBeenCalledWith('standard');
+    expect(auth.refreshAuthorization).toHaveBeenCalledWith('areas');
     expect(auth.can).toHaveBeenCalledWith('areas', 'ver');
   });
 });

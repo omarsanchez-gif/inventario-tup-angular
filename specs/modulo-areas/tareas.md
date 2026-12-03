@@ -61,3 +61,8 @@
 - [x] Corregir ARE-001 y ARE-003 al contrato granular vigente, conservando reconciliación exclusiva de administrador.
 - [x] Reforzar ARE-048 con barreras deterministas y repositorios reales sobre Firestore Emulator para las cuatro mutaciones y el orden inverso.
 - [x] Registrar la validación completa sobre `7e1e277adc039cadd5f87d2ffab8f1e33701e0fc`, publicar la rama y desplegar únicamente Hosting de staging.
+
+## Rendimiento del listado
+
+- [ ] Verificar la autorización, el listado y el filtro en emuladores y navegador.
+- [ ] Integrar por desarrollo a main, publicar en staging y registrar las mediciones antes y después.

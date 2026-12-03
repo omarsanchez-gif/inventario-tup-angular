@@ -90,3 +90,10 @@ Los criterios siguientes son obligatorios. Su presencia en una prueba no acredit
 - ARE-057: la incorporación granular conserva unicidad, reservas, contadores, Campus histórico, inspector fail-safe y protección de `deleteCampus`. <!-- trace:required -->
 - ARE-058: los registros tipados de módulos y acciones de Angular y Functions coinciden mediante una prueba de contrato. <!-- trace:required -->
 - ARE-059: una apertura pendiente de alta o edición queda vinculada a la generación de su capacidad; revocar y restituir la acción no revive esa apertura, una apertura nueva sí funciona y una respuesta anterior no modifica un diálogo posterior. <!-- trace:required -->
+
+## Primera apertura desde Dashboard
+
+- ARE-060: el guard y el listado revalidan el acceso en el servidor. La apertura y la repetición muestran la fila con el token vigente cuando coincide con el perfil. El filtro conserva los Campus activos y los históricos referenciados. <!-- trace:required -->
+- ARE-061: la función dirigida sirve el listado y la autorización en un paquete dedicado con mínimo cero. Se verifican revocación, listado vacío, Campus repetidos e inexistentes y la ruta del mismo origen en los dominios oficiales de staging. <!-- trace:required -->
+
+En staging se mide desde el clic en Áreas hasta la primera fila visible desde Dashboard con sesión iniciada. Para repetir se vuelve al Dashboard sin recargar. Se cotejan los tiempos con los registros de arranque de la revisión, se indica el número de muestras y se excluye el acceso inmediato a una instancia disponible tras el despliegue.

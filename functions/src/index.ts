@@ -3,15 +3,12 @@ import { logger } from 'firebase-functions';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 import {
-  AdminAreasError,
   createArea as createAreaRecord,
   deleteArea as deleteAreaRecord,
   getAreaCatalogs as getAreaCatalogRecords,
-  listAreas as listAreaRecords,
   reconcileAreaCounts as reconcileAreaCountRecords,
   setAreaStatus as setAreaRecordStatus,
   updateArea as updateAreaRecord,
-  type AdminAreasDependencies,
 } from './admin-areas.js';
 import {
   createAssetModel as createAssetModelRecord,
@@ -62,7 +59,7 @@ import {
   institutionalDomain,
 } from './authorization-runtime.js';
 import { categoryDependencies, executeCategories } from './category-runtime.js';
-import { createAdminAreasRepository } from './firestore-areas.repository.js';
+import { areaDependencies, executeAreas } from './area-runtime.js';
 import { campusDependencies, executeCampuses } from './campus-runtime.js';
 import { assetModelDependencies, executeAssetModels } from './asset-model-runtime.js';
 import { createAssetModelImagesService } from './firebase-asset-model-images.service.js';
@@ -70,7 +67,6 @@ import { manufacturerDependencies, executeManufacturers } from './manufacturer-r
 import { createAdminUsersRepository } from './firestore-repositories.js';
 
 const adminUsersRepository = createAdminUsersRepository(firestore);
-const adminAreasRepository = createAdminAreasRepository(firestore);
 const assetModelImagesService = createAssetModelImagesService(firestore, getStorage().bucket());
 const options = {
   invoker: 'public' as const,
@@ -87,10 +83,6 @@ function adminDependencies(): AdminUsersDependencies {
   };
 }
 
-function areaDependencies(): AdminAreasDependencies {
-  return { repository: adminAreasRepository };
-}
-
 function assetModelImageDependencies(): AssetModelImageDependencies {
   return { ...assetModelDependencies(), images: assetModelImagesService };
 }
@@ -105,24 +97,6 @@ async function executeAdmin<T>(operation: () => Promise<T>): Promise<T> {
       });
     }
     logger.error('Error no controlado en Usuarios.', {
-      cause: error instanceof Error ? error.name : 'unknown',
-    });
-    throw new HttpsError('unavailable', 'El servicio no está disponible.', {
-      functionalCode: 'service-unavailable',
-    });
-  }
-}
-
-async function executeAreas<T>(operation: () => Promise<T>): Promise<T> {
-  try {
-    return await operation();
-  } catch (error) {
-    if (error instanceof AdminAreasError) {
-      throw new HttpsError(error.functionsCode, error.message, {
-        functionalCode: error.functionalCode,
-      });
-    }
-    logger.error('Error no controlado en Áreas.', {
       cause: error instanceof Error ? error.name : 'unknown',
     });
     throw new HttpsError('unavailable', 'El servicio no está disponible.', {
@@ -211,9 +185,7 @@ export const deleteCampus = onCall(options, async (request) =>
   ),
 );
 
-export const listAreas = onCall(options, async (request) =>
-  executeAreas(() => listAreaRecords(adminIdentity(request.auth), areaDependencies())),
-);
+export { listAreas } from './list-areas.callable.js';
 
 export const getAreaCatalogs = onCall(options, async (request) =>
   executeAreas(() =>
