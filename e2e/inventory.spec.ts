@@ -75,6 +75,7 @@ for (const [criterion, label, target, seed] of [
   ['CAT-029', 'Categorías', 'listCategories', 'Categoría E2E'],
   ['FAB-025', 'Fabricantes', 'listManufacturers', 'Fabricante E2E'],
   ['MOD-064', 'Modelos de activos', 'listAssetModels', 'Modelo E2E'],
+  ['CAM-040', 'Campus', 'listCampuses', 'Campus TUP E2E'],
 ] as const) {
   test(`${criterion} opens ${label} with a canonical check and a current token`, async ({
     page,

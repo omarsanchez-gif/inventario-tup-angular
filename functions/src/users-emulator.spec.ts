@@ -122,7 +122,8 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     ['listCategories', 'categorias', 'list-categories'],
     ['listManufacturers', 'fabricantes', 'list-manufacturers'],
     ['listAssetModels', 'modelosActivos', 'list-asset-models'],
-  ] as const)('CAT-030 FAB-026 MOD-065 %s', (name, module, bundle) => {
+    ['listCampuses', 'campus', 'list-campuses'],
+  ] as const)('CAT-030 FAB-026 MOD-065 CAM-041 %s', (name, module, bundle) => {
     it('loads only its bootstrap in the targeted process', () => {
       const probe = `
       const functions = require('./functions');

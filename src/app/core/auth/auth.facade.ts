@@ -23,6 +23,7 @@ const catalogTargets = {
   categories: 'listCategories',
   manufacturers: 'listManufacturers',
   assetModels: 'listAssetModels',
+  campuses: 'listCampuses',
 } as const;
 type CatalogRound = keyof typeof catalogTargets;
 type AuthorizationRound = 'standard' | CatalogRound | 'after-denial';

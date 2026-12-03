@@ -113,7 +113,7 @@ Ambos valores son read models. Las entidades futuras serán la fuente canónica 
 
 ### `listCampuses`
 
-Entrada: objeto vacío.
+El listado recibe un objeto vacío. La modalidad de navegación acepta únicamente `{ operation: "authorizeNavigation" }` y devuelve el perfil canónico de la sesión con el contrato de `bootstrapAuthorization`.
 
 Salida:
 
@@ -241,3 +241,9 @@ La interfaz traducirá estos códigos a mensajes institucionales y no expondrá 
 ## Estado de publicación
 
 Firestore Rules, las cinco callables y Hosting fueron desplegados por separado únicamente a `inventario-stg` el 9 de noviembre de 2026. Las Functions usan Node.js 22 en `us-central1`, máximo 20 instancias y están `ACTIVE`; la ruta publicada respondió HTTP 200 y la sesión administrativa confirmó el estado vacío y el modal aprobado. No se crearon Campus, índices compuestos, secretos ni datos de negocio y producción permaneció intacta.
+
+## Primera apertura desde Dashboard
+
+El guard usa el perfil canónico para comprobar `campus.ver`. Reutiliza el token vigente cuando coinciden UID, rol y autorización y el servidor indica que los claims siguen vigentes. Si los claims cambian o hay discrepancia, fuerza la renovación. El listado vuelve a comprobar el permiso en el servidor y conserva el orden, el límite de 100 y los contadores. La revocación conserva la revalidación ordinaria.
+
+En los dos dominios oficiales de inventario-stg, Hosting dirige ambas solicitudes a `/api/listCampuses` en us-central1. El proceso dirigido a Campus usa un paquete dedicado con mínimo cero y máximo 20. El formulario de Campus solo requiere Código, Nombre y Notas. La apertura de la tabla no requiere consultar catálogos auxiliares.
