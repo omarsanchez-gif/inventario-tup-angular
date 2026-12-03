@@ -633,6 +633,20 @@
   ],
   "entries": [
     {
+      "requirement": "RN-CAM-016",
+      "criterion": "CAM-040",
+      "verification": "automated",
+      "tests": ["src/app/core/auth/auth.facade.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-CAM-017",
+      "criterion": "CAM-041",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-PER-023",
       "criterion": "MOD-064",
       "verification": "automated",

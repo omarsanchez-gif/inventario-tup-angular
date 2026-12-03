@@ -49,3 +49,8 @@
 - [x] Desplegar Functions afectadas antes de Hosting, únicamente a staging.
 - [x] Invalidar respuestas pendientes, limpiar solo Campus, cerrar diálogos y abandonar la ruta cuando se retire Ver.
 - [ ] Completar aceptación autenticada con `admin`, usuario parcial y usuario sin Campus.
+
+## Primera apertura con mínimo cero
+
+- [ ] Integrar la navegación y el listado en la callable de Campus y verificar permisos, transporte y aislamiento.
+- [ ] Desplegar listado y Hosting en staging y registrar la primera apertura en frío y su repetición.

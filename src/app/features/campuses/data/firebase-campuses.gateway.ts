@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { httpsCallable } from 'firebase/functions';
 
+import { catalogReadCallable } from '../../../core/firebase/catalog-read-callable';
 import { FIREBASE_FUNCTIONS } from '../../../core/firebase/firebase.tokens';
 import type {
   CampusesGateway,
@@ -14,7 +15,7 @@ export class FirebaseCampusesGateway implements CampusesGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
 
   async list(): Promise<CampusesListResult> {
-    const callable = httpsCallable<Record<string, never>, CampusesListResult>(
+    const callable = catalogReadCallable<Record<string, never>, CampusesListResult>(
       this.functions,
       'listCampuses',
     );

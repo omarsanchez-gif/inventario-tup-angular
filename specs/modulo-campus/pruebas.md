@@ -86,3 +86,10 @@ Los escenarios CAM-026 a CAM-030 se implementarán en los módulos consumidores 
 ## Evidencia de revocación en sesión — 11 de noviembre de 2026
 
 - CAM-038 aprobó en facade, página y Chromium sobre `4013c35ae9e8d6eb95bbcefe9321706a876ce5af`: retirar Ver limpia únicamente Campus, cierra sus diálogos y abandona su ruta sin cerrar sesión ni vaciar Categorías.
+
+## Primera apertura desde Dashboard
+
+- CAM-040: la ruta usa el perfil canónico de la sesión y el listado comprueba `campus.ver`. Con token coincidente se evitan la renovación forzada y la llamada separada a bootstrap. La revocación se aplica en la siguiente lectura. <!-- trace:required -->
+- CAM-041: en los dos dominios oficiales de staging el guard y la lista usan `/api/listCampuses`. El proceso dirigido conserva mínimo cero, ejecuta el paquete de Campus y excluye imágenes y Storage. El emulador conserva el transporte del SDK. <!-- trace:required -->
+
+En staging, cronometrar desde el clic en Campus con sesión iniciada en Dashboard hasta la primera fila visible o el estado vacío confirmado. Volver al Dashboard para repetir el recorrido. Correlacionar las horas con los POST y el arranque de la revisión en Cloud Run. Registrar por separado el estado de la función de autorización anterior.

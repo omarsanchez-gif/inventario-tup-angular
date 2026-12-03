@@ -33,13 +33,10 @@ import {
   updateCategory as updateCategoryRecord,
 } from './admin-categories.js';
 import {
-  AdminCampusesError,
   createCampus as createCampusRecord,
   deleteCampus as deleteCampusRecord,
-  listCampuses as listCampusRecords,
   setCampusStatus as setCampusRecordStatus,
   updateCampus as updateCampusRecord,
-  type AdminCampusesDependencies,
 } from './admin-campuses.js';
 import {
   AdminUsersError,
@@ -66,7 +63,7 @@ import {
 } from './authorization-runtime.js';
 import { categoryDependencies, executeCategories } from './category-runtime.js';
 import { createAdminAreasRepository } from './firestore-areas.repository.js';
-import { createAdminCampusesRepository } from './firestore-campuses.repository.js';
+import { campusDependencies, executeCampuses } from './campus-runtime.js';
 import { assetModelDependencies, executeAssetModels } from './asset-model-runtime.js';
 import { createAssetModelImagesService } from './firebase-asset-model-images.service.js';
 import { manufacturerDependencies, executeManufacturers } from './manufacturer-runtime.js';
@@ -74,7 +71,6 @@ import { createAdminUsersRepository } from './firestore-repositories.js';
 
 const adminUsersRepository = createAdminUsersRepository(firestore);
 const adminAreasRepository = createAdminAreasRepository(firestore);
-const adminCampusesRepository = createAdminCampusesRepository(firestore);
 const assetModelImagesService = createAssetModelImagesService(firestore, getStorage().bucket());
 const options = {
   invoker: 'public' as const,
@@ -89,10 +85,6 @@ function adminDependencies(): AdminUsersDependencies {
     institutionalDomain: institutionalDomain.value(),
     logger,
   };
-}
-
-function campusDependencies(): AdminCampusesDependencies {
-  return { repository: adminCampusesRepository };
 }
 
 function areaDependencies(): AdminAreasDependencies {
@@ -113,24 +105,6 @@ async function executeAdmin<T>(operation: () => Promise<T>): Promise<T> {
       });
     }
     logger.error('Error no controlado en Usuarios.', {
-      cause: error instanceof Error ? error.name : 'unknown',
-    });
-    throw new HttpsError('unavailable', 'El servicio no está disponible.', {
-      functionalCode: 'service-unavailable',
-    });
-  }
-}
-
-async function executeCampuses<T>(operation: () => Promise<T>): Promise<T> {
-  try {
-    return await operation();
-  } catch (error) {
-    if (error instanceof AdminCampusesError) {
-      throw new HttpsError(error.functionsCode, error.message, {
-        functionalCode: error.functionalCode,
-      });
-    }
-    logger.error('Error no controlado en Campus.', {
       cause: error instanceof Error ? error.name : 'unknown',
     });
     throw new HttpsError('unavailable', 'El servicio no está disponible.', {
@@ -211,9 +185,7 @@ export const deleteCategory = onCall(options, async (request) =>
   ),
 );
 
-export const listCampuses = onCall(options, async (request) =>
-  executeCampuses(() => listCampusRecords(adminIdentity(request.auth), campusDependencies())),
-);
+export { listCampuses } from './list-campuses.callable.js';
 
 export const createCampus = onCall(options, async (request) =>
   executeCampuses(() =>

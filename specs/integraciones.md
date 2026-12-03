@@ -155,3 +155,7 @@ Hosting reenvía /api/listManufacturers a la callable del mismo nombre en us-cen
 ## Lectura de Modelos en staging
 
 Desde la versión 9a7b4dd24091a5a9, Hosting reenvía /api/listAssetModels en los dos dominios oficiales a la callable listAssetModels de us-central1 antes de la regla de la SPA. Se publicaron únicamente el listado y Hosting para este incremento. [Contrato de lectura](modulo-modelos-activos/spec.md#primera-apertura-con-mínimo-cero).
+
+## Lectura de Campus en staging
+
+Hosting dirige `/api/listCampuses` a la callable del mismo nombre en us-central1 antes de la regla general de la aplicación. Publicar primero la función compatible con el listado anterior y después el cliente de Hosting. [Contrato y alcance de Campus](modulo-campus/spec.md#primera-apertura-desde-dashboard).
