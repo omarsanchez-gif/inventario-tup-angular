@@ -44,7 +44,17 @@
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
       }
     ],
-    "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    "rewrites": [
+      {
+        "source": "/api/listCategories",
+        "function": { "functionId": "listCategories", "region": "us-central1" }
+      },
+      {
+        "source": "/api/listManufacturers",
+        "function": { "functionId": "listManufacturers", "region": "us-central1" }
+      },
+      { "source": "**", "destination": "/index.html" }
+    ]
   },
   "auth": {
     "providers": {

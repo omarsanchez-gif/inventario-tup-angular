@@ -8,8 +8,9 @@ export function capabilityGuard(module: PermissionModule): CanActivateFn {
   return async () => {
     const auth = inject(AuthFacade);
     const router = inject(Router);
-    if (!(await auth.refreshAuthorization(module === 'categorias' ? 'categories' : 'standard')))
-      return router.createUrlTree(['/login']);
+    const rounds = { categorias: 'categories', fabricantes: 'manufacturers' } as const;
+    const round = module === 'categorias' || module === 'fabricantes' ? rounds[module] : 'standard';
+    if (!(await auth.refreshAuthorization(round))) return router.createUrlTree(['/login']);
     return auth.can(module, 'ver') ? true : router.createUrlTree(['/dashboard']);
   };
 }

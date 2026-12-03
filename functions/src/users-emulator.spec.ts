@@ -118,59 +118,98 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect(directRead.status).toBe(403);
   }, 15_000);
 
-  it('CAT-030 loads only the Categories bootstrap in its targeted process', () => {
-    const probe = `
+  describe.each([
+    ['listCategories', 'categorias', 'list-categories'],
+    ['listManufacturers', 'fabricantes', 'list-manufacturers'],
+  ] as const)('CAT-030 FAB-026 %s', (name, module, bundle) => {
+    it('loads only its bootstrap in the targeted process', () => {
+      const probe = `
       const functions = require('./functions');
       const loaded = Object.keys(require.cache).map(file => file.split(require('node:path').sep).join('/'));
       console.log(JSON.stringify({
         names: Object.keys(functions),
-        minimum: functions.listCategories.__endpoint.minInstances,
+        minimum: functions[process.env.FUNCTION_TARGET].__endpoint.minInstances,
+          loadsBundle: loaded.some(file => file.endsWith('/${bundle}.bundle.mjs')),
         loadsImages: loaded.some(file => file.includes('/sharp/') || file.includes('/firebase-admin/lib/storage/') || file.endsWith('/firebase-asset-model-images.service.js')),
         loadsStorageTrigger: loaded.some(file => file.endsWith('/firebase-functions/lib/v2/providers/storage.js')),
       }));
     `;
-    const output = execFileSync(process.execPath, ['-e', probe], {
-      env: { ...process.env, FUNCTION_TARGET: 'listCategories' },
-      encoding: 'utf8',
+      const output = execFileSync(process.execPath, ['-e', probe], {
+        env: { ...process.env, FUNCTION_TARGET: name },
+        encoding: 'utf8',
+      });
+      expect(JSON.parse(output)).toEqual({
+        names: [name],
+        minimum: 0,
+        loadsBundle: true,
+        loadsImages: false,
+        loadsStorageTrigger: false,
+      });
     });
-    expect(JSON.parse(output)).toEqual({
-      names: ['listCategories'],
-      minimum: 0,
-      loadsImages: false,
-      loadsStorageTrigger: false,
-    });
-  });
 
-  it('CAT-030 returns the canonical profile and enforces revocation on the pilot callable', async () => {
-    const name = 'listCategories';
-    const navigation = { operation: 'authorizeNavigation' };
-    expect((await callFunction(name, navigation)).status).toBe(401);
-    expect((await callFunction(name, { ...navigation, uid: 'other' })).status).toBe(400);
-    const email = 'category-pilot@tecplayacar.edu.mx';
-    const user = await createIdentity(email, { authorized: true, role: 'usuario' });
-    const ref = firestore.collection('usuarios').doc('category-pilot');
-    await ref.set({
-      uid: user.localId,
-      nombre: 'Piloto',
-      correo: email,
-      rol: 'usuario',
-      activo: true,
-      permisos: { categorias: ['ver'] },
-    });
-    const standard = await callFunction('bootstrapAuthorization', {}, user.idToken);
-    const pilot = await callFunction(name, navigation, user.idToken);
-    expect(standard.status).toBe(200);
-    expect(pilot.status).toBe(200);
-    expect(await pilot.json()).toEqual(await standard.json());
-    await ref.update({ permisos: { categorias: [] } });
-    const reduced = await callFunction(name, navigation, user.idToken);
-    expect(await reduced.json()).toMatchObject({
-      result: { claimsUpdated: false, permisos: { categorias: [] } },
-    });
-    expect((await callFunction('listCategories', {}, user.idToken)).status).toBe(403);
-    await ref.update({ activo: false });
-    expect((await callFunction(name, navigation, user.idToken)).status).toBe(403);
-  }, 30_000);
+    it('returns the canonical profile and enforces revocation on the pilot callable', async () => {
+      const navigation = { operation: 'authorizeNavigation' };
+      expect((await callFunction(name, navigation)).status).toBe(401);
+      expect((await callFunction(name, { ...navigation, uid: 'other' })).status).toBe(400);
+      const email = `${module}-pilot@tecplayacar.edu.mx`;
+      const user = await createIdentity(email, { authorized: true, role: 'usuario' });
+      const ref = firestore.collection('usuarios').doc(`${module}-pilot`);
+      await ref.set({
+        uid: user.localId,
+        nombre: 'Piloto',
+        correo: email,
+        rol: 'usuario',
+        activo: true,
+        permisos: { [module]: ['ver'] },
+      });
+      const standard = await callFunction('bootstrapAuthorization', {}, user.idToken);
+      const pilot = await callFunction(name, navigation, user.idToken);
+      expect(standard.status).toBe(200);
+      expect(pilot.status).toBe(200);
+      expect(await pilot.json()).toEqual(await standard.json());
+      // Ejecuta el artefacto de producción contra Auth y Firestore del emulador.
+      // El descubrimiento de Firebase también puede cargar el índice de todas las funciones.
+      const checkBundle = `
+      const listCatalog = require('./functions')[process.env.FUNCTION_TARGET];
+      const auth = {
+        uid: process.env.CATALOG_TEST_UID,
+        token: { email: process.env.CATALOG_TEST_EMAIL, email_verified: true, authorized: true, role: 'usuario' },
+      };
+      (async () => {
+        const profile = await listCatalog.run({ auth, data: { operation: 'authorizeNavigation' } });
+        const list = await listCatalog.run({ auth, data: {} });
+        console.log(JSON.stringify({ permissions: profile.permisos[process.env.CATALOG_TEST_MODULE], hasItems: Array.isArray(list.items) }));
+      })().catch(error => { console.error(error); process.exitCode = 1; });
+    `;
+      const bundledResult = execFileSync(
+        process.execPath,
+        ['--env-file=functions/.env.demo-inventario-tup', '-e', checkBundle],
+        {
+          env: {
+            ...process.env,
+            FUNCTION_TARGET: name,
+            CATALOG_TEST_UID: user.localId,
+            CATALOG_TEST_EMAIL: email,
+            CATALOG_TEST_MODULE: module,
+          },
+          encoding: 'utf8',
+          timeout: 30_000,
+        },
+      );
+      expect(JSON.parse(bundledResult.trim().split('\n').at(-1)!)).toEqual({
+        permissions: ['ver'],
+        hasItems: true,
+      });
+      await ref.update({ permisos: { [module]: [] } });
+      const reduced = await callFunction(name, navigation, user.idToken);
+      expect(await reduced.json()).toMatchObject({
+        result: { claimsUpdated: false, permisos: { [module]: [] } },
+      });
+      expect((await callFunction(name, {}, user.idToken)).status).toBe(403);
+      await ref.update({ activo: false });
+      expect((await callFunction(name, navigation, user.idToken)).status).toBe(403);
+    }, 60_000);
+  });
 
   it('rejects usuario role and synchronizes deactivation through the callable', async () => {
     const admin = await createIdentity('admin-2@tecplayacar.edu.mx', {

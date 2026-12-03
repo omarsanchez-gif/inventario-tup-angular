@@ -2,7 +2,11 @@
 
 ## Piloto de Categorías en staging — 2 de diciembre de 2026
 
-`inventario-stg` sirve el commit `dbb74bcabbcafb714b6f1fef782fca1845aa8b9a` de la rama `perf/categorias-autorizacion`. Solo la navegación a Categorías usa la autorización aislada y la renovación condicional. La revisión `listcategories-00005-qev` recibe el 100 % del tráfico con cero instancias mínimas. Hosting sirve la versión `db28c907f799aeed`. Queda pendiente medir del clic a la primera fila con una sesión de pruebas en staging. [Evidencia de la publicación](modulo-categorias/pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
+Hosting de `inventario-stg` sirve la versión `568e99d9a7345c09` del commit `dbc393a`. La navegación y el listado de Categorías llegan a `/api/listCategories` desde el mismo origen. La revisión empaquetada `listcategories-00006-hug` de `454c9e9` recibe el 100 % del tráfico con cero instancias mínimas. [Evidencia de ambas publicaciones](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).
+
+En la revisión anterior `listcategories-00005-qev`, la primera visita con instancia activa tardó 1475 ms y la repetición 848 ms. Tras la escala a cero se registraron dos controles de 4425 y 3737 ms, con repeticiones de 1219 y 760 ms. [Mediciones del navegador y del servidor](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).
+
+Con la ruta de Hosting, las aperturas en frío tardaron 4051 y 3824 ms y las repeticiones 886 y 868 ms. El promedio en frío bajó de 4081 a 3937,5 ms (3,5 % observado). Las cuatro visitas evitaron el preflight. La variación de los controles supera la diferencia entre promedios. [Comparación final](modulo-categorias/pruebas.md#ruta-de-lectura-en-el-mismo-origen).
 
 ## Corrección local de dependencias — 1 de diciembre de 2026
 

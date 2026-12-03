@@ -182,3 +182,11 @@ Los datos históricos de soporte o URL existentes en Snipe-IT no se trasladarán
 ## Estado de publicación
 
 Firestore Rules, las cinco callables y Hosting fueron desplegados por separado únicamente a `inventario-stg` el 7 de noviembre de 2026. Las Functions usan Node.js 22 en `us-central1` y rechazan solicitudes anónimas. La ruta publicada responde HTTP 200; no se crearon datos ni se modificaron índices, secretos o producción.
+
+## Primera apertura con mínimo cero
+
+Al navegar desde el Dashboard, el guard solicita el perfil canónico con listManufacturers({ operation: 'authorizeNavigation' }) y comprueba fabricantes.ver. El listado conserva su contrato vacío y vuelve a validar la capacidad en el servidor antes de leer las filas. Las mutaciones conservan sus contratos. Una revocación invalida los datos y operaciones pendientes conforme a RN-PER-023.
+
+La navegación reutiliza el token vigente del mismo usuario cuando el servidor confirma que sus claims siguen vigentes y coinciden UID, rol y autorización. Ante discrepancia o claims actualizados fuerza la renovación. El inicio de sesión, foco y las denegaciones conservan la revalidación ordinaria. La función de lectura usa us-central1 y mínimo cero y carga únicamente el código de lectura y autorización. En los dos dominios oficiales de Hosting de staging ambos POST usan /api/listManufacturers. Los emuladores y el desarrollo local conservan la resolución del SDK.
+
+La aceptación funcional exige autorización, listado y revocación verificables. La evaluación de rendimiento compara por separado del clic a la primera fila y la repetición desde el Dashboard, con la revisión del servidor y la creación de instancia identificadas. La mejora de Categorías no establece un umbral de Fabricantes.

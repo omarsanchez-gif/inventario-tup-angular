@@ -2,9 +2,15 @@
 
 ## Piloto de apertura de Categorías — 2 de diciembre de 2026
 
+CAT-030 incluye la carga del artefacto empaquetado en un proceso nuevo y su acceso a Auth y Firestore en emuladores. [Comparación con la referencia en frío](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).
+
+CAT-029 cubre la selección del origen oficial de staging para los dos POST de Categorías. La rama registra por separado la compilación empaquetada y el recorrido mediante Hosting. [Mediciones y condiciones de red](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).
+
+La revisión final eliminó el preflight en los cuatro recorridos autenticados. Los promedios observados en frío fueron 4081 ms antes y 3937,5 ms después. [Resultados y límites de la comparación](modulo-categorias/pruebas.md#ruta-de-lectura-en-el-mismo-origen).
+
 CAT-029 y CAT-030 cubren la autorización canónica en la instancia de `listCategories`, la renovación condicional del token y el arranque aislado con mínimo cero. El commit medido fue `3c30a7bc901549fb95a7e4524468e6df9dd46112`. Chromium observó cero renovaciones con el token vigente en el piloto y una por visita en el control. Las mediciones en frío se solapan. [Mediciones y condiciones del piloto](modulo-categorias/pruebas.md#medición-local-del-2-de-diciembre-de-2026).
 
-En staging se verificaron la publicación de `dbb74bc`, los contratos sin sesión, el mínimo de cero instancias y los artefactos del cliente. La medición autenticada del clic a la primera fila en staging continúa pendiente. [Evidencia del despliegue](modulo-categorias/pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
+En staging se verificaron la publicación de `dbb74bc`, los contratos sin sesión, el mínimo de cero instancias y los artefactos del cliente. La medición autenticada registra por separado el tiempo hasta la primera fila y las duraciones del servidor en la misma revisión. [Evidencia de publicación y rendimiento](modulo-categorias/pruebas.md#prueba-visual-con-sesión-iniciada).
 
 ## CAL-008 · Parche de websocket-driver 0.8.1 — 1 de diciembre de 2026
 
@@ -54,7 +60,7 @@ La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verifi
 | Usuarios           | RN-USR-001–012  | Base, matriz y contexto administrativo implementados   | USR-001–USR-042                    |
 | Layout privado     | RN-LAY-001–013  | Navegación y revocación derivadas del registro         | LAY-001–LAY-033                    |
 | Categorías         | RN-CAT-001–012  | Autorización granular y piloto de primera apertura     | CAT-001–CAT-030                    |
-| Fabricantes        | RN-FAB-001–012  | Base y autorización granular implementadas             | FAB-001–FAB-024                    |
+| Fabricantes        | RN-FAB-001–012  | Base y autorización granular implementadas             | FAB-001–FAB-026                    |
 | Modelos de activos | RN-MOD-001–031  | Base, autorización y limpieza por lotes implementadas  | MOD-001–MOD-063                    |
 | Permisos           | RN-PER-001–026  | Autorización y revocación funcional implementadas      | Cubiertos por criterios de módulos |
 | Campus             | RN-CAM-001–016  | Base y permiso funcional implementados                 | CAM-001–CAM-039                    |
@@ -147,3 +153,7 @@ El manifiesto [trazabilidad.json](trazabilidad.json) y `npm run traceability:che
 - Ese cierre no modificó Storage Rules, índices, datos, secretos ni producción.
 
 El resumen operativo, discrepancias y limitaciones están en [estado-actual.md](estado-actual.md); la evolución propuesta está en [plan-siguientes-modulos.md](plan-siguientes-modulos.md).
+
+FAB-025 y FAB-026 vinculan RN-PER-023 con el guard, la lectura por Hosting y el arranque aislado de Fabricantes. [Pruebas y tiempos](modulo-fabricantes/pruebas.md#rendimiento-de-la-primera-apertura).
+
+CAL-009 registra la corrección de la auditoría de runtime que bloqueó el PR de Fabricantes. [Verificación del transporte](calidad/pruebas.md).

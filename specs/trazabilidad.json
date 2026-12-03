@@ -23,6 +23,38 @@
   ],
   "executionEvidence": [
     {
+      "id": "categorias-contrato-origen-dbc393a",
+      "sha": "dbc393a3b5e875becc7c0a925c121d868733e758",
+      "status": "passed",
+      "command": "npm test, Chromium CAT-029 y comprobación de POST autenticados de la ruta /api/listCategories en inventario-stg.",
+      "result": "Pasaron 135 pruebas Angular y el recorrido de Chromium con emuladores. En las cuatro visitas autenticadas a staging se registraron ocho POST de la ruta de Hosting y cero OPTIONS. En frío se midieron 4051 y 3824 ms y al repetir 886 y 868 ms. El promedio en frío bajó un 3,5 % frente a los dos controles, con rangos solapados. La prueba anónima recibió 401 y el formato inválido recibió 400.",
+      "criteria": ["CAT-029"]
+    },
+    {
+      "id": "categorias-contrato-paquete-454c9e9",
+      "sha": "454c9e98306426f3373d36d074eb0958d51f17d7",
+      "status": "passed",
+      "command": "Ejecutar CAT-030 en un proceso nuevo apuntando a Auth y Firestore de demo-inventario-tup y verificar la callable publicada en inventario-stg.",
+      "result": "El proceso ejecutó el paquete con mínimo cero. La autorización canónica y el listado funcionaron con ambos emuladores. Los casos de negativa y revocación pasaron en la suite de integración.",
+      "criteria": ["CAT-030"]
+    },
+    {
+      "id": "categorias-paquete-frio-454c9e9",
+      "sha": "454c9e98306426f3373d36d074eb0958d51f17d7",
+      "status": "failed",
+      "command": "Medir una reducción de clic a primera fila mediante empaquetado en dos arranques independientes tras escala a cero en inventario-stg.",
+      "result": "El paquete pasó CAT-030 y la integración. En listcategories-00006-hug la primera fila tardó 4229 y 5217 ms con llamada entre orígenes, frente a los controles de 4425 y 3737 ms. La reducción de módulos por sí sola no acreditó una mejora visual repetible.",
+      "criteria": []
+    },
+    {
+      "id": "categorias-mejora-en-frio-staging-dbb74bc",
+      "sha": "dbb74bcabbcafb714b6f1fef782fca1845aa8b9a",
+      "status": "failed",
+      "command": "Comprobar si baja el tiempo de apertura en frío en inventario-stg. Medir desde Dashboard hasta la primera fila, volver a Dashboard y repetir. Correlacionar el recorrido con Cloud Monitoring y Cloud Logging.",
+      "result": "El recorrido autenticado terminó en las cuatro visitas. Con instancia activa se midieron 1475 y 848 ms. Tras escala a cero se midieron 4425 y 1219 ms. El criterio de mejora en frío para extender el piloto a Fabricantes no quedó demostrado frente a los 4–5 s observados previamente.",
+      "criteria": []
+    },
+    {
       "id": "categorias-staging-dbb74bc",
       "sha": "dbb74bcabbcafb714b6f1fef782fca1845aa8b9a",
       "status": "passed",
@@ -586,15 +618,34 @@
   "entries": [
     {
       "requirement": "RN-PER-023",
-      "criterion": "CAT-029",
+      "criterion": "FAB-025",
       "verification": "automated",
       "tests": [
         "src/app/core/auth/auth.facade.spec.ts",
         "src/app/core/guards/capability.guard.spec.ts",
         "e2e/inventory.spec.ts"
       ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-PER-023",
+      "criterion": "FAB-026",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-PER-023",
+      "criterion": "CAT-029",
+      "verification": "automated",
+      "tests": [
+        "src/app/core/auth/auth.facade.spec.ts",
+        "src/app/core/firebase/categories-read-callable.spec.ts",
+        "src/app/core/guards/capability.guard.spec.ts",
+        "e2e/inventory.spec.ts"
+      ],
       "state": "verified-local",
-      "evidenceId": "categorias-primera-apertura-3c30a7b"
+      "evidenceId": "categorias-contrato-origen-dbc393a"
     },
     {
       "requirement": "RN-PER-023",
@@ -602,7 +653,7 @@
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
       "state": "verified-local",
-      "evidenceId": "categorias-primera-apertura-3c30a7b"
+      "evidenceId": "categorias-contrato-paquete-454c9e9"
     },
     {
       "requirement": "RN-AUT-007",

@@ -1,5 +1,11 @@
-// Firebase usa FUNCTION_TARGET en cada instancia y lo omite al descubrir las funciones.
-module.exports =
-  process.env.FUNCTION_TARGET === 'listCategories'
-    ? require('./lib/list-categories.callable.js')
-    : require('./lib/index.js');
+// Firebase establece FUNCTION_TARGET al iniciar una instancia y lo omite al descubrir el catálogo.
+switch (process.env.FUNCTION_TARGET) {
+  case 'listCategories':
+    module.exports = require('./lib/list-categories.bundle.mjs');
+    break;
+  case 'listManufacturers':
+    module.exports = require('./lib/list-manufacturers.bundle.mjs');
+    break;
+  default:
+    module.exports = require('./lib/index.js');
+}

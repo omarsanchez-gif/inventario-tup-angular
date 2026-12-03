@@ -35,3 +35,10 @@
 - [x] Adaptar guard, submenú y acciones visibles sin confiar en ellos como autoridad.
 - [x] Probar cada concesión y denegación con rol `usuario`, además de la regresión de `admin` y anónimo.
 - [x] Invalidar respuestas pendientes y cerrar el diálogo exacto ante reducción del mismo UID sin limpiar otros módulos.
+
+## Primera apertura
+
+- [x] Documentar el recorrido, los permisos y la comparación desde el Dashboard.
+- [ ] Implementar y validar la autorización, el listado y el arranque aislado.
+- [ ] Integrar por desarrollo y main y verificar CI.
+- [ ] Publicar listManufacturers y Hosting en staging y comparar la primera apertura y la repetición.

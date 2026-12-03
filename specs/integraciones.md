@@ -2,6 +2,10 @@
 
 ## Firebase
 
+El predeploy compila TypeScript y genera la entrada empaquetada de `listCategories` con las dependencias de desarrollo del workspace raíz. En runtime, el cliente generado y el transporte se resuelven desde la instalación de Firestore identificada por Admin SDK. [Especificación de Categorías](modulo-categorias/spec.md#piloto-de-primera-apertura).
+
+La reescritura exacta de Hosting `/api/listCategories` precede a la ruta comodín de Angular. El SDK envía la sesión de Firebase a esa ruta cuando coinciden el proyecto y el dominio oficial de staging. El servidor valida los permisos en los dos POST del recorrido, primero para la navegación y después para el listado. [Hosting y Cloud Functions](https://firebase.google.com/docs/hosting/functions).
+
 - Angular usa Firebase Authentication y Cloud Functions callable.
 - Firestore conserva el perfil canónico.
 - Emulator Suite usa `demo-inventario-tup`.
@@ -143,3 +147,7 @@ Firebase empaqueta el directorio `functions/` para Cloud Build. El lockfile de d
 El 2 de diciembre se ejecutó `firebase deploy --only functions:listCategories --project staging`. Tras confirmar la revisión al 100 % y el contrato callable, se ejecutó `firebase deploy --only hosting --project staging -m "Piloto Categorias dbb74bcabbcafb714b6f1fef782fca1845aa8b9a"` con el build de staging de ese commit. [Revisiones y comprobaciones](modulo-categorias/pruebas.md#publicación-en-staging-del-2-de-diciembre-de-2026).
 
 Si se necesita retirar el piloto, restaurar primero la versión de Hosting `86bd0dfb5da66945` del canal `live` de `inventario-stg` (release anterior `1795533634143000`). La función actual admite el listado del cliente anterior. Conservarla mientras haya clientes abiertos que soliciten `authorizeNavigation`. La revisión previa de la función era `listcategories-00004-tas`.
+
+## Lectura de Fabricantes en staging
+
+Hosting reenvía /api/listManufacturers a la callable del mismo nombre en us-central1 antes de la regla de la SPA. La navegación y el listado usan esta ruta en los dominios oficiales de inventario-stg. El contrato y los controles de acceso se describen en [Fabricantes](modulo-fabricantes/spec.md#primera-apertura-con-mínimo-cero).
