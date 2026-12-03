@@ -626,6 +626,27 @@
   "entries": [
     {
       "requirement": "RN-PER-023",
+      "criterion": "MOD-064",
+      "verification": "automated",
+      "tests": ["src/app/core/auth/auth.facade.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-PER-023",
+      "criterion": "MOD-065",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MOD-023",
+      "criterion": "MOD-066",
+      "verification": "automated",
+      "tests": ["src/app/features/asset-models/asset-models-page/asset-models-page.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-PER-023",
       "criterion": "FAB-025",
       "verification": "automated",
       "tests": [

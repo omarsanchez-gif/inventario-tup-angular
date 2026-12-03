@@ -6,7 +6,7 @@ import { catalogReadCallable } from './catalog-read-callable';
 vi.mock('firebase/functions', { spy: true });
 
 describe('CAT-029 Categories callable origin', () => {
-  it.each(['listCategories', 'listManufacturers'] as const)(
+  it.each(['listCategories', 'listManufacturers', 'listAssetModels'] as const)(
     'routes %s only the staging project on its own Hosting domains through Hosting',
     (target) => {
       vi.clearAllMocks();

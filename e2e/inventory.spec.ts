@@ -74,6 +74,7 @@ test.afterEach(async () => {
 for (const [criterion, label, target, seed] of [
   ['CAT-029', 'Categorías', 'listCategories', 'Categoría E2E'],
   ['FAB-025', 'Fabricantes', 'listManufacturers', 'Fabricante E2E'],
+  ['MOD-064', 'Modelos de activos', 'listAssetModels', 'Modelo E2E'],
 ] as const) {
   test(`${criterion} opens ${label} with a canonical check and a current token`, async ({
     page,
@@ -118,6 +119,24 @@ for (const [criterion, label, target, seed] of [
           .map((item) => new URL(item.url()).pathname)
           .some((path) => path.endsWith('/bootstrapAuthorization') || path.endsWith('/v1/token')),
       ).toBe(false);
+      if (target === 'listAssetModels') {
+        expect(
+          requests.some((item) => new URL(item.url()).pathname.endsWith('/getAssetModelCatalogs')),
+        ).toBe(false);
+        await page.getByRole('button', { name: 'Nuevo modelo' }).click();
+        const dialog = page.getByRole('dialog');
+        await expect(
+          dialog
+            .getByLabel('Nombre de la categoría')
+            .locator('option', { hasText: 'Categoría E2E' }),
+        ).toBeAttached();
+        expect(
+          requests.filter((item) =>
+            new URL(item.url()).pathname.endsWith('/getAssetModelCatalogs'),
+          ),
+        ).toHaveLength(1);
+        await dialog.getByRole('button', { name: 'Cancelar' }).click();
+      }
       await page.getByRole('link', { name: 'Dashboard' }).click();
       await expect(page.getByRole('heading', { name: /Bienvenido/u })).toBeVisible();
     }

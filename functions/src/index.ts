@@ -14,14 +14,11 @@ import {
   type AdminAreasDependencies,
 } from './admin-areas.js';
 import {
-  AdminAssetModelsError,
   createAssetModel as createAssetModelRecord,
   deleteAssetModel as deleteAssetModelRecord,
   getAssetModelCatalogs as getAssetModelCatalogRecords,
-  listAssetModels as listAssetModelRecords,
   setAssetModelStatus as setAssetModelRecordStatus,
   updateAssetModel as updateAssetModelRecord,
-  type AdminAssetModelsDependencies,
 } from './admin-asset-models.js';
 import {
   getAssetModelImageAccess as getAssetModelImageAccessRecord,
@@ -70,7 +67,7 @@ import {
 import { categoryDependencies, executeCategories } from './category-runtime.js';
 import { createAdminAreasRepository } from './firestore-areas.repository.js';
 import { createAdminCampusesRepository } from './firestore-campuses.repository.js';
-import { createAdminAssetModelsRepository } from './firestore-asset-models.repository.js';
+import { assetModelDependencies, executeAssetModels } from './asset-model-runtime.js';
 import { createAssetModelImagesService } from './firebase-asset-model-images.service.js';
 import { manufacturerDependencies, executeManufacturers } from './manufacturer-runtime.js';
 import { createAdminUsersRepository } from './firestore-repositories.js';
@@ -78,7 +75,6 @@ import { createAdminUsersRepository } from './firestore-repositories.js';
 const adminUsersRepository = createAdminUsersRepository(firestore);
 const adminAreasRepository = createAdminAreasRepository(firestore);
 const adminCampusesRepository = createAdminCampusesRepository(firestore);
-const adminAssetModelsRepository = createAdminAssetModelsRepository(firestore);
 const assetModelImagesService = createAssetModelImagesService(firestore, getStorage().bucket());
 const options = {
   invoker: 'public' as const,
@@ -103,12 +99,8 @@ function areaDependencies(): AdminAreasDependencies {
   return { repository: adminAreasRepository };
 }
 
-function assetModelDependencies(): AdminAssetModelsDependencies {
-  return { repository: adminAssetModelsRepository };
-}
-
 function assetModelImageDependencies(): AssetModelImageDependencies {
-  return { repository: adminAssetModelsRepository, images: assetModelImagesService };
+  return { ...assetModelDependencies(), images: assetModelImagesService };
 }
 
 async function executeAdmin<T>(operation: () => Promise<T>): Promise<T> {
@@ -157,24 +149,6 @@ async function executeAreas<T>(operation: () => Promise<T>): Promise<T> {
       });
     }
     logger.error('Error no controlado en Áreas.', {
-      cause: error instanceof Error ? error.name : 'unknown',
-    });
-    throw new HttpsError('unavailable', 'El servicio no está disponible.', {
-      functionalCode: 'service-unavailable',
-    });
-  }
-}
-
-async function executeAssetModels<T>(operation: () => Promise<T>): Promise<T> {
-  try {
-    return await operation();
-  } catch (error) {
-    if (error instanceof AdminAssetModelsError) {
-      throw new HttpsError(error.functionsCode, error.message, {
-        functionalCode: error.functionalCode,
-      });
-    }
-    logger.error('Error no controlado en Modelos de activos.', {
       cause: error instanceof Error ? error.name : 'unknown',
     });
     throw new HttpsError('unavailable', 'El servicio no está disponible.', {
@@ -335,11 +309,7 @@ export const deleteManufacturer = onCall(options, async (request) =>
   ),
 );
 
-export const listAssetModels = onCall(options, async (request) =>
-  executeAssetModels(() =>
-    listAssetModelRecords(adminIdentity(request.auth), assetModelDependencies()),
-  ),
-);
+export { listAssetModels } from './list-asset-models.callable.js';
 
 export const getAssetModelCatalogs = onCall(options, async (request) =>
   executeAssetModels(() =>

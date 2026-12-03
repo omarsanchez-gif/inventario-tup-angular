@@ -6,6 +6,9 @@ switch (process.env.FUNCTION_TARGET) {
   case 'listManufacturers':
     module.exports = require('./lib/list-manufacturers.bundle.mjs');
     break;
+  case 'listAssetModels':
+    module.exports = require('./lib/list-asset-models.bundle.mjs');
+    break;
   default:
     module.exports = require('./lib/index.js');
 }

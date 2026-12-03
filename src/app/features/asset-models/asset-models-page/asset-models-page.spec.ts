@@ -50,7 +50,7 @@ describe('AssetModelsPage', () => {
     setQuery: ReturnType<typeof vi.fn>;
     models: WritableSignal<readonly InventoryAssetModel[]>;
     filteredModels: WritableSignal<readonly InventoryAssetModel[]>;
-    catalogs: WritableSignal<AssetModelCatalogs>;
+    loadCatalogs: ReturnType<typeof vi.fn<() => Promise<AssetModelCatalogs>>>;
     query: WritableSignal<string>;
     loading: WritableSignal<boolean>;
     saving: WritableSignal<boolean>;
@@ -82,7 +82,7 @@ describe('AssetModelsPage', () => {
       setQuery: vi.fn(),
       models: signal([model]),
       filteredModels: signal([model]),
-      catalogs: signal({
+      loadCatalogs: vi.fn().mockResolvedValue({
         categorias: [{ documentId: 'category-1', nombre: 'Laptops' }],
         fabricantes: [{ documentId: 'manufacturer-1', nombre: 'Dell' }],
       }),
@@ -122,6 +122,45 @@ describe('AssetModelsPage', () => {
     if (!result) throw new Error(`No se encontró ${label}.`);
     return result;
   }
+
+  it('MOD-066 loads options on demand, retries failure and ignores a closed dialog', async () => {
+    expect(assetModels.loadCatalogs).not.toHaveBeenCalled();
+    let finish!: (value: AssetModelCatalogs) => void;
+    assetModels.loadCatalogs.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
+    textButton('Nuevo modelo').click();
+    fixture.detectChanges();
+    expect(textButton('Guardar modelo').disabled).toBe(true);
+    textButton('Cancelar').click();
+    fixture.detectChanges();
+    assetModels.loadCatalogs.mockRejectedValueOnce(new Error('unavailable'));
+    action('Editar Latitude 5500').click();
+    await fixture.whenStable();
+    finish({ categorias: [], fabricantes: [] });
+    await fixture.whenStable();
+    expect(textButton('Guardar modelo').disabled).toBe(true);
+    textButton('Reintentar catálogos').click();
+    await fixture.whenStable();
+    expect(textButton('Guardar modelo').disabled).toBe(false);
+    expect(assetModels.loadCatalogs).toHaveBeenCalledTimes(3);
+  });
+
+  it('MOD-066 discards an outstanding catalog response after session invalidation', async () => {
+    const pending = deferred<AssetModelCatalogs>();
+    assetModels.loadCatalogs.mockReturnValueOnce(pending.promise);
+    textButton('Nuevo modelo').click();
+    TestBed.inject(SessionScope).invalidate();
+    pending.resolve({
+      categorias: [{ documentId: 'old', nombre: 'Catálogo anterior' }],
+      fabricantes: [],
+    });
+    await fixture.whenStable();
+    expect(textButton('Guardar modelo').disabled).toBe(true);
+    expect(element.textContent).not.toContain('Catálogo anterior');
+  });
 
   it('shows the approved columns and accessible icon actions', () => {
     expect([...element.querySelectorAll('th')].map((cell) => cell.textContent?.trim())).toEqual([
@@ -182,6 +221,7 @@ describe('AssetModelsPage', () => {
     fixture.detectChanges();
     element = fixture.nativeElement as HTMLElement;
     textButton('Nuevo modelo').click();
+    await fixture.whenStable();
     fixture.detectChanges();
     expect(element.querySelector('#asset-model-image')).toBeNull();
     const component = fixture.componentInstance as unknown as {
@@ -209,6 +249,7 @@ describe('AssetModelsPage', () => {
     authCan.mockImplementation((_module: string, actionName: string) => allowed.has(actionName));
     assetModels.save.mockReturnValueOnce(saved.promise);
     textButton('Nuevo modelo').click();
+    await fixture.whenStable();
     fixture.detectChanges();
     const component = fixture.componentInstance as unknown as {
       form: { setValue(value: Record<string, string>): void };
@@ -248,6 +289,7 @@ describe('AssetModelsPage', () => {
     authCan.mockImplementation((_module: string, actionName: string) => allowed.has(actionName));
     assetModels.save.mockReturnValueOnce(saved.promise);
     textButton('Nuevo modelo').click();
+    await fixture.whenStable();
     fixture.detectChanges();
     const component = fixture.componentInstance as unknown as {
       form: {
@@ -278,6 +320,7 @@ describe('AssetModelsPage', () => {
     );
     fixture.detectChanges();
     textButton('Nuevo modelo').click();
+    await fixture.whenStable();
     fixture.detectChanges();
     component.form.setValue({
       nombre: 'Operación B',
@@ -385,6 +428,7 @@ describe('AssetModelsPage', () => {
 
   it('MOD-041 keeps the created document id when image processing fails and retries as update', async () => {
     textButton('Nuevo modelo').click();
+    await fixture.whenStable();
     fixture.detectChanges();
     const component = fixture.componentInstance as unknown as {
       form: {
@@ -434,6 +478,7 @@ describe('AssetModelsPage', () => {
     }>();
     assetModels.save.mockReturnValueOnce(saved.promise);
     textButton('Nuevo modelo').click();
+    await fixture.whenStable();
     fixture.detectChanges();
     const component = fixture.componentInstance as unknown as {
       form: {

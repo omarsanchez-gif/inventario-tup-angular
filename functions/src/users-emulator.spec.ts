@@ -121,7 +121,8 @@ emulatorSuite('users auth, functions and firestore integration', () => {
   describe.each([
     ['listCategories', 'categorias', 'list-categories'],
     ['listManufacturers', 'fabricantes', 'list-manufacturers'],
-  ] as const)('CAT-030 FAB-026 %s', (name, module, bundle) => {
+    ['listAssetModels', 'modelosActivos', 'list-asset-models'],
+  ] as const)('CAT-030 FAB-026 MOD-065 %s', (name, module, bundle) => {
     it('loads only its bootstrap in the targeted process', () => {
       const probe = `
       const functions = require('./functions');
@@ -151,7 +152,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       const navigation = { operation: 'authorizeNavigation' };
       expect((await callFunction(name, navigation)).status).toBe(401);
       expect((await callFunction(name, { ...navigation, uid: 'other' })).status).toBe(400);
-      const email = `${module}-pilot@tecplayacar.edu.mx`;
+      const email = `${module.toLowerCase()}-pilot@tecplayacar.edu.mx`;
       const user = await createIdentity(email, { authorized: true, role: 'usuario' });
       const ref = firestore.collection('usuarios').doc(`${module}-pilot`);
       await ref.set({
