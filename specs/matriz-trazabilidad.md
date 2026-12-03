@@ -63,7 +63,7 @@ La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verifi
 | Fabricantes        | RN-FAB-001–012  | Base y autorización granular implementadas             | FAB-001–FAB-026                    |
 | Modelos de activos | RN-MOD-001–031  | Base, autorización y limpieza por lotes implementadas  | MOD-001–MOD-066                    |
 | Permisos           | RN-PER-001–026  | Autorización y revocación funcional implementadas      | Cubiertos por criterios de módulos |
-| Campus             | RN-CAM-001–016  | Base y permiso funcional implementados                 | CAM-001–CAM-039                    |
+| Campus             | RN-CAM-001–017  | Base y permiso funcional implementados                 | CAM-001–CAM-041                    |
 | Calidad local      | RN-DEV-001–003  | seed, emuladores, Playwright y verificador estructural | DEV-001–DEV-003                    |
 | Áreas              | RN-ARE-001–020  | Catálogo, permisos, transacciones y reconciliación     | ARE-001–ARE-059                    |
 
@@ -159,3 +159,5 @@ FAB-025 y FAB-026 vinculan RN-PER-023 con el guard, la lectura por Hosting y el 
 CAL-009 registra la corrección de la auditoría de runtime que bloqueó el PR de Fabricantes. [Verificación del transporte](calidad/pruebas.md).
 
 MOD-064 a MOD-066 cubren autorización y listado con mínimo cero, carga de opciones al abrir el formulario y descarte de respuestas tardías. [Pruebas de Modelos](modulo-modelos-activos/pruebas.md#primera-fila-desde-dashboard).
+
+CAM-040 y CAM-041 cubren el permiso canónico, la reutilización del token, la ruta de Hosting y el arranque con mínimo cero. [Pruebas de Campus](modulo-campus/pruebas.md#primera-apertura-desde-dashboard).

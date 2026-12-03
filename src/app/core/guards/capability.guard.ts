@@ -8,7 +8,7 @@ const navigationRounds = {
   categorias: 'categories',
   fabricantes: 'manufacturers',
   modelosActivos: 'assetModels',
-  campus: 'standard',
+  campus: 'campuses',
   areas: 'standard',
 } as const;
 

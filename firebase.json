@@ -54,6 +54,10 @@
         "function": { "functionId": "listManufacturers", "region": "us-central1" }
       },
       {
+        "source": "/api/listCampuses",
+        "function": { "functionId": "listCampuses", "region": "us-central1" }
+      },
+      {
         "source": "/api/listAssetModels",
         "function": { "functionId": "listAssetModels", "region": "us-central1" }
       },

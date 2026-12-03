@@ -180,6 +180,7 @@ RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricant
 ### Autorización funcional
 
 - RN-CAM-016: Cada callable de Campus revalida el permiso exacto contra `usuarios`; el menú, guard y botones no son autoridad.
+- RN-CAM-017: La navegación desde Dashboard y el listado comparten la función de Campus con mínimo cero. En staging, el navegador usa el mismo origen que Hosting y solo fuerza la renovación del token por cambio de claims o discrepancia con el perfil.
 
 ## Áreas
 
