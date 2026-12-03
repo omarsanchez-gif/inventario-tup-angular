@@ -9,7 +9,7 @@ const navigationRounds = {
   fabricantes: 'manufacturers',
   modelosActivos: 'assetModels',
   campus: 'campuses',
-  areas: 'standard',
+  areas: 'areas',
 } as const;
 
 export function capabilityGuard(module: PermissionModule): CanActivateFn {

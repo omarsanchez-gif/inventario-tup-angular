@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { httpsCallable } from 'firebase/functions';
+import { catalogReadCallable } from '../../../core/firebase/catalog-read-callable';
 import { FIREBASE_FUNCTIONS } from '../../../core/firebase/firebase.tokens';
 import type {
   AreaCatalogsResult,
@@ -15,7 +16,10 @@ export class FirebaseAreasGateway implements AreasGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
   async list(): Promise<AreasListResult> {
     return (
-      await httpsCallable<Record<string, never>, AreasListResult>(this.functions, 'listAreas')({})
+      await catalogReadCallable<Record<string, never>, AreasListResult>(
+        this.functions,
+        'listAreas',
+      )({})
     ).data;
   }
   async catalogs(currentCampusId?: string): Promise<AreaCatalogsResult> {

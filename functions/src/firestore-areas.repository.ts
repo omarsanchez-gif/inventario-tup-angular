@@ -178,7 +178,10 @@ export function createAdminAreasRepository(
             .filter((value): value is string => typeof value === 'string'),
         ),
       ];
-      const campusSnapshots = await Promise.all(campusIds.map((id) => campuses.doc(id).get()));
+      const campusRefs = campusIds.map((id) => campuses.doc(id));
+      const campusSnapshots = campusRefs.length
+        ? await firestore.getAll(...campusRefs, { fieldMask: ['codigo', 'nombre', 'activo'] })
+        : [];
       const campusMap = new Map(
         campusSnapshots
           .filter((entry) => entry.exists)
