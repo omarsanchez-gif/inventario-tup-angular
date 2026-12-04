@@ -1,3 +1,4 @@
+import { httpsCallable } from 'firebase/functions';
 import { inject, Injectable } from '@angular/core';
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
 import { catalogReadCallable } from '../../core/firebase/catalog-read-callable';
@@ -40,9 +41,43 @@ export interface AreaOption {
   nombre: string;
   campus: string;
 }
+export interface AssetDraft {
+  placa: string;
+  nombre: string;
+  areaId: string;
+  modeloId: string;
+  estado: string;
+  numeroSerie: string;
+  notas: string;
+  precioCompra: number | null;
+  fechaCompra: string;
+  fechaVerificacion: string;
+}
+export interface AssetCreateCatalogs {
+  areas: readonly AreaOption[];
+  modelos: readonly { id: string; nombre: string; modeloNo: string | null; fabricante: string }[];
+  estados: readonly string[];
+}
+export interface CreatedAsset {
+  id: string;
+  view: InventoryView;
+}
 @Injectable({ providedIn: 'root' })
 export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
+  async createCatalogs(): Promise<AssetCreateCatalogs> {
+    return (
+      await httpsCallable<Record<string, never>, AssetCreateCatalogs>(
+        this.functions,
+        'getInventoryAssetCreateCatalogs',
+      )({})
+    ).data;
+  }
+  async create(draft: AssetDraft): Promise<CreatedAsset> {
+    return (
+      await httpsCallable<AssetDraft, CreatedAsset>(this.functions, 'createInventoryAsset')(draft)
+    ).data;
+  }
   private async read<T>(input: object): Promise<T> {
     return (await catalogReadCallable<object, T>(this.functions, 'listInventoryAssets')(input))
       .data;

@@ -567,4 +567,97 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       sinAreas: true,
     });
   }, 60_000);
+
+  it('ACT-003 ACT-004 enforces scoped creation, optional notes, global plates and atomic counters', async () => {
+    const user = await createIdentity('writer-test@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/maker-test');
+    const campus = firestore.doc('campus/create-test'),
+      category = firestore.doc('categorias/create-test');
+    const batch = firestore.batch();
+    batch.set(profile, {
+      uid: user.localId,
+      activo: true,
+      rol: 'usuario',
+      areaIds: ['create-a'],
+      permisos: { activos: ['ver', 'editar'] },
+    });
+    batch.set(campus, { codigo: 'QA', activo: true, cantidadActivos: 1 });
+    batch.set(category, { nombre: 'QA', activo: true, cantidadActivos: 1 });
+    batch.set(firestore.doc('fabricantes/create-test'), { nombre: 'QA', activo: true });
+    batch.set(firestore.doc('modelos_activos/create-test'), {
+      nombre: 'Modelo',
+      modeloNo: null,
+      activo: true,
+      categoriaId: 'create-test',
+      fabricanteId: 'create-test',
+    });
+    for (const id of ['a', 'b'])
+      batch.set(firestore.doc('areas/create-' + id), {
+        nombre: id,
+        campusId: 'create-test',
+        activo: true,
+      });
+    batch.set(firestore.doc('activos/old-archive'), {
+      placa: '000-LEG',
+      placaClave: '000-leg',
+      nombre: 'Anterior',
+      nombreClave: 'anterior',
+      areaId: 'create-b',
+      modeloId: 'create-test',
+      estado: 'Archivado',
+      tipoEstado: 'archived',
+    });
+    await batch.commit();
+    const draft = {
+      placa: '000-Mix',
+      nombre: 'Bien sintético',
+      areaId: 'create-a',
+      modeloId: 'create-test',
+      estado: 'Utilizable',
+    };
+    const create = (data: object) => callFunction('createInventoryAsset', data, user.idToken);
+    expect((await callFunction('createInventoryAsset', draft)).status).toBe(401);
+    expect((await create(draft)).status).toBe(403);
+    await profile.update({ 'permisos.activos': ['ver', 'crear'] });
+    const options = await (
+      await callFunction('getInventoryAssetCreateCatalogs', {}, user.idToken)
+    ).json();
+    expect(options.result.areas.map((a: { id: string }) => a.id)).toEqual(['create-a']);
+    expect((await create({ ...draft, areaId: 'create-b' })).status).toBe(403);
+    for (const data of [
+      { placa: '' },
+      { nombre: '   ' },
+      { areaId: '' },
+      { fechaCompra: '2026-02-30' },
+      { precioCompra: -1 },
+    ])
+      expect((await create({ ...draft, ...data })).status).toBe(400);
+    expect((await create({ ...draft, placa: ' 000-leg ' })).status).toBe(409);
+    const attempts = await Promise.all([create(draft), create({ ...draft, placa: ' 000-mIX ' })]);
+    expect(attempts.map((x) => x.status).sort()).toEqual([200, 409]);
+    const ok = attempts.find((x) => x.ok)!;
+    const { result } = await ok.json();
+    const stored = (await firestore.collection('activos').doc(result.id).get()).data();
+    expect(stored).toMatchObject({
+      placaClave: '000-mix',
+      notas: null,
+      numeroSerie: null,
+      fechaCompra: null,
+      fechaVerificacion: null,
+      precioCompra: null,
+      asignado: false,
+      creadoPor: user.localId,
+    });
+    expect(
+      (await create({ ...draft, placa: '000-ARC', estado: 'Archivado', precioCompra: 0 })).status,
+    ).toBe(200);
+    expect((await create({ ...draft, placa: '000-arc' })).status).toBe(409);
+    await profile.update({ areaIds: [] });
+    expect((await create({ ...draft, placa: 'nueva' })).status).toBe(403);
+    expect((await campus.get()).get('cantidadActivos')).toBe(3);
+    expect((await category.get()).get('cantidadActivos')).toBe(3);
+  }, 60_000);
 });

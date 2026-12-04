@@ -320,7 +320,7 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
         context.transaction.delete(reference(context, documentId));
       });
     },
-    async setPermissions(requesterUid, documentId, permissions, areaIds) {
+    async setPermissions(requesterUid, documentId, permissions, areaIds, supportsAssetCreation) {
       return transact(requesterUid, async (context) => {
         const previous = target(context.users, documentId);
         if (previous.uid === requesterUid) {
@@ -337,6 +337,16 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
             'El rol administra el acceso de este usuario.',
           );
         }
+        if (
+          !supportsAssetCreation &&
+          previous.permisos.activos.includes('crear') &&
+          !permissions.activos.includes('crear')
+        )
+          throw new AdminUsersError(
+            'user-permissions-contract-outdated',
+            'failed-precondition',
+            'Actualice el formulario de permisos.',
+          );
         const added = (areaIds ?? []).filter((id) => !previous.areaIds?.includes(id));
         if (added.length) {
           const areas = await context.transaction.getAll(

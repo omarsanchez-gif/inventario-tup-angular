@@ -171,3 +171,5 @@ En inventario-stg, la revisión `listareas-00003-xib` recibe el 100 % del tráfi
 ## Consulta por área de Activos
 
 listInventoryAssets sirve autorización de navegación, páginas de hasta 25 bienes y ficha por ID con mínimo de instancias cero. setAuthorizedUserPermissions acepta areaIds y comprueba las nuevas referencias antes de persistir permisos y cobertura. La consulta no requiere conexión a Snipe-IT.
+
+`getInventoryAssetCreateCatalogs` devuelve las opciones autorizadas del alta. `createInventoryAsset` valida y guarda el bien. Ambas callables utilizan autenticación Firebase, validación canónica de permisos y mínimo cero.

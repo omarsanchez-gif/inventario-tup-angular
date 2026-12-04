@@ -1,0 +1,117 @@
+<app-dialog title="Nuevo activo" [dismissible]="!state.saving()" (dismissed)="closed.emit()">
+  @if (state.error(); as error) {
+    <p class="alert alert--error" role="alert">{{ error }}</p>
+  }
+  @if (state.loading()) {
+    <p role="status">Cargando áreas y modelos…</p>
+  }
+  @if (state.catalogs(); as options) {
+    @if (!options.areas.length) {
+      <p role="status">No hay áreas disponibles para el alta.</p>
+    } @else if (!options.modelos.length) {
+      <p role="status">No hay modelos activos disponibles.</p>
+    } @else {
+      <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="new-plate">Placa del activo</label
+            ><input id="new-plate" formControlName="placa" maxlength="120" required />
+            @if (form.controls.placa.touched && form.controls.placa.invalid) {
+              <small role="alert">Capture la placa.</small>
+            }
+          </div>
+          <div class="field">
+            <label for="new-name">Nombre del activo</label
+            ><input id="new-name" formControlName="nombre" maxlength="150" required />
+            @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+              <small role="alert">Capture el nombre.</small>
+            }
+          </div>
+          <div class="field">
+            <label for="new-area">Área</label
+            ><select id="new-area" formControlName="areaId" required>
+              <option value="">Seleccione un área</option>
+              @for (a of options.areas; track a.id) {
+                <option [value]="a.id">{{ a.campus }} · {{ a.nombre }}</option>
+              }
+            </select>
+            @if (form.controls.areaId.touched && form.controls.areaId.invalid) {
+              <small role="alert">Seleccione el área.</small>
+            }
+          </div>
+          <div class="field">
+            <label for="new-model">Modelo</label
+            ><select id="new-model" formControlName="modeloId" required>
+              <option value="">Seleccione un modelo</option>
+              @for (m of options.modelos; track m.id) {
+                <option [value]="m.id">
+                  {{ m.nombre }} · {{ m.fabricante }}{{ m.modeloNo ? ' · ' + m.modeloNo : '' }}
+                </option>
+              }
+            </select>
+            @if (form.controls.modeloId.touched && form.controls.modeloId.invalid) {
+              <small role="alert">Seleccione el modelo.</small>
+            }
+          </div>
+          <div class="field">
+            <label for="new-status">Estado</label
+            ><select id="new-status" formControlName="estado" required>
+              <option value="">Seleccione un estado</option>
+              @for (e of options.estados; track e) {
+                <option [value]="e">{{ e }}</option>
+              }
+            </select>
+            @if (form.controls.estado.touched && form.controls.estado.invalid) {
+              <small role="alert">Seleccione el estado.</small>
+            }
+          </div>
+          <div class="field">
+            <label for="new-serial">Número de serie (opcional)</label
+            ><input id="new-serial" formControlName="numeroSerie" maxlength="150" />
+          </div>
+          <div class="field">
+            <label for="new-price">Precio de compra (opcional)</label
+            ><input
+              id="new-price"
+              formControlName="precioCompra"
+              type="number"
+              min="0"
+              step="any"
+            />
+            @if (form.controls.precioCompra.touched && form.controls.precioCompra.invalid) {
+              <small role="alert">El precio debe ser cero o mayor.</small>
+            }
+          </div>
+          <div class="field">
+            <label for="new-date">Fecha de compra (opcional)</label
+            ><input id="new-date" formControlName="fechaCompra" type="date" />
+          </div>
+          <div class="field">
+            <label for="new-check">Última verificación física (opcional)</label
+            ><input id="new-check" formControlName="fechaVerificacion" type="date" />
+          </div>
+          <div class="field">
+            <label for="new-notes">Notas (opcional)</label
+            ><textarea id="new-notes" formControlName="notas" maxlength="1000"></textarea>
+          </div>
+        </div>
+        <div class="dialog__actions">
+          <button
+            class="button button--secondary"
+            type="button"
+            [disabled]="state.saving()"
+            (click)="closed.emit()"
+          >
+            Cancelar</button
+          ><button class="button button--primary" type="submit" [disabled]="state.saving()">
+            {{ state.saving() ? 'Guardando…' : 'Guardar activo' }}
+          </button>
+        </div>
+      </form>
+    }
+  } @else if (!state.loading()) {
+    <button class="button button--secondary" type="button" (click)="state.load()">
+      Reintentar
+    </button>
+  }
+</app-dialog>

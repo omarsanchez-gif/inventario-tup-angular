@@ -6,4 +6,10 @@
 - [x] Verificar en emuladores el acceso multiarea, los totales, la ficha directa y la revocación.
 - [x] Integrar por desarrollo y main y verificar la consulta administrativa en staging. [Evidencia](pruebas.md#verificación-en-staging).
 
-Las altas con placa única y nombre obligatorio, la edición de bienes, la importación y las mediciones de rendimiento con volumen corresponden a incrementos posteriores.
+La edición de bienes existentes, la importación y las mediciones de rendimiento con volumen corresponden a incrementos posteriores.
+
+## Alta manual
+
+- Integrar Crear en Usuarios y autorizar por área en el servidor.
+- Validar la ficha, reservar la placa y mantener contadores en una transacción.
+- Verificar en emuladores, Chromium e inventario-stg. Registrar el resultado y la retirada de los datos sintéticos.
