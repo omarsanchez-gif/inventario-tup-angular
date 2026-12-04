@@ -5,18 +5,18 @@ import type { AdminIdentity } from './admin-users.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, normalizeInventoryKey, validDocumentId } from './inventory-scope.js';
 
+import { nextPlate, seriesPath } from './inventory-series.js';
+
 const statusTypes = new Map([
   ['Utilizable', 'deployable'],
   ['No asignable', 'undeployable'],
   ['Pendiente', 'pending'],
   ['Archivado', 'archived'],
-  ['Batidor de globo', 'deployable'],
-  ['SARTENES INDUCCIÓN', 'deployable'],
-  ['Termo con congelantes', 'deployable'],
   ['Utilizable Asignados-', 'deployable'],
 ]);
 const fields = [
   'placa',
+  'solicitudId',
   'nombre',
   'areaId',
   'modeloId',
@@ -64,11 +64,8 @@ function dateValue(value: unknown): string | null {
   return value;
 }
 
-function parseDraft(raw: unknown) {
-  const data = record(raw);
+function parseDraft(data: Record<string, unknown>) {
   if (Object.keys(data).some((key) => !fields.includes(key))) invalid('Campos no admitidos.');
-  const placa = visibleText(data['placa'], 'placa', 120)!;
-  if (/[\p{Cf}\p{Cc}]/u.test(placa)) invalid('Revise el campo placa.');
   const nombre = visibleText(data['nombre'], 'nombre', 150)!;
   const areaId = data['areaId'],
     modeloId = data['modeloId'],
@@ -84,8 +81,6 @@ function parseDraft(raw: unknown) {
   )
     invalid('Precio de compra inválido.');
   return {
-    placa,
-    placaClave: normalizeInventoryKey(placa),
     nombre,
     nombreClave: normalizeInventoryKey(nombre),
     areaId,
@@ -125,7 +120,9 @@ export async function createCatalogs(db: Firestore, identity: AdminIdentity | nu
   return db.runTransaction(
     async (tx) => {
       const ids = await scope(db, tx, caller);
-      if (ids?.length === 0) return { areas: [], modelos: [], estados: [...statusTypes.keys()] };
+      const placaAutomatica = (await tx.get(db.doc(seriesPath))).exists;
+      if (ids?.length === 0)
+        return { areas: [], modelos: [], estados: [...statusTypes.keys()], placaAutomatica };
       const areas =
         ids === null
           ? (
@@ -177,6 +174,7 @@ export async function createCatalogs(db: Firestore, identity: AdminIdentity | nu
               .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
           : [],
         estados: [...statusTypes.keys()],
+        placaAutomatica,
       };
     },
     { readOnly: true },
@@ -186,11 +184,51 @@ export async function createCatalogs(db: Firestore, identity: AdminIdentity | nu
 export async function createAsset(db: Firestore, identity: AdminIdentity | null, raw: unknown) {
   const caller = requireIdentity(identity);
   const assets = db.collection('activos');
-  const asset = assets.doc();
+  const manualAsset = assets.doc();
   return db.runTransaction(async (tx) => {
     const ids = await scope(db, tx, caller);
-    const draft = parseDraft(raw);
+    const data = record(raw);
+    const draft = parseDraft(data);
     if (ids !== null && !ids.includes(draft.areaId)) denied();
+    const series = await tx.get(db.doc(seriesPath));
+    let asset = manualAsset;
+    let placa: string;
+    let requestHash: string | null = null;
+    const view = draft.tipoEstado === 'archived' ? 'historico' : 'activo';
+    if (series.exists) {
+      const key = data['solicitudId'];
+      if (
+        data['placa'] != null ||
+        typeof key !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(key)
+      )
+        throw new HttpsError('failed-precondition', 'Vuelva a abrir el alta con placa automática.');
+      asset = assets.doc(
+        createHash('sha256')
+          .update(JSON.stringify([caller.uid, key.toLowerCase()]))
+          .digest('hex'),
+      );
+      requestHash = createHash('sha256').update(JSON.stringify(draft)).digest('hex');
+      const prior = await tx.get(asset);
+      if (prior.exists) {
+        if (
+          prior.get('solicitudAltaHash') !== requestHash ||
+          prior.get('creadoPor') !== caller.uid ||
+          prior.get('areaId') !== draft.areaId
+        )
+          invalid('La solicitud de alta ya fue utilizada.');
+        return { id: asset.id, view };
+      }
+      try {
+        placa = nextPlate(series.get('ultimaPlaca'));
+      } catch {
+        throw new HttpsError('failed-precondition', 'La serie de placas requiere revisión.');
+      }
+    } else {
+      placa = visibleText(data['placa'], 'placa', 120)!;
+      if (/[\p{Cf}\p{Cc}]/u.test(placa)) invalid('Revise el campo placa.');
+    }
+    const placaClave = normalizeInventoryKey(placa);
     const [area, model] = await tx.getAll(
       db.collection('areas').doc(draft.areaId),
       db.collection('modelos_activos').doc(draft.modeloId),
@@ -219,10 +257,10 @@ export async function createAsset(db: Firestore, identity: AdminIdentity | null,
       unavailable();
     const plate = db
       .collection('activos_placas')
-      .doc(createHash('sha256').update(draft.placaClave).digest('hex'));
+      .doc(createHash('sha256').update(placaClave).digest('hex'));
     const [lock, existing] = await Promise.all([
       tx.get(plate),
-      tx.get(assets.where('placaClave', '==', draft.placaClave).limit(1)),
+      tx.get(assets.where('placaClave', '==', placaClave).limit(1)),
     ]);
     if (lock.exists || !existing.empty)
       throw new HttpsError('already-exists', 'La placa ya está registrada.');
@@ -231,15 +269,19 @@ export async function createAsset(db: Firestore, identity: AdminIdentity | null,
       if (!Number.isSafeInteger(count) || count < 0 || count >= Number.MAX_SAFE_INTEGER)
         throw new HttpsError('failed-precondition', 'El contador de inventario requiere revisión.');
     }
-    tx.create(plate, { activoId: asset.id, placaClave: draft.placaClave });
+    if (series.exists) tx.update(series.ref, { ultimaPlaca: placa });
+    tx.create(plate, { activoId: asset.id, placaClave });
     tx.create(asset, {
       ...draft,
+      placa,
+      placaClave,
+      ...(requestHash ? { solicitudAltaHash: requestHash } : {}),
       asignado: false,
       creadoPor: caller.uid,
       fechaCreacion: FieldValue.serverTimestamp(),
     });
     for (const parent of [campus, category])
       tx.update(parent.ref, { cantidadActivos: FieldValue.increment(1) });
-    return { id: asset.id, view: draft.tipoEstado === 'archived' ? 'historico' : 'activo' };
+    return { id: asset.id, view };
   });
 }

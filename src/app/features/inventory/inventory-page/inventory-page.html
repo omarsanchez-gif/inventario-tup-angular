@@ -1,8 +1,11 @@
 <section aria-labelledby="inventory-title">
   <header class="page-header">
-    <h1 class="page-title" id="inventory-title">
-      {{ id() ? 'Ficha del activo' : historical ? 'Histórico de activos' : 'Inventario activo' }}
-    </h1>
+    <div>
+      <p class="eyebrow">Inventario</p>
+      <h1 class="page-title" id="inventory-title">
+        {{ id() ? 'Ficha del activo' : historical ? 'Histórico de activos' : 'Inventario activo' }}
+      </h1>
+    </div>
     @if (!id() && !historical && canCreate()) {
       <button class="button button--primary" type="button" (click)="creating.set(true)">
         Nuevo activo
@@ -12,73 +15,80 @@
   @if (creating() && canCreate()) {
     <app-inventory-create-dialog (closed)="creating.set(false)" (created)="showCreated($event)" />
   }
-  <nav class="record-actions" aria-label="Vistas de inventario">
+  <nav class="record-actions inventory-views" aria-label="Vistas de inventario">
     <a
-      class="button button--secondary"
+      class="button"
+      [class.button--primary]="!historical"
+      [class.button--secondary]="historical"
       routerLink="/activos"
       [attr.aria-current]="!historical && !id() ? 'page' : null"
       >Inventario activo</a
     >
     <a
-      class="button button--secondary"
+      class="button"
+      [class.button--primary]="historical"
+      [class.button--secondary]="!historical"
       routerLink="/activos/historico"
       [attr.aria-current]="historical && !id() ? 'page' : null"
       >Histórico</a
     >
   </nav>
   @if (!id()) {
-    <form class="table-toolbar" (submit)="$event.preventDefault(); applySearch()">
-      <div class="field">
-        <label for="asset-field">Buscar por</label
-        ><select
-          id="asset-field"
-          #fieldInput
-          [value]="field()"
-          (change)="field.set(fieldInput.value === 'nombre' ? 'nombre' : 'placa'); refresh()"
-        >
-          <option value="placa">Placa</option>
-          <option value="nombre">Nombre</option>
-        </select>
-      </div>
+    <div class="table-toolbar inventory-toolbar">
       <div class="field table-search">
-        <label for="asset-search">Comienza con</label
-        ><input
-          type="search"
+        <label for="asset-search">Buscar por {{ field() === 'placa' ? 'placa' : 'nombre' }}</label>
+        <input
           id="asset-search"
           #term
+          type="search"
+          autocomplete="off"
           maxlength="150"
+          placeholder="Escriba el inicio para filtrar automáticamente"
           [value]="search()"
-          (input)="search.set(term.value)"
+          (input)="setSearch(term.value)"
         />
       </div>
-      <button class="button button--primary" type="submit">Buscar</button>
-      <button
-        type="button"
-        class="button button--secondary"
-        [attr.aria-expanded]="showAreas()"
-        (click)="toggleAreas()"
-      >
-        Filtrar por área
-      </button>
-      @if (showAreas()) {
+      <div class="inventory-filters">
         <div class="field">
-          <label for="asset-area">Área</label
-          ><select
-            id="asset-area"
-            #area
-            [value]="selectedArea()"
-            (change)="selectedArea.set(area.value); refresh()"
+          <label for="asset-field">Campo de búsqueda</label>
+          <select
+            id="asset-field"
+            #fieldInput
+            [value]="field()"
+            (change)="field.set(fieldInput.value === 'nombre' ? 'nombre' : 'placa'); refresh()"
           >
-            <option value="">Todas mis áreas</option>
-            @for (option of inventory.areas(); track option.id) {
-              <option [value]="option.id" [selected]="selectedArea() === option.id">
-                {{ option.campus }} · {{ option.nombre }}
-              </option>
-            }
+            <option value="placa">Placa</option>
+            <option value="nombre">Nombre</option>
           </select>
         </div>
-      }
-    </form>
+        <button
+          type="button"
+          class="button button--secondary"
+          [attr.aria-expanded]="showAreas()"
+          (click)="toggleAreas()"
+        >
+          Filtrar por área
+        </button>
+        @if (showAreas()) {
+          <div class="field">
+            <label for="asset-area">Área</label>
+            <select
+              id="asset-area"
+              #area
+              [value]="selectedArea()"
+              (change)="selectedArea.set(area.value); refresh()"
+            >
+              <option value="">Todas mis áreas</option>
+              @for (option of inventory.areas(); track option.id) {
+                <option [value]="option.id" [selected]="selectedArea() === option.id">
+                  {{ option.campus }} · {{ option.nombre }}
+                </option>
+              }
+            </select>
+          </div>
+        }
+      </div>
+    </div>
   }
   @if (inventory.loading()) {
     <p role="status">Cargando activos…</p>
@@ -88,13 +98,13 @@
     <button class="button button--secondary" type="button" (click)="refresh()">Reintentar</button>
   }
   @if (inventory.item(); as item) {
-    <div class="card">
-      <h2>{{ item.nombre }}</h2>
+    <div class="card inventory-detail">
+      <h2 class="section-title">{{ item.nombre }}</h2>
       <dl>
         <dt>Placa del activo</dt>
         <dd>{{ item.placa }}</dd>
         <dt>Número de serie</dt>
-        <dd>{{ item.numeroSerie }}</dd>
+        <dd>{{ item.numeroSerie ?? '—' }}</dd>
         <dt>Modelo</dt>
         <dd>{{ item.modelo }}</dd>
         <dt>Categoría</dt>
@@ -110,21 +120,31 @@
         <dt>Área</dt>
         <dd>{{ item.campus }} · {{ item.area }}</dd>
         <dt>Notas</dt>
-        <dd>{{ item.notas }}</dd>
+        <dd>{{ item.notas ?? '—' }}</dd>
         <dt>Precio de compra</dt>
-        <dd>{{ item.precioCompra }}</dd>
+        <dd>{{ item.precioCompra ?? '—' }}</dd>
         <dt>Fecha de compra</dt>
-        <dd>{{ item.fechaCompra }}</dd>
+        <dd>{{ item.fechaCompra ?? '—' }}</dd>
         <dt>Última verificación física</dt>
-        <dd>{{ item.fechaVerificacion }}</dd>
+        <dd>{{ item.fechaVerificacion ?? '—' }}</dd>
       </dl>
     </div>
   }
   @if (inventory.page(); as page) {
     @if (!page.items.length) {
-      <p class="card empty-state" role="status">
-        {{ page.sinAreas ? 'Todavía no tiene áreas asignadas.' : 'No se encontraron activos.' }}
-      </p>
+      <div class="card empty-state" role="status">
+        <h2>
+          {{
+            page.sinAreas
+              ? 'Todavía no tiene áreas asignadas'
+              : search() || selectedArea()
+                ? 'No se encontraron activos'
+                : historical
+                  ? 'No hay activos archivados'
+                  : 'No hay activos registrados'
+          }}
+        </h2>
+      </div>
     } @else {
       <div class="card data-table-region">
         <table class="data-table">
@@ -150,7 +170,16 @@
                 </td>
                 <td>{{ item.nombre }}</td>
                 <td>{{ item.modelo }}</td>
-                <td>{{ item.estado }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge--active]="
+                      item.estado === 'Utilizable' || item.estado === 'Utilizable Asignados-'
+                    "
+                    [class.badge--inactive]="historical || item.estado === 'No asignable'"
+                    >{{ item.estado || '—' }}</span
+                  >
+                </td>
                 <td>{{ item.campus }} · {{ item.area }}</td>
               </tr>
             }
@@ -158,23 +187,11 @@
         </table>
       </div>
     }
-    <div class="record-actions">
-      <span role="status">{{ page.total }} resultados · Página {{ cursors().length }}</span
-      ><button
-        type="button"
-        class="button button--secondary"
-        (click)="previous()"
-        [disabled]="cursors().length === 1"
-      >
-        Anterior</button
-      ><button
-        type="button"
-        class="button button--secondary"
-        (click)="next()"
-        [disabled]="!page.next"
-      >
-        Siguiente
-      </button>
-    </div>
+    <app-pagination
+      [totalItems]="page.total"
+      [page]="cursors().length"
+      [pageSize]="pageSize"
+      (pageChange)="setPage($event)"
+    />
   }
 </section>

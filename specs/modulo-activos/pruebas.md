@@ -69,3 +69,9 @@ En Histórico se observó previamente una placa del área B que carecía de rese
 La sesión institucional disponible pertenecía al administrador. La comprobación autenticada del rechazo fuera de área para un usuario ordinario se hizo en emuladores. El perfil sintético de staging sirvió para comprobar la asignación administrativa de permisos.
 
 Se retiraron 19 documentos sintéticos y se comprobaron 20 rutas con cero documentos remanentes. Activos y reservas de placa volvieron a cero. Los totales de Usuarios, Áreas, Campus, Categorías, Fabricantes y Modelos coincidieron con la lectura previa.
+
+## Serie, estados y búsqueda
+
+- ACT-005: con un corte sintético terminado en 0099, el primer bien recibe 0100 con el mismo prefijo. Verificar concurrencia, reintento del corte, colisión y captura previa. <!-- trace:required -->
+- ACT-006: comprobar que las tres etiquetas de objetos quedan fuera del selector y que el servidor rechaza cada una. <!-- trace:required -->
+- ACT-007: escribir y borrar sin pulsar Buscar, cambiar de campo y página, y consultar ambas vistas con cobertura territorial. Verificar el paginador común y el ancho móvil. <!-- trace:required -->

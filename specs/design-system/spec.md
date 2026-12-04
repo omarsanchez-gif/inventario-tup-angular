@@ -150,3 +150,5 @@ Botones, campos, alertas, badges y tarjetas se definen globalmente en `src/style
 ## Activos
 
 Inventario activo e Histórico usan las primitivas de tabla, filtros con etiqueta visible, paginación y enlaces de ficha. Usuarios utiliza el diálogo existente de asignación de permisos para seleccionar áreas por Campus.
+
+Activos e Histórico usan la búsqueda de ancho completo al escribir, los estados vacíos del catálogo y `AppPagination` con diez resultados. El filtro por campo y área se aplica en el servidor.

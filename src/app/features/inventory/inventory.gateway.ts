@@ -3,6 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
 import { catalogReadCallable } from '../../core/firebase/catalog-read-callable';
 
+export const inventoryPageSize = 10;
 export type InventoryView = 'activo' | 'historico';
 export type Cursor = readonly [string, string];
 export interface InventoryItem {
@@ -42,7 +43,8 @@ export interface AreaOption {
   campus: string;
 }
 export interface AssetDraft {
-  placa: string;
+  placa?: string;
+  solicitudId?: string;
   nombre: string;
   areaId: string;
   modeloId: string;
@@ -54,6 +56,7 @@ export interface AssetDraft {
   fechaVerificacion: string;
 }
 export interface AssetCreateCatalogs {
+  placaAutomatica: boolean;
   areas: readonly AreaOption[];
   modelos: readonly { id: string; nombre: string; modeloNo: string | null; fabricante: string }[];
   estados: readonly string[];
@@ -85,6 +88,7 @@ export class InventoryGateway {
   list(filter: InventoryFilter, cursor: Cursor | null) {
     return this.read<InventoryPageResult>({
       operation: 'list',
+      pageSize: inventoryPageSize,
       ...filter,
       ...(cursor ? { cursor } : {}),
     });

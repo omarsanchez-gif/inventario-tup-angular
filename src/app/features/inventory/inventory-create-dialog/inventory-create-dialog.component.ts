@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, output } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AppDialog } from '../../../shared/ui/dialog/app-dialog';
 import { InventoryCreateFacade } from '../inventory-create.facade';
@@ -27,7 +27,12 @@ export class InventoryCreateDialogComponent {
     fechaCompra: [''],
     fechaVerificacion: [''],
   });
+  private readonly solicitudId = crypto.randomUUID();
   constructor() {
+    effect(() => {
+      if (this.state.catalogs()?.placaAutomatica) this.form.controls.placa.disable();
+      else this.form.controls.placa.enable();
+    });
     void this.state.load();
   }
   protected async save() {
@@ -35,7 +40,12 @@ export class InventoryCreateDialogComponent {
       this.form.markAllAsTouched();
       return;
     }
-    const asset = await this.state.create(this.form.getRawValue());
+    const { placa, ...draft } = this.form.getRawValue();
+    const asset = await this.state.create(
+      this.state.catalogs()?.placaAutomatica
+        ? { ...draft, solicitudId: this.solicitudId }
+        : { ...draft, placa },
+    );
     if (asset) this.created.emit(asset);
   }
 }

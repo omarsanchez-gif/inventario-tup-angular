@@ -13,3 +13,7 @@ La edición de bienes existentes, la importación y las mediciones de rendimient
 - [x] Integrar Crear en Usuarios y autorizar por área en el servidor.
 - [x] Validar la ficha, reservar la placa y mantener contadores en una transacción.
 - [x] Verificar en emuladores, Chromium e inventario-stg. [Resultados y retirada de datos](pruebas.md#alta-manual-en-staging).
+
+## Continuidad de placas y consulta dinámica
+
+Implementar y verificar la activación al corte, la exclusión de tres etiquetas y el patrón compartido de búsqueda y paginación en ambas vistas.

@@ -31,11 +31,11 @@ export class InventoryFacade {
     );
     destroy.onDestroy(() => this.clear());
   }
-  private clear() {
+  clear(clearAreas = true) {
     this.sequence++;
     this.item.set(null);
     this.page.set(null);
-    this.areas.set([]);
+    if (clearAreas) this.areas.set([]);
     this.error.set('');
     this.loading.set(false);
   }
@@ -45,7 +45,7 @@ export class InventoryFacade {
     cursor: Cursor | null,
     includeAreas: boolean,
   ) {
-    this.clear();
+    this.clear(false);
     if (!this.auth.can('activos', 'ver')) return;
     const sequence = this.sequence;
     const context = this.scope.captureCapability('activos', 'ver');
@@ -65,7 +65,7 @@ export class InventoryFacade {
         ]);
         if (current()) {
           this.page.set(page);
-          this.areas.set(options?.areas ?? []);
+          if (options) this.areas.set(options.areas);
         }
       }
     } catch (error) {
