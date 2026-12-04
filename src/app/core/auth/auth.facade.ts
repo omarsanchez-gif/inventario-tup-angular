@@ -25,6 +25,7 @@ const catalogTargets = {
   assetModels: 'listAssetModels',
   campuses: 'listCampuses',
   areas: 'listAreas',
+  inventory: 'listInventoryAssets',
 } as const;
 type CatalogRound = keyof typeof catalogTargets;
 type AuthorizationRound = 'standard' | CatalogRound | 'after-denial';

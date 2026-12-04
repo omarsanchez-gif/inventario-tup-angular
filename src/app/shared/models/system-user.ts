@@ -10,5 +10,6 @@ export interface SystemUser {
   readonly activo: boolean;
   readonly fechaCreacion: string | null;
   readonly ultimoAcceso: string | null;
+  readonly areaIds?: readonly string[];
   readonly permisos: PermissionMap;
 }

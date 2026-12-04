@@ -437,6 +437,15 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
         );
         const keySnapshot = await transaction.get(previousKey);
         verifyIndex(keySnapshot.data(), documentId);
+        const assets = await transaction.get(
+          firestore.collection('activos').where('modeloId', '==', documentId).limit(1),
+        );
+        if (!assets.empty)
+          throw new AdminAssetModelsError(
+            'asset-model-in-use',
+            'failed-precondition',
+            'El modelo tiene activos asociados.',
+          );
         if (previous.imagen) {
           const descriptor: StoredImageDescriptor = previous.imagen;
           const imagePaths = assetModelImagePaths(documentId, descriptor);

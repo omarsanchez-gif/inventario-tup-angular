@@ -148,3 +148,7 @@ Importación masiva, invitaciones, auditoría completa, perfiles reutilizables, 
 - Crear un usuario y cambiar su rol producen el mapa de cinco módulos; listar y bootstrap sanitizan un documento histórico sin `areas` como `areas: []` para `usuario`.
 - `setAuthorizedUserPermissions` reemplaza exactamente los cinco módulos. Un payload antiguo de cuatro módulos responde `user-permissions-contract-outdated`, conserva íntegro el mapa almacenado y permite recuperar la operación recargando la aplicación.
 - Guardar Áreas conserva las selecciones de los otros cuatro módulos. El resumen de tabla cuenta hasta cinco módulos con `ver`.
+
+## Cobertura de Activos
+
+Usuarios permite al administrador canónico asignar cero o más áreas por identificador, conceder consulta y distinguir edición. Las asignaciones y el mapa de permisos se guardan en una transacción. Cada área nueva debe existir y pertenecer a un Campus activo. Las relaciones anteriores pueden retirarse incluso después de inactivar un área.

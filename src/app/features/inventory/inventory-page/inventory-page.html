@@ -1,0 +1,172 @@
+<section aria-labelledby="inventory-title">
+  <header class="page-header">
+    <h1 class="page-title" id="inventory-title">
+      {{ id() ? 'Ficha del activo' : historical ? 'Histórico de activos' : 'Inventario activo' }}
+    </h1>
+  </header>
+  <nav class="record-actions" aria-label="Vistas de inventario">
+    <a
+      class="button button--secondary"
+      routerLink="/activos"
+      [attr.aria-current]="!historical && !id() ? 'page' : null"
+      >Inventario activo</a
+    >
+    <a
+      class="button button--secondary"
+      routerLink="/activos/historico"
+      [attr.aria-current]="historical && !id() ? 'page' : null"
+      >Histórico</a
+    >
+  </nav>
+  @if (!id()) {
+    <form class="table-toolbar" (submit)="$event.preventDefault(); applySearch()">
+      <div class="field">
+        <label for="asset-field">Buscar por</label
+        ><select
+          id="asset-field"
+          #fieldInput
+          [value]="field()"
+          (change)="field.set(fieldInput.value === 'nombre' ? 'nombre' : 'placa'); refresh()"
+        >
+          <option value="placa">Placa</option>
+          <option value="nombre">Nombre</option>
+        </select>
+      </div>
+      <div class="field table-search">
+        <label for="asset-search">Comienza con</label
+        ><input
+          type="search"
+          id="asset-search"
+          #term
+          maxlength="150"
+          [value]="search()"
+          (input)="search.set(term.value)"
+        />
+      </div>
+      <button class="button button--primary" type="submit">Buscar</button>
+      <button
+        type="button"
+        class="button button--secondary"
+        [attr.aria-expanded]="showAreas()"
+        (click)="toggleAreas()"
+      >
+        Filtrar por área
+      </button>
+      @if (showAreas()) {
+        <div class="field">
+          <label for="asset-area">Área</label
+          ><select
+            id="asset-area"
+            #area
+            [value]="selectedArea()"
+            (change)="selectedArea.set(area.value); refresh()"
+          >
+            <option value="">Todas mis áreas</option>
+            @for (option of inventory.areas(); track option.id) {
+              <option [value]="option.id" [selected]="selectedArea() === option.id">
+                {{ option.campus }} · {{ option.nombre }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+    </form>
+  }
+  @if (inventory.loading()) {
+    <p role="status">Cargando activos…</p>
+  }
+  @if (inventory.error()) {
+    <p class="alert alert--error" role="alert">{{ inventory.error() }}</p>
+    <button class="button button--secondary" type="button" (click)="refresh()">Reintentar</button>
+  }
+  @if (inventory.item(); as item) {
+    <div class="card">
+      <h2>{{ item.nombre }}</h2>
+      <dl>
+        <dt>Placa del activo</dt>
+        <dd>{{ item.placa }}</dd>
+        <dt>Número de serie</dt>
+        <dd>{{ item.numeroSerie }}</dd>
+        <dt>Modelo</dt>
+        <dd>{{ item.modelo }}</dd>
+        <dt>Categoría</dt>
+        <dd>{{ item.categoria }}</dd>
+        <dt>Fabricante</dt>
+        <dd>{{ item.fabricante }}</dd>
+        <dt>Estado</dt>
+        <dd>{{ item.estado }}</dd>
+        <dt>Asignación</dt>
+        <dd>
+          {{ item.asignado === null ? 'Desconocida' : item.asignado ? 'Asignado' : 'Sin asignar' }}
+        </dd>
+        <dt>Área</dt>
+        <dd>{{ item.campus }} · {{ item.area }}</dd>
+        <dt>Notas</dt>
+        <dd>{{ item.notas }}</dd>
+        <dt>Precio de compra</dt>
+        <dd>{{ item.precioCompra }}</dd>
+        <dt>Fecha de compra</dt>
+        <dd>{{ item.fechaCompra }}</dd>
+        <dt>Última verificación física</dt>
+        <dd>{{ item.fechaVerificacion }}</dd>
+      </dl>
+    </div>
+  }
+  @if (inventory.page(); as page) {
+    @if (!page.items.length) {
+      <p class="card empty-state" role="status">
+        {{ page.sinAreas ? 'Todavía no tiene áreas asignadas.' : 'No se encontraron activos.' }}
+      </p>
+    } @else {
+      <div class="card data-table-region">
+        <table class="data-table">
+          <caption class="sr-only">
+            {{
+              historical ? 'Histórico' : 'Inventario activo'
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Placa</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Modelo</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Área</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of page.items; track item.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="[base, 'ficha', item.id]">{{ item.placa || 'Ver ficha' }}</a>
+                </td>
+                <td>{{ item.nombre }}</td>
+                <td>{{ item.modelo }}</td>
+                <td>{{ item.estado }}</td>
+                <td>{{ item.campus }} · {{ item.area }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <div class="record-actions">
+      <span role="status">{{ page.total }} resultados · Página {{ cursors().length }}</span
+      ><button
+        type="button"
+        class="button button--secondary"
+        (click)="previous()"
+        [disabled]="cursors().length === 1"
+      >
+        Anterior</button
+      ><button
+        type="button"
+        class="button button--secondary"
+        (click)="next()"
+        [disabled]="!page.next"
+      >
+        Siguiente
+      </button>
+    </div>
+  }
+</section>

@@ -24,6 +24,7 @@ export const permissionModuleDefinitions = [
     label: 'Áreas',
     route: '/configuraciones/areas',
   },
+  { id: 'activos', label: 'Activos', route: '/activos' },
 ] as const;
 export const permissionActionDefinitions = [
   { id: 'ver', label: 'Ver' },
@@ -55,7 +56,7 @@ export function emptyPermissionMap(): PermissionMap {
 }
 
 export function fullPermissionMap(): PermissionMap {
-  return permissionMap(() => [...permissionActions]);
+  return { ...permissionMap(() => [...permissionActions]), activos: ['ver', 'editar'] };
 }
 
 export function hasPermission(
@@ -64,6 +65,7 @@ export function hasPermission(
   module: PermissionModule,
   action: PermissionAction,
 ): boolean {
+  if (module === 'activos' && action !== 'ver' && action !== 'editar') return false;
   return (
     role === 'admin' || (role === 'usuario' && permissions?.[module]?.includes(action) === true)
   );

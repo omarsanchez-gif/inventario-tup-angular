@@ -30,6 +30,8 @@ function userErrorMessage(error: unknown): string {
       return 'El cambio requiere reconciliación. Reintente o revise la autorización.';
     case 'user-permissions-invalid':
       return 'La selección de permisos no es válida.';
+    case 'user-area-unavailable':
+      return 'Un área o su campus ya no está disponible. Cierre y vuelva a abrir la asignación para actualizar las opciones.';
     case 'user-permissions-contract-outdated':
       return 'La aplicación cambió. Actualice esta pestaña antes de guardar permisos.';
     case 'user-permissions-role-managed':
@@ -116,9 +118,18 @@ export class UsersFacade {
     return this.mutate(() => this.gateway.delete(user.documentId), 'Usuario eliminado.');
   }
 
-  async setPermissions(user: SystemUser, permissions: PermissionMap): Promise<boolean> {
+  async setPermissions(
+    user: SystemUser,
+    permissions: PermissionMap,
+    areaIds?: readonly string[],
+  ): Promise<boolean> {
     return this.mutate(
-      () => this.gateway.setPermissions(user.documentId, permissions),
+      () =>
+        this.gateway.setPermissions(
+          user.documentId,
+          permissions,
+          ...(areaIds === undefined ? [] : [areaIds]),
+        ),
       'Permisos actualizados correctamente.',
     );
   }

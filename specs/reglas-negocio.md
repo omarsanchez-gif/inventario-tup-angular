@@ -205,3 +205,7 @@ RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricant
 - RN-ARE-017: El inspector de referencias solo permite transferir o eliminar cuando responde explícitamente `false`; `true`, excepción o resultado indeterminado bloquean de forma segura.
 - RN-ARE-018: Los recorridos sintéticos generan identidad propia y limpian solo los documentos que poseen; una falla previa no puede colisionar con la siguiente ejecución ni autoriza un borrado global.
 - RN-ARE-021: el guard consulta el perfil canónico y el listado exige `areas.ver` en cada lectura. Se admite reutilizar el token que concuerda con el perfil vigente. La agrupación de lecturas de Campus conserva los datos mínimos, el orden y el tratamiento de referencias ausentes.
+
+## Consulta territorial de Activos
+
+El admin activo ve todos los bienes publicados y asigna las áreas del usuario. Para las altas nuevas, placa única institucional y nombre son obligatorios, notas opcionales. Ver y editar son permisos distintos. El alcance por área rige igualmente en Histórico.

@@ -30,7 +30,11 @@ export interface UsersGateway {
   update(input: UserUpdate): Promise<void>;
   setStatus(documentId: string, activo: boolean): Promise<void>;
   delete(documentId: string): Promise<void>;
-  setPermissions(documentId: string, permissions: PermissionMap): Promise<void>;
+  setPermissions(
+    documentId: string,
+    permissions: PermissionMap,
+    areaIds?: readonly string[],
+  ): Promise<void>;
 }
 
 export const USERS_GATEWAY = new InjectionToken<UsersGateway>('USERS_GATEWAY');

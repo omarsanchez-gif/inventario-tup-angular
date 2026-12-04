@@ -6,6 +6,7 @@ export interface AuthorizedUser {
   readonly correo: string;
   readonly rol: UserRole;
   readonly activo: true;
+  readonly areaIds?: readonly string[];
   readonly permisos: PermissionMap;
 }
 

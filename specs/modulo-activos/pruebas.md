@@ -1,6 +1,6 @@
 # Activos individuales · pruebas propuestas
 
-Casos de aceptación del [borrador funcional](spec.md). Pendientes de aprobación y ejecución. Los ejemplos y el volumen de prueba serán sintéticos.
+Casos de aceptación del [módulo de Activos](spec.md). La primera entrega cubre la consulta. Los casos de altas, edición y migración corresponden a incrementos posteriores. Los ejemplos y el volumen de prueba son sintéticos.
 
 | Escenario                                 | Resultado que se deberá verificar                                                                                                                                                                                                                                                                                       |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -23,3 +23,10 @@ Casos de aceptación del [borrador funcional](spec.md). Pendientes de aprobació
 | Conciliación y cierre                     | Conciliar contra el corte del lote sintético por separado para archivados y demás estados. En cada grupo, incorporadas, pendientes y exclusiones justificadas suman las filas de origen. Un duplicado remite al bien conservado. Ningún bien único se descarta por estar archivado.                                     |
 | Referencias en uso                        | Un área con activos o coberturas vigentes no puede eliminarse ni moverse a otro Campus eludiendo la comprobación de referencias.                                                                                                                                                                                        |
 | Volumen y primera apertura                | Con unos 3 500 activos y áreas de distinto tamaño, comprobar paginación estable y ausencia de bienes ajenos. Medir tiempo hasta la primera fila en frío y al repetir con mínimo de instancias cero, anotando versión, filas, tamaño de página y número de muestras.                                                     |
+
+## Consulta inicial aprobada
+
+Verificar admin global, usuario multiarea, cero áreas, revocación con sesión activa, áreas homónimas, página y total por vista, búsqueda y ficha ajena. Comprobar que guardar consulta por sí sola jamás concede edición y que la edición de bienes queda para una entrega posterior. Las futuras altas deberán rechazar placas duplicadas incluso entre áreas o vistas, exigir nombre y admitir notas vacías.
+
+- ACT-001: la consulta y la ficha respetan la vista, los permisos actuales y la unión de áreas asignadas. El administrador ve todas las áreas. La revocación se aplica en la siguiente lectura. <!-- trace:required -->
+- ACT-002: en Usuarios el administrador puede seleccionar varias áreas y conceder consulta independientemente de edición. <!-- trace:required -->

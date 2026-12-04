@@ -1,0 +1,63 @@
+import { inject, Injectable } from '@angular/core';
+import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
+import { catalogReadCallable } from '../../core/firebase/catalog-read-callable';
+
+export type InventoryView = 'activo' | 'historico';
+export type Cursor = readonly [string, string];
+export interface InventoryItem {
+  id: string;
+  placa: string | null;
+  nombre: string | null;
+  estado: string | null;
+  asignado: boolean | null;
+  area: string | null;
+  campus: string | null;
+  modelo: string | null;
+}
+export interface InventoryDetail extends InventoryItem {
+  categoria: string | null;
+  fabricante: string | null;
+  numeroSerie: string | null;
+  notas: string | null;
+  precioCompra: number | null;
+  fechaCompra: string | null;
+  fechaVerificacion: string | null;
+}
+export interface InventoryFilter {
+  view: InventoryView;
+  field: 'placa' | 'nombre';
+  search: string;
+  areaId?: string;
+}
+export interface InventoryPageResult {
+  items: readonly InventoryItem[];
+  total: number;
+  next: Cursor | null;
+  sinAreas: boolean;
+}
+export interface AreaOption {
+  id: string;
+  nombre: string;
+  campus: string;
+}
+@Injectable({ providedIn: 'root' })
+export class InventoryGateway {
+  private readonly functions = inject(FIREBASE_FUNCTIONS);
+  private async read<T>(input: object): Promise<T> {
+    return (await catalogReadCallable<object, T>(this.functions, 'listInventoryAssets')(input))
+      .data;
+  }
+  list(filter: InventoryFilter, cursor: Cursor | null) {
+    return this.read<InventoryPageResult>({
+      operation: 'list',
+      ...filter,
+      ...(cursor ? { cursor } : {}),
+    });
+  }
+  detail(view: InventoryView, id: string) {
+    return this.read<{ item: InventoryDetail }>({ operation: 'detail', view, id });
+  }
+  areas() {
+    return this.read<{ areas: readonly AreaOption[] }>({ operation: 'areas' });
+  }
+}

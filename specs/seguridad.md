@@ -79,3 +79,7 @@ El endurecimiento y las restricciones administrativas desplegadas se describen e
 - SEC-061: Áreas forma parte del mapa granular como permiso funcional global y se deniega por defecto. No concede alcance territorial, Coordinaciones, administración de Usuarios ni reconciliación.
 - SEC-062: cada mutación ordinaria de Áreas revalida su capacidad exacta dentro de la transacción. `getAreaCatalogs` puede entregar la proyección mínima de Campus con `areas.ver` sin exigir `campus.ver`.
 - SEC-060: errores no exponen reservas, hashes, stack traces, rutas internas ni datos administrativos de Campus fuera del resumen permitido.
+
+## Activos e Histórico
+
+Firestore permanece cerrado a clientes. La callable listInventoryAssets valida identidad, perfil canónico activo y permiso de consulta en la misma lectura transaccional que los bienes. Los resultados y los totales se restringen a las áreas autorizadas. Una ficha fuera de ámbito y una inexistente producen la misma respuesta. Una cuenta admin activa tiene cobertura completa. Las asignaciones son exclusivas del administrador.

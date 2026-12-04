@@ -1,6 +1,6 @@
 # Activos individuales
 
-Borrador para revisión institucional del 4 de diciembre de 2026. El alcance confirmado incluye la administración del inventario por área, la conservación de los estados de Snipe-IT y la consulta separada de los archivados como histórico. Cada usuario consulta los bienes de una o varias áreas autorizadas. El diseño de la migración y las equivalencias concretas quedan pendientes de validación.
+Consulta por área aprobada el 4 de diciembre de 2026. El alcance confirmado incluye la administración del inventario por área, la conservación de los estados de Snipe-IT y la consulta separada de los archivados como histórico. Cada usuario consulta los bienes de una o varias áreas autorizadas. El diseño de la migración y las equivalencias concretas quedan pendientes de validación.
 
 ## Qué representa un activo
 
@@ -10,18 +10,18 @@ Cada bien físico tendrá una identidad propia y una referencia a su Modelo. Dos
 
 La ficha contiene diez campos tanto en Inventario activo como en Histórico. Durante la migración se conserva qué datos faltan en el origen y se aplican las reglas de incorporación por área.
 
-| Campo                               | Uso en el inventario                                                                                                                                                                                         |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Placa del activo                    | Identificador patrimonial visible del ejemplar. Conservar como texto, incluidos sus ceros iniciales. Quedan por definir la regla de unicidad y el tratamiento de bienes sin placa.                           |
-| Número de serie                     | Opcional. Registrar la serie indicada por el fabricante cuando se conozca.                                                                                                                                   |
-| Modelo                              | Referencia al catálogo de Modelos. Desde el Modelo se consultan categoría, fabricante e imagen.                                                                                                              |
-| Estado                              | Etiqueta del bien conforme al catálogo de estados. La condición de asignación se conserva por separado.                                                                                                      |
-| Notas                               | Observaciones sobre ese ejemplar. Se recomienda captura opcional.                                                                                                                                            |
-| Área                                | Área de adscripción que determina el acceso. Es obligatoria para publicar el bien en cualquiera de las dos vistas. Durante la recepción de la migración puede quedar pendiente. El Área determina el Campus. |
-| Nombre del activo                   | Descripción por la que se reconoce el ejemplar, por ejemplo «Proyector de sala de juntas». Puede repetirse entre bienes.                                                                                     |
-| Precio de compra                    | Importe de adquisición. Cuando se desconozca, se deja vacío. Un cero expresamente documentado se conserva como cero. Falta confirmar la moneda de los importes de origen.                                    |
-| Fecha de compra                     | Opcional. Fecha de adquisición del bien cuando se conozca.                                                                                                                                                   |
-| Fecha de última verificación física | Opcional. Fecha de la comprobación más reciente en la que se confirmó físicamente la presencia del bien en su área. Queda vacía hasta que conste esa comprobación.                                           |
+| Campo                               | Uso en el inventario                                                                                                                                                                                                                   |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Placa del activo                    | Identificador patrimonial visible del ejemplar. Conservar como texto, incluidos sus ceros iniciales. Obligatoria en altas nuevas y única en toda la institución, incluido el histórico. Un conflicto de importación requiere revisión. |
+| Número de serie                     | Opcional. Registrar la serie indicada por el fabricante cuando se conozca.                                                                                                                                                             |
+| Modelo                              | Referencia al catálogo de Modelos. Desde el Modelo se consultan categoría, fabricante e imagen.                                                                                                                                        |
+| Estado                              | Etiqueta del bien conforme al catálogo de estados. La condición de asignación se conserva por separado.                                                                                                                                |
+| Notas                               | Observaciones sobre ese ejemplar. Captura opcional.                                                                                                                                                                                    |
+| Área                                | Área de adscripción que determina el acceso. Es obligatoria para publicar el bien en cualquiera de las dos vistas. Durante la recepción de la migración puede quedar pendiente. El Área determina el Campus.                           |
+| Nombre del activo                   | Obligatorio en altas nuevas. Descripción por la que se reconoce el ejemplar, por ejemplo «Proyector de sala de juntas». Puede repetirse entre bienes.                                                                                  |
+| Precio de compra                    | Importe de adquisición. Cuando se desconozca, se deja vacío. Un cero expresamente documentado se conserva como cero. Falta confirmar la moneda de los importes de origen.                                                              |
+| Fecha de compra                     | Opcional. Fecha de adquisición del bien cuando se conozca.                                                                                                                                                                             |
+| Fecha de última verificación física | Opcional. Fecha de la comprobación más reciente en la que se confirmó físicamente la presencia del bien en su área. Queda vacía hasta que conste esa comprobación.                                                                     |
 
 El alta manual y la importación admiten que el número de serie, las dos fechas y el precio queden vacíos. Cada campo se captura de forma independiente. En la migración, la fecha de compra puede recuperarse del campo correspondiente de Snipe-IT. La carga y las ediciones ordinarias conservan la fecha de verificación física que conste, incluso cuando esté vacía. [Campos de adquisición en Snipe-IT](https://snipe-it.readme.io/docs/importing-assets)
 
@@ -38,7 +38,7 @@ Para el inventario operativo se propone **una sola área de adscripción vigente
 
 El servidor comprobará en cada operación el perfil activo, la acción autorizada y las áreas efectivas del usuario. Aplicará ese alcance antes de buscar, contar o paginar, y también al abrir un detalle por ID. Cualquier futura descarga o exportación de activos aplicará el mismo criterio. Una consulta directa fuera de alcance debe dar una respuesta que preserve la confidencialidad de la existencia del bien. Tras retirar un área, la siguiente consulta reflejará el cambio y la interfaz descartará datos anteriores al detectar la revocación.
 
-Se propone empezar con **asignaciones explícitas de usuario a área**. Una misma área podrá corresponder a varios usuarios. Si la institución adopta cobertura por Coordinación, deberá aprobar cómo se combinan herencia y excepciones. En ambos modelos la consulta usa el conjunto efectivo de áreas. La consulta y la edición requieren permisos distintos. Los cambios de estado se autorizan sobre el área vigente del bien en el servidor. [Permisos modulares vigentes](../patrones/permisos-modulares.md) · [Alcance de Usuarios](../modulo-usuarios/spec.md)
+El administrador activo consulta todo el inventario y asigna o retira las áreas explícitamente desde Usuarios. Un perfil anterior sin áreas empieza con cobertura vacía. Una misma área podrá corresponder a varios usuarios. Si la institución adopta cobertura por Coordinación, deberá aprobar cómo se combinan herencia y excepciones. En ambos modelos la consulta usa el conjunto efectivo de áreas. La consulta y la edición requieren permisos distintos. Los cambios de estado se autorizan sobre el área vigente del bien en el servidor. [Permisos modulares vigentes](../patrones/permisos-modulares.md) · [Alcance de Usuarios](../modulo-usuarios/spec.md)
 
 ## Estados que se conservarán
 
@@ -113,10 +113,17 @@ La validación propuesta usa datos sintéticos de volumen comparable y mínimo d
 
 ## Decisiones que requieren validación institucional
 
-1. ¿Quién podrá actualizar estados y aprobar equivalencias para las etiquetas de origen?
-2. ¿Se empiezan a asignar áreas directamente a cada usuario o se necesita herencia por Coordinación desde la primera versión? ¿Quién autoriza y revoca esas asignaciones?
-3. ¿Qué administradores pueden consultar el inventario completo y quién puede revisar pendientes y aprobar equivalencias? Se propone reservar inicialmente la revisión a administradores activos designados y registrar cada resolución.
-4. ¿Qué evidencia del legado acredita un área y se permite abrir con pendientes documentados?
-5. De la placa, el nombre y las notas, ¿qué datos se exigirán en un alta manual? ¿Qué moneda corresponde a los precios de origen?
+1. ¿Quién podrá actualizar el estado de los bienes cuando se implemente la edición?
+2. ¿Quién puede revisar pendientes y aprobar equivalencias? Se propone reservar inicialmente la revisión a administradores activos designados y registrar cada resolución.
+3. ¿Qué evidencia del legado acredita un área y se permite abrir con pendientes documentados?
+4. ¿Qué moneda corresponde a los precios de origen?
 
-Los escenarios verificables se detallan en las [pruebas propuestas](pruebas.md). Una vez resueltas estas decisiones, el siguiente paso será llevar las reglas aprobadas al modelo de datos, seguridad, contratos, tareas y trazabilidad del proyecto.
+Los escenarios verificables se detallan en las [pruebas propuestas](pruebas.md). Estas decisiones afectan las entregas de escritura y migración. La consulta por área ya cuenta con aprobación.
+
+## Primera entrega de consulta
+
+RN-ACT-001. El servidor aplica la vista, el permiso de consulta y las áreas vigentes a cada respuesta.
+
+RN-ACT-002. La asignación de permisos y coberturas territoriales se administra desde Usuarios.
+
+Las rutas `/activos` y `/activos/historico` admiten una ficha por identificador dentro de la vista. El backend valida el perfil por UID y aplica la vista y la cobertura antes de contar, buscar por prefijo de placa o nombre y paginar. Un usuario puede seleccionar una de sus áreas o consultar la unión. El permiso `activos.ver` habilita lectura. `activos.editar` es una capacidad distinta que requiere ver y queda reservada para una entrega de escritura. Este incremento implementa únicamente consultas de bienes y la administración de cobertura.

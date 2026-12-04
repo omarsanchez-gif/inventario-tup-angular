@@ -62,7 +62,7 @@ Este documento ordena dependencias y condiciones de entrada. Solo el alcance des
 
 **Objetivo:** registrar cada bien físico, referenciar su Modelo y ubicarlo en Campus/Área con los identificadores operativos que se aprueben.
 
-**Dependencias:** Modelos, Campus, Áreas y alcance de Usuarios. Quedan por definir las reglas de identificación patrimonial, serie, equivalencias de estados y visibilidad.
+**Dependencias:** Modelos, Campus, Áreas y alcance de Usuarios. La placa es obligatoria y única para altas nuevas y la serie opcional. El administrador ve ambas vistas y asigna las áreas a los usuarios.
 
 **Reutilización:** Categoría, Fabricante e imagen se heredan mediante `modeloId`; no se copian archivos. Los contadores de Categoría y Campus comienzan a mantenerse desde la fuente canónica de Activos.
 
@@ -70,7 +70,7 @@ Las decisiones principales abarcan campos mínimos, unicidad, conservación y ad
 
 El alcance de este desarrollo es la administración del inventario. La indicación «Asignado» se conserva como información del activo. Los préstamos entre áreas quedan fuera de este módulo.
 
-El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propuestas](modulo-activos/pruebas.md) recogen el acceso por área, la clasificación de registros sin ubicación y la conservación de las etiquetas y la condición de asignación de Snipe-IT. Quedan por validar el origen de las coberturas, las equivalencias de migración y los criterios de incorporación.
+El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propuestas](modulo-activos/pruebas.md) recogen el acceso por área, la clasificación de registros sin ubicación y la conservación de las etiquetas y la condición de asignación de Snipe-IT. El primer incremento aprobado implementa la consulta por áreas asignadas directamente desde Usuarios. Siguen pendientes las equivalencias para la carga real.
 
 ### 5. Asignaciones, responsables y responsivas
 

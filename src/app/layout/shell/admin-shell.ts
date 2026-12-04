@@ -40,11 +40,13 @@ export class AdminShell implements OnDestroy {
     this.currentUrl().startsWith('/configuraciones/'),
   );
   protected readonly settingsExpanded = this.settingsOpen.asReadonly();
-  protected readonly settingsModules = permissionModuleDefinitions;
+  protected readonly settingsModules = permissionModuleDefinitions.filter(
+    (module) => module.id !== 'activos',
+  );
   protected readonly settingsVisible = computed(
     () =>
       this.auth.role() === 'admin' ||
-      permissionModuleDefinitions.some(({ id }) => this.auth.can(id, 'ver')),
+      this.settingsModules.some(({ id }) => this.auth.can(id, 'ver')),
   );
   protected readonly menuActionLabel = computed(() =>
     this.navigationOpen() ? 'Ocultar menú principal' : 'Mostrar menú principal',

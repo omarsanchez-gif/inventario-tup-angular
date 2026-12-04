@@ -6,6 +6,7 @@ export const PERMISSION_MODULES = [
   'modelosActivos',
   'campus',
   'areas',
+  'activos',
 ] as const;
 export const PERMISSION_ACTIONS = ['ver', 'crear', 'editar', 'cambiarEstado', 'eliminar'] as const;
 
@@ -14,17 +15,29 @@ export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
 export type PermissionMap = Readonly<Record<PermissionModule, readonly PermissionAction[]>>;
 
 export function emptyPermissionMap(): PermissionMap {
-  return { categorias: [], fabricantes: [], modelosActivos: [], campus: [], areas: [] };
+  return {
+    activos: [],
+    categorias: [],
+    fabricantes: [],
+    modelosActivos: [],
+    campus: [],
+    areas: [],
+  };
 }
 
 export function fullPermissionMap(): PermissionMap {
   return {
+    activos: ['ver', 'editar'],
     categorias: [...PERMISSION_ACTIONS],
     fabricantes: [...PERMISSION_ACTIONS],
     modelosActivos: [...PERMISSION_ACTIONS],
     campus: [...PERMISSION_ACTIONS],
     areas: [...PERMISSION_ACTIONS],
   };
+}
+
+function actionsFor(module: PermissionModule): readonly PermissionAction[] {
+  return module === 'activos' ? ['ver', 'editar'] : PERMISSION_ACTIONS;
 }
 
 export function sanitizePermissionMap(value: unknown): PermissionMap {
@@ -41,7 +54,7 @@ export function sanitizePermissionMap(value: unknown): PermissionMap {
       ),
     );
     if (!known.has('ver')) continue;
-    result[module] = PERMISSION_ACTIONS.filter((action) => known.has(action));
+    result[module] = actionsFor(module).filter((action) => known.has(action));
   }
   return result;
 }
@@ -61,7 +74,7 @@ export function validatePermissionMap(value: unknown): PermissionMap | null {
     if (
       values.some(
         (item) =>
-          typeof item !== 'string' || !PERMISSION_ACTIONS.includes(item as PermissionAction),
+          typeof item !== 'string' || !actionsFor(module).includes(item as PermissionAction),
       )
     )
       return null;
@@ -77,7 +90,7 @@ export function canonicalPermissionFromData(
   module: PermissionModule,
   action: PermissionAction,
 ): boolean {
-  if (!data || data['activo'] !== true) return false;
+  if (!data || data['activo'] !== true || !actionsFor(module).includes(action)) return false;
   if (data['rol'] === 'admin') return true;
   if (data['rol'] !== 'usuario') return false;
   return sanitizePermissionMap(data['permisos'])[module].includes(action);

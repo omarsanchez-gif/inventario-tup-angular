@@ -4,6 +4,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { emptyPermissionMap } from './catalog-permissions.js';
 import { createAdminUsersRepository } from './firestore-repositories.js';
 
 const authHost = process.env['FIREBASE_AUTH_EMULATOR_HOST'];
@@ -321,6 +322,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       modelosActivos: [],
       campus: [],
       areas: [],
+      activos: [],
     });
   }, 15_000);
 
@@ -362,6 +364,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         modelosActivos: [],
         campus: [],
         areas: [],
+        activos: [],
       }),
     ).rejects.toMatchObject({ functionalCode: 'user-permissions-self-forbidden' });
     const granted = await callFunction(
@@ -374,6 +377,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
           modelosActivos: [],
           campus: [],
           areas: ['ver'],
+          activos: [],
         },
       },
       admin.idToken,
@@ -403,6 +407,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
           modelosActivos: [],
           campus: [],
           areas: ['ver'],
+          activos: [],
         },
       },
     });
@@ -424,6 +429,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       modelosActivos: [],
       campus: [],
       areas: ['ver'],
+      activos: [],
     });
 
     const revoked = await callFunction(
@@ -436,6 +442,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
           modelosActivos: [],
           campus: [],
           areas: [],
+          activos: [],
         },
       },
       admin.idToken,
@@ -449,6 +456,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       modelosActivos: [],
       campus: [],
       areas: [],
+      activos: [],
     });
     await repository.update(admin.localId, {
       documentId: 'permissions-user',
@@ -458,6 +466,105 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
     expect(
       (await firestore.collection('usuarios').doc('permissions-user').get()).data()?.['permisos'],
-    ).toEqual({ categorias: [], fabricantes: [], modelosActivos: [], campus: [], areas: [] });
+    ).toEqual({
+      categorias: [],
+      fabricantes: [],
+      modelosActivos: [],
+      campus: [],
+      areas: [],
+      activos: [],
+    });
   }, 20_000);
+  it('ACT-001 checks the current coverage, both views, search, pages and direct detail', async () => {
+    const admin = await createIdentity('inventory-admin@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const user = await createIdentity('inventory-user@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const batch = firestore.batch();
+    batch.set(firestore.doc('usuarios/inv-admin'), {
+      uid: admin.localId,
+      activo: true,
+      rol: 'admin',
+    });
+    batch.set(firestore.doc('usuarios/inv-user'), {
+      uid: user.localId,
+      activo: true,
+      rol: 'usuario',
+    });
+    batch.set(firestore.doc('campus/inv'), { codigo: 'INV', activo: true });
+    for (const key of ['a', 'b', 'c'])
+      batch.set(firestore.doc('areas/inv-' + key), { nombre: key, campusId: 'inv', activo: true });
+    for (let i = 0; i < 30; i++) {
+      const key = 'p' + String(i).padStart(2, '0');
+      batch.set(firestore.doc('activos/' + key), {
+        tipoEstado: i === 28 ? 'archived' : 'deployable',
+        estado: i === 28 ? 'Archivado' : 'Utilizable',
+        areaId: 'inv-' + (i === 29 ? 'c' : i % 2 ? 'b' : 'a'),
+        modeloId: 'inv-model',
+        placa: key,
+        placaClave: key,
+        nombre: 'Mesa ' + key,
+        nombreClave: 'mesa ' + key,
+        precioCompra: 0,
+      });
+    }
+    batch.set(firestore.doc('activos/unclassified'), {
+      areaId: null,
+      tipoEstado: 'deployable',
+      placaClave: 'pendiente',
+      nombreClave: 'pendiente',
+    });
+    await batch.commit();
+    const permissions = { ...emptyPermissionMap(), activos: ['ver'] };
+    const assign = (ids: string[], token = admin.idToken) =>
+      callFunction(
+        'setAuthorizedUserPermissions',
+        { documentId: 'inv-user', permisos: permissions, areaIds: ids },
+        token,
+      );
+    const read = (data: object, token = user.idToken) =>
+      callFunction('listInventoryAssets', data, token);
+    const list = { view: 'activo', operation: 'list' };
+    expect((await callFunction('listInventoryAssets', list)).status).toBe(401);
+    expect((await read(list)).status).toBe(403);
+    expect((await assign(['inv-a', 'inv-b'], user.idToken)).status).toBe(403);
+    expect((await assign(['inv-a', 'inv-b'])).status).toBe(200);
+    expect((await assign(['invalid-area'])).status).toBe(400);
+    const options = await (await read({ operation: 'areas' })).json();
+    expect(options.result.areas.map((area: { id: string }) => area.id).sort()).toEqual([
+      'inv-a',
+      'inv-b',
+    ]);
+    const response = await read(list);
+    expect(response.status).toBe(200);
+    const first = (await response.json()).result;
+    expect(first.total).toBe(28);
+    expect(first.items).toHaveLength(25);
+    const second = (await (await read({ ...list, cursor: first.next })).json()).result;
+    expect(second.items).toHaveLength(3);
+    expect(new Set([...first.items, ...second.items].map((x) => x.id)).size).toBe(28);
+    expect((await (await read({ ...list, view: 'historico' })).json()).result.total).toBe(1);
+    expect(
+      (await (await read({ ...list, field: 'nombre', search: 'MESA P01' })).json()).result.items,
+    ).toHaveLength(1);
+    expect((await (await read({ ...list, areaId: 'inv-c' })).json()).result.total).toBe(0);
+    expect((await (await read(list, admin.idToken)).json()).result.total).toBe(29);
+    const detail = { operation: 'detail', view: 'historico', id: 'p28' };
+    expect((await (await read(detail)).json()).result.item.precioCompra).toBe(0);
+    expect((await read({ ...detail, view: 'activo' })).status).toBe(404);
+    expect((await read({ ...detail, id: 'missing' })).status).toBe(404);
+    expect((await assign(['inv-b'])).status).toBe(200);
+    expect((await read(detail)).status).toBe(404);
+    expect((await (await read(list)).json()).result.total).toBe(14);
+    expect((await assign([])).status).toBe(200);
+    expect((await (await read(list)).json()).result).toMatchObject({
+      items: [],
+      total: 0,
+      sinAreas: true,
+    });
+  }, 60_000);
 });

@@ -12,6 +12,7 @@ import {
   permissionModules,
 } from '../../../shared/models/catalog-permissions';
 import type { SystemUser } from '../../../shared/models/system-user';
+import { AREAS_GATEWAY } from '../../areas/data/areas.gateway';
 import { UsersFacade } from '../state/users.facade';
 import { UsersPage } from './users-page';
 
@@ -82,6 +83,7 @@ describe('UsersPage dialogs', () => {
     await TestBed.configureTestingModule({
       imports: [UsersPage],
       providers: [
+        { provide: AREAS_GATEWAY, useValue: { list: vi.fn().mockResolvedValue({ items: [] }) } },
         { provide: UsersFacade, useValue: users },
         { provide: AuthFacade, useValue: { user: authUser.asReadonly() } },
       ],
@@ -229,7 +231,9 @@ describe('UsersPage dialogs', () => {
       expect(triggers[0]?.textContent).toContain(module.label);
       expect(element.querySelectorAll(`#${module.id}-permissions-panel`)).toHaveLength(1);
       for (const action of permissionActionDefinitions) {
-        expect(element.querySelectorAll(`#${module.id}-${action.id}`)).toHaveLength(1);
+        expect(element.querySelectorAll(`#${module.id}-${action.id}`)).toHaveLength(
+          module.id === 'activos' && action.id !== 'ver' && action.id !== 'editar' ? 0 : 1,
+        );
       }
     }
 
@@ -259,6 +263,47 @@ describe('UsersPage dialogs', () => {
       [...permissionModules].sort(),
     );
     expect(element.querySelector('dialog[open]')).toBeNull();
+  });
+
+  it('ACT-002 assigns two homonymous areas with read-only access', async () => {
+    const areas = ['a', 'b'].map((id) => ({
+      documentId: id,
+      nombre: 'Oficina',
+      activo: true,
+      campusId: id,
+      notas: null,
+      fechaCreacion: '2026-12-04',
+      fechaActualizacion: '2026-12-04',
+      campus: { documentId: id, nombre: id, codigo: id.toUpperCase(), activo: true },
+    }));
+    vi.mocked(TestBed.inject(AREAS_GATEWAY).list).mockResolvedValueOnce({
+      items: areas,
+      total: 2,
+      maxSupported: 100,
+    });
+    actionButton('Asignar permisos a Usuario Prueba').click();
+    fixture.detectChanges();
+    element
+      .querySelector<HTMLButtonElement>('[aria-controls="activos-permissions-panel"]')!
+      .click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    element.querySelector<HTMLInputElement>('#activos-ver')!.click();
+    for (const area of areas) {
+      const label = Array.from(element.querySelectorAll('label')).find((node) =>
+        node.textContent?.includes(area.campus.codigo + ' · Oficina'),
+      );
+      expect(label).toBeDefined();
+      label!.querySelector('input')!.click();
+    }
+    expect(element.querySelector<HTMLInputElement>('#activos-editar')!.checked).toBe(false);
+    button('Guardar permisos').click();
+    await fixture.whenStable();
+    expect(users.setPermissions).toHaveBeenCalledWith(
+      managedUser,
+      { ...emptyPermissionMap(), activos: ['ver'] },
+      ['a', 'b'],
+    );
   });
 
   it('USR-029 cancels permission assignment without persisting changes', () => {

@@ -315,7 +315,7 @@ test('LAY-020 keeps mobile navigation and forms usable at 320 px', async ({ page
   expect(hasGlobalOverflow).toBe(false);
 });
 
-test('USR-022 USR-035 USR-036 ARE-044 assigns five-module permissions through the accessible module accordion', async ({
+test('USR-022 USR-035 USR-036 ARE-044 assigns registered module permissions through the accessible module accordion', async ({
   page,
 }) => {
   const reference = firestore.collection('usuarios').doc('permission-target-e2e');
@@ -362,6 +362,7 @@ test('USR-022 USR-035 USR-036 ARE-044 assigns five-module permissions through th
       modelosActivos: [],
       campus: [],
       areas: [],
+      activos: [],
     });
   } finally {
     await reference.delete();
@@ -415,4 +416,65 @@ test('FAB-022 closes only the dependent dialog when Editar is revoked', async ({
   await expect(page).toHaveURL(/\/configuraciones\/fabricantes$/u);
   await expect(page.getByText('Fabricante E2E', { exact: true })).toBeVisible();
   await expect(edit).toHaveCount(0);
+});
+
+test('ACT-001 consults both scoped views and removes a revoked archived detail', async ({
+  page,
+}) => {
+  const current = firestore.doc('usuarios/synthetic-admin-e2e');
+  const batch = firestore.batch();
+  const owned = [];
+  const model = firestore.doc('modelos_activos/e2e-inventory-model');
+  batch.set(model, {
+    nombre: 'Modelo de inventario E2E',
+    categoriaId: 'synthetic-category',
+    fabricanteId: 'synthetic-manufacturer',
+  });
+  owned.push(model);
+  for (const key of ['a', 'b', 'c']) {
+    const area = firestore.doc('areas/e2e-area-' + key);
+    batch.set(area, { nombre: 'Oficina ' + key, campusId: 'synthetic-campus', activo: true });
+    owned.push(area);
+  }
+  for (const [id, areaId, tipoEstado] of [
+    ['vista-a', 'e2e-area-a', 'deployable'],
+    ['vista-b', 'e2e-area-b', 'archived'],
+    ['vista-c', 'e2e-area-c', 'deployable'],
+  ]) {
+    const ref = firestore.doc('activos/' + id);
+    owned.push(ref);
+    batch.set(ref, {
+      nombre: id,
+      nombreClave: id,
+      placa: id,
+      placaClave: id,
+      areaId,
+      modeloId: model.id,
+      estado: tipoEstado === 'archived' ? 'Archivado' : 'Utilizable',
+      tipoEstado,
+    });
+  }
+  await batch.commit();
+  try {
+    await setSyntheticAccess('usuario');
+    await current.update({ 'permisos.activos': ['ver'], areaIds: ['e2e-area-a', 'e2e-area-b'] });
+    await login(page);
+    await page.getByRole('link', { name: 'Activos', exact: true }).click();
+    await expect(page.getByRole('link', { name: 'vista-a' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'vista-c' })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Histórico', exact: true }).click();
+    await page.getByRole('link', { name: 'vista-b' }).click();
+    await expect(page.getByRole('heading', { name: 'vista-b' })).toBeVisible();
+    await expect(page.getByText('Modelo de inventario E2E', { exact: true })).toBeVisible();
+    await expect(page.getByText('TUP-E2E · Oficina b', { exact: true })).toBeVisible();
+    await current.update({ areaIds: ['e2e-area-a'] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByRole('alert')).toContainText('La ficha no está disponible');
+    await expect(page.getByRole('heading', { name: 'vista-b' })).toHaveCount(0);
+  } finally {
+    const cleanup = firestore.batch();
+    owned.forEach((ref) => cleanup.delete(ref));
+    cleanup.update(current, { areaIds: [] });
+    await cleanup.commit();
+  }
 });

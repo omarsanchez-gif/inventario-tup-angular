@@ -22,6 +22,7 @@ import {
   type CanonicalUserRecord,
   type UserRole,
 } from './bootstrap-authorization.js';
+import { assignedAreas } from './inventory-scope.js';
 import { emptyPermissionMap, sanitizePermissionMap } from './catalog-permissions.js';
 
 function role(value: unknown): UserRole {
@@ -45,6 +46,7 @@ function toManagedUser(id: string, data: DocumentData): ManagedUser {
     activo: data['activo'] === true,
     fechaCreacion: iso(data['fechaCreacion']),
     ultimoAcceso: iso(data['ultimoAcceso']),
+    areaIds: assignedAreas(data['areaIds']),
     permisos: sanitizePermissionMap(data['permisos']),
   };
 }
@@ -56,6 +58,7 @@ function toAuthorizationRecord(id: string, data: DocumentData): AuthorizedUserRe
     nombre: typeof data['nombre'] === 'string' ? data['nombre'] : '',
     correo: typeof data['correo'] === 'string' ? data['correo'].trim().toLowerCase() : '',
     rol: data['rol'],
+    areaIds: assignedAreas(data['areaIds']),
     activo: data['activo'] === true,
     permisos: sanitizePermissionMap(data['permisos']),
   };
@@ -247,7 +250,7 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
           nombre: input.nombre,
           correo: input.correo,
           rol: input.rol,
-          ...(previous.rol === input.rol ? {} : { permisos: emptyPermissionMap() }),
+          ...(previous.rol === input.rol ? {} : { permisos: emptyPermissionMap(), areaIds: [] }),
         });
         return {
           ...previous,
@@ -255,6 +258,7 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
           correo: input.correo,
           rol: input.rol,
           permisos: previous.rol === input.rol ? previous.permisos : emptyPermissionMap(),
+          areaIds: previous.rol === input.rol ? previous.areaIds : [],
         };
       });
     },
@@ -316,8 +320,8 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
         context.transaction.delete(reference(context, documentId));
       });
     },
-    async setPermissions(requesterUid, documentId, permissions) {
-      return transact(requesterUid, (context) => {
+    async setPermissions(requesterUid, documentId, permissions, areaIds) {
+      return transact(requesterUid, async (context) => {
         const previous = target(context.users, documentId);
         if (previous.uid === requesterUid) {
           throw new AdminUsersError(
@@ -333,8 +337,35 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
             'El rol administra el acceso de este usuario.',
           );
         }
-        context.transaction.update(reference(context, documentId), { permisos: permissions });
-        return { ...previous, permisos: permissions };
+        const added = (areaIds ?? []).filter((id) => !previous.areaIds?.includes(id));
+        if (added.length) {
+          const areas = await context.transaction.getAll(
+            ...added.map((id) => firestore.collection('areas').doc(id)),
+          );
+          if (
+            areas.some(
+              (area) => area.get('activo') !== true || typeof area.get('campusId') !== 'string',
+            )
+          )
+            throw new AdminUsersError(
+              'user-area-unavailable',
+              'failed-precondition',
+              'Área no disponible.',
+            );
+          const campuses = [...new Set(areas.map((area) => area.get('campusId') as string))];
+          const records = await context.transaction.getAll(
+            ...campuses.map((id) => firestore.collection('campus').doc(id)),
+          );
+          if (records.some((record) => record.get('activo') !== true))
+            throw new AdminUsersError(
+              'user-area-unavailable',
+              'failed-precondition',
+              'Campus no disponible.',
+            );
+        }
+        const updates = { permisos: permissions, ...(areaIds === undefined ? {} : { areaIds }) };
+        context.transaction.update(reference(context, documentId), updates);
+        return { ...previous, ...updates };
       });
     },
   };

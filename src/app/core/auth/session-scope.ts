@@ -68,8 +68,9 @@ export class SessionScope {
     return next;
   }
 
-  registerInvalidationListener(listener: () => void): void {
+  registerInvalidationListener(listener: () => void): () => void {
     this.invalidationListeners.add(listener);
+    return () => this.invalidationListeners.delete(listener);
   }
 
   registerCapabilityListener(module: PermissionModule, listener: CapabilityListener): () => void {
