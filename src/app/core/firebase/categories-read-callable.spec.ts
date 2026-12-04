@@ -7,6 +7,7 @@ vi.mock('firebase/functions', { spy: true });
 
 describe('CAT-029 ARE-061 Catalog callable origin', () => {
   it.each([
+    'getInventoryAssetThumbnails',
     'listCategories',
     'listManufacturers',
     'listAssetModels',

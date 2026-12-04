@@ -46,6 +46,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/getInventoryAssetThumbnails",
+        "function": { "functionId": "getInventoryAssetThumbnails", "region": "us-central1" }
+      },
+      {
         "source": "/api/listInventoryAssets",
         "function": { "functionId": "listInventoryAssets", "region": "us-central1" }
       },

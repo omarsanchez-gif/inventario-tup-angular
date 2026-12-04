@@ -478,6 +478,23 @@ test('ACT-001 ACT-007 ACT-009 ACT-010 consults both scoped views and removes a r
   await batch.commit();
   try {
     await setSyntheticAccess('usuario');
+    let imageDenials = 0;
+    await page.route('**/getInventoryAssetThumbnails', async (route) => {
+      if (route.request().method() === 'POST' && imageDenials === 0) {
+        imageDenials++;
+        await route.fulfill({
+          status: 401,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            error: {
+              status: 'UNAUTHENTICATED',
+              message: 'Sesión de prueba pendiente de revalidación.',
+            },
+          }),
+        });
+      } else await route.continue();
+    });
     await object.save(
       Buffer.from(
         'UklGRjQAAABXRUJQVlA4ICgAAACQAQCdASoIAAgAAUAmJYgCdLoAA5gA/upl/8OVPp2d38bzea1YgAAA',
@@ -490,6 +507,15 @@ test('ACT-001 ACT-007 ACT-009 ACT-010 consults both scoped views and removes a r
     await page.getByRole('link', { name: 'Activos', exact: true }).click();
     await expect(page.getByRole('link', { name: 'vista-a' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'vista-c' })).toHaveCount(0);
+    const firstPhoto = page
+      .getByRole('row')
+      .filter({ has: page.getByRole('link', { name: 'vista-a', exact: true }) })
+      .getByRole('img');
+    await expect(firstPhoto).toBeVisible();
+    await expect
+      .poll(() => firstPhoto.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBe(8);
+    expect(imageDenials).toBe(1);
     const search = page.getByRole('searchbox');
     await page.getByRole('button', { name: 'Página siguiente' }).click();
     await expect(page.getByText('Página 2 de 2')).toBeVisible();

@@ -222,7 +222,11 @@
       />
     } @else {
       <span class="model-image-placeholder">{{
-        item.tieneImagen && inventory.imagesLoading() ? 'Cargando…' : 'Sin imagen'
+        item.tieneImagen
+          ? inventory.imagesLoading()
+            ? 'Cargando…'
+            : 'No disponible'
+          : 'Sin imagen'
       }}</span>
     }
   </ng-template>
