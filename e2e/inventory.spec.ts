@@ -570,3 +570,63 @@ test('ACT-003 ACT-005 grants Crear independently and opens the created asset wit
     await cleanup.commit();
   }
 });
+
+test('ACT-008 an area editor can cancel, archive from the table and restore from the detail', async ({
+  page,
+}) => {
+  test.slow();
+  const current = firestore.doc('usuarios/synthetic-admin-e2e');
+  const area = firestore.doc('areas/e2e-estado');
+  const asset = firestore.doc('activos/e2e-estado');
+  const plate = 'QA-ESTADO';
+  await area.set({ nombre: 'Área de edición', campusId: 'synthetic-campus', activo: true });
+  await asset.set({
+    placa: plate,
+    placaClave: plate.toLowerCase(),
+    nombre: 'Bien de edición',
+    nombreClave: 'bien de edición',
+    areaId: area.id,
+    modeloId: 'synthetic-model',
+    estado: 'Utilizable',
+    tipoEstado: 'deployable',
+    asignado: true,
+  });
+  try {
+    await setSyntheticAccess('usuario');
+    await current.update({ areaIds: [area.id], 'permisos.activos': ['ver'] });
+    await login(page);
+    await page.getByRole('link', { name: 'Activos', exact: true }).click();
+    await expect(page.getByRole('link', { name: plate })).toBeVisible();
+    const edit = page.getByRole('button', { name: 'Editar estado de ' + plate, exact: true });
+    await expect(edit).toHaveCount(0);
+    await current.update({ 'permisos.activos': ['ver', 'editar'] });
+    await page.reload();
+    await edit.click();
+    const dialog = page.getByRole('dialog', { name: 'Editar estado' });
+    const select = dialog.getByLabel('Nuevo estado');
+    await select.selectOption({ label: 'Archivado' });
+    await dialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(dialog).toHaveCount(0);
+    expect((await asset.get()).get('estado')).toBe('Utilizable');
+    await edit.click();
+    await select.selectOption({ label: 'Archivado' });
+    await expect(dialog.getByText(/pasará a Histórico/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Guardar estado' }).click();
+    await expect(page).toHaveURL(/\/activos\/historico\/ficha\/e2e-estado$/u);
+    await expect(page.getByText('Archivado', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Editar estado', exact: true }).click();
+    await select.selectOption({ label: 'Pendiente' });
+    await expect(dialog.getByText(/volverá al inventario activo/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Guardar estado' }).click();
+    await expect(page).toHaveURL(/\/activos\/ficha\/e2e-estado$/u);
+    await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
+    expect((await asset.collection('cambios_estado').get()).size).toBe(2);
+  } finally {
+    const batch = firestore.batch();
+    for (const log of (await asset.collection('cambios_estado').get()).docs) batch.delete(log.ref);
+    batch.delete(asset);
+    batch.delete(area);
+    batch.update(current, { areaIds: [] });
+    await batch.commit();
+  }
+});

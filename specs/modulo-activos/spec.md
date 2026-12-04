@@ -61,7 +61,7 @@ El catálogo sumó 5 070 activos. La vista «Todos los Activos» mostró 3 440 f
 
 - **Etiqueta del bien.** Conservar el identificador de la etiqueta de origen cuando esté disponible, su nombre literal y su tipo. «No asignable» es el nombre de la etiqueta cuyo tipo es «No utilizable». Las cuatro etiquetas de tipo «Utilizable» con un activo cada una conservan su identidad de origen. RN-ACT-006 especifica cuáles requieren equivalencia antes de publicar. Cualquier consolidación posterior requiere una equivalencia aprobada.
 - **Indicación de asignación.** Conservar la condición por separado usando un dato de asignación explícito de la fuente. La migración distinguirá asignado, sin asignar y desconocido cuando el dato se omita. Buscar la palabra «Asignados» dentro del nombre produciría un falso positivo con «Utilizable Asignados-». La condición describe el bien y la cobertura de consulta sigue dependiendo del área.
-- **Uso después de la carga.** Mostrar el estado en el listado y en la ficha. Un usuario autorizado podrá filtrar dentro de sus áreas. Para mantener el inventario al día, se propone permitir la actualización administrativa del estado con registro del valor anterior, el nuevo, la fecha y el autor. La referencia importada se conserva para distinguir el valor de origen del vigente. Los cambios de estado conservan la adscripción y los permisos del bien. [Patrón de autorización](../patrones/permisos-modulares.md)
+- **Uso después de la carga.** Mostrar el estado en el listado y en la ficha. Un usuario autorizado podrá filtrar dentro de sus áreas. Para mantener el inventario al día, el administrador y los usuarios con Editar en el área pueden actualizar el estado con registro del valor anterior, el nuevo, la fecha y el autor. La referencia importada se conserva para distinguir el valor de origen del vigente. Los cambios de estado conservan la adscripción y los permisos del bien. [Patrón de autorización](../patrones/permisos-modulares.md)
 
 ## Consulta del inventario activo y del histórico
 
@@ -113,7 +113,6 @@ La validación propuesta usa datos sintéticos de volumen comparable y mínimo d
 
 ## Decisiones que requieren validación institucional
 
-1. ¿Quién podrá actualizar el estado de los bienes cuando se implemente la edición?
 2. ¿Quién puede revisar pendientes y aprobar equivalencias? Se propone reservar inicialmente la revisión a administradores activos designados y registrar cada resolución.
 3. ¿Qué evidencia del legado acredita un área y se permite abrir con pendientes documentados?
 4. ¿Qué moneda corresponde a los precios de origen?
@@ -143,3 +142,9 @@ RN-ACT-005. Los bienes importados conservan la placa patrimonial de Snipe-IT. La
 RN-ACT-006. El alta excluye las etiquetas de objetos «Batidor de globo», «SARTENES INDUCCIÓN» y «Termo con congelantes». Las tres requieren equivalencia al importar y se conserva el texto de origen para auditoría. La consulta de registros previamente almacenados conserva su trazabilidad. El resto del catálogo aprobado y la condición de asignación se rigen por las reglas existentes.
 
 RN-ACT-007. En Activos e Histórico, escribir o borrar texto actualiza la búsqueda por prefijo del campo elegido después de una pausa breve. Cambiar texto, campo o área vuelve a la primera página. El servidor aplica la cobertura antes de contar y paginar. Las listas usan la barra de búsqueda, tabla, estado vacío y paginador compartidos, con diez filas por página.
+
+### Edición de estado en Activos e Histórico
+
+RN-ACT-008. Quien tenga Ver, Editar y cobertura del área vigente puede cambiar la etiqueta de estado desde la tabla o la ficha de cualquiera de las dos vistas. El administrador activo tiene cobertura institucional. Archivado mueve el bien a Histórico. Cualquiera de las otras cuatro etiquetas institucionales lo devuelve al inventario activo. La persona que edita ve la placa, la etiqueta actual y el destino antes de guardar.
+
+El servidor comprueba el perfil, el área real del bien y la etiqueta en cada operación. Guarda atómicamente la etiqueta y su tipo, la versión y un registro con valor anterior, nuevo, fecha y autor. Cancelar o repetir una solicitud confirmada conserva los datos. Si otra persona cambió el estado desde que se abrió el diálogo, se debe volver a revisar el valor actual. Se conservan placa, área, asignación, datos de origen y contadores institucionales.
