@@ -37,7 +37,12 @@ export class InventoryFacade {
     if (!ids.length) return;
     this.imagesLoading.set(true);
     try {
-      const images = await this.gateway.thumbnails(view, ids);
+      const images = await this.gateway.thumbnails(view, ids).catch(async (error: unknown) => {
+        if ((error as { code?: string })?.code !== 'functions/unauthenticated' || !current())
+          throw error;
+        if (!(await this.auth.refreshAuthorization()) || !current()) throw error;
+        return this.gateway.thumbnails(view, ids);
+      });
       if (current())
         this.images.set(
           Object.fromEntries(

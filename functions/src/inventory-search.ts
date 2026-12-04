@@ -114,7 +114,7 @@ export async function searchInventory(
   const areaNames = new Map(
     areas.map((a) => [
       a.id,
-      (codes.get(a.get('campusId')) ?? '') + ' ' + normalized(a.get('nombre')),
+      (codes.get(a.get('campusId')) ?? '') + ' · ' + normalized(a.get('nombre')),
     ]),
   );
   const words = normalized(search).split(/\s+/u);

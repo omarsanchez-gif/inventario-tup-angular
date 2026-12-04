@@ -642,6 +642,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         'macen',
         'r-08',
         'camara 007 sur',
+        'SUR-08 · Almacén',
         'con imagen',
       ]) {
         const result = await query(term);

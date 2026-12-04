@@ -75,7 +75,7 @@ export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
   async thumbnails(view: InventoryView, ids: string[]) {
     return (
-      await httpsCallable<object, { images: { ids: string[]; webp: string }[] }>(
+      await catalogReadCallable<object, { images: { ids: string[]; webp: string }[] }>(
         this.functions,
         'getInventoryAssetThumbnails',
       )({ view, ids })
