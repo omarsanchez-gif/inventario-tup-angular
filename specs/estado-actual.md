@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Áreas en staging — 4 de diciembre de 2026
+
+El ajuste llegó a inventario-stg desde main en `cf06cdc`. La revisión `listareas-00003-xib` recibió el 100 % del tráfico con mínimo cero. En dos ciclos por versión, el tiempo medio hasta la primera fila pasó de 4063,5 a 4171,5 ms en frío y de 1030 a 1601 ms al repetir. Se observaron tres filas, arranques de instancias distintas y respuestas de autorización y listado por el mismo origen. [Mediciones y publicación](modulo-areas/pruebas.md#publicación-y-mediciones-en-staging).
+
 ## Campus en staging — 3 de diciembre de 2026
 
 El merge `28fd933` se publicó en `inventario-stg`. La revisión `listcampuses-00003-zeh` recibe el 100 % del tráfico con mínimo cero. La versión de Hosting `15be5e2d622b8d82` dirige tanto la autorización como el listado a `/api/listCampuses`. Con cuatro filas y dos ciclos por versión, la primera fila tardó en promedio 4,11 s antes y 4,42 s después en frío. La repetición pasó de 1,00 a 1,56 s. La medición no acreditó una mejora de la espera visible. [Publicación y mediciones](modulo-campus/pruebas.md#publicación-y-mediciones-en-staging).

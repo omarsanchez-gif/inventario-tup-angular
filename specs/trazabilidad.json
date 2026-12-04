@@ -23,6 +23,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "areas-staging-cf06cdc",
+      "sha": "cf06cdc21148dbcc7268479800dae54be8d754a4",
+      "status": "passed",
+      "command": "Validar Angular, Functions, emuladores y Chromium. Publicar listAreas y Hosting en inventario-stg y cotejar los recorridos autenticados con Cloud Run.",
+      "result": "En dos ciclos por versión, el tiempo medio hasta la primera fila pasó de 4063,5 a 4171,5 ms en frío y de 1030 a 1601 ms al repetir. Se observaron tres filas, arranques de instancias distintas y respuestas de autorización y listado por el mismo origen.",
+      "criteria": ["ARE-060", "ARE-061"]
+    },
+    {
       "id": "campus-staging-28fd933",
       "sha": "28fd933cadc6bed847f9d4fb205a78ac95e2db13",
       "status": "passed",
@@ -645,7 +653,8 @@
       "criterion": "ARE-060",
       "verification": "automated",
       "tests": ["src/app/core/auth/auth.facade.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "areas-staging-cf06cdc"
     },
     {
       "requirement": "RN-ARE-021",
@@ -656,7 +665,8 @@
         "functions/src/areas-firestore.spec.ts",
         "src/app/core/firebase/categories-read-callable.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "areas-staging-cf06cdc"
     },
     {
       "requirement": "RN-CAM-016",

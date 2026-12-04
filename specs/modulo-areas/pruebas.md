@@ -124,5 +124,19 @@ El 4 de diciembre se repitió el recorrido del control desde el Dashboard con la
 | Ciclo publicado (4 de diciembre) | Clic en frío (UTC) | Primera fila | Clic al repetir (UTC) | Primera fila al repetir |
 | -------------------------------- | ------------------ | -----------: | --------------------- | ----------------------: |
 | 1                                | 14:48:49.742       |      4456 ms | 14:48:55.098          |                 1621 ms |
+| 2                                | 15:07:54.033       |      3887 ms | 15:07:59.259          |                 1581 ms |
 
 En el primer ciclo, Monitoring registró cero instancias activas e inactivas a las 14:46 y 14:47 UTC. El POST de autorización inició la instancia y duró 2625 ms. El listado se sirvió desde esa instancia en 243 ms. Al repetir, los POST duraron 313 y 130 ms. Las cuatro peticiones devolvieron 200 en `/api/listAreas`. El catálogo de Campus arrancó por separado y terminó de cargar después de aparecer la primera fila.
+
+En el segundo ciclo se observó cero a las 15:05 y 15:06 UTC. La autorización arrancó otra instancia en 2210 ms y el listado en esa instancia tardó 189 ms. La repetición duró 293 ms en autorización y 168 ms en listado. Las cuatro respuestas fueron 200 por Hosting. Los dos ciclos mostraron las mismas tres filas en sus cuatro visitas. Cloud Logging registró cero peticiones OPTIONS a `listAreas` durante estos recorridos. La consulta independiente del filtro sí requirió OPTIONS y la tabla mostró filas mientras se completaba.
+
+#### Resultado
+
+| Del clic en Áreas a la primera fila |     Antes |   Después | Cambio en el promedio |
+| ----------------------------------- | --------: | --------: | --------------------: |
+| En frío                             | 4063,5 ms | 4171,5 ms |      +108 ms (+2,7 %) |
+| Repetición                          |   1030 ms |   1601 ms |     +571 ms (+55,4 %) |
+
+En estas dos muestras por versión, la primera apertura siguió alrededor de cuatro segundos. Ambos tiempos en frío de la versión publicada quedaron dentro del rango anterior (3426–4701 ms). Las dos repeticiones publicadas superaron los 1180 ms del control más lento. Al repetir, la suma media de autorización y listado en Cloud Run pasó de 472 a 452 ms. La diferencia visible quedó fuera de esos dos intervalos. La medición no permite repartirla entre navegador, red y Hosting.
+
+Los controles se realizaron el 3 de diciembre y las mediciones posteriores el 4. La comparación corresponde a esta laptop, cuenta y conjunto de tres filas. El ajuste conservó el mínimo cero y la autorización canónica, pero la muestra no confirmó una mejora en el tiempo hasta ver los datos.
