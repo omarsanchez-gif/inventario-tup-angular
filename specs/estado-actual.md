@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Serie de placas y búsqueda de Activos — 4 de diciembre de 2026
+
+Staging filtra por prefijo al escribir y usa el paginador común en Activos e Histórico. El alta excluye los tres nombres de objetos. La numeración automática se ensayó con datos sintéticos y se activará con la última placa real al migrar. [Publicación y pruebas](modulo-activos/pruebas.md#publicación-de-la-serie-y-la-búsqueda-dinámica).
+
 ## Alta de Activos en staging — 4 de diciembre de 2026
 
 El administrador puede conceder Crear por área independientemente de Editar. La ficha exige una placa única en todo el inventario, nombre, área, modelo y estado. Se comprobó el alta administrativa con notas vacías y el rechazo de una placa del Histórico. [Resultados y limpieza de los datos de prueba](modulo-activos/pruebas.md#alta-manual-en-staging).

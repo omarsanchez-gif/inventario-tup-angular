@@ -16,4 +16,6 @@ La edición de bienes existentes, la importación y las mediciones de rendimient
 
 ## Continuidad de placas y consulta dinámica
 
-Implementar y verificar la activación al corte, la exclusión de tres etiquetas y el patrón compartido de búsqueda y paginación en ambas vistas.
+- [x] Preparar y probar la activación al corte con datos sintéticos.
+- [x] Publicar la exclusión de tres etiquetas y el patrón compartido de búsqueda y paginación. [Verificación](pruebas.md#publicación-de-la-serie-y-la-búsqueda-dinámica).
+- [ ] Activar la serie real al conciliar la extracción definitiva de Snipe-IT.
