@@ -21,6 +21,7 @@ export interface AuthorizedUserRecord {
   readonly rol: unknown;
   readonly activo: boolean;
   readonly permisos: PermissionMap;
+  readonly areaIds?: readonly string[];
 }
 
 export interface CanonicalUserRecord extends AuthorizedUserRecord {
@@ -157,6 +158,7 @@ export async function bootstrapAuthorization(
       rol: canonical.rol,
       activo: true as const,
       claimsUpdated,
+      ...(canonical.areaIds?.length ? { areaIds: canonical.areaIds } : {}),
       permisos:
         canonical.rol === 'admin' ? fullPermissionMap() : sanitizePermissionMap(canonical.permisos),
     };

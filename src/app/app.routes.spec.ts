@@ -40,6 +40,8 @@ describe('application route permissions', () => {
   }
 
   it.each([
+    ['activos', 'activos'],
+    ['activos/historico/ficha/:id', 'activos'],
     ['configuraciones/categorias', 'categorias'],
     ['configuraciones/fabricantes', 'fabricantes'],
     ['configuraciones/modelos-activos', 'modelosActivos'],

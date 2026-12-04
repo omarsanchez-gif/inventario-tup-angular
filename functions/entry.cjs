@@ -1,5 +1,8 @@
 // Firebase establece FUNCTION_TARGET al iniciar una instancia y lo omite al descubrir el catálogo.
 switch (process.env.FUNCTION_TARGET) {
+  case 'listInventoryAssets':
+    module.exports = require('./lib/list-inventory.bundle.mjs');
+    break;
   case 'listAreas':
     module.exports = require('./lib/list-areas.bundle.mjs');
     break;

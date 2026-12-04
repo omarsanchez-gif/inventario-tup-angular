@@ -64,6 +64,7 @@ La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verifi
 | Modelos de activos | RN-MOD-001–031  | Base, autorización y limpieza por lotes implementadas  | MOD-001–MOD-066                    |
 | Permisos           | RN-PER-001–026  | Autorización y revocación funcional implementadas      | Cubiertos por criterios de módulos |
 | Campus             | RN-CAM-001–017  | Base y permiso funcional implementados                 | CAM-001–CAM-041                    |
+| Activos            | RN-ACT-001–002  | Consulta y asignación territorial                      | ACT-001–ACT-002                    |
 | Calidad local      | RN-DEV-001–003  | seed, emuladores, Playwright y verificador estructural | DEV-001–DEV-003                    |
 | Áreas              | RN-ARE-001–021  | Catálogo, permisos, transacciones y reconciliación     | ARE-001–ARE-061                    |
 
@@ -163,3 +164,7 @@ MOD-064 a MOD-066 cubren autorización y listado con mínimo cero, carga de opci
 CAM-040 y CAM-041 cubren el permiso canónico, la reutilización del token, la ruta de Hosting y el arranque con mínimo cero. [Pruebas de Campus](modulo-campus/pruebas.md#primera-apertura-desde-dashboard).
 
 ARE-060 y ARE-061 cubren autorización canónica, transporte del listado, lecturas de Campus y rendimiento con mínimo cero. [Pruebas de Áreas](modulo-areas/pruebas.md#primera-apertura-desde-dashboard).
+
+## Consulta de inventario por área
+
+[Alcance aprobado](modulo-activos/spec.md) · [Casos de consulta por área](modulo-activos/pruebas.md). Las pruebas de integración en users-emulator.spec.ts cubren la asignación por admin, la unión de áreas, el histórico, el detalle, la búsqueda y la revocación.

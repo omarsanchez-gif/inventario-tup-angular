@@ -185,6 +185,7 @@ export const deleteCampus = onCall(options, async (request) =>
   ),
 );
 
+export { listInventoryAssets } from './list-inventory.callable.js';
 export { listAreas } from './list-areas.callable.js';
 
 export const getAreaCatalogs = onCall(options, async (request) =>

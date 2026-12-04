@@ -146,3 +146,7 @@ Campus reutiliza encabezado, tabla, búsqueda, `AppPagination`, `AppDialog`, bad
 La matriz de permisos usa `disclosure-list` desde el 11 de noviembre de 2026. La revisión autenticada reveló que el primer despliegue mantenía visibles los paneles cerrados por una colisión de estilos; `f6a91de5deea6d8c16c8075150112078e8909a59` corrigió la visibilidad y añadió comprobaciones reales. El refinamiento `6f112780370f9f890efc773e21288efc4f4f9497` conservó esa protección y agregó la transición global de altura y opacidad con paneles contraídos `aria-hidden` e inertes. Aprobaron 73 pruebas Angular y 5 recorridos Chromium y se publicó únicamente Hosting de staging. La ruta `/usuarios` y los bundles `main-JZFE42HR.js` y `styles-K7H52MHM.css` respondieron HTTP 200; la confirmación visual autenticada de la animación permanece pendiente.
 
 Botones, campos, alertas, badges y tarjetas se definen globalmente en `src/styles.scss`; los estilos encapsulados controlan composición.
+
+## Activos
+
+Inventario activo e Histórico usan las primitivas de tabla, filtros con etiqueta visible, paginación y enlaces de ficha. Usuarios utiliza el diálogo existente de asignación de permisos para seleccionar áreas por Campus.

@@ -100,6 +100,7 @@ describe('admin users', () => {
       modelosActivos: ['ver', 'editar'] as const,
       campus: [] as const,
       areas: ['ver'] as const,
+      activos: [] as const,
     };
     vi.mocked(deps.repository.setPermissions).mockResolvedValue({
       documentId: 'target',
@@ -133,6 +134,7 @@ describe('admin users', () => {
             modelosActivos: [],
             campus: [],
             areas: [],
+            activos: [],
           },
         },
         deps,

@@ -1,0 +1,129 @@
+# Activos individuales
+
+Consulta por área aprobada el 4 de diciembre de 2026. El alcance confirmado incluye la administración del inventario por área, la conservación de los estados de Snipe-IT y la consulta separada de los archivados como histórico. Cada usuario consulta los bienes de una o varias áreas autorizadas. El diseño de la migración y las equivalencias concretas quedan pendientes de validación.
+
+## Qué representa un activo
+
+Cada bien físico tendrá una identidad propia y una referencia a su Modelo. Dos equipos del mismo modelo pueden pertenecer a áreas distintas. La placa del activo es su etiqueta patrimonial. El identificador interno y la referencia de origen de Snipe-IT se gestionan por separado.
+
+### Campos de la ficha
+
+La ficha contiene diez campos tanto en Inventario activo como en Histórico. Durante la migración se conserva qué datos faltan en el origen y se aplican las reglas de incorporación por área.
+
+| Campo                               | Uso en el inventario                                                                                                                                                                                                                   |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Placa del activo                    | Identificador patrimonial visible del ejemplar. Conservar como texto, incluidos sus ceros iniciales. Obligatoria en altas nuevas y única en toda la institución, incluido el histórico. Un conflicto de importación requiere revisión. |
+| Número de serie                     | Opcional. Registrar la serie indicada por el fabricante cuando se conozca.                                                                                                                                                             |
+| Modelo                              | Referencia al catálogo de Modelos. Desde el Modelo se consultan categoría, fabricante e imagen.                                                                                                                                        |
+| Estado                              | Etiqueta del bien conforme al catálogo de estados. La condición de asignación se conserva por separado.                                                                                                                                |
+| Notas                               | Observaciones sobre ese ejemplar. Captura opcional.                                                                                                                                                                                    |
+| Área                                | Área de adscripción que determina el acceso. Es obligatoria para publicar el bien en cualquiera de las dos vistas. Durante la recepción de la migración puede quedar pendiente. El Área determina el Campus.                           |
+| Nombre del activo                   | Obligatorio en altas nuevas. Descripción por la que se reconoce el ejemplar, por ejemplo «Proyector de sala de juntas». Puede repetirse entre bienes.                                                                                  |
+| Precio de compra                    | Importe de adquisición. Cuando se desconozca, se deja vacío. Un cero expresamente documentado se conserva como cero. Falta confirmar la moneda de los importes de origen.                                                              |
+| Fecha de compra                     | Opcional. Fecha de adquisición del bien cuando se conozca.                                                                                                                                                                             |
+| Fecha de última verificación física | Opcional. Fecha de la comprobación más reciente en la que se confirmó físicamente la presencia del bien en su área. Queda vacía hasta que conste esa comprobación.                                                                     |
+
+El alta manual y la importación admiten que el número de serie, las dos fechas y el precio queden vacíos. Cada campo se captura de forma independiente. En la migración, la fecha de compra puede recuperarse del campo correspondiente de Snipe-IT. La carga y las ediciones ordinarias conservan la fecha de verificación física que conste, incluso cuando esté vacía. [Campos de adquisición en Snipe-IT](https://snipe-it.readme.io/docs/importing-assets)
+
+Para el inventario operativo se propone **una sola área de adscripción vigente por activo**. El Campus se obtiene del Área seleccionada. Por ejemplo, un proyector de Biblioteca marcado «Asignado» sigue siendo visible para los usuarios con acceso a Biblioteca. El estado describe el bien y el área determina quién puede consultarlo. [Modelo de Áreas](../modulo-areas/spec.md)
+
+## Quién ve qué
+
+| Situación del usuario ordinario                                       | Resultado esperado                                                                                                    |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Tiene permiso de consulta de Activos y cobertura en Biblioteca        | Puede consultar los activos de Biblioteca.                                                                            |
+| Tiene permiso de consulta y cobertura en Biblioteca y Laboratorio     | Ve los activos de ambas áreas, sin duplicados. Puede filtrar por cualquiera de las dos.                               |
+| Tiene permiso de consulta y todavía carece de áreas asignadas         | La lista está vacía y la interfaz explica que necesita una asignación.                                                |
+| Tiene áreas asignadas, pero carece del permiso de consulta de Activos | El módulo y sus datos quedan fuera de su acceso. Administrar el catálogo de Áreas por sí solo tampoco concede acceso. |
+
+El servidor comprobará en cada operación el perfil activo, la acción autorizada y las áreas efectivas del usuario. Aplicará ese alcance antes de buscar, contar o paginar, y también al abrir un detalle por ID. Cualquier futura descarga o exportación de activos aplicará el mismo criterio. Una consulta directa fuera de alcance debe dar una respuesta que preserve la confidencialidad de la existencia del bien. Tras retirar un área, la siguiente consulta reflejará el cambio y la interfaz descartará datos anteriores al detectar la revocación.
+
+El administrador activo consulta todo el inventario y asigna o retira las áreas explícitamente desde Usuarios. Un perfil anterior sin áreas empieza con cobertura vacía. Una misma área podrá corresponder a varios usuarios. Si la institución adopta cobertura por Coordinación, deberá aprobar cómo se combinan herencia y excepciones. En ambos modelos la consulta usa el conjunto efectivo de áreas. La consulta y la edición requieren permisos distintos. Los cambios de estado se autorizan sobre el área vigente del bien en el servidor. [Permisos modulares vigentes](../patrones/permisos-modulares.md) · [Alcance de Usuarios](../modulo-usuarios/spec.md)
+
+## Estados que se conservarán
+
+La consulta de solo lectura del 4 de diciembre de 2026 verificó las ocho filas del catálogo institucional. El nombre de la etiqueta y su tipo son campos distintos. [Catálogo de Snipe-IT institucional](https://inventario.tecplayacar.edu.mx/statuslabels) · [Significado de los tipos en Snipe-IT](https://snipe-it.readme.io/docs/overview#status-labels)
+
+| Etiqueta en Snipe-IT  | Tipo mostrado | Activos en el catálogo |
+| --------------------- | ------------- | ---------------------: |
+| Utilizable            | Utilizable    |                  3 401 |
+| Archivado             | Archivado     |                  1 630 |
+| No asignable          | No utilizable |                     30 |
+| Pendiente             | Pendientes    |                      5 |
+| Batidor de globo      | Utilizable    |                      1 |
+| SARTENES INDUCCIÓN    | Utilizable    |                      1 |
+| Termo con congelantes | Utilizable    |                      1 |
+| Utilizable Asignados- | Utilizable    |                      1 |
+
+El catálogo sumó 5 070 activos. La vista «Todos los Activos» mostró 3 440 filas, cifra que coincide con la suma de las siete etiquetas distintas de «Archivado». Se acordó conservar los otros 1 630 bienes como histórico. Estas cifras corresponden a la consulta del 4 de diciembre de 2026. La conciliación de la carga tomará como referencia los registros de su fecha de corte.
+
+**«Asignados» funciona como condición de visualización.** En 19 de las 20 fichas seleccionadas, el listado mostraba «Utilizable Asignados» y un destino en «Asignado a». En la restante mostraba «Utilizable» y la celda de destino estaba vacía. En la primera página también aparecía «Asignados» junto a «Batidor de globo» y «SARTENES INDUCCIÓN» cuando había destino. Ninguna de las ocho etiquetas se llamaba exactamente «Asignado» o «Asignados». Sí existía la etiqueta literal «Utilizable Asignados-», con guion final. [Método de selección](#muestra-de-ubicaciones)
+
+- **Etiqueta del bien.** Conservar el identificador de la etiqueta de origen cuando esté disponible, su nombre literal y su tipo. «No asignable» es el nombre de la etiqueta cuyo tipo es «No utilizable». Las cuatro etiquetas de tipo «Utilizable» con un activo cada una conservan su identidad. Cualquier consolidación posterior requiere una equivalencia aprobada.
+- **Indicación de asignación.** Conservar la condición por separado usando un dato de asignación explícito de la fuente. La migración distinguirá asignado, sin asignar y desconocido cuando el dato se omita. Buscar la palabra «Asignados» dentro del nombre produciría un falso positivo con «Utilizable Asignados-». La condición describe el bien y la cobertura de consulta sigue dependiendo del área.
+- **Uso después de la carga.** Mostrar el estado en el listado y en la ficha. Un usuario autorizado podrá filtrar dentro de sus áreas. Para mantener el inventario al día, se propone permitir la actualización administrativa del estado con registro del valor anterior, el nuevo, la fecha y el autor. La referencia importada se conserva para distinguir el valor de origen del vigente. Los cambios de estado conservan la adscripción y los permisos del bien. [Patrón de autorización](../patrones/permisos-modulares.md)
+
+## Consulta del inventario activo y del histórico
+
+Al abrir Activos se mostrará **Inventario activo** con los bienes cuyo estado vigente sea de un tipo distinto de `archived`. Esto incluye los bienes «Pendiente» y «No asignable» ya clasificados. La opción **Histórico** permitirá consultar los bienes de tipo `archived` con su misma identidad, etiqueta original y área de adscripción acreditada. Cada bien incorporado pertenece a una sola vista. Las búsquedas, la paginación y los totales se calculan dentro de la vista seleccionada.
+
+Las dos vistas requieren el permiso de consulta de Activos. El servidor comprobará las áreas **actualmente autorizadas** al usuario y el área de adscripción del bien, también al abrir una ficha por enlace directo. Quien tenga dos áreas verá el histórico de ambas. Quien pierda una dejará de ver sus archivados, incluidos los totales asociados, y quien carezca de áreas verá cero resultados en las dos vistas.
+
+Todo registro archivado forma parte del alcance de conservación. Si llega con área vacía, ambigua o sin equivalencia validada, se conserva con su estado y queda pendiente de clasificación, accesible solo para los revisores de migración. Al acreditar el área, se incorpora directamente al Histórico, una sola vez. El informe concilia estos pendientes entre los registros archivados de origen. Los contadores institucionales de Campus y Categoría incluyen cada bien incorporado, también el archivado, conforme a sus propias reglas. [Conteo de Campus](../modulo-campus/spec.md) · [Conteo de Categorías](../modulo-categorias/spec.md)
+
+## Cómo recibir activos sin ubicación
+
+La guía de Snipe-IT admite que tanto `Location` como `Default Location` estén vacíos. La ubicación predeterminada indica dónde se guarda el activo cuando está disponible. La equivalencia entre una ubicación del sistema y un Área institucional requiere validación. [Documentación de importación de Snipe-IT](https://snipe-it.readme.io/docs/importing-assets)
+
+### Muestra de ubicaciones
+
+El 4 de diciembre de 2026 se consultaron en modo de lectura el listado y 20 fichas distintas. Se eligieron diez posiciones equidistantes en la primera página (filas 1, 21, …, 181) y diez en la última (3 401, 3 405, …, 3 437), según el orden que mostró la interfaz. La selección cubre los extremos del listado de 3 440 filas y sirve para comprobar cómo se muestran los campos. La cobertura del inventario completo y de los archivados requiere su propia medición.
+
+| Dato observado                                                     | Resultado en las 20 fichas |
+| ------------------------------------------------------------------ | -------------------------: |
+| Ubicación actual visible con valor, tanto en listado como en ficha |                         20 |
+| Ubicación predeterminada visible con valor en la ficha             |                         17 |
+| Campo de ubicación predeterminada omitido en la ficha              |                          3 |
+| Ambas ubicaciones presentes con el mismo texto                     |                         11 |
+| Ambas ubicaciones presentes con textos distintos                   |                          6 |
+
+La comparación se hizo sobre el texto mostrado. Una ficha que omite el campo deja desconocida su representación en la API o el archivo de migración. Para resolver el Área se comprobarán los identificadores y el Campus contra equivalencias aprobadas. Cuando las fuentes apunten a áreas diferentes o falte evidencia de adscripción, el bien quedará pendiente de clasificación. La presencia de un destino en «Asignado a» tampoco acredita un Área.
+
+| Momento                                    | Regla propuesta para el área                                                                                                                | Quién puede usar el registro                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Recepción del lote                         | Se admite un área vacía, desconocida o ambigua. Se conserva el valor de origen y el motivo.                                                 | Solo el personal autorizado para revisar la migración.                                                        |
+| Clasificación, incluso después de la carga | Se asigna el área mediante una equivalencia aprobada o una resolución documentada. Mientras falte información, la fila sigue pendiente.     | El revisor puede corregir y justificar la asignación. El inventario ordinario y sus totales excluyen la fila. |
+| Incorporación al inventario                | Se validan de nuevo área y Campus activos, modelo e identidad. El área es obligatoria para toda incorporación, tanto manual como importada. | Desde ese momento rige la cobertura territorial del activo.                                                   |
+
+Así se puede terminar de clasificar después de cargar un archivo. La validación se aplica a cada alta desde el primer día. Un bien recibido con la etiqueta «No asignable» o «Pendiente» conserva esa etiqueta mientras espera clasificación y al incorporarse. El motivo de revisión de la migración se registra aparte.
+
+### Procedimiento propuesto
+
+1. **Perfilar la fuente de extracción.** Contrastar el catálogo y la muestra visual con los campos del archivo o API que finalmente se utilice. Verificar identificadores de estado y ubicación, asignación, jerarquía de Campus y posibles campos de adscripción. Distinguir campo omitido, valor vacío y valor sin equivalencia. Medir su frecuencia en la población elegida para la carga.
+2. **Aprobar equivalencias.** Vincular cada ubicación de origen admitida con un Área concreta por identificador y verificar su Campus. Si «Laboratorio» existe en dos Campus, el nombre solo es ambiguo. Un Campus sin Área, una entrega a una persona, una contradicción entre campos o una equivalencia hacia un Área inactiva requieren revisión. No se deduce el área del usuario que carga el archivo. [Identidad de Áreas por Campus](../decisiones/ADR-008-integridad-areas-campus.md)
+3. **Simular y conciliar el lote.** La herramienta de migración será independiente y leerá Snipe-IT con credenciales de solo lectura en backend. El ensayo producirá un informe por motivo, sin crear activos operativos. Usar el par instancia de origen e ID de activo para reconocer reintentos. Ante un choque de etiquetas con otro ID o con un alta manual, exigir resolución. Conservar cualquier corrección humana en una segunda carga. [Integración prevista](../integraciones.md#snipe-it)
+4. **Registrar cada incorporación.** Guardar lote, referencia externa, equivalencia o decisión manual, responsable y fecha. Preservar el valor original si la etiqueta falta, es ambigua o se desconoce su tipo, y clasificar la fila como pendiente hasta resolver la equivalencia. La incorporación, las referencias y los contadores deben quedar consistentes aunque se interrumpa o repita el proceso. Solo las incorporaciones efectivas impactan los totales de Campus y Categoría. Antes de la primera, ampliar las comprobaciones de referencias de los catálogos.
+5. **Cerrar con cifras verificables.** Conciliar por separado las filas de origen de tipo archivado y las de los demás tipos. Cada fila tendrá un resultado único en su grupo: incorporada a su vista, pendiente con motivo o excluida con justificación documentada, por ejemplo una fila duplicada vinculada al bien conservado. El estado archivado por sí mismo obliga a conservar el bien. Cada bien incorporado tendrá un área válida. El informe desglosará además las etiquetas y la condición de asignación. Se recomienda cerrar la migración con cero pendientes. Una apertura parcial requeriría aceptar expresamente el saldo con un responsable y fecha de resolución.
+
+## Consulta y rendimiento
+
+Se conservará el diseño que ya se usa en los catálogos para tabla, filtros, paginación y diálogos. Con un volumen estimado de 3 500 bienes, la primera apertura pedirá únicamente una página de los activos autorizados. Los totales del listado se calcularán con ese mismo alcance. Los contadores institucionales de Campus y Categoría tienen otra audiencia y habrá que decidir quién puede verlos cuando empiecen a contener cifras reales.
+
+La validación propuesta usa datos sintéticos de volumen comparable y mínimo de instancias en cero. Medirá desde abrir Activos hasta ver la primera fila, en arranque en frío confirmado y en repetición, con usuarios de una y varias áreas. Las mediciones de Áreas sirven como referencia de método. La latencia de Activos se establecerá con su propio listado. [Medición de Áreas en staging](../modulo-areas/pruebas.md#publicación-y-mediciones-en-staging)
+
+## Decisiones que requieren validación institucional
+
+1. ¿Quién podrá actualizar el estado de los bienes cuando se implemente la edición?
+2. ¿Quién puede revisar pendientes y aprobar equivalencias? Se propone reservar inicialmente la revisión a administradores activos designados y registrar cada resolución.
+3. ¿Qué evidencia del legado acredita un área y se permite abrir con pendientes documentados?
+4. ¿Qué moneda corresponde a los precios de origen?
+
+Los escenarios verificables se detallan en las [pruebas propuestas](pruebas.md). Estas decisiones afectan las entregas de escritura y migración. La consulta por área ya cuenta con aprobación.
+
+## Primera entrega de consulta
+
+RN-ACT-001. El servidor aplica la vista, el permiso de consulta y las áreas vigentes a cada respuesta.
+
+RN-ACT-002. La asignación de permisos y coberturas territoriales se administra desde Usuarios.
+
+Las rutas `/activos` y `/activos/historico` admiten una ficha por identificador dentro de la vista. El backend valida el perfil por UID y aplica la vista y la cobertura antes de contar, buscar por prefijo de placa o nombre y paginar. Un usuario puede seleccionar una de sus áreas o consultar la unión. El permiso `activos.ver` habilita lectura. `activos.editar` es una capacidad distinta que requiere ver y queda reservada para una entrega de escritura. Este incremento implementa únicamente consultas de bienes y la administración de cobertura.

@@ -1,0 +1,244 @@
+import {
+  FieldPath,
+  type DocumentData,
+  type Firestore,
+  type QueryDocumentSnapshot,
+  type Transaction,
+} from 'firebase-admin/firestore';
+import { HttpsError } from 'firebase-functions/v2/https';
+import { type AdminIdentity } from './admin-users.js';
+import { canonicalPermissionFromData } from './catalog-permissions.js';
+import { assignedAreas, validDocumentId } from './inventory-scope.js';
+
+const pageSize = 25;
+const activeTypes = ['deployable', 'pending', 'undeployable'];
+
+function invalid(): never {
+  throw new HttpsError('invalid-argument', 'Consulta de inventario inválida.');
+}
+function unavailable(): never {
+  throw new HttpsError('not-found', 'El activo no está disponible.');
+}
+function normalize(text: string) {
+  return text.trim().normalize('NFKC').toLowerCase();
+}
+function chunks<T>(values: T[], size: number) {
+  const groups: T[][] = [];
+  for (let i = 0; i < values.length; i += size) groups.push(values.slice(i, i + size));
+  return groups;
+}
+
+async function names(db: Firestore, tx: Transaction, collection: string, ids: string[]) {
+  const unique = [...new Set(ids.filter(validDocumentId))];
+  const docs = unique.length
+    ? await tx.getAll(...unique.map((id) => db.collection(collection).doc(id)))
+    : [];
+  return new Map(docs.map((d) => [d.id, d.data()]));
+}
+
+function textValue(value: unknown) {
+  return typeof value === 'string' ? value : null;
+}
+
+async function present(
+  db: Firestore,
+  tx: Transaction,
+  docs: QueryDocumentSnapshot[],
+  detail: boolean,
+) {
+  const areas = await names(
+    db,
+    tx,
+    'areas',
+    docs.map((d) => d.get('areaId')),
+  );
+  const models = await names(
+    db,
+    tx,
+    'modelos_activos',
+    docs.map((d) => d.get('modeloId')),
+  );
+  const campuses = await names(
+    db,
+    tx,
+    'campus',
+    [...areas.values()].map((a) => a?.['campusId']),
+  );
+  const categories = detail
+    ? await names(
+        db,
+        tx,
+        'categorias',
+        [...models.values()].map((m) => m?.['categoriaId']),
+      )
+    : new Map<string, DocumentData>();
+  const manufacturers = detail
+    ? await names(
+        db,
+        tx,
+        'fabricantes',
+        [...models.values()].map((m) => m?.['fabricanteId']),
+      )
+    : new Map<string, DocumentData>();
+  return docs.map((doc) => {
+    const a = doc.data(),
+      area = areas.get(a['areaId']),
+      model = models.get(a['modeloId']);
+    const value = {
+      id: doc.id,
+      placa: textValue(a['placa']),
+      nombre: textValue(a['nombre']),
+      estado: textValue(a['estado']),
+      asignado: typeof a['asignado'] === 'boolean' ? a['asignado'] : null,
+      area: textValue(area?.['nombre']),
+      campus: textValue(campuses.get(area?.['campusId'])?.['codigo']),
+      modelo: textValue(model?.['nombre']),
+    };
+    if (!detail) return value;
+    return {
+      ...value,
+      categoria: textValue(categories.get(model?.['categoriaId'])?.['nombre']),
+      fabricante: textValue(manufacturers.get(model?.['fabricanteId'])?.['nombre']),
+      numeroSerie: textValue(a['numeroSerie']),
+      notas: textValue(a['notas']),
+      precioCompra: typeof a['precioCompra'] === 'number' ? a['precioCompra'] : null,
+      fechaCompra: textValue(a['fechaCompra']),
+      fechaVerificacion: textValue(a['fechaVerificacion']),
+    };
+  });
+}
+
+export async function consultInventory(
+  db: Firestore,
+  identity: AdminIdentity | null,
+  raw: unknown,
+) {
+  if (!identity) throw new HttpsError('unauthenticated', 'Se requiere una sesión.');
+  if (!identity.authorized) throw new HttpsError('permission-denied', 'Acceso denegado.');
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) invalid();
+  const request = raw as Record<string, unknown>;
+  const { operation, view, areaId, search = '', field = 'placa', cursor, id } = request;
+  const allowed =
+    operation === 'areas'
+      ? ['operation']
+      : operation === 'detail'
+        ? ['operation', 'view', 'id']
+        : ['operation', 'view', 'areaId', 'search', 'field', 'cursor'];
+  if (Object.keys(request).some((key) => !allowed.includes(key))) invalid();
+  if (operation !== 'areas' && view !== 'activo' && view !== 'historico') invalid();
+  if (operation !== 'areas' && operation !== 'list' && operation !== 'detail') invalid();
+  if (operation === 'detail' && !validDocumentId(id)) invalid();
+  if (
+    (areaId !== undefined && !validDocumentId(areaId)) ||
+    typeof search !== 'string' ||
+    search.length > 150 ||
+    (field !== 'nombre' && field !== 'placa')
+  )
+    invalid();
+  if (
+    cursor !== undefined &&
+    (!Array.isArray(cursor) ||
+      cursor.length !== 2 ||
+      typeof cursor[0] !== 'string' ||
+      cursor[0].length > 1500 ||
+      !validDocumentId(cursor[1]))
+  )
+    invalid();
+  return db.runTransaction(
+    async (tx) => {
+      const profiles = await tx.get(
+        db.collection('usuarios').where('uid', '==', identity.uid).limit(2),
+      );
+      const profile = profiles.size === 1 ? profiles.docs[0]?.data() : undefined;
+      if (
+        !profile ||
+        !canonicalPermissionFromData(profile, 'activos', 'ver') ||
+        profile?.['rol'] !== identity.role
+      )
+        throw new HttpsError('permission-denied', 'Acceso denegado.');
+      const global = profile['rol'] === 'admin';
+      const ids = assignedAreas(profile['areaIds']);
+      const collection = db.collection('activos');
+      if (operation === 'areas') {
+        const areas = global
+          ? (await tx.get(db.collection('areas').select('nombre', 'campusId'))).docs
+          : ids.length
+            ? await tx.getAll(...ids.map((key) => db.collection('areas').doc(key)))
+            : [];
+        const campuses = await names(
+          db,
+          tx,
+          'campus',
+          areas.map((a) => a.get('campusId')),
+        );
+        return {
+          areas: areas
+            .filter((a) => a.exists)
+            .map((a) => ({
+              id: a.id,
+              nombre: textValue(a.get('nombre')),
+              campus: textValue(campuses.get(a.get('campusId'))?.['codigo']),
+            })),
+        };
+      }
+      const types = view === 'historico' ? ['archived'] : activeTypes;
+      if (operation === 'detail' && validDocumentId(id)) {
+        const query = await tx.get(collection.where(FieldPath.documentId(), '==', id).limit(1));
+        const doc = query.docs[0];
+        if (
+          !doc ||
+          !validDocumentId(doc.get('areaId')) ||
+          !types.includes(doc.get('tipoEstado')) ||
+          (!global && !ids.includes(doc.get('areaId')))
+        )
+          unavailable();
+        const area = await tx.get(db.collection('areas').doc(doc.get('areaId')));
+        if (!area.exists) unavailable();
+        return { item: (await present(db, tx, [doc], true))[0] };
+      }
+      const coveredIds = global
+        ? (await tx.get(db.collection('areas').select())).docs.map((area) => area.id)
+        : ids;
+      const groups = chunks(
+        typeof areaId === 'string' ? coveredIds.filter((key) => key === areaId) : coveredIds,
+        30,
+      );
+      const key = field === 'placa' ? 'placaClave' : 'nombreClave';
+      const prefix = normalize(search);
+      const batches = await Promise.all(
+        types.flatMap((type) =>
+          groups.map(async (group) => {
+            let base = collection.where('tipoEstado', '==', type).where('areaId', 'in', group);
+            if (prefix)
+              base = base
+                .where(key, '>=', prefix)
+                .where(key, '<=', prefix + String.fromCodePoint(0x10ffff));
+            const ordered = base.orderBy(key).orderBy(FieldPath.documentId());
+            const page = Array.isArray(cursor) ? ordered.startAfter(...cursor) : ordered;
+            const [records, total] = await Promise.all([
+              tx.get(page.limit(pageSize + 1)),
+              tx.get(ordered.count()),
+            ]);
+            return { docs: records.docs, total: total.data().count };
+          }),
+        ),
+      );
+      const orderedDocs = batches
+        .flatMap((b) => b.docs)
+        .sort(
+          (a, b) =>
+            Buffer.compare(Buffer.from(a.get(key)), Buffer.from(b.get(key))) ||
+            Buffer.compare(Buffer.from(a.id), Buffer.from(b.id)),
+        );
+      const results = orderedDocs.slice(0, pageSize);
+      const last = results.at(-1);
+      return {
+        items: await present(db, tx, results, false),
+        total: batches.reduce((n, b) => n + b.total, 0),
+        sinAreas: !global && ids.length === 0,
+        next: orderedDocs.length > pageSize && last ? [last.get(key), last.id] : null,
+      };
+    },
+    { readOnly: true },
+  );
+}

@@ -11,6 +11,7 @@
     "manualAcceptance": "complete-area-granular-grant-revoke-and-restoration"
   },
   "matrixScopes": [
+    { "prefix": "ACT", "label": "Activos" },
     { "prefix": "AUT", "label": "Autenticación" },
     { "prefix": "USR", "label": "Usuarios" },
     { "prefix": "LAY", "label": "Layout privado" },
@@ -648,6 +649,20 @@
     }
   ],
   "entries": [
+    {
+      "requirement": "RN-ACT-001",
+      "criterion": "ACT-001",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-ACT-002",
+      "criterion": "ACT-002",
+      "verification": "automated",
+      "tests": ["src/app/features/users/users-page/users-page.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
     {
       "requirement": "RN-ARE-021",
       "criterion": "ARE-060",

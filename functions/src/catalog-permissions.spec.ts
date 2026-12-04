@@ -23,6 +23,7 @@ describe('catalog permissions', () => {
       modelosActivos: ['ver', 'eliminar'],
       campus: [],
       areas: [],
+      activos: [],
     });
   });
 
@@ -34,6 +35,7 @@ describe('catalog permissions', () => {
         modelosActivos: [],
         campus: [],
         areas: [],
+        activos: [],
       }),
     ).toEqual({
       categorias: ['ver', 'editar'],
@@ -41,6 +43,7 @@ describe('catalog permissions', () => {
       modelosActivos: [],
       campus: [],
       areas: [],
+      activos: [],
     });
     expect(
       validatePermissionMap({
@@ -49,6 +52,7 @@ describe('catalog permissions', () => {
         modelosActivos: [],
         campus: [],
         areas: [],
+        activos: [],
       }),
     ).toBeNull();
     expect(
@@ -61,6 +65,7 @@ describe('catalog permissions', () => {
         modelosActivos: [],
         campus: [],
         areas: [],
+        activos: [],
       }),
     ).toBeNull();
   });
@@ -80,6 +85,7 @@ describe('catalog permissions', () => {
             modelosActivos: [],
             campus: [],
             areas: [],
+            activos: [],
           },
         },
         'categorias',
@@ -97,6 +103,7 @@ describe('catalog permissions', () => {
             modelosActivos: [],
             campus: [],
             areas: [],
+            activos: [],
           },
         },
         'categorias',

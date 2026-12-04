@@ -27,6 +27,20 @@ export const routes: Routes = [
           ),
         title: 'Dashboard | Sistema de Inventario TUP',
       },
+      ...['activos', 'activos/ficha/:id', 'activos/historico', 'activos/historico/ficha/:id'].map(
+        (path) => ({
+          path,
+          canActivate: [capabilityGuard('activos')],
+          data: { view: path.includes('/historico') ? 'historico' : 'activo' },
+          loadComponent: () =>
+            import('./features/inventory/inventory-page/inventory-page').then(
+              (m) => m.InventoryPage,
+            ),
+          title: path.includes('/historico')
+            ? 'Histórico | Sistema de Inventario TUP'
+            : 'Activos | Sistema de Inventario TUP',
+        }),
+      ),
       {
         path: 'usuarios',
         canActivate: [adminGuard],

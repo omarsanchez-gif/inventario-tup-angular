@@ -1,7 +1,12 @@
 import { httpsCallable, httpsCallableFromURL, type Functions } from 'firebase/functions';
 
 export type CatalogReadTarget =
-  'listCategories' | 'listManufacturers' | 'listAssetModels' | 'listCampuses' | 'listAreas';
+  | 'listInventoryAssets'
+  | 'listCategories'
+  | 'listManufacturers'
+  | 'listAssetModels'
+  | 'listCampuses'
+  | 'listAreas';
 
 export function catalogReadCallable<Input, Output>(
   functions: Functions,
