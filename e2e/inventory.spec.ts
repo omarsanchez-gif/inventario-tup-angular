@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8085';
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
@@ -475,6 +475,50 @@ test('ACT-001 consults both scoped views and removes a revoked archived detail',
     const cleanup = firestore.batch();
     owned.forEach((ref) => cleanup.delete(ref));
     cleanup.update(current, { areaIds: [] });
+    await cleanup.commit();
+  }
+});
+
+test('ACT-003 grants Crear independently and opens the created asset with optional notes empty', async ({
+  page,
+}) => {
+  const current = firestore.doc('usuarios/synthetic-admin-e2e');
+  const key = 'qa-alta-' + Date.now();
+  const area = firestore.collection('areas').doc(key);
+  await area.set({ nombre: key, activo: true, campusId: 'synthetic-campus' });
+  try {
+    await setSyntheticAccess('usuario');
+    await current.update({ areaIds: [key], 'permisos.activos': ['ver', 'editar'] });
+    await login(page);
+    await page.getByRole('link', { name: 'Activos', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Inventario activo' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Nuevo activo' })).toHaveCount(0);
+    await current.update({ 'permisos.activos': ['ver', 'crear'] });
+    await page.reload();
+    await page.getByRole('button', { name: 'Nuevo activo' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Placa del activo').fill(key);
+    await dialog.getByLabel('Nombre del activo').fill('Alta sintética');
+    await dialog.getByLabel('Área', { exact: true }).selectOption({ label: 'TUP-E2E · ' + key });
+    const models = dialog.getByLabel('Modelo', { exact: true });
+    await models.selectOption({ label: 'Modelo E2E · Fabricante E2E · E2E-LECTURA' });
+    await dialog.getByLabel('Estado', { exact: true }).selectOption('Utilizable');
+    await dialog.getByRole('button', { name: 'Guardar activo' }).click();
+    await expect(page.getByRole('heading', { name: 'Alta sintética' })).toBeVisible();
+    await expect(page.getByText(key, { exact: true })).toBeVisible();
+  } finally {
+    const assets = await firestore.collection('activos').where('areaId', '==', key).get();
+    const locks = await firestore.collection('activos_placas').where('placaClave', '==', key).get();
+    const cleanup = firestore.batch();
+    for (const doc of [...assets.docs, ...locks.docs]) cleanup.delete(doc.ref);
+    if (assets.size) {
+      for (const parent of ['campus/synthetic-campus', 'categorias/synthetic-category'])
+        cleanup.update(firestore.doc(parent), {
+          cantidadActivos: FieldValue.increment(-assets.size),
+        });
+    }
+    cleanup.update(current, { areaIds: [] });
+    cleanup.delete(area);
     await cleanup.commit();
   }
 });

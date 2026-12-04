@@ -152,3 +152,5 @@ Importación masiva, invitaciones, auditoría completa, perfiles reutilizables, 
 ## Cobertura de Activos
 
 Usuarios permite al administrador canónico asignar cero o más áreas por identificador, conceder consulta y distinguir edición. Las asignaciones y el mapa de permisos se guardan en una transacción. Cada área nueva debe existir y pertenecer a un Campus activo. Las relaciones anteriores pueden retirarse incluso después de inactivar un área.
+
+El grupo Activos admite Ver, Crear y Editar. Crear requiere Ver y es independiente de Editar. Un formulario anterior que desconozca Crear no puede retirarlo accidentalmente.

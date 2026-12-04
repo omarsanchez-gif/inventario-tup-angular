@@ -3,7 +3,15 @@
     <h1 class="page-title" id="inventory-title">
       {{ id() ? 'Ficha del activo' : historical ? 'Histórico de activos' : 'Inventario activo' }}
     </h1>
+    @if (!id() && !historical && canCreate()) {
+      <button class="button button--primary" type="button" (click)="creating.set(true)">
+        Nuevo activo
+      </button>
+    }
   </header>
+  @if (creating() && canCreate()) {
+    <app-inventory-create-dialog (closed)="creating.set(false)" (created)="showCreated($event)" />
+  }
   <nav class="record-actions" aria-label="Vistas de inventario">
     <a
       class="button button--secondary"

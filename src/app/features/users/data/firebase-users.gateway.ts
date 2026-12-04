@@ -45,11 +45,16 @@ export class FirebaseUsersGateway implements UsersGateway {
     areaIds?: readonly string[],
   ): Promise<void> {
     await httpsCallable<
-      { documentId: string; permisos: PermissionMap; areaIds?: readonly string[] },
+      {
+        documentId: string;
+        permisos: PermissionMap;
+        versionPermisos: 2;
+        areaIds?: readonly string[];
+      },
       unknown
     >(
       this.functions,
       'setAuthorizedUserPermissions',
-    )({ documentId, permisos, ...(areaIds === undefined ? {} : { areaIds }) });
+    )({ documentId, permisos, versionPermisos: 2, ...(areaIds === undefined ? {} : { areaIds }) });
   }
 }

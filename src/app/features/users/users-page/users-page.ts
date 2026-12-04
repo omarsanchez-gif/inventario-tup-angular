@@ -62,7 +62,9 @@ export class UsersPage implements OnDestroy {
   private areaRequest = 0;
   protected permissionOptions(module: PermissionModule) {
     return module === 'activos'
-      ? permissionActionDefinitions.filter((a) => a.id === 'ver' || a.id === 'editar')
+      ? permissionActionDefinitions.filter(
+          (a) => a.id === 'ver' || a.id === 'crear' || a.id === 'editar',
+        )
       : permissionActionDefinitions;
   }
   protected async loadAreas(): Promise<void> {

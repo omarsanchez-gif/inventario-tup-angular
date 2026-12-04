@@ -39,6 +39,7 @@ export interface AdminUsersRepository {
     documentId: string,
     permissions: PermissionMap,
     areaIds?: readonly string[],
+    supportsAssetCreation?: boolean,
   ): Promise<ManagedUser>;
 }
 
@@ -286,7 +287,13 @@ export async function setAuthorizedUserPermissions(
 ) {
   const requester = await requireAdmin(identity, dependencies);
   const request = requestObject(data);
-  allowedFields(request, ['documentId', 'permisos', 'areaIds']);
+  allowedFields(request, ['documentId', 'permisos', 'areaIds', 'versionPermisos']);
+  if (request['versionPermisos'] !== undefined && request['versionPermisos'] !== 2)
+    throw new AdminUsersError(
+      'user-permissions-contract-outdated',
+      'invalid-argument',
+      'Actualice el formulario de permisos.',
+    );
   const permissions = validatePermissionMap(request['permisos']);
   if (!permissions) {
     const permissionValue = request['permisos'];
@@ -317,7 +324,8 @@ export async function setAuthorizedUserPermissions(
     requester.uid,
     documentId(request),
     permissions,
-    ...(ids === undefined ? [] : [ids as string[]]),
+    ids as string[] | undefined,
+    request['versionPermisos'] === 2,
   );
   return { documentId: user.documentId, permisos: user.permisos, status: 'completed' as const };
 }

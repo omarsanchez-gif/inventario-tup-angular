@@ -46,3 +46,8 @@ El 4 de diciembre de 2026 a las 12:03:54 de Cancún, Hosting publicó la versió
 Las dos rutas devolvieron el HTML compilado de main. El contenido de los 16 archivos de HTML, JavaScript y CSS comprobados coincidió por SHA-256. La autorización de navegación y los dos listados devolvieron HTTP 401 a solicitudes anónimas.
 
 En una sesión administrativa real, el menú abrió Inventario activo e Histórico por separado. Cada vista presentó cero resultados en la página 1. El filtro de inventario ofreció las dos áreas de staging y permitió seleccionar una. En **Usuarios → Asignar permisos → Activos** se observaron los controles «Ver», «Editar» y las dos casillas de área. Se cerró con «Cancelar». Las pruebas con bienes y con revocación utilizaron exclusivamente los emuladores. La carga de los bienes de Snipe-IT, incluidos los 1.630 archivados identificados, sigue pendiente. La prueba de rendimiento con 3.500 bienes también queda pendiente.
+
+## Casos del alta manual
+
+- ACT-003: un usuario con Ver y Crear puede dar de alta únicamente en un área asignada y vigente. Ver o Editar por sí solos no habilitan el alta. <!-- trace:required -->
+- ACT-004: una placa equivalente ya registrada, incluso en Histórico o en otra área, impide el alta sin alterar contadores. Dos peticiones concurrentes conservan un solo bien. Se exigen nombre y área y se admiten notas vacías. <!-- trace:required -->

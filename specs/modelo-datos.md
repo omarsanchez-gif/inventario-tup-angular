@@ -340,3 +340,5 @@ areas_claves/{claveKey}
 ## Lectura de activos individuales
 
 La colección privada `activos` contiene bienes publicados con `placa`, `nombre`, `placaClave`, `nombreClave` (texto normalizado a minúsculas), `areaId`, `modeloId`, `estado`, `tipoEstado` (deployable, undeployable, pending o archived), `asignado` y los valores opcionales `numeroSerie`, `notas`, `precioCompra`, `fechaCompra`, `fechaVerificacion`. Las fechas de ficha usan AAAA-MM-DD. Los documentos pendientes de clasificación quedan fuera de esta colección. `usuarios.areaIds` contiene identificadores distintos, con lista vacía por defecto. La cobertura es independiente del catálogo global de Áreas.
+
+El alta reserva `activos_placas/{sha256(placaClave)}` con el ID del bien y la clave normalizada. La consulta por `placaClave` también protege los bienes publicados antes de introducir las reservas. El alta guarda el UID del autor y la fecha del servidor. La carga posterior deberá respetar la misma reserva y los contadores de Campus y Categoría.

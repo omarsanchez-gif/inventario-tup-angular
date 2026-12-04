@@ -232,7 +232,12 @@ describe('UsersPage dialogs', () => {
       expect(element.querySelectorAll(`#${module.id}-permissions-panel`)).toHaveLength(1);
       for (const action of permissionActionDefinitions) {
         expect(element.querySelectorAll(`#${module.id}-${action.id}`)).toHaveLength(
-          module.id === 'activos' && action.id !== 'ver' && action.id !== 'editar' ? 0 : 1,
+          module.id === 'activos' &&
+            action.id !== 'ver' &&
+            action.id !== 'crear' &&
+            action.id !== 'editar'
+            ? 0
+            : 1,
         );
       }
     }
