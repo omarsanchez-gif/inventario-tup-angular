@@ -570,6 +570,111 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
   }, 60_000);
 
+  it('ACT-008 archives and restores only in canonical coverage, with versioned atomic history', async () => {
+    const editor = await createIdentity('estado-editor@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const admin = await createIdentity('estado-admin@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const profile = firestore.doc('usuarios/estado-editor');
+    const asset = firestore.doc('activos/estado-test');
+    const other = firestore.doc('activos/estado-fuera');
+    const fields = {
+      areaId: 'estado-a',
+      placa: 'QA-007',
+      asignado: true,
+      estadoOrigen: 'Original',
+      precioCompra: 42,
+      estado: 'Utilizable',
+      tipoEstado: 'deployable',
+    };
+    await Promise.all([
+      profile.set({
+        uid: editor.localId,
+        rol: 'usuario',
+        activo: true,
+        areaIds: ['estado-a'],
+        permisos: { activos: ['ver', 'crear'] },
+      }),
+      firestore
+        .doc('usuarios/estado-admin')
+        .set({ uid: admin.localId, rol: 'admin', activo: true }),
+      ...['a', 'b'].map((key) => firestore.doc('areas/estado-' + key).set({ nombre: key })),
+      asset.set(fields),
+      other.set({ ...fields, areaId: 'estado-b' }),
+    ]);
+    const prepare = { operation: 'prepare', id: asset.id };
+    const update = {
+      operation: 'update',
+      id: asset.id,
+      estado: 'Archivado',
+      expectedVersion: 0,
+      solicitudId: randomUUID(),
+    };
+    const call = (data: object, token = editor.idToken) =>
+      callFunction('updateInventoryAssetStatus', data, token);
+    expect((await callFunction('updateInventoryAssetStatus', prepare)).status).toBe(401);
+    expect((await call(prepare)).status).toBe(403);
+    expect((await call(update)).status).toBe(403);
+    await profile.update({ 'permisos.activos': ['ver', 'editar'] });
+    const prepared = await call(prepare);
+    expect((await prepared.json()).result).toMatchObject({ estado: 'Utilizable', version: 0 });
+    for (const id of [other.id, 'inexistente']) {
+      expect((await call({ ...prepare, id })).status).toBe(404);
+      expect((await call({ ...update, id })).status).toBe(404);
+    }
+    expect((await call({ ...update, areaId: 'estado-a' })).status).toBe(400);
+    expect((await call({ ...update, estado: 'Asignado' })).status).toBe(400);
+    await profile.update({ areaIds: [] });
+    expect((await call(update)).status).toBe(404);
+    await profile.update({ areaIds: ['estado-a'] });
+    expect((await call({ ...update, estado: 'Utilizable' })).status).toBe(200);
+    expect((await asset.collection('cambios_estado').get()).size).toBe(0);
+    expect((await Promise.all([call(update), call(update)])).map((r) => r.status)).toEqual([
+      200, 200,
+    ]);
+    const archived = await asset.get();
+    expect(archived.data()).toEqual({
+      ...fields,
+      estado: 'Archivado',
+      tipoEstado: 'archived',
+      versionEstado: 1,
+    });
+    const log = await asset.collection('cambios_estado').doc(update.solicitudId).get();
+    expect(log.data()).toMatchObject({
+      uid: editor.localId,
+      areaId: 'estado-a',
+      anterior: 'Utilizable',
+      nuevo: 'Archivado',
+      tipoAnterior: 'deployable',
+      tipoNuevo: 'archived',
+      version: 1,
+    });
+    expect(log.get('fecha').toMillis()).toBeGreaterThan(0);
+    expect((await call({ ...update, solicitudId: randomUUID(), estado: 'Pendiente' })).status).toBe(
+      400,
+    );
+    const restore = {
+      ...update,
+      expectedVersion: 1,
+      estado: 'Pendiente',
+      solicitudId: randomUUID(),
+    };
+    const responses = await Promise.all([
+      call(restore),
+      call({ ...restore, estado: 'Utilizable', solicitudId: randomUUID() }),
+    ]);
+    expect(responses.map((r) => r.status).sort()).toEqual([200, 400]);
+    const failed = responses.find((r) => !r.ok)!;
+    expect((await failed.json()).error.status).toBe('FAILED_PRECONDITION');
+    expect((await asset.collection('cambios_estado').get()).size).toBe(2);
+    expect((await asset.get()).get('versionEstado')).toBe(2);
+    expect((await call({ ...update, id: other.id }, admin.idToken)).status).toBe(200);
+  }, 90_000);
+
   it('ACT-003 ACT-004 ACT-005 ACT-006 enforces scoped creation, optional notes, global plates and atomic counters', async () => {
     const user = await createIdentity('writer-test@tecplayacar.edu.mx', {
       authorized: true,

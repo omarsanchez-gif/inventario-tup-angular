@@ -61,6 +61,11 @@ export interface AssetCreateCatalogs {
   modelos: readonly { id: string; nombre: string; modeloNo: string | null; fabricante: string }[];
   estados: readonly string[];
 }
+export interface StatusOptions {
+  estado: string | null;
+  version: number;
+  estados: readonly string[];
+}
 export interface CreatedAsset {
   id: string;
   view: InventoryView;
@@ -68,6 +73,22 @@ export interface CreatedAsset {
 @Injectable({ providedIn: 'root' })
 export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
+  async prepareStatus(id: string) {
+    return (
+      await httpsCallable<object, StatusOptions>(
+        this.functions,
+        'updateInventoryAssetStatus',
+      )({ operation: 'prepare', id })
+    ).data;
+  }
+  async updateStatus(id: string, estado: string, expectedVersion: number, solicitudId: string) {
+    return (
+      await httpsCallable<object, CreatedAsset>(
+        this.functions,
+        'updateInventoryAssetStatus',
+      )({ operation: 'update', id, estado, expectedVersion, solicitudId })
+    ).data;
+  }
   async createCatalogs(): Promise<AssetCreateCatalogs> {
     return (
       await httpsCallable<Record<string, never>, AssetCreateCatalogs>(

@@ -7,13 +7,7 @@ import { assignedAreas, normalizeInventoryKey, validDocumentId } from './invento
 
 import { nextPlate, seriesPath } from './inventory-series.js';
 
-const statusTypes = new Map([
-  ['Utilizable', 'deployable'],
-  ['No asignable', 'undeployable'],
-  ['Pendiente', 'pending'],
-  ['Archivado', 'archived'],
-  ['Utilizable Asignados-', 'deployable'],
-]);
+import { statusTypes } from './inventory-statuses.js';
 const fields = [
   'placa',
   'solicitudId',
