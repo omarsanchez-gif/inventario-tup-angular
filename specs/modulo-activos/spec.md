@@ -1,6 +1,6 @@
 # Activos individuales
 
-Borrador para revisión institucional del 4 de diciembre de 2026. El alcance confirmado es la administración del inventario por área y la conservación de los estados de los activos de Snipe-IT. Cada usuario consulta los bienes de una o varias áreas autorizadas. El diseño de la migración y las equivalencias concretas quedan pendientes de validación.
+Borrador para revisión institucional del 4 de diciembre de 2026. El alcance confirmado incluye la administración del inventario por área, la conservación de los estados de Snipe-IT y la consulta separada de los archivados como histórico. Cada usuario consulta los bienes de una o varias áreas autorizadas. El diseño de la migración y las equivalencias concretas quedan pendientes de validación.
 
 ## Qué representa un activo
 
@@ -36,13 +36,21 @@ La consulta de solo lectura del 4 de diciembre de 2026 verificó las ocho filas 
 | Termo con congelantes | Utilizable    |                      1 |
 | Utilizable Asignados- | Utilizable    |                      1 |
 
-El catálogo sumó 5 070 activos. La vista «Todos los Activos» mostró 3 440 filas, cifra que coincide con la suma de las siete etiquetas distintas de «Archivado». El alcance de la carga histórica deberá especificar el tratamiento de los 1 630 archivados antes de conciliar los totales.
+El catálogo sumó 5 070 activos. La vista «Todos los Activos» mostró 3 440 filas, cifra que coincide con la suma de las siete etiquetas distintas de «Archivado». Se acordó conservar los otros 1 630 bienes como histórico. Estas cifras corresponden a la consulta del 4 de diciembre de 2026. La conciliación de la carga tomará como referencia los registros de su fecha de corte.
 
 **«Asignados» funciona como condición de visualización.** En 19 de las 20 fichas seleccionadas, el listado mostraba «Utilizable Asignados» y un destino en «Asignado a». En la restante mostraba «Utilizable» y la celda de destino estaba vacía. En la primera página también aparecía «Asignados» junto a «Batidor de globo» y «SARTENES INDUCCIÓN» cuando había destino. Ninguna de las ocho etiquetas se llamaba exactamente «Asignado» o «Asignados». Sí existía la etiqueta literal «Utilizable Asignados-», con guion final. [Método de selección](#muestra-de-ubicaciones)
 
 - **Etiqueta del bien.** Conservar el identificador de la etiqueta de origen cuando esté disponible, su nombre literal y su tipo. «No asignable» es el nombre de la etiqueta cuyo tipo es «No utilizable». Las cuatro etiquetas de tipo «Utilizable» con un activo cada una conservan su identidad. Cualquier consolidación posterior requiere una equivalencia aprobada.
 - **Indicación de asignación.** Conservar la condición por separado usando un dato de asignación explícito de la fuente. La migración distinguirá asignado, sin asignar y desconocido cuando el dato se omita. Buscar la palabra «Asignados» dentro del nombre produciría un falso positivo con «Utilizable Asignados-». La condición describe el bien y la cobertura de consulta sigue dependiendo del área.
 - **Uso después de la carga.** Mostrar el estado en el listado y en la ficha. Un usuario autorizado podrá filtrar dentro de sus áreas. Para mantener el inventario al día, se propone permitir la actualización administrativa del estado con registro del valor anterior, el nuevo, la fecha y el autor. La referencia importada se conserva para distinguir el valor de origen del vigente. Los cambios de estado conservan la adscripción y los permisos del bien. [Patrón de autorización](../patrones/permisos-modulares.md)
+
+## Consulta del inventario activo y del histórico
+
+Al abrir Activos se mostrará **Inventario activo** con los bienes cuyo estado vigente sea de un tipo distinto de `archived`. Esto incluye los bienes «Pendiente» y «No asignable» ya clasificados. La opción **Histórico** permitirá consultar los bienes de tipo `archived` con su misma identidad, etiqueta original y área de adscripción acreditada. Cada bien incorporado pertenece a una sola vista. Las búsquedas, la paginación y los totales se calculan dentro de la vista seleccionada.
+
+Las dos vistas requieren el permiso de consulta de Activos. El servidor comprobará las áreas **actualmente autorizadas** al usuario y el área de adscripción del bien, también al abrir una ficha por enlace directo. Quien tenga dos áreas verá el histórico de ambas. Quien pierda una dejará de ver sus archivados, incluidos los totales asociados, y quien carezca de áreas verá cero resultados en las dos vistas.
+
+Todo registro archivado forma parte del alcance de conservación. Si llega con área vacía, ambigua o sin equivalencia validada, se conserva con su estado y queda pendiente de clasificación, accesible solo para los revisores de migración. Al acreditar el área, se incorpora directamente al Histórico, una sola vez. El informe concilia estos pendientes entre los registros archivados de origen. Los contadores institucionales de Campus y Categoría incluyen cada bien incorporado, también el archivado, conforme a sus propias reglas. [Conteo de Campus](../modulo-campus/spec.md) · [Conteo de Categorías](../modulo-categorias/spec.md)
 
 ## Cómo recibir activos sin ubicación
 
@@ -76,7 +84,7 @@ Así se puede terminar de clasificar después de cargar un archivo. La validaci�
 2. **Aprobar equivalencias.** Vincular cada ubicación de origen admitida con un Área concreta por identificador y verificar su Campus. Si «Laboratorio» existe en dos Campus, el nombre solo es ambiguo. Un Campus sin Área, una entrega a una persona, una contradicción entre campos o una equivalencia hacia un Área inactiva requieren revisión. No se deduce el área del usuario que carga el archivo. [Identidad de Áreas por Campus](../decisiones/ADR-008-integridad-areas-campus.md)
 3. **Simular y conciliar el lote.** La herramienta de migración será independiente y leerá Snipe-IT con credenciales de solo lectura en backend. El ensayo producirá un informe por motivo, sin crear activos operativos. Usar el par instancia de origen e ID de activo para reconocer reintentos. Ante un choque de etiquetas con otro ID o con un alta manual, exigir resolución. Conservar cualquier corrección humana en una segunda carga. [Integración prevista](../integraciones.md#snipe-it)
 4. **Registrar cada incorporación.** Guardar lote, referencia externa, equivalencia o decisión manual, responsable y fecha. Preservar el valor original si la etiqueta falta, es ambigua o se desconoce su tipo, y clasificar la fila como pendiente hasta resolver la equivalencia. La incorporación, las referencias y los contadores deben quedar consistentes aunque se interrumpa o repita el proceso. Solo las incorporaciones efectivas impactan los totales de Campus y Categoría. Antes de la primera, ampliar las comprobaciones de referencias de los catálogos.
-5. **Cerrar con cifras verificables.** Cada fila tendrá un resultado único en el informe de incorporadas, pendientes con motivo o excluidas con justificación. Los errores sin resolver siguen pendientes. El 100 % de las filas debe estar explicado y el 100 % de los bienes operativos debe tener un área válida. Conciliar además cuántos bienes de cada etiqueta y condición de asignación se recibieron y cuántos quedaron en cada resultado. Se recomienda cerrar la migración con cero pendientes. Una apertura parcial requeriría aceptar expresamente el saldo con un responsable y fecha de resolución.
+5. **Cerrar con cifras verificables.** Conciliar por separado las filas de origen de tipo archivado y las de los demás tipos. Cada fila tendrá un resultado único en su grupo: incorporada a su vista, pendiente con motivo o excluida con justificación documentada, por ejemplo una fila duplicada vinculada al bien conservado. El estado archivado por sí mismo obliga a conservar el bien. Cada bien incorporado tendrá un área válida. El informe desglosará además las etiquetas y la condición de asignación. Se recomienda cerrar la migración con cero pendientes. Una apertura parcial requeriría aceptar expresamente el saldo con un responsable y fecha de resolución.
 
 ## Consulta y rendimiento
 
@@ -86,7 +94,7 @@ La validación propuesta usa datos sintéticos de volumen comparable y mínimo d
 
 ## Decisiones que requieren validación institucional
 
-1. ¿Se incorporarán los activos archivados en la carga histórica? ¿Quién podrá actualizar estados y aprobar equivalencias para las etiquetas de origen?
+1. ¿Quién podrá actualizar estados y aprobar equivalencias para las etiquetas de origen?
 2. ¿Se empiezan a asignar áreas directamente a cada usuario o se necesita herencia por Coordinación desde la primera versión? ¿Quién autoriza y revoca esas asignaciones?
 3. ¿Qué administradores pueden consultar el inventario completo y quién puede revisar pendientes y aprobar equivalencias? Se propone reservar inicialmente la revisión a administradores activos designados y registrar cada resolución.
 4. ¿Qué evidencia del legado acredita un área, cuáles son los campos mínimos del bien y se permite abrir con pendientes documentados?
