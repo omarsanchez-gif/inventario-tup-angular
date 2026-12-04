@@ -24,6 +24,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "activos-consulta-a5c1ab9",
+      "sha": "a5c1ab9b14372beb04526429f024b69a14056a80",
+      "status": "passed",
+      "command": "npm test, npm run test:emulators, npm run test:e2e y verificación administrativa de inventario-stg.",
+      "result": "Consulta, edición y cobertura diferenciadas. Se verificaron las dos vistas, el alcance multiarea, la paginación y la revocación con datos sintéticos. Staging mostró ambas vistas vacías y los controles de asignación en Usuarios.",
+      "criteria": ["ACT-001", "ACT-002"]
+    },
+    {
       "id": "areas-staging-cf06cdc",
       "sha": "cf06cdc21148dbcc7268479800dae54be8d754a4",
       "status": "passed",
@@ -654,14 +662,16 @@
       "criterion": "ACT-001",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-consulta-a5c1ab9"
     },
     {
       "requirement": "RN-ACT-002",
       "criterion": "ACT-002",
       "verification": "automated",
       "tests": ["src/app/features/users/users-page/users-page.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-consulta-a5c1ab9"
     },
     {
       "requirement": "RN-ARE-021",

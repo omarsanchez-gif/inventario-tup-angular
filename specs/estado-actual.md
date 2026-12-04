@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Activos e Histórico en staging — 4 de diciembre de 2026
+
+La primera entrega incorpora la consulta por área y la administración de coberturas desde Usuarios. Se publicó el árbol de `main` en `a5c1ab9`, con mínimo cero. La sesión administrativa comprobó ambas vistas y el selector de áreas. La migración sigue pendiente. [Pruebas y publicación](modulo-activos/pruebas.md#verificación-en-staging).
+
 ## Áreas en staging — 4 de diciembre de 2026
 
 El ajuste llegó a inventario-stg desde main en `cf06cdc`. La revisión `listareas-00003-xib` recibió el 100 % del tráfico con mínimo cero. En dos ciclos por versión, el tiempo medio hasta la primera fila pasó de 4063,5 a 4171,5 ms en frío y de 1030 a 1601 ms al repetir. Se observaron tres filas, arranques de instancias distintas y respuestas de autorización y listado por el mismo origen. [Mediciones y publicación](modulo-areas/pruebas.md#publicación-y-mediciones-en-staging).

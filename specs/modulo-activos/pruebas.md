@@ -30,3 +30,19 @@ Verificar admin global, usuario multiarea, cero áreas, revocación con sesión 
 
 - ACT-001: la consulta y la ficha respetan la vista, los permisos actuales y la unión de áreas asignadas. El administrador ve todas las áreas. La revocación se aplica en la siguiente lectura. <!-- trace:required -->
 - ACT-002: en Usuarios el administrador puede seleccionar varias áreas y conceder consulta independientemente de edición. <!-- trace:required -->
+
+## Validación de la primera entrega
+
+El 4 de diciembre, en la laptop, aprobaron 173 pruebas de Angular, 53 unitarias de Functions, ocho de trazabilidad y 13 recorridos de Chromium. Con emuladores sin preparación pasaron 55 de 57 integraciones. ACT-001 pasó. MOD-036 devolvió un error de reconciliación de imagen en reemplazos simultáneos y el recorrido general de permisos de Usuarios agotó sus 20 segundos. En la repetición completa con los servicios preparados pasaron las 57 integraciones. También pasaron formato, lint y las compilaciones. La auditoría de runtime registró cinco avisos moderados, cero altos y cero críticos.
+
+ACT-001 utilizó tres áreas y treinta bienes de prueba. El usuario de dos áreas recibió 28 bienes operativos en páginas de 25 y 3, más un archivado en Histórico. La cuenta administrativa recibió 29 operativos y el registro sintético sin área quedó fuera del total. Tras retirar un área se denegó la ficha archivada con el mismo token. Al retirar ambas áreas se obtuvieron cero resultados. En Chromium se comprobó que al volver el foco desaparecía la ficha revocada. ACT-002 comprobó cómo el administrador asigna dos áreas homónimas de Campus distintos concediendo solo consulta.
+
+La entrega pasó por el [PR #27 a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/27) y el [PR #28 a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/28). GitHub Actions aprobó el commit integrado de [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47380285118) y el commit integrado de [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47381274603).
+
+## Verificación en staging
+
+El 4 de diciembre de 2026 a las 12:03:54 de Cancún, Hosting publicó la versión `f82848465824c843` del commit `a5c1ab9b14372beb04526429f024b69a14056a80` en `inventario-stg`. Los dos índices compuestos de Activos figuraban como `READY` antes de publicar el cliente. La nueva revisión `listinventoryassets-00001-nok` recibió el 100 % del tráfico, con Node 22 y mínimo cero tanto en el servicio como en la revisión. Se creó una Function y se actualizaron trece. Las otras 25 Functions conservaron su revisión.
+
+Las dos rutas devolvieron el HTML compilado de main. El contenido de los 16 archivos de HTML, JavaScript y CSS comprobados coincidió por SHA-256. La autorización de navegación y los dos listados devolvieron HTTP 401 a solicitudes anónimas.
+
+En una sesión administrativa real, el menú abrió Inventario activo e Histórico por separado. Cada vista presentó cero resultados en la página 1. El filtro de inventario ofreció las dos áreas de staging y permitió seleccionar una. En **Usuarios → Asignar permisos → Activos** se observaron los controles «Ver», «Editar» y las dos casillas de área. Se cerró con «Cancelar». Las pruebas con bienes y con revocación utilizaron exclusivamente los emuladores. La carga de los bienes de Snipe-IT, incluidos los 1.630 archivados identificados, sigue pendiente. La prueba de rendimiento con 3.500 bienes también queda pendiente.

@@ -1,6 +1,9 @@
 # Consulta territorial de Activos
 
-- Integrar ver y editar en el contrato de permisos y las áreas en el diálogo de Usuarios.
-- Validar en backend la cobertura de usuarios y las referencias a áreas y modelos.
-- Conectar listado, búsqueda, paginación y ficha de ambas vistas.
-- Verificar permisos y revocación con datos sintéticos. Las altas, edición de bienes y migración corresponden a entregas posteriores.
+- [x] Separar consulta y edición e incluir las áreas en la asignación de permisos desde Usuarios.
+- [x] Validar en el servidor la cobertura actual y proteger las referencias de áreas y modelos.
+- [x] Publicar listado, búsqueda por placa o nombre, paginación y ficha en Activos e Histórico.
+- [x] Verificar en emuladores el acceso multiarea, los totales, la ficha directa y la revocación.
+- [x] Integrar por desarrollo y main y verificar la consulta administrativa en staging. [Evidencia](pruebas.md#verificación-en-staging).
+
+Las altas con placa única y nombre obligatorio, la edición de bienes, la importación y las mediciones de rendimiento con volumen corresponden a incrementos posteriores.
