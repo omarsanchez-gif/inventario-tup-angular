@@ -10,6 +10,6 @@ La edición de bienes existentes, la importación y las mediciones de rendimient
 
 ## Alta manual
 
-- Integrar Crear en Usuarios y autorizar por área en el servidor.
-- Validar la ficha, reservar la placa y mantener contadores en una transacción.
-- Verificar en emuladores, Chromium e inventario-stg. Registrar el resultado y la retirada de los datos sintéticos.
+- [x] Integrar Crear en Usuarios y autorizar por área en el servidor.
+- [x] Validar la ficha, reservar la placa y mantener contadores en una transacción.
+- [x] Verificar en emuladores, Chromium e inventario-stg. [Resultados y retirada de datos](pruebas.md#alta-manual-en-staging).
