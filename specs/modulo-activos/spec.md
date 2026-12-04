@@ -23,15 +23,44 @@ Se propone empezar con **asignaciones explícitas de usuario a área**. Una mism
 
 ## Estados que se conservarán
 
-Snipe-IT permite nombrar las etiquetas de estado y clasificarlas como `deployable`, `undeployable`, `pending` o `archived`. «Asignado» puede ser el nombre de una etiqueta personalizada o la traducción que ve el usuario del estado calculado `Deployed` cuando se asigna un equipo utilizable. Un mismo equipo puede conservar su etiqueta y aparecer como asignado. [Estados de activos en Snipe-IT](https://snipe-it.readme.io/docs/overview#status-labels)
+La consulta de solo lectura del 4 de diciembre de 2026 verificó las ocho filas del catálogo institucional. El nombre de la etiqueta y su tipo son campos distintos. [Catálogo de Snipe-IT institucional](https://inventario.tecplayacar.edu.mx/statuslabels) · [Significado de los tipos en Snipe-IT](https://snipe-it.readme.io/docs/overview#status-labels)
 
-- **Etiqueta del bien.** Conservar la etiqueta original, su tipo y su identificador en la instancia de origen cuando esté disponible. Esto incluye «Utilizable», «No utilizable» y cualquier etiqueta institucional. Dos etiquetas del mismo tipo conservan sus nombres y se pueden distinguir al consultar y filtrar.
-- **Indicación de asignación.** Si la fuente confirma el estado calculado, conservarlo junto a la etiqueta y mostrar «Asignado» cuando corresponda. Si «Asignado» es una etiqueta personalizada, conservar su nombre. La evidencia de asignación se valida por separado. Si la extracción omite el dato, registrarlo como desconocido. La asignación se describe en la ficha con información del bien, sin requerir datos personales ni operaciones de préstamo.
+| Etiqueta en Snipe-IT  | Tipo mostrado | Activos en el catálogo |
+| --------------------- | ------------- | ---------------------: |
+| Utilizable            | Utilizable    |                  3 401 |
+| Archivado             | Archivado     |                  1 630 |
+| No asignable          | No utilizable |                     30 |
+| Pendiente             | Pendientes    |                      5 |
+| Batidor de globo      | Utilizable    |                      1 |
+| SARTENES INDUCCIÓN    | Utilizable    |                      1 |
+| Termo con congelantes | Utilizable    |                      1 |
+| Utilizable Asignados- | Utilizable    |                      1 |
+
+El catálogo sumó 5 070 activos. La vista «Todos los Activos» mostró 3 440 filas, cifra que coincide con la suma de las siete etiquetas distintas de «Archivado». El alcance de la carga histórica deberá especificar el tratamiento de los 1 630 archivados antes de conciliar los totales.
+
+**«Asignados» funciona como condición de visualización.** En 19 de las 20 fichas seleccionadas, el listado mostraba «Utilizable Asignados» y un destino en «Asignado a». En la restante mostraba «Utilizable» y la celda de destino estaba vacía. En la primera página también aparecía «Asignados» junto a «Batidor de globo» y «SARTENES INDUCCIÓN» cuando había destino. Ninguna de las ocho etiquetas se llamaba exactamente «Asignado» o «Asignados». Sí existía la etiqueta literal «Utilizable Asignados-», con guion final. [Método de selección](#muestra-de-ubicaciones)
+
+- **Etiqueta del bien.** Conservar el identificador de la etiqueta de origen cuando esté disponible, su nombre literal y su tipo. «No asignable» es el nombre de la etiqueta cuyo tipo es «No utilizable». Las cuatro etiquetas de tipo «Utilizable» con un activo cada una conservan su identidad. Cualquier consolidación posterior requiere una equivalencia aprobada.
+- **Indicación de asignación.** Conservar la condición por separado usando un dato de asignación explícito de la fuente. La migración distinguirá asignado, sin asignar y desconocido cuando el dato se omita. Buscar la palabra «Asignados» dentro del nombre produciría un falso positivo con «Utilizable Asignados-». La condición describe el bien y la cobertura de consulta sigue dependiendo del área.
 - **Uso después de la carga.** Mostrar el estado en el listado y en la ficha. Un usuario autorizado podrá filtrar dentro de sus áreas. Para mantener el inventario al día, se propone permitir la actualización administrativa del estado con registro del valor anterior, el nuevo, la fecha y el autor. La referencia importada se conserva para distinguir el valor de origen del vigente. Los cambios de estado conservan la adscripción y los permisos del bien. [Patrón de autorización](../patrones/permisos-modulares.md)
 
 ## Cómo recibir activos sin ubicación
 
-La guía de importación de Snipe-IT admite que tanto `Location` como `Default Location` estén vacíos. La segunda indica dónde se guarda el activo cuando está disponible. El destino de una entrega se registra por separado. Por sí solo, ninguno de estos campos acredita el área de adscripción institucional. Queda por verificar qué campos expone la versión instalada, cuáles se completaron en la institución y si existe un campo personalizado fiable. [Documentación oficial de Snipe-IT](https://snipe-it.readme.io/docs/importing-assets)
+La guía de Snipe-IT admite que tanto `Location` como `Default Location` estén vacíos. La ubicación predeterminada indica dónde se guarda el activo cuando está disponible. La equivalencia entre una ubicación del sistema y un Área institucional requiere validación. [Documentación de importación de Snipe-IT](https://snipe-it.readme.io/docs/importing-assets)
+
+### Muestra de ubicaciones
+
+El 4 de diciembre de 2026 se consultaron en modo de lectura el listado y 20 fichas distintas. Se eligieron diez posiciones equidistantes en la primera página (filas 1, 21, …, 181) y diez en la última (3 401, 3 405, …, 3 437), según el orden que mostró la interfaz. La selección cubre los extremos del listado de 3 440 filas y sirve para comprobar cómo se muestran los campos. La cobertura del inventario completo y de los archivados requiere su propia medición.
+
+| Dato observado                                                     | Resultado en las 20 fichas |
+| ------------------------------------------------------------------ | -------------------------: |
+| Ubicación actual visible con valor, tanto en listado como en ficha |                         20 |
+| Ubicación predeterminada visible con valor en la ficha             |                         17 |
+| Campo de ubicación predeterminada omitido en la ficha              |                          3 |
+| Ambas ubicaciones presentes con el mismo texto                     |                         11 |
+| Ambas ubicaciones presentes con textos distintos                   |                          6 |
+
+La comparación se hizo sobre el texto mostrado. Una ficha que omite el campo deja desconocida su representación en la API o el archivo de migración. Para resolver el Área se comprobarán los identificadores y el Campus contra equivalencias aprobadas. Cuando las fuentes apunten a áreas diferentes o falte evidencia de adscripción, el bien quedará pendiente de clasificación. La presencia de un destino en «Asignado a» tampoco acredita un Área.
 
 | Momento                                    | Regla propuesta para el área                                                                                                                | Quién puede usar el registro                                                                                  |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -39,11 +68,11 @@ La guía de importación de Snipe-IT admite que tanto `Location` como `Default L
 | Clasificación, incluso después de la carga | Se asigna el área mediante una equivalencia aprobada o una resolución documentada. Mientras falte información, la fila sigue pendiente.     | El revisor puede corregir y justificar la asignación. El inventario ordinario y sus totales excluyen la fila. |
 | Incorporación al inventario                | Se validan de nuevo área y Campus activos, modelo e identidad. El área es obligatoria para toda incorporación, tanto manual como importada. | Desde ese momento rige la cobertura territorial del activo.                                                   |
 
-Así se puede terminar de clasificar después de cargar un archivo. La validación se aplica a cada alta desde el primer día. Un equipo recibido con la etiqueta «No utilizable» y sin área conserva esa etiqueta mientras espera clasificación. Cuando se resuelve el área, pasa al inventario con su estado original. Lo mismo ocurre con la etiqueta «Pendiente» si existe en Snipe-IT. El motivo de revisión se registra aparte.
+Así se puede terminar de clasificar después de cargar un archivo. La validación se aplica a cada alta desde el primer día. Un bien recibido con la etiqueta «No asignable» o «Pendiente» conserva esa etiqueta mientras espera clasificación y al incorporarse. El motivo de revisión de la migración se registra aparte.
 
 ### Procedimiento propuesto
 
-1. **Perfilar la fuente.** Con una muestra anonimizada y autorizada, verificar ID externo, etiqueta patrimonial, modelo, ubicaciones, jerarquía de Campus y posibles campos personalizados. Obtener el catálogo de etiquetas de estado con sus tipos y comparar ejemplos de bienes asignados y disponibles. Documentar qué campo permite identificar cada caso en la versión instalada. Distinguir columna ausente, valor vacío y valor sin equivalencia.
+1. **Perfilar la fuente de extracción.** Contrastar el catálogo y la muestra visual con los campos del archivo o API que finalmente se utilice. Verificar identificadores de estado y ubicación, asignación, jerarquía de Campus y posibles campos de adscripción. Distinguir campo omitido, valor vacío y valor sin equivalencia. Medir su frecuencia en la población elegida para la carga.
 2. **Aprobar equivalencias.** Vincular cada ubicación de origen admitida con un Área concreta por identificador y verificar su Campus. Si «Laboratorio» existe en dos Campus, el nombre solo es ambiguo. Un Campus sin Área, una entrega a una persona, una contradicción entre campos o una equivalencia hacia un Área inactiva requieren revisión. No se deduce el área del usuario que carga el archivo. [Identidad de Áreas por Campus](../decisiones/ADR-008-integridad-areas-campus.md)
 3. **Simular y conciliar el lote.** La herramienta de migración será independiente y leerá Snipe-IT con credenciales de solo lectura en backend. El ensayo producirá un informe por motivo, sin crear activos operativos. Usar el par instancia de origen e ID de activo para reconocer reintentos. Ante un choque de etiquetas con otro ID o con un alta manual, exigir resolución. Conservar cualquier corrección humana en una segunda carga. [Integración prevista](../integraciones.md#snipe-it)
 4. **Registrar cada incorporación.** Guardar lote, referencia externa, equivalencia o decisión manual, responsable y fecha. Preservar el valor original si la etiqueta falta, es ambigua o se desconoce su tipo, y clasificar la fila como pendiente hasta resolver la equivalencia. La incorporación, las referencias y los contadores deben quedar consistentes aunque se interrumpa o repita el proceso. Solo las incorporaciones efectivas impactan los totales de Campus y Categoría. Antes de la primera, ampliar las comprobaciones de referencias de los catálogos.
@@ -57,7 +86,7 @@ La validación propuesta usa datos sintéticos de volumen comparable y mínimo d
 
 ## Decisiones que requieren validación institucional
 
-1. ¿Qué etiquetas y tipos están configurados en la instalación institucional y cómo aparece «Asignado» en una muestra anonimizada? ¿Qué permisos permitirán actualizar los estados después de la carga?
+1. ¿Se incorporarán los activos archivados en la carga histórica? ¿Quién podrá actualizar estados y aprobar equivalencias para las etiquetas de origen?
 2. ¿Se empiezan a asignar áreas directamente a cada usuario o se necesita herencia por Coordinación desde la primera versión? ¿Quién autoriza y revoca esas asignaciones?
 3. ¿Qué administradores pueden consultar el inventario completo y quién puede revisar pendientes y aprobar equivalencias? Se propone reservar inicialmente la revisión a administradores activos designados y registrar cada resolución.
 4. ¿Qué evidencia del legado acredita un área, cuáles son los campos mínimos del bien y se permite abrir con pendientes documentados?
