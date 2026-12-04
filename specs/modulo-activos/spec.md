@@ -127,3 +127,5 @@ RN-ACT-001. El servidor aplica la vista, el permiso de consulta y las áreas vig
 RN-ACT-002. La asignación de permisos y coberturas territoriales se administra desde Usuarios.
 
 Las rutas `/activos` y `/activos/historico` admiten una ficha por identificador dentro de la vista. El backend valida el perfil por UID y aplica la vista y la cobertura antes de contar, buscar por prefijo de placa o nombre y paginar. Un usuario puede seleccionar una de sus áreas o consultar la unión. El permiso `activos.ver` habilita lectura. `activos.editar` es una capacidad distinta que requiere ver y queda reservada para una entrega de escritura. Este incremento implementa únicamente consultas de bienes y la administración de cobertura.
+
+La primera entrega se publicó el 4 de diciembre de 2026 en `inventario-stg`. Un administrador puede abrir **Usuarios → Asignar permisos → Activos**, marcar «Ver», seleccionar las áreas correspondientes y guardar. «Editar» se concede por separado para una futura entrega. [Pruebas y publicación](pruebas.md#verificación-en-staging).

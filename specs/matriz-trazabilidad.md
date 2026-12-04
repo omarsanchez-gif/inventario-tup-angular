@@ -168,3 +168,5 @@ ARE-060 y ARE-061 cubren autorización canónica, transporte del listado, lectur
 ## Consulta de inventario por área
 
 [Alcance aprobado](modulo-activos/spec.md) · [Casos de consulta por área](modulo-activos/pruebas.md). Las pruebas de integración en users-emulator.spec.ts cubren la asignación por admin, la unión de áreas, el histórico, el detalle, la búsqueda y la revocación.
+
+ACT-001 y ACT-002 se verificaron en el árbol publicado de `main` en `a5c1ab9`. Las pruebas con bienes sintéticos comprobaron paginación, cobertura, revocación y asignación. La verificación administrativa en staging quedó vinculada a la versión de Hosting y a los índices disponibles. [Resultados de Activos](modulo-activos/pruebas.md#validación-de-la-primera-entrega).
