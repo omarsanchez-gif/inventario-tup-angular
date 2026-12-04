@@ -70,7 +70,7 @@ Este documento ordena dependencias y condiciones de entrada. Solo el alcance des
 
 **Límite:** no incluye todavía entrega a personas ni documentos de responsiva.
 
-**Estado:** propuesta de secuencia; sin spec detallada ni autorización.
+El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propuestas](modulo-activos/pruebas.md) recogen el acceso por una o varias áreas y la clasificación de registros de Snipe-IT sin ubicación. Quedan por aprobar la fuente de cobertura, la regla de adscripción y los criterios de incorporación antes de iniciar la implementación.
 
 ### 5. Asignaciones, responsables y responsivas
 
