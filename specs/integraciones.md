@@ -165,3 +165,5 @@ El 3 de diciembre de 2026 se publicaron la revisión `listcampuses-00003-zeh` y 
 ## Apertura de Áreas
 
 Los dominios oficiales de Hosting de inventario-stg envían `/api/listAreas` a la función regional en us-central1. La modalidad `{operation: 'authorizeNavigation'}` devuelve el perfil canónico. La llamada con `{}` devuelve el listado autorizado. El filtro y los formularios usan `getAreaCatalogs`. El límite inferior de instancias de `listAreas` es cero.
+
+En inventario-stg, la revisión `listareas-00003-xib` recibe el 100 % del tráfico con mínimo cero. La versión de Hosting `68093b2e64932b02` sirve el listado en el mismo origen. [Verificación del despliegue de Áreas](modulo-areas/pruebas.md#publicación-y-mediciones-en-staging).
