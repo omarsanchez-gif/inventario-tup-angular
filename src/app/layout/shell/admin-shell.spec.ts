@@ -173,7 +173,10 @@ describe('AdminShell', () => {
     expect(settings.getAttribute('aria-expanded')).toBe('true');
     expect(
       [...element.querySelectorAll('.navigation__sublink')].map((link) => link.textContent?.trim()),
-    ).toEqual(permissionModuleDefinitions.map(({ label }) => label));
+    ).toEqual(
+      permissionModuleDefinitions.filter(({ id }) => id !== 'activos').map(({ label }) => label),
+    );
+    expect(element.querySelector('a[href="/activos"]')?.textContent?.trim()).toBe('Activos');
 
     await TestBed.inject(Router).navigateByUrl('/configuraciones/categorias');
     fixture.detectChanges();

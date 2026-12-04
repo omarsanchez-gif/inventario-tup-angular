@@ -79,10 +79,11 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 - Endurecimiento transversal previo a Fabricantes, autorizado el 7 de noviembre de 2026: cierre de lectura directa de Usuarios, revocación defensiva, encabezados y caché de Hosting, CI y reconciliación documental conforme a ADR-004.
 - Permisos granulares para Categorías, Fabricantes, Modelos de activos, Campus y Áreas: asignación posterior desde Usuarios, denegación por defecto para `usuario`, autorización canónica en backend y filtrado defensivo de navegación y acciones conforme a ADR-007 y `specs/patrones/permisos-modulares.md`. No incluye Coordinaciones ni alcance territorial de Activos.
 
+- Activos individuales, primer incremento aprobado el 4 de diciembre de 2026. Incluye la consulta por área de Activos e Histórico, administración de coberturas desde Usuarios y publicación por desarrollo y main hacia inventario-stg. Se mantiene el mínimo de instancias en cero.
+
 ## Fuera de alcance actual
 
-- Coordinaciones y alcance territorial de Usuarios.
-- Activos, personas, ubicaciones y responsivas.
+- Coordinaciones, edición o alta de bienes, migración de datos, personas, ubicaciones y responsivas.
 - Migración o sincronización de Snipe-IT.
 - Métricas funcionales del Dashboard.
 - Creación o despliegue de proyectos Firebase de producción.

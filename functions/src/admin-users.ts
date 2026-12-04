@@ -1,5 +1,7 @@
 import type { FunctionsErrorCode } from 'firebase-functions/https';
 
+import { MAX_SUPPORTED_AREAS } from './admin-areas.js';
+import { validDocumentId } from './inventory-scope.js';
 import type { UserRole } from './bootstrap-authorization.js';
 import { validatePermissionMap, type PermissionMap } from './catalog-permissions.js';
 
@@ -21,6 +23,7 @@ export interface ManagedUser {
   readonly fechaCreacion: string | null;
   readonly ultimoAcceso: string | null;
   readonly permisos: PermissionMap;
+  readonly areaIds?: readonly string[];
 }
 
 export interface AdminUsersRepository {
@@ -35,6 +38,7 @@ export interface AdminUsersRepository {
     requesterUid: string,
     documentId: string,
     permissions: PermissionMap,
+    areaIds?: readonly string[],
   ): Promise<ManagedUser>;
 }
 
@@ -282,7 +286,7 @@ export async function setAuthorizedUserPermissions(
 ) {
   const requester = await requireAdmin(identity, dependencies);
   const request = requestObject(data);
-  allowedFields(request, ['documentId', 'permisos']);
+  allowedFields(request, ['documentId', 'permisos', 'areaIds']);
   const permissions = validatePermissionMap(request['permisos']);
   if (!permissions) {
     const permissionValue = request['permisos'];
@@ -290,7 +294,8 @@ export async function setAuthorizedUserPermissions(
       permissionValue !== null &&
       typeof permissionValue === 'object' &&
       !Array.isArray(permissionValue) &&
-      !Object.prototype.hasOwnProperty.call(permissionValue, 'areas');
+      (!Object.prototype.hasOwnProperty.call(permissionValue, 'areas') ||
+        !Object.prototype.hasOwnProperty.call(permissionValue, 'activos'));
     throw new AdminUsersError(
       isOutdatedContract ? 'user-permissions-contract-outdated' : 'user-permissions-invalid',
       'invalid-argument',
@@ -299,10 +304,20 @@ export async function setAuthorizedUserPermissions(
         : 'Los permisos no son válidos.',
     );
   }
+  const ids = request['areaIds'];
+  if (
+    ids !== undefined &&
+    (!Array.isArray(ids) ||
+      ids.length > MAX_SUPPORTED_AREAS ||
+      ids.some((id) => !validDocumentId(id)) ||
+      new Set(ids).size !== ids.length)
+  )
+    throw new AdminUsersError('invalid-argument', 'invalid-argument', 'Áreas inválidas.');
   const user = await dependencies.repository.setPermissions(
     requester.uid,
     documentId(request),
     permissions,
+    ...(ids === undefined ? [] : [ids as string[]]),
   );
   return { documentId: user.documentId, permisos: user.permisos, status: 'completed' as const };
 }

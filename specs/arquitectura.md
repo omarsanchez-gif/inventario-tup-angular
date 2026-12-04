@@ -161,3 +161,7 @@ Callable → caso de uso de Campus → repositorio → Admin SDK
 - La integridad Área/reserva/contadores se resuelve transaccionalmente. El inspector de referencias es el punto de extensión fail-safe para consumidores futuros.
 - `reconcileAreaCounts` reutiliza Firestore y no incorpora cron, cola ni infraestructura adicional.
 - `listAreas` y `getAreaCatalogs` exigen `areas.ver`; las cuatro mutaciones exigen `ver` y su acción exacta, revalidada en la transacción. El catálogo mínimo de Campus no depende de `campus.ver`.
+
+## Lectura por área
+
+Activos utiliza página Angular, facade y gateway de lectura con navegación por el mismo origen en staging. Functions agrupa las áreas por el límite de la consulta Firestore, aplica el cursor por clave e ID y mezcla únicamente las páginas autorizadas. La sesión descarta respuestas tardías.

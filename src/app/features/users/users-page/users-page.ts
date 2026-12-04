@@ -16,6 +16,8 @@ import {
 
 import { AuthFacade } from '../../../core/auth/auth.facade';
 import { SessionScope } from '../../../core/auth/session-scope';
+import { AREAS_GATEWAY } from '../../areas/data/areas.gateway';
+import type { InventoryArea } from '../../../shared/models/inventory-area';
 import type { UserRole } from '../../../shared/models/authorized-user';
 import type { SystemUser } from '../../../shared/models/system-user';
 import {
@@ -53,7 +55,39 @@ export class UsersPage implements OnDestroy {
   protected readonly permissionsUser = signal<SystemUser | null>(null);
   protected readonly openPermissionModule = signal<PermissionModule | null>(null);
   protected readonly permissionModules = permissionModuleDefinitions;
-  protected readonly permissionOptions = permissionActionDefinitions;
+  private readonly areasGateway = inject(AREAS_GATEWAY);
+  protected readonly areaOptions = signal<readonly InventoryArea[]>([]);
+  protected readonly areaIds = signal<readonly string[]>([]);
+  protected readonly areaStatus = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
+  private areaRequest = 0;
+  protected permissionOptions(module: PermissionModule) {
+    return module === 'activos'
+      ? permissionActionDefinitions.filter((a) => a.id === 'ver' || a.id === 'editar')
+      : permissionActionDefinitions;
+  }
+  protected async loadAreas(): Promise<void> {
+    const request = ++this.areaRequest;
+    const user = this.permissionsUser();
+    this.areaStatus.set('loading');
+    try {
+      const result = await this.areasGateway.list();
+      if (request !== this.areaRequest || this.permissionsUser() !== user) return;
+      this.areaOptions.set(
+        result.items.filter(
+          (a) => (a.activo && a.campus.activo !== false) || this.areaIds().includes(a.documentId),
+        ),
+      );
+      this.areaStatus.set('ready');
+    } catch {
+      if (request === this.areaRequest && this.permissionsUser() === user)
+        this.areaStatus.set('error');
+    }
+  }
+  protected toggleArea(id: string, checked: boolean): void {
+    this.areaIds.update((ids) =>
+      checked ? [...new Set([...ids, id])] : ids.filter((x) => x !== id),
+    );
+  }
   protected readonly pageSize = 10;
   protected readonly currentPage = signal(1);
   protected readonly totalPages = computed(() =>
@@ -181,7 +215,7 @@ export class UsersPage implements OnDestroy {
     if (user.rol !== 'usuario' || this.isSelf(user)) return;
     this.users.clearMessages();
     for (const module of permissionModules) {
-      const actions = user.permisos[module];
+      const actions = user.permisos[module] ?? [];
       this.permissionsForm.controls[module].setValue({
         ver: actions.includes('ver'),
         crear: actions.includes('crear'),
@@ -191,21 +225,36 @@ export class UsersPage implements OnDestroy {
       });
     }
     this.openPermissionModule.set(
-      this.permissionModules.find(({ id }) => user.permisos[id].length > 0)?.id ??
+      this.permissionModules.find(({ id }) => (user.permisos[id]?.length ?? 0) > 0)?.id ??
         this.permissionModules[0].id,
     );
     this.permissionsUser.set(user);
+    this.areaRequest++;
+    this.areaIds.set(user.areaIds ?? []);
+    this.areaOptions.set([]);
+    this.areaStatus.set('idle');
+    if (this.openPermissionModule() === 'activos') void this.loadAreas();
+  }
+
+  private clearPermissionDialog(): void {
+    this.permissionsUser.set(null);
+    this.openPermissionModule.set(null);
+    this.areaRequest++;
+    this.areaIds.set([]);
+    this.areaOptions.set([]);
+    this.areaStatus.set('idle');
   }
 
   protected closePermissions(): void {
     if (this.users.saving()) return;
     this.users.clearMessages();
-    this.permissionsUser.set(null);
-    this.openPermissionModule.set(null);
+    this.clearPermissionDialog();
   }
 
   protected togglePermissionModule(module: PermissionModule): void {
     this.openPermissionModule.update((current) => (current === module ? null : module));
+    if (this.openPermissionModule() === 'activos' && this.areaStatus() === 'idle')
+      void this.loadAreas();
   }
 
   protected permissionPanelId(module: PermissionModule): string {
@@ -216,7 +265,7 @@ export class UsersPage implements OnDestroy {
     const controls = this.permissionsForm.controls[module].controls;
     const selected = permissionActions.filter((action) => controls[action].value);
     if (selected.length === 0) return 'Sin acceso';
-    if (selected.length === permissionActions.length) return 'Acceso completo';
+    if (selected.length === this.permissionOptions(module).length) return 'Acceso completo';
     if (selected.length === 1 && selected[0] === 'ver') return 'Solo ver';
     return `${selected.length} permisos`;
   }
@@ -243,16 +292,21 @@ export class UsersPage implements OnDestroy {
         permissionActions.filter((action) => raw[module][action]),
       ]),
     ) as unknown as PermissionMap;
-    if (await this.users.setPermissions(user, permissions)) {
-      this.permissionsUser.set(null);
-      this.openPermissionModule.set(null);
-    }
+    const previous = new Set(user.areaIds ?? []);
+    const selected = this.areaIds();
+    const changed =
+      this.areaStatus() === 'ready' &&
+      (previous.size !== selected.length || selected.some((id) => !previous.has(id)));
+    const saved = changed
+      ? await this.users.setPermissions(user, permissions, selected)
+      : await this.users.setPermissions(user, permissions);
+    if (saved) this.clearPermissionDialog();
   }
 
   protected permissionSummary(user: SystemUser): string {
     if (user.rol === 'admin') return 'Acceso total por rol';
     const count = permissionModules.filter((module) =>
-      user.permisos[module].includes('ver'),
+      user.permisos[module]?.includes('ver'),
     ).length;
     return count === 0 ? 'Sin permisos' : count === 1 ? '1 módulo' : `${count} módulos`;
   }
@@ -282,7 +336,6 @@ export class UsersPage implements OnDestroy {
     this.formVisible.set(false);
     this.editingId.set(null);
     this.pendingDeletion.set(null);
-    this.permissionsUser.set(null);
-    this.openPermissionModule.set(null);
+    this.clearPermissionDialog();
   }
 }

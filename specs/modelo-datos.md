@@ -336,3 +336,7 @@ areas_claves/{claveKey}
 - `claveKey` es SHA-256 de `campus + campusId + nombre + nombreNormalizado` con separadores no ambiguos.
 - Área, reserva y contadores afectados se crean, transfieren o eliminan en una transacción.
 - Ningún cliente puede leer o escribir esta colección.
+
+## Lectura de activos individuales
+
+La colección privada `activos` contiene bienes publicados con `placa`, `nombre`, `placaClave`, `nombreClave` (texto normalizado a minúsculas), `areaId`, `modeloId`, `estado`, `tipoEstado` (deployable, undeployable, pending o archived), `asignado` y los valores opcionales `numeroSerie`, `notas`, `precioCompra`, `fechaCompra`, `fechaVerificacion`. Las fechas de ficha usan AAAA-MM-DD. Los documentos pendientes de clasificación quedan fuera de esta colección. `usuarios.areaIds` contiene identificadores distintos, con lista vacía por defecto. La cobertura es independiente del catálogo global de Áreas.

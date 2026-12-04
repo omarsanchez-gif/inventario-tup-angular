@@ -5,6 +5,7 @@ import { AuthFacade } from '../auth/auth.facade';
 import type { PermissionModule } from '../../shared/models/catalog-permissions';
 
 const navigationRounds = {
+  activos: 'inventory',
   categorias: 'categories',
   fabricantes: 'manufacturers',
   modelosActivos: 'assetModels',

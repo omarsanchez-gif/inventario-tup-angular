@@ -42,6 +42,16 @@
           <span>Usuarios</span>
         </a>
       }
+      @if (auth.can('activos', 'ver')) {
+        <a
+          class="navigation__link"
+          routerLink="/activos"
+          routerLinkActive="navigation__link--active"
+          ariaCurrentWhenActive="page"
+          (click)="closeNavigationOnMobile()"
+          ><app-icon name="dashboard" /><span>Activos</span></a
+        >
+      }
       @if (settingsVisible()) {
         <div class="navigation-group">
           <button

@@ -25,11 +25,17 @@ export interface AreaReferenceInspector {
   hasReferences(transaction: Transaction, areaId: string): Promise<boolean | undefined>;
 }
 
-const noCurrentConsumers: AreaReferenceInspector = {
-  async hasReferences() {
-    return false;
-  },
-};
+function inventoryReferences(db: Firestore): AreaReferenceInspector {
+  return {
+    async hasReferences(tx, areaId) {
+      const [assets, users] = await Promise.all([
+        tx.get(db.collection('activos').where('areaId', '==', areaId).limit(1)),
+        tx.get(db.collection('usuarios').where('areaIds', 'array-contains', areaId).limit(1)),
+      ]);
+      return !assets.empty || !users.empty;
+    },
+  };
+}
 
 function fail(): AdminAreasError {
   return new AdminAreasError(
@@ -108,7 +114,7 @@ function diagnosticCount(data: DocumentData): AreaCountDiagnostic {
 
 export function createAdminAreasRepository(
   firestore: Firestore,
-  references: AreaReferenceInspector = noCurrentConsumers,
+  references: AreaReferenceInspector = inventoryReferences(firestore),
 ): AdminAreasRepository {
   const areas = firestore.collection('areas');
   const keys = firestore.collection('areas_claves');

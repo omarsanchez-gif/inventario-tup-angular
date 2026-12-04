@@ -113,8 +113,8 @@
     >
       <form class="dialog-form" [formGroup]="permissionsForm" (ngSubmit)="savePermissions()">
         <p class="dialog__help">
-          El acceso se aplica a los módulos funcionales implementados. El alcance territorial de
-          activos se configurará en un incremento posterior.
+          Seleccione los permisos del usuario. En Activos también puede asignar las áreas que podrá
+          consultar.
         </p>
         @if (users.error(); as error) {
           <div class="alert alert--error" role="alert" aria-live="assertive">{{ error }}</div>
@@ -148,7 +148,7 @@
                   <fieldset class="disclosure__panel permissions-group" [formGroupName]="module.id">
                     <legend class="sr-only">Permisos de {{ module.label }}</legend>
                     <div class="permissions-group__actions">
-                      @for (action of permissionOptions; track action.id) {
+                      @for (action of permissionOptions(module.id); track action.id) {
                         <label class="checkbox-field" [for]="module.id + '-' + action.id">
                           <input
                             [id]="module.id + '-' + action.id"
@@ -160,6 +160,37 @@
                         </label>
                       }
                     </div>
+                    @if (module.id === 'activos') {
+                      <fieldset>
+                        <legend>Áreas asignadas</legend>
+                        @if (areaStatus() === 'loading') {
+                          <p role="status">Cargando áreas…</p>
+                        }
+                        @if (areaStatus() === 'error') {
+                          <button
+                            type="button"
+                            class="button button--secondary"
+                            (click)="loadAreas()"
+                          >
+                            Reintentar carga de áreas
+                          </button>
+                        }
+                        @if (areaStatus() === 'ready') {
+                          @for (area of areaOptions(); track area.documentId) {
+                            <label class="checkbox-field"
+                              ><input
+                                #areaCheck
+                                type="checkbox"
+                                [checked]="areaIds().includes(area.documentId)"
+                                (change)="toggleArea(area.documentId, areaCheck.checked)"
+                              />{{ area.campus.codigo }} · {{ area.nombre }}</label
+                            >
+                          } @empty {
+                            <p>No hay áreas disponibles.</p>
+                          }
+                        }
+                      </fieldset>
+                    }
                   </fieldset>
                 </div>
               </div>
