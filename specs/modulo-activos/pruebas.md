@@ -112,3 +112,8 @@ En inventario-stg se publicó el commit `4593dadeade4a4ffa2423ff33056258a752684f
 | Retirar el lote sintético                  | Se retiraron 18 documentos, incluidos ambos movimientos. Se verificaron 19 rutas y quedaron cero documentos de prueba. Los recuentos de las ocho colecciones revisadas coincidieron con los iniciales.                                                     |
 
 **Permisos y concurrencia.** Staging disponía de una sesión administrativa. En Emulator Suite se ejercitó un usuario ordinario con Ver y Editar sin Crear, otro alcance territorial, la retirada del área entre apertura y guardado, una solicitud sin Editar, el intento de aportar un área distinta y una etiqueta inválida. Dos solicitudes repetidas generaron un movimiento. Dos cambios independientes sobre la misma versión dejaron un ganador y un conflicto. Chromium comprobó la ausencia del botón con solo Ver y el recorrido de archivo y restauración con Editar en el área. Pasaron 60 pruebas de integración y 15 de navegador.
+
+## Búsqueda general e imágenes
+
+- ACT-009: buscar fragmentos en todas las columnas de datos, palabras repartidas entre columnas y texto con acentos. Combinar búsqueda y área, paginar, borrar y comprobar el aislamiento entre áreas y vistas. <!-- trace:required -->
+- ACT-010: comprobar la miniatura en lista y ficha con Ver en el área, modelos sin foto y rechazo de imágenes ajenas, archivadas en otra vista o revocadas. <!-- trace:required -->

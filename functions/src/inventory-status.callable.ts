@@ -103,6 +103,9 @@ export const updateInventoryAssetStatus = onCall(
         throw new HttpsError('failed-precondition', 'El estado cambió. Vuelva a abrir la edición.');
       const tipoNuevo = statusTypes.get(input.estado)!;
       if (input.estado === anterior && tipoAnterior === tipoNuevo) return result;
+      tx.update(db.collection('areas').doc(area), {
+        revisionBusquedaActivos: FieldValue.serverTimestamp(),
+      });
       tx.update(ref, { estado: input.estado, tipoEstado: tipoNuevo, versionEstado: version + 1 });
       tx.create(event, {
         anterior,

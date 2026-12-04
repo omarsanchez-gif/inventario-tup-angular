@@ -85,3 +85,7 @@ El endurecimiento y las restricciones administrativas desplegadas se describen e
 Firestore permanece cerrado a clientes. La callable listInventoryAssets valida identidad, perfil canónico activo y permiso de consulta en la misma lectura transaccional que los bienes. Los resultados y los totales se restringen a las áreas autorizadas. Una ficha fuera de ámbito y una inexistente producen la misma respuesta. Una cuenta admin activa tiene cobertura completa. Las asignaciones son exclusivas del administrador.
 
 El alta comprueba `activos.crear` y `activos.ver` con la cobertura vigente dentro de la transacción, antes de comprobar una placa. El conflicto de placa carece de referencias al bien existente. El cliente carece de escritura directa sobre bienes, reservas o contadores.
+
+### Miniaturas consultadas desde Activos
+
+El cliente solicita hasta diez identificadores de bienes y su vista. El servidor comprueba el perfil canónico, Ver en Activos, la vista y la existencia y cobertura del área antes de resolver la miniatura de cada modelo. Devuelve los bytes de la miniatura privada. La búsqueda y las imágenes descartan respuestas tardías al cambiar la sesión o la cobertura. [Reglas de Activos](modulo-activos/spec.md#búsqueda-general-e-imagen-del-modelo).

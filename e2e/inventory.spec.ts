@@ -1,8 +1,10 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { getApps, initializeApp } from 'firebase-admin/app';
+import { getStorage } from 'firebase-admin/storage';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
+process.env.FIREBASE_STORAGE_EMULATOR_HOST = '127.0.0.1:9199';
 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8085';
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
 const adminApp =
@@ -418,14 +420,18 @@ test('FAB-022 closes only the dependent dialog when Editar is revoked', async ({
   await expect(edit).toHaveCount(0);
 });
 
-test('ACT-001 ACT-007 consults both scoped views and removes a revoked archived detail', async ({
+test('ACT-001 ACT-007 ACT-009 ACT-010 consults both scoped views and removes a revoked archived detail', async ({
   page,
 }) => {
   const current = firestore.doc('usuarios/synthetic-admin-e2e');
   const batch = firestore.batch();
   const owned = [];
   const model = firestore.doc('modelos_activos/e2e-inventory-model');
+  const object = getStorage(adminApp)
+    .bucket('demo-inventario-tup.appspot.com')
+    .file('modelos-activos/' + model.id + '/versiones/busca-e2e/thumbnail.webp');
   batch.set(model, {
+    imagen: { version: 'busca-e2e', storageLayout: 'versioned-v2' },
     nombre: 'Modelo de inventario E2E',
     categoriaId: 'synthetic-category',
     fabricanteId: 'synthetic-manufacturer',
@@ -472,6 +478,13 @@ test('ACT-001 ACT-007 consults both scoped views and removes a revoked archived 
   await batch.commit();
   try {
     await setSyntheticAccess('usuario');
+    await object.save(
+      Buffer.from(
+        'UklGRjQAAABXRUJQVlA4ICgAAACQAQCdASoIAAgAAUAmJYgCdLoAA5gA/upl/8OVPp2d38bzea1YgAAA',
+        'base64',
+      ),
+      { contentType: 'image/webp' },
+    );
     await current.update({ 'permisos.activos': ['ver'], areaIds: ['e2e-area-a', 'e2e-area-b'] });
     await login(page);
     await page.getByRole('link', { name: 'Activos', exact: true }).click();
@@ -483,9 +496,21 @@ test('ACT-001 ACT-007 consults both scoped views and removes a revoked archived 
     await search.fill('VIS');
     await expect(page.getByRole('link', { name: 'vista-a' })).toBeVisible();
     await expect(page.getByText('Página 1 de 1')).toBeVisible();
-    await page.getByLabel('Campo de búsqueda').selectOption('nombre');
+    await expect(page.getByRole('combobox', { name: 'Campo de búsqueda' })).toHaveCount(0);
+    await expect(search).toHaveAccessibleName('Buscar');
+    await search.fill('inventario oficina tup-e2e utili');
+    await expect(page.getByText('Página 1 de 2')).toBeVisible();
+    const filter = page.getByLabel('Filtrar por área');
+    await filter.selectOption('e2e-area-b');
+    await expect(page.getByRole('heading', { name: 'No se encontraron activos' })).toBeVisible();
+    await filter.selectOption('e2e-area-a');
     await search.fill('Monitor 10');
     await expect(page.getByRole('link', { name: 'zz-qa-10' })).toBeVisible();
+    const photo = page.getByRole('img', { name: 'Imagen del modelo Modelo de inventario E2E' });
+    await expect(photo).toBeVisible();
+    await expect
+      .poll(() => photo.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBe(8);
     await search.fill('ninguno');
     await expect(page.getByRole('heading', { name: 'No se encontraron activos' })).toBeVisible();
     await search.fill('');
@@ -496,12 +521,14 @@ test('ACT-001 ACT-007 consults both scoped views and removes a revoked archived 
     await expect(page.getByRole('heading', { name: 'vista-b' })).toBeVisible();
     await expect(page.getByText('Modelo de inventario E2E', { exact: true })).toBeVisible();
     await expect(page.getByText('TUP-E2E · Oficina b', { exact: true })).toBeVisible();
+    await expect(photo).toBeVisible();
     await current.update({ areaIds: ['e2e-area-a'] });
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.getByRole('alert')).toContainText('La ficha no está disponible');
     await expect(page.getByRole('heading', { name: 'vista-b' })).toHaveCount(0);
   } finally {
     const cleanup = firestore.batch();
+    await object.delete({ ignoreNotFound: true });
     owned.forEach((ref) => cleanup.delete(ref));
     cleanup.update(current, { areaIds: [] });
     await cleanup.commit();

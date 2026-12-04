@@ -179,3 +179,9 @@ listInventoryAssets sirve autorización de navegación, páginas de hasta 25 bie
 Con Snipe-IT cerrado a nuevas emisiones, el responsable concilia la última placa institucional con el extracto completo, incluidos los archivados y pendientes. Debe revisar también las placas emitidas en destino antes del corte. La herramienta separada recibe solo `lote`, `ultimaPlaca` y una lista `placas` de la extracción conciliada. Ejecutar primero la validación y luego activar con el mismo archivo. El formulario pasa automáticamente a asignación en servidor. Un corte repetido conserva los números ya asignados.
 
 La preparación usa `npm run functions:build` y `node scripts/serie-placas.mjs corte.json`. Para el ensayo en el emulador se agrega `--activar demo-inventario-tup` con `FIRESTORE_EMULATOR_HOST` configurado. El archivo contiene, por ejemplo, `{"lote":"ensayo","ultimaPlaca":"TUP-0099","placas":["TUP-0098","TUP-0099"]}`. La primera placa de ese ejemplo es `TUP-0100`. El comando comprueba el máximo del extracto y, al activar, los bienes ya presentes en destino. La escritura requiere acceso administrativo a Firestore.
+
+### Consulta general de Activos
+
+`listInventoryAssets` admite búsqueda automática sobre los valores visibles y conserva el contrato anterior de campo explícito para clientes ya abiertos. Con el buscador vacío mantiene la consulta paginada con índices. Cuando hay texto, el servidor consulta las proyecciones de las áreas autorizadas. Una instancia puede reutilizarlas hasta un minuto si sigue vigente la revisión del área. La primera búsqueda o un área sin revisión requiere leer las filas de esa área y vista. La respuesta entrega una página con su total.
+
+`getInventoryAssetThumbnails` devuelve en una llamada las miniaturas de los bienes autorizados de la página o la ficha. Los bienes de un mismo modelo comparten la lectura de Storage. La carga de fotos se inicia después de recibir los datos del inventario.

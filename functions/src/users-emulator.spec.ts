@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { randomUUID } from 'node:crypto';
@@ -569,6 +570,133 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       sinAreas: true,
     });
   }, 60_000);
+
+  it('ACT-009 ACT-010 searches the visible columns and serves only authorized model thumbnails', async () => {
+    const user = await createIdentity('busca@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/busca'),
+      area = firestore.doc('areas/busca-a');
+    const photo = firestore.doc('modelos_activos/busca-modelo'),
+      asset = firestore.doc('activos/busca-uno');
+    const fields = {
+      placa: 'ABC-0007',
+      placaClave: 'abc-0007',
+      nombre: 'Equipo portátil',
+      nombreClave: 'equipo portátil',
+      tipoEstado: 'deployable',
+      estado: 'Utilizable',
+      modeloId: photo.id,
+      areaId: area.id,
+    };
+    const path = 'modelos-activos/' + photo.id + '/versiones/test-v1/thumbnail.webp';
+    const object = getStorage(app)
+      .bucket(projectId + '.appspot.com')
+      .file(path);
+    const bytes = Buffer.from(
+      'UklGRjQAAABXRUJQVlA4ICgAAACQAQCdASoIAAgAAUAmJYgCdLoAA5gA/upl/8OVPp2d38bzea1YgAAA',
+      'base64',
+    );
+    await object.save(bytes, { contentType: 'image/webp' });
+    try {
+      await Promise.all([
+        profile.set({
+          uid: user.localId,
+          rol: 'usuario',
+          activo: true,
+          areaIds: [area.id],
+          permisos: { activos: ['ver', 'editar'] },
+        }),
+        area.set({
+          nombre: 'Almacén',
+          campusId: 'busca',
+          revisionBusquedaActivos: Timestamp.now(),
+        }),
+        firestore.doc('campus/busca').set({ codigo: 'SUR-08' }),
+        photo.set({
+          nombre: 'Cámara Térmica',
+          imagen: { version: 'test-v1', storageLayout: 'versioned-v2' },
+        }),
+        asset.set(fields),
+        firestore.doc('activos/busca-fuera').set({ ...fields, areaId: 'busca-otra' }),
+        firestore
+          .doc('activos/busca-hist')
+          .set({ ...fields, estado: 'Archivado', tipoEstado: 'archived' }),
+      ]);
+      const query = async (search: string, extra: object = {}) =>
+        (
+          await (
+            await callFunction(
+              'listInventoryAssets',
+              { operation: 'list', view: 'activo', search, ...extra },
+              user.idToken,
+            )
+          ).json()
+        ).result;
+      for (const term of [
+        'c-00',
+        'ORTÁT',
+        'ERMI',
+        'lizab',
+        'macen',
+        'r-08',
+        'camara 007 sur',
+        'con imagen',
+      ]) {
+        const result = await query(term);
+        expect(result.items.map((item: { id: string }) => item.id)).toEqual([asset.id]);
+        expect(result.total).toBe(1);
+      }
+      expect((await query('camara', { areaId: 'busca-otra' })).total).toBe(0);
+      const payload = { view: 'activo', ids: [asset.id, 'busca-fuera', 'busca-hist'] };
+      const thumbs = async () =>
+        (await (await callFunction('getInventoryAssetThumbnails', payload, user.idToken)).json())
+          .result.images;
+      expect((await callFunction('getInventoryAssetThumbnails', payload)).status).toBe(401);
+      expect(await thumbs()).toEqual([{ ids: [asset.id], webp: bytes.toString('base64') }]);
+      await photo.update({ nombre: 'Óptica nueva' });
+      expect((await query('termica')).total).toBe(0);
+      expect((await query('optica')).total).toBe(1);
+      expect(
+        (
+          await callFunction(
+            'updateInventoryAssetStatus',
+            {
+              operation: 'update',
+              id: asset.id,
+              estado: 'Archivado',
+              expectedVersion: 0,
+              solicitudId: randomUUID(),
+            },
+            user.idToken,
+          )
+        ).status,
+      ).toBe(200);
+      expect((await query('optica')).total).toBe(0);
+      expect((await query('optica', { view: 'historico' })).total).toBe(2);
+      expect(await thumbs()).toEqual([]);
+      await profile.update({ areaIds: [] });
+      expect((await query('optica', { view: 'historico' })).total).toBe(0);
+      expect(
+        (
+          await (
+            await callFunction(
+              'getInventoryAssetThumbnails',
+              { ...payload, view: 'historico' },
+              user.idToken,
+            )
+          ).json()
+        ).result.images,
+      ).toEqual([]);
+      await profile.update({ 'permisos.activos': [] });
+      expect(
+        (await callFunction('getInventoryAssetThumbnails', payload, user.idToken)).status,
+      ).toBe(403);
+    } finally {
+      await object.delete({ ignoreNotFound: true });
+    }
+  }, 90000);
 
   it('ACT-008 archives and restores only in canonical coverage, with versioned atomic history', async () => {
     const editor = await createIdentity('estado-editor@tecplayacar.edu.mx', {
