@@ -4,7 +4,24 @@ Borrador para revisión institucional del 4 de diciembre de 2026. El alcance con
 
 ## Qué representa un activo
 
-Cada bien físico tendrá una identidad propia y una referencia a su Modelo. Dos equipos del mismo modelo pueden pertenecer a áreas distintas. El modelo aporta categoría, fabricante e imagen. Se propone registrar la etiqueta patrimonial separada de la serie del fabricante y del ID externo de Snipe-IT. Deben acordarse la unicidad de la etiqueta, el tratamiento de bienes sin etiqueta y la obligatoriedad de la serie.
+Cada bien físico tendrá una identidad propia y una referencia a su Modelo. Dos equipos del mismo modelo pueden pertenecer a áreas distintas. La placa del activo es su etiqueta patrimonial. El identificador interno y la referencia de origen de Snipe-IT se gestionan por separado.
+
+### Campos de la ficha
+
+Los ocho campos solicitados integran la ficha del bien tanto en Inventario activo como en Histórico. Durante la migración se conserva qué datos faltan en el origen y se aplican las reglas de incorporación por área.
+
+| Campo             | Uso en el inventario                                                                                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Placa del activo  | Identificador patrimonial visible del ejemplar. Conservar como texto, incluidos sus ceros iniciales. Quedan por definir la regla de unicidad y el tratamiento de bienes sin placa.                           |
+| Número de serie   | Serie indicada por el fabricante. Se recomienda admitirla vacía para mobiliario y otros bienes que carecen de serie.                                                                                         |
+| Modelo            | Referencia al catálogo de Modelos. Desde el Modelo se consultan categoría, fabricante e imagen.                                                                                                              |
+| Estado            | Etiqueta del bien conforme al catálogo de estados. La condición de asignación se conserva por separado.                                                                                                      |
+| Notas             | Observaciones sobre ese ejemplar. Se recomienda captura opcional.                                                                                                                                            |
+| Área              | Área de adscripción que determina el acceso. Es obligatoria para publicar el bien en cualquiera de las dos vistas. Durante la recepción de la migración puede quedar pendiente. El Área determina el Campus. |
+| Nombre del activo | Descripción por la que se reconoce el ejemplar, por ejemplo «Proyector de sala de juntas». Puede repetirse entre bienes.                                                                                     |
+| Precio de compra  | Importe de adquisición. Conservar la diferencia entre un importe desconocido y un cero documentado. Falta confirmar la moneda de los importes de origen.                                                     |
+
+Se recomiendan dos campos opcionales, pendientes de aprobación. La **fecha de compra** permite estimar la antigüedad desde la adquisición y planear reposiciones. Snipe-IT contempla esa fecha junto con el precio de compra. La **fecha de última verificación física** permitiría saber cuándo se confirmó por última vez la presencia del bien en su área. Solo corresponde registrar esta última cuando se realiza o consta esa comprobación. La fecha de carga o edición del registro no la acredita. [Campos de adquisición en Snipe-IT](https://snipe-it.readme.io/docs/importing-assets)
 
 Para el inventario operativo se propone **una sola área de adscripción vigente por activo**. El Campus se obtiene del Área seleccionada. Por ejemplo, un proyector de Biblioteca marcado «Asignado» sigue siendo visible para los usuarios con acceso a Biblioteca. El estado describe el bien y el área determina quién puede consultarlo. [Modelo de Áreas](../modulo-areas/spec.md)
 
@@ -97,6 +114,7 @@ La validación propuesta usa datos sintéticos de volumen comparable y mínimo d
 1. ¿Quién podrá actualizar estados y aprobar equivalencias para las etiquetas de origen?
 2. ¿Se empiezan a asignar áreas directamente a cada usuario o se necesita herencia por Coordinación desde la primera versión? ¿Quién autoriza y revoca esas asignaciones?
 3. ¿Qué administradores pueden consultar el inventario completo y quién puede revisar pendientes y aprobar equivalencias? Se propone reservar inicialmente la revisión a administradores activos designados y registrar cada resolución.
-4. ¿Qué evidencia del legado acredita un área, cuáles son los campos mínimos del bien y se permite abrir con pendientes documentados?
+4. ¿Qué evidencia del legado acredita un área y se permite abrir con pendientes documentados?
+5. Además de los datos ya exigidos para incorporar el bien, ¿qué campos serán obligatorios en las altas manuales? ¿Qué moneda corresponde a los precios de origen? ¿Se adoptarán las dos fechas opcionales recomendadas?
 
 Los escenarios verificables se detallan en las [pruebas propuestas](pruebas.md). Una vez resueltas estas decisiones, el siguiente paso será llevar las reglas aprobadas al modelo de datos, seguridad, contratos, tareas y trazabilidad del proyecto.
