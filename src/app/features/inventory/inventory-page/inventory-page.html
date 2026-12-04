@@ -15,6 +15,15 @@
   @if (creating() && canCreate()) {
     <app-inventory-create-dialog (closed)="creating.set(false)" (created)="showCreated($event)" />
   }
+  @if (editing(); as item) {
+    @if (canEdit()) {
+      <app-inventory-status-dialog
+        [item]="item"
+        (closed)="editing.set(null)"
+        (saved)="statusSaved($event)"
+      />
+    }
+  }
   <nav class="record-actions inventory-views" aria-label="Vistas de inventario">
     <a
       class="button"
@@ -100,6 +109,11 @@
   @if (inventory.item(); as item) {
     <div class="card inventory-detail">
       <h2 class="section-title">{{ item.nombre }}</h2>
+      @if (canEdit()) {
+        <button class="button button--secondary" type="button" (click)="editing.set(item)">
+          <app-icon name="edit" /> Editar estado
+        </button>
+      }
       <dl>
         <dt>Placa del activo</dt>
         <dd>{{ item.placa }}</dd>
@@ -160,6 +174,9 @@
               <th scope="col">Modelo</th>
               <th scope="col">Estado</th>
               <th scope="col">Área</th>
+              @if (canEdit()) {
+                <th scope="col">Acciones</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -181,6 +198,21 @@
                   >
                 </td>
                 <td>{{ item.campus }} · {{ item.area }}</td>
+                @if (canEdit()) {
+                  <td>
+                    <div class="record-actions">
+                      <button
+                        type="button"
+                        class="icon-button icon-button--secondary"
+                        [attr.aria-label]="'Editar estado de ' + (item.placa || item.nombre)"
+                        [attr.title]="'Editar estado de ' + (item.placa || item.nombre)"
+                        (click)="editing.set(item)"
+                      >
+                        <app-icon name="edit" />
+                      </button>
+                    </div>
+                  </td>
+                }
               </tr>
             }
           </tbody>

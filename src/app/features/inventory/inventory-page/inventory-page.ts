@@ -10,7 +10,9 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { InventoryCreateDialogComponent } from '../inventory-create-dialog/inventory-create-dialog.component';
-import type { CreatedAsset } from '../inventory.gateway';
+import { InventoryStatusDialogComponent } from '../inventory-status-dialog/inventory-status-dialog.component';
+import { AppIcon } from '../../../shared/ui/icon/app-icon';
+import type { CreatedAsset, InventoryItem } from '../inventory.gateway';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthFacade } from '../../../core/auth/auth.facade';
 import { InventoryFacade } from '../inventory.facade';
@@ -18,7 +20,13 @@ import { inventoryPageSize, type Cursor, type InventoryView } from '../inventory
 import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
 
 @Component({
-  imports: [RouterLink, InventoryCreateDialogComponent, AppPagination],
+  imports: [
+    RouterLink,
+    InventoryCreateDialogComponent,
+    InventoryStatusDialogComponent,
+    AppIcon,
+    AppPagination,
+  ],
   providers: [InventoryFacade],
   templateUrl: './inventory-page.html',
   styleUrl: './inventory-page.scss',
@@ -30,6 +38,18 @@ export class InventoryPage {
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthFacade);
   private readonly router = inject(Router);
+  protected readonly editing = signal<InventoryItem | null>(null);
+  protected readonly canEdit = computed(() => this.auth.can('activos', 'editar'));
+  protected statusSaved(result: CreatedAsset) {
+    this.editing.set(null);
+    if (result.view === this.view) this.refresh();
+    else
+      void this.router.navigate([
+        result.view === 'historico' ? '/activos/historico' : '/activos',
+        'ficha',
+        result.id,
+      ]);
+  }
   protected readonly creating = signal(false);
   protected readonly canCreate = computed(() => this.auth.can('activos', 'crear'));
   protected showCreated(asset: CreatedAsset) {
@@ -55,6 +75,7 @@ export class InventoryPage {
       u?.areaIds ?? [],
       this.auth.can('activos', 'ver'),
       this.canCreate(),
+      this.canEdit(),
     ]);
   });
   protected readonly field = signal<'placa' | 'nombre'>('placa');
@@ -78,6 +99,7 @@ export class InventoryPage {
       this.id();
       untracked(() => {
         this.creating.set(false);
+        this.editing.set(null);
         this.selectedArea.set('');
         this.inventory.clear();
         this.refresh(true);

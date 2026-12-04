@@ -85,7 +85,7 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 
 ## Fuera de alcance actual
 
-- Coordinaciones, edición de bienes existentes, migración de datos, personas, ubicaciones y responsivas.
+- Coordinaciones, edición de campos de bienes existentes distintos del estado, migración de datos, personas, ubicaciones y responsivas.
 - Migración o sincronización de Snipe-IT.
 - Métricas funcionales del Dashboard.
 - Creación o despliegue de proyectos Firebase de producción.

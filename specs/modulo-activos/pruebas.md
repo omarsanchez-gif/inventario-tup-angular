@@ -1,6 +1,6 @@
 # Activos individuales · pruebas propuestas
 
-Casos de aceptación del [módulo de Activos](spec.md). La primera entrega cubre la consulta. Los casos de altas, edición y migración corresponden a incrementos posteriores. Los ejemplos y el volumen de prueba son sintéticos.
+Casos de aceptación del [módulo de Activos](spec.md). Las entregas de consulta, alta y edición de estado tienen criterios independientes. La migración tiene sus propios casos de aceptación. Los ejemplos y el volumen de prueba son sintéticos.
 
 | Escenario                                 | Resultado que se deberá verificar                                                                                                                                                                                                                                                                                       |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,7 +26,7 @@ Casos de aceptación del [módulo de Activos](spec.md). La primera entrega cubre
 
 ## Consulta inicial aprobada
 
-Verificar admin global, usuario multiarea, cero áreas, revocación con sesión activa, áreas homónimas, página y total por vista, búsqueda y ficha ajena. Comprobar que guardar consulta por sí sola jamás concede edición y que la edición de bienes queda para una entrega posterior. Las futuras altas deberán rechazar placas duplicadas incluso entre áreas o vistas, exigir nombre y admitir notas vacías.
+Verificar admin global, usuario multiarea, cero áreas, revocación con sesión activa, áreas homónimas, página y total por vista, búsqueda y ficha ajena. Comprobar que conceder consulta por sí sola mantiene el bien en modo de lectura. Las altas deben rechazar placas duplicadas incluso entre áreas o vistas, exigir nombre y admitir notas vacías.
 
 - ACT-001: la consulta y la ficha respetan la vista, los permisos actuales y la unión de áreas asignadas. El administrador ve todas las áreas. La revocación se aplica en la siguiente lectura. <!-- trace:required -->
 - ACT-002: en Usuarios el administrador puede seleccionar varias áreas y conceder consulta independientemente de edición. <!-- trace:required -->
@@ -91,3 +91,5 @@ El alta ofreció Utilizable, No asignable, Pendiente, Archivado y la etiqueta hi
 La primera ejecución de Actions sobre desarrollo encontró la incidencia preexistente MOD-036 en el reemplazo concurrente de imágenes. La repetición aprobó el mismo commit. La primera lectura del CDN después de la publicación devolvió otro contenido para el índice. La segunda lectura confirmó por SHA-256 los 16 archivos de HTML, JavaScript y CSS y el HTML servido por las dos rutas.
 
 La limpieza retiró 36 documentos sintéticos y comprobó 37 rutas, con cero documentos remanentes. Los recuentos posteriores coincidieron con los previos. La migración real y la activación de la serie quedan para el corte definitivo.
+
+- ACT-008: cambiar el estado desde la tabla y la ficha con Editar en el área, archivar y restaurar, cancelar, comprobar auditoría y conservación de datos. Verificar rechazo por falta de Editar, área ajena o revocada, etiqueta inválida y conflicto concurrente. Repetir la solicitud y comprobar un único movimiento. <!-- trace:required -->

@@ -6,7 +6,7 @@
 - [x] Verificar en emuladores el acceso multiarea, los totales, la ficha directa y la revocación.
 - [x] Integrar por desarrollo y main y verificar la consulta administrativa en staging. [Evidencia](pruebas.md#verificación-en-staging).
 
-La edición de bienes existentes, la importación y las mediciones de rendimiento con volumen corresponden a incrementos posteriores.
+La edición de otros campos del bien, la importación y las mediciones de rendimiento con volumen corresponden a incrementos posteriores.
 
 ## Alta manual
 
@@ -19,3 +19,7 @@ La edición de bienes existentes, la importación y las mediciones de rendimient
 - [x] Preparar y probar la activación al corte con datos sintéticos.
 - [x] Publicar la exclusión de tres etiquetas y el patrón compartido de búsqueda y paginación. [Verificación](pruebas.md#publicación-de-la-serie-y-la-búsqueda-dinámica).
 - [ ] Activar la serie real al conciliar la extracción definitiva de Snipe-IT.
+
+## Edición del estado
+
+Validar ACT-008 en emuladores y navegador. Promover por desarrollo a main y publicar la función y Hosting en inventario-stg. Comprobar con un bien sintético el ciclo activo → archivado → activo y documentar la limpieza.
