@@ -4,6 +4,8 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import { randomUUID } from 'node:crypto';
+import { initializePlateSeries, seriesPath } from './inventory-series.js';
 import { emptyPermissionMap } from './catalog-permissions.js';
 import { createAdminUsersRepository } from './firestore-repositories.js';
 
@@ -568,7 +570,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
   }, 60_000);
 
-  it('ACT-003 ACT-004 enforces scoped creation, optional notes, global plates and atomic counters', async () => {
+  it('ACT-003 ACT-004 ACT-005 ACT-006 enforces scoped creation, optional notes, global plates and atomic counters', async () => {
     const user = await createIdentity('writer-test@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -626,6 +628,11 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await callFunction('getInventoryAssetCreateCatalogs', {}, user.idToken)
     ).json();
     expect(options.result.areas.map((a: { id: string }) => a.id)).toEqual(['create-a']);
+    expect(options.result.placaAutomatica).toBe(false);
+    for (const estado of ['Batidor de globo', 'SARTENES INDUCCIÓN', 'Termo con congelantes']) {
+      expect(options.result.estados).not.toContain(estado);
+      expect((await create({ ...draft, estado })).status).toBe(400);
+    }
     expect((await create({ ...draft, areaId: 'create-b' })).status).toBe(403);
     for (const data of [
       { placa: '' },
@@ -659,5 +666,42 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await create({ ...draft, placa: 'nueva' })).status).toBe(403);
     expect((await campus.get()).get('cantidadActivos')).toBe(3);
     expect((await category.get()).get('cantidadActivos')).toBe(3);
-  }, 60_000);
+    const cut = { lote: 'corte-emulador', ultimaPlaca: 'QA-0099', placas: ['QA-0099'] };
+    await initializePlateSeries(firestore, cut);
+    try {
+      await profile.update({ areaIds: ['create-a'] });
+      const catalogs = await (
+        await callFunction('getInventoryAssetCreateCatalogs', {}, user.idToken)
+      ).json();
+      expect(catalogs.result.placaAutomatica).toBe(true);
+      expect((await create(draft)).status).toBe(400);
+      const auto = { ...draft, placa: undefined, solicitudId: randomUUID() };
+      expect((await create({ ...auto, areaId: 'create-b' })).status).toBe(403);
+      const responses = await Promise.all([
+        create(auto),
+        create(auto),
+        create({ ...auto, solicitudId: randomUUID() }),
+      ]);
+      expect(responses.map((x) => x.status)).toEqual([200, 200, 200]);
+      const [one, retry, two] = await Promise.all(
+        responses.map(async (x) => (await x.json()).result.id as string),
+      );
+      expect(one).toBe(retry);
+      const stored = await Promise.all(
+        [one, two].map((id) => firestore.collection('activos').doc(id!).get()),
+      );
+      expect(stored.map((x) => x.get('placa')).sort()).toEqual(['QA-0100', 'QA-0101']);
+      await initializePlateSeries(firestore, cut);
+      await expect(initializePlateSeries(firestore, { ...cut, lote: 'otro' })).rejects.toThrow();
+      const seq = firestore.doc(seriesPath);
+      expect((await seq.get()).get('ultimaPlaca')).toBe('QA-0101');
+      expect((await category.get()).get('cantidadActivos')).toBe(5);
+      const archived = firestore.doc('activos/qa-colision-corte');
+      await archived.set({ placa: 'QA-0102', placaClave: 'qa-0102', tipoEstado: 'archived' });
+      expect((await create({ ...auto, solicitudId: randomUUID() })).status).toBe(409);
+      expect((await seq.get()).get('ultimaPlaca')).toBe('QA-0101');
+    } finally {
+      await firestore.doc(seriesPath).delete();
+    }
+  }, 90_000);
 });

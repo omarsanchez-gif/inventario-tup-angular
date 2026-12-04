@@ -173,3 +173,9 @@ En inventario-stg, la revisión `listareas-00003-xib` recibe el 100 % del tráfi
 listInventoryAssets sirve autorización de navegación, páginas de hasta 25 bienes y ficha por ID con mínimo de instancias cero. setAuthorizedUserPermissions acepta areaIds y comprueba las nuevas referencias antes de persistir permisos y cobertura. La consulta no requiere conexión a Snipe-IT.
 
 `getInventoryAssetCreateCatalogs` devuelve las opciones autorizadas del alta. `createInventoryAsset` valida y guarda el bien. Ambas callables utilizan autenticación Firebase, validación canónica de permisos y mínimo cero.
+
+### Activación de la serie de placas al migrar
+
+Con Snipe-IT cerrado a nuevas emisiones, el responsable concilia la última placa institucional con el extracto completo, incluidos los archivados y pendientes. Debe revisar también las placas emitidas en destino antes del corte. La herramienta separada recibe solo `lote`, `ultimaPlaca` y una lista `placas` de la extracción conciliada. Ejecutar primero la validación y luego activar con el mismo archivo. El formulario pasa automáticamente a asignación en servidor. Un corte repetido conserva los números ya asignados.
+
+La preparación usa `npm run functions:build` y `node scripts/serie-placas.mjs corte.json`. Para el ensayo en el emulador se agrega `--activar demo-inventario-tup` con `FIRESTORE_EMULATOR_HOST` configurado. El archivo contiene, por ejemplo, `{"lote":"ensayo","ultimaPlaca":"TUP-0099","placas":["TUP-0098","TUP-0099"]}`. La primera placa de ese ejemplo es `TUP-0100`. El comando comprueba el máximo del extracto y, al activar, los bienes ya presentes en destino. La escritura requiere acceso administrativo a Firestore.

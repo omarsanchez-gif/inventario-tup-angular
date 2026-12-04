@@ -10,7 +10,6 @@ import { type AdminIdentity } from './admin-users.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, normalizeInventoryKey, validDocumentId } from './inventory-scope.js';
 
-const pageSize = 25;
 const activeTypes = ['deployable', 'pending', 'undeployable'];
 
 function invalid(): never {
@@ -115,12 +114,14 @@ export async function consultInventory(
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) invalid();
   const request = raw as Record<string, unknown>;
   const { operation, view, areaId, search = '', field = 'placa', cursor, id } = request;
+  const pageSize = request['pageSize'] ?? 25;
+  if (pageSize !== 10 && pageSize !== 25) invalid();
   const allowed =
     operation === 'areas'
       ? ['operation']
       : operation === 'detail'
         ? ['operation', 'view', 'id']
-        : ['operation', 'view', 'areaId', 'search', 'field', 'cursor'];
+        : ['operation', 'view', 'areaId', 'search', 'field', 'cursor', 'pageSize'];
   if (Object.keys(request).some((key) => !allowed.includes(key))) invalid();
   if (operation !== 'areas' && view !== 'activo' && view !== 'historico') invalid();
   if (operation !== 'areas' && operation !== 'list' && operation !== 'detail') invalid();

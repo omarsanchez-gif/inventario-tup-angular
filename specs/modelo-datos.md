@@ -342,3 +342,7 @@ areas_claves/{claveKey}
 La colección privada `activos` contiene bienes publicados con `placa`, `nombre`, `placaClave`, `nombreClave` (texto normalizado a minúsculas), `areaId`, `modeloId`, `estado`, `tipoEstado` (deployable, undeployable, pending o archived), `asignado` y los valores opcionales `numeroSerie`, `notas`, `precioCompra`, `fechaCompra`, `fechaVerificacion`. Las fechas de ficha usan AAAA-MM-DD. Los documentos pendientes de clasificación quedan fuera de esta colección. `usuarios.areaIds` contiene identificadores distintos, con lista vacía por defecto. La cobertura es independiente del catálogo global de Áreas.
 
 El alta reserva `activos_placas/{sha256(placaClave)}` con el ID del bien y la clave normalizada. La consulta por `placaClave` también protege los bienes publicados antes de introducir las reservas. El alta guarda el UID del autor y la fecha del servidor. La carga posterior deberá respetar la misma reserva y los contadores de Campus y Categoría.
+
+`inventario_configuracion/serie_placas` registra `lote`, `placaCorte` y `ultimaPlaca`. La herramienta de corte crea el documento una vez con la evidencia de la extracción. Cada alta posterior actualiza `ultimaPlaca` junto con el activo, su reserva institucional y sus contadores. El cliente solo recibe el modo de captura.
+
+En modo automático, `solicitudId` identifica el intento del formulario. El servidor vincula su identificador al UID y guarda `solicitudAltaHash` en el activo para devolver la misma ficha al repetir la misma solicitud.
