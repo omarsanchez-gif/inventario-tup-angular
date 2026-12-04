@@ -2,15 +2,20 @@ import {
   FieldPath,
   type DocumentData,
   type Firestore,
-  type QueryDocumentSnapshot,
+  type DocumentSnapshot,
   type Transaction,
 } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { type AdminIdentity } from './admin-users.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
-import { assignedAreas, normalizeInventoryKey, validDocumentId } from './inventory-scope.js';
+import {
+  assignedAreas,
+  inventoryViewTypes,
+  normalizeInventoryKey,
+  validDocumentId,
+} from './inventory-scope.js';
 
-const activeTypes = ['deployable', 'pending', 'undeployable'];
+import { readLabels, searchInventory } from './inventory-search.js';
 
 function invalid(): never {
   throw new HttpsError('invalid-argument', 'Consulta de inventario inválida.');
@@ -36,12 +41,7 @@ function textValue(value: unknown) {
   return typeof value === 'string' ? value : null;
 }
 
-async function present(
-  db: Firestore,
-  tx: Transaction,
-  docs: QueryDocumentSnapshot[],
-  detail: boolean,
-) {
+async function present(db: Firestore, tx: Transaction, docs: DocumentSnapshot[], detail: boolean) {
   const areas = await names(
     db,
     tx,
@@ -77,7 +77,7 @@ async function present(
       )
     : new Map<string, DocumentData>();
   return docs.map((doc) => {
-    const a = doc.data(),
+    const a = doc.data()!,
       area = areas.get(a['areaId']),
       model = models.get(a['modeloId']);
     const value = {
@@ -89,6 +89,7 @@ async function present(
       area: textValue(area?.['nombre']),
       campus: textValue(campuses.get(area?.['campusId'])?.['codigo']),
       modelo: textValue(model?.['nombre']),
+      tieneImagen: validDocumentId(model?.['imagen']?.version),
     };
     if (!detail) return value;
     return {
@@ -113,7 +114,7 @@ export async function consultInventory(
   if (!identity.authorized) throw new HttpsError('permission-denied', 'Acceso denegado.');
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) invalid();
   const request = raw as Record<string, unknown>;
-  const { operation, view, areaId, search = '', field = 'placa', cursor, id } = request;
+  const { operation, view, areaId, search = '', field = 'todos', cursor, id } = request;
   const pageSize = request['pageSize'] ?? 25;
   if (pageSize !== 10 && pageSize !== 25) invalid();
   const allowed =
@@ -130,7 +131,7 @@ export async function consultInventory(
     (areaId !== undefined && !validDocumentId(areaId)) ||
     typeof search !== 'string' ||
     search.length > 150 ||
-    (field !== 'nombre' && field !== 'placa')
+    (field !== 'nombre' && field !== 'placa' && field !== 'todos')
   )
     invalid();
   if (
@@ -179,7 +180,7 @@ export async function consultInventory(
             })),
         };
       }
-      const types = view === 'historico' ? ['archived'] : activeTypes;
+      const types = inventoryViewTypes(view === 'historico' ? 'historico' : 'activo');
       if (operation === 'detail' && validDocumentId(id)) {
         const query = await tx.get(collection.where(FieldPath.documentId(), '==', id).limit(1));
         const doc = query.docs[0];
@@ -194,6 +195,27 @@ export async function consultInventory(
         if (!area.exists) unavailable();
         return { item: (await present(db, tx, [doc], true))[0] };
       }
+      if (field === 'todos' && search.trim()) {
+        const fields = ['nombre', 'campusId', 'revisionBusquedaActivos'];
+        let areas: DocumentSnapshot[];
+        if (global && areaId === undefined)
+          areas = (await tx.get(db.collection('areas').select(...fields))).docs;
+        else
+          areas = await readLabels(
+            db,
+            tx,
+            'areas',
+            typeof areaId === 'string' ? (global || ids.includes(areaId) ? [areaId] : []) : ids,
+            fields,
+          );
+        const found = await searchInventory(db, tx, areas, types, search, cursor, pageSize);
+        return {
+          items: await present(db, tx, found.docs, false),
+          total: found.total,
+          next: found.next,
+          sinAreas: !global && !ids.length,
+        };
+      }
       const coveredIds = global
         ? (await tx.get(db.collection('areas').select())).docs.map((area) => area.id)
         : ids;
@@ -201,7 +223,7 @@ export async function consultInventory(
         typeof areaId === 'string' ? coveredIds.filter((key) => key === areaId) : coveredIds,
         30,
       );
-      const key = field === 'placa' ? 'placaClave' : 'nombreClave';
+      const key = field === 'nombre' ? 'nombreClave' : 'placaClave';
       const prefix = normalizeInventoryKey(search);
       const batches = await Promise.all(
         types.flatMap((type) =>

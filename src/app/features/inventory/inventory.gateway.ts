@@ -15,6 +15,7 @@ export interface InventoryItem {
   area: string | null;
   campus: string | null;
   modelo: string | null;
+  tieneImagen: boolean;
 }
 export interface InventoryDetail extends InventoryItem {
   categoria: string | null;
@@ -27,7 +28,6 @@ export interface InventoryDetail extends InventoryItem {
 }
 export interface InventoryFilter {
   view: InventoryView;
-  field: 'placa' | 'nombre';
   search: string;
   areaId?: string;
 }
@@ -73,6 +73,14 @@ export interface CreatedAsset {
 @Injectable({ providedIn: 'root' })
 export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
+  async thumbnails(view: InventoryView, ids: string[]) {
+    return (
+      await httpsCallable<object, { images: { ids: string[]; webp: string }[] }>(
+        this.functions,
+        'getInventoryAssetThumbnails',
+      )({ view, ids })
+    ).data.images;
+  }
   async prepareStatus(id: string) {
     return (
       await httpsCallable<object, StatusOptions>(

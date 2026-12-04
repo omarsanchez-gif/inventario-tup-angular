@@ -7,6 +7,8 @@ import {
   type Cursor,
   type InventoryDetail,
   type InventoryFilter,
+  type InventoryView,
+  type InventoryItem,
   type InventoryPageResult,
 } from './inventory.gateway';
 
@@ -19,6 +21,37 @@ export class InventoryFacade {
   readonly page = signal<InventoryPageResult | null>(null);
   readonly item = signal<InventoryDetail | null>(null);
   readonly areas = signal<readonly AreaOption[]>([]);
+  readonly images = signal<Record<string, string>>({});
+  readonly imagesLoading = signal(false);
+  hideImage(id: string) {
+    this.images.update((urls) =>
+      Object.fromEntries(Object.entries(urls).filter(([key]) => key !== id)),
+    );
+  }
+  private async loadImages(
+    view: InventoryView,
+    items: readonly InventoryItem[],
+    current: () => boolean,
+  ) {
+    const ids = items.filter((item) => item.tieneImagen).map((item) => item.id);
+    if (!ids.length) return;
+    this.imagesLoading.set(true);
+    try {
+      const images = await this.gateway.thumbnails(view, ids);
+      if (current())
+        this.images.set(
+          Object.fromEntries(
+            images.flatMap((image) =>
+              image.ids.map((id) => [id, 'data:image/webp;base64,' + image.webp]),
+            ),
+          ),
+        );
+    } catch (error) {
+      if (current()) await this.auth.revalidatePermissionDenial(error);
+    } finally {
+      if (current()) this.imagesLoading.set(false);
+    }
+  }
   readonly loading = signal(false);
   readonly error = signal('');
   constructor() {
@@ -33,6 +66,8 @@ export class InventoryFacade {
   }
   clear(clearAreas = true) {
     this.sequence++;
+    this.images.set({});
+    this.imagesLoading.set(false);
     this.item.set(null);
     this.page.set(null);
     if (clearAreas) this.areas.set([]);
@@ -57,7 +92,10 @@ export class InventoryFacade {
     try {
       if (id) {
         const result = await this.gateway.detail(filter.view, id);
-        if (current()) this.item.set(result.item);
+        if (current()) {
+          this.item.set(result.item);
+          void this.loadImages(filter.view, [result.item], current);
+        }
       } else {
         const [page, options] = await Promise.all([
           this.gateway.list(filter, cursor),
@@ -65,6 +103,7 @@ export class InventoryFacade {
         ]);
         if (current()) {
           this.page.set(page);
+          void this.loadImages(filter.view, page.items, current);
           if (options) this.areas.set(options.areas);
         }
       }

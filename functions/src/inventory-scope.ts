@@ -16,3 +16,7 @@ export function assignedAreas(value: unknown): string[] {
 export function normalizeInventoryKey(text: string): string {
   return text.normalize('NFKC').trim().toLowerCase();
 }
+
+export function inventoryViewTypes(view: 'activo' | 'historico') {
+  return view === 'historico' ? ['archived'] : ['deployable', 'pending', 'undeployable'];
+}

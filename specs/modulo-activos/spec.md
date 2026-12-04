@@ -125,7 +125,7 @@ RN-ACT-001. El servidor aplica la vista, el permiso de consulta y las áreas vig
 
 RN-ACT-002. La asignación de permisos y coberturas territoriales se administra desde Usuarios.
 
-Las rutas `/activos` y `/activos/historico` admiten una ficha por identificador dentro de la vista. El backend valida el perfil por UID y aplica la vista y la cobertura antes de contar, buscar por prefijo de placa o nombre y paginar. Un usuario puede seleccionar una de sus áreas o consultar la unión. El permiso `activos.ver` habilita lectura. `activos.editar` es una capacidad distinta que requiere ver y queda reservada para una entrega de escritura. Este incremento implementa únicamente consultas de bienes y la administración de cobertura.
+Las rutas `/activos` y `/activos/historico` admiten una ficha por identificador dentro de la vista. El backend valida el perfil por UID y aplica la vista y la cobertura antes de buscar por el contenido visible de la tabla, contar y paginar. Un usuario puede seleccionar una de sus áreas o consultar la unión. El permiso `activos.ver` habilita lectura. `activos.editar` es una capacidad distinta que requiere ver y queda reservada para una entrega de escritura. Este incremento implementa únicamente consultas de bienes y la administración de cobertura.
 
 La primera entrega se publicó el 4 de diciembre de 2026 en `inventario-stg`. Un administrador puede abrir **Usuarios → Asignar permisos → Activos**, marcar «Ver», seleccionar las áreas correspondientes y guardar. «Editar» se concede por separado para una futura entrega. [Pruebas y publicación](pruebas.md#verificación-en-staging).
 
@@ -141,10 +141,16 @@ RN-ACT-005. Los bienes importados conservan la placa patrimonial de Snipe-IT. La
 
 RN-ACT-006. El alta excluye las etiquetas de objetos «Batidor de globo», «SARTENES INDUCCIÓN» y «Termo con congelantes». Las tres requieren equivalencia al importar y se conserva el texto de origen para auditoría. La consulta de registros previamente almacenados conserva su trazabilidad. El resto del catálogo aprobado y la condición de asignación se rigen por las reglas existentes.
 
-RN-ACT-007. En Activos e Histórico, escribir o borrar texto actualiza la búsqueda por prefijo del campo elegido después de una pausa breve. Cambiar texto, campo o área vuelve a la primera página. El servidor aplica la cobertura antes de contar y paginar. Las listas usan la barra de búsqueda, tabla, estado vacío y paginador compartidos, con diez filas por página.
+RN-ACT-007. En Activos e Histórico, escribir o borrar texto actualiza la búsqueda general después de una pausa breve. Cambiar texto o área vuelve a la primera página. El servidor aplica la cobertura antes de contar y paginar. Las listas usan la barra de búsqueda, tabla, estado vacío y paginador compartidos, con diez filas por página.
 
 ### Edición de estado en Activos e Histórico
 
 RN-ACT-008. Quien tenga Ver, Editar y cobertura del área vigente puede cambiar la etiqueta de estado desde la tabla o la ficha de cualquiera de las dos vistas. El administrador activo tiene cobertura institucional. Archivado mueve el bien a Histórico. Cualquiera de las otras cuatro etiquetas institucionales lo devuelve al inventario activo. La persona que edita ve la placa, la etiqueta actual y el destino antes de guardar.
 
 El servidor comprueba el perfil, el área real del bien y la etiqueta en cada operación. Guarda atómicamente la etiqueta y su tipo, la versión y un registro con valor anterior, nuevo, fecha y autor. Cancelar o repetir una solicitud confirmada conserva los datos. Si otra persona cambió el estado desde que se abrió el diálogo, se debe volver a revisar el valor actual. Se conservan placa, área, asignación, datos de origen y contadores institucionales.
+
+## Búsqueda general e imagen del modelo
+
+RN-ACT-009. Activos e Histórico muestran un único campo «Buscar» y conservan «Filtrar por área». Cada palabra puede coincidir en cualquier parte de la placa, el nombre, el modelo, la etiqueta de estado, el área o el código de campus. Se ignoran mayúsculas y acentos. Se combinan las palabras y el filtro de área dentro de la vista y la cobertura actual. Las coincidencias se cuentan antes de paginar por placa e identificador. Borrar el texto recupera la consulta paginada habitual.
+
+RN-ACT-010. La tabla y la ficha muestran la miniatura privada del modelo asociado. El permiso Ver del bien en su área es suficiente. La consulta de imágenes vuelve a comprobar la vista y el área del bien. La tabla aparece antes de las fotos y conserva una indicación accesible si el modelo carece de imagen o falla su lectura. El módulo consume las imágenes existentes del catálogo.

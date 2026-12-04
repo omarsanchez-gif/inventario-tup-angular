@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { InventoryCreateDialogComponent } from '../inventory-create-dialog/inventory-create-dialog.component';
 import { InventoryStatusDialogComponent } from '../inventory-status-dialog/inventory-status-dialog.component';
@@ -22,6 +23,7 @@ import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
 @Component({
   imports: [
     RouterLink,
+    NgTemplateOutlet,
     InventoryCreateDialogComponent,
     InventoryStatusDialogComponent,
     AppIcon,
@@ -78,7 +80,6 @@ export class InventoryPage {
       this.canEdit(),
     ]);
   });
-  protected readonly field = signal<'placa' | 'nombre'>('placa');
   protected readonly search = signal('');
   protected readonly pageSize = inventoryPageSize;
   private timer?: ReturnType<typeof setTimeout>;
@@ -90,7 +91,6 @@ export class InventoryPage {
     this.timer = setTimeout(() => this.refresh(), 250);
   }
   protected readonly selectedArea = signal('');
-  protected readonly showAreas = signal(false);
   protected readonly cursors = signal<readonly (Cursor | null)[]>([null]);
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
@@ -111,11 +111,6 @@ export class InventoryPage {
     this.cursors.set([null]);
     void this.load(reloadAreas);
   }
-  protected toggleAreas() {
-    this.showAreas.update((open) => !open);
-    this.selectedArea.set('');
-    this.refresh(true);
-  }
   protected setPage(target: number) {
     if (target > this.cursors().length) this.next();
     else if (target < this.cursors().length) this.previous();
@@ -135,13 +130,12 @@ export class InventoryPage {
     return this.inventory.load(
       {
         view: this.view,
-        field: this.field(),
         search: this.search(),
         ...(this.selectedArea() ? { areaId: this.selectedArea() } : {}),
       },
       this.id(),
       this.cursors().at(-1) ?? null,
-      this.showAreas() && (reloadAreas || !this.inventory.areas().length),
+      !this.id() && (reloadAreas || !this.inventory.areas().length),
     );
   }
 }

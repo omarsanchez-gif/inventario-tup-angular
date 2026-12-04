@@ -24,3 +24,7 @@ La edición de otros campos del bien, la importación y las mediciones de rendim
 
 - [x] Verificar ACT-008 con permisos territoriales, reintentos y concurrencia en emuladores y Chromium.
 - [x] Promover por desarrollo a main, publicar en inventario-stg y comprobar archivo y restauración con un bien sintético. [Evidencia y limpieza](pruebas.md#edición-del-estado-en-staging).
+
+## Consulta general e imágenes
+
+Comprobar la búsqueda automática, el filtro por área y las miniaturas del modelo sobre datos sintéticos. Registrar el alcance de las pruebas y la versión publicada.

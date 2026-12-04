@@ -45,57 +45,33 @@
   @if (!id()) {
     <div class="table-toolbar inventory-toolbar">
       <div class="field table-search">
-        <label for="asset-search">Buscar por {{ field() === 'placa' ? 'placa' : 'nombre' }}</label>
+        <label for="asset-search">Buscar</label>
         <input
           id="asset-search"
           #term
           type="search"
           autocomplete="off"
           maxlength="150"
-          placeholder="Escriba el inicio para filtrar automáticamente"
+          placeholder="Placa, nombre, modelo, estado, área o campus"
           [value]="search()"
           (input)="setSearch(term.value)"
         />
       </div>
-      <div class="inventory-filters">
-        <div class="field">
-          <label for="asset-field">Campo de búsqueda</label>
-          <select
-            id="asset-field"
-            #fieldInput
-            [value]="field()"
-            (change)="field.set(fieldInput.value === 'nombre' ? 'nombre' : 'placa'); refresh()"
-          >
-            <option value="placa">Placa</option>
-            <option value="nombre">Nombre</option>
-          </select>
-        </div>
-        <button
-          type="button"
-          class="button button--secondary"
-          [attr.aria-expanded]="showAreas()"
-          (click)="toggleAreas()"
+      <div class="field">
+        <label for="asset-area">Filtrar por área</label>
+        <select
+          id="asset-area"
+          #area
+          [value]="selectedArea()"
+          (change)="selectedArea.set(area.value); refresh()"
         >
-          Filtrar por área
-        </button>
-        @if (showAreas()) {
-          <div class="field">
-            <label for="asset-area">Área</label>
-            <select
-              id="asset-area"
-              #area
-              [value]="selectedArea()"
-              (change)="selectedArea.set(area.value); refresh()"
-            >
-              <option value="">Todas mis áreas</option>
-              @for (option of inventory.areas(); track option.id) {
-                <option [value]="option.id" [selected]="selectedArea() === option.id">
-                  {{ option.campus }} · {{ option.nombre }}
-                </option>
-              }
-            </select>
-          </div>
-        }
+          <option value="">Todas mis áreas</option>
+          @for (option of inventory.areas(); track option.id) {
+            <option [value]="option.id" [selected]="selectedArea() === option.id">
+              {{ option.campus }} · {{ option.nombre }}
+            </option>
+          }
+        </select>
       </div>
     </div>
   }
@@ -109,6 +85,7 @@
   @if (inventory.item(); as item) {
     <div class="card inventory-detail">
       <h2 class="section-title">{{ item.nombre }}</h2>
+      <ng-container [ngTemplateOutlet]="foto" [ngTemplateOutletContext]="{ $implicit: item }" />
       @if (canEdit()) {
         <button class="button button--secondary" type="button" (click)="editing.set(item)">
           <app-icon name="edit" /> Editar estado
@@ -169,6 +146,7 @@
           </caption>
           <thead>
             <tr>
+              <th scope="col">Imagen</th>
               <th scope="col">Placa</th>
               <th scope="col">Nombre</th>
               <th scope="col">Modelo</th>
@@ -182,6 +160,12 @@
           <tbody>
             @for (item of page.items; track item.id) {
               <tr>
+                <td>
+                  <ng-container
+                    [ngTemplateOutlet]="foto"
+                    [ngTemplateOutletContext]="{ $implicit: item }"
+                  />
+                </td>
                 <td>
                   <a [routerLink]="[base, 'ficha', item.id]">{{ item.placa || 'Ver ficha' }}</a>
                 </td>
@@ -226,4 +210,20 @@
       (pageChange)="setPage($event)"
     />
   }
+  <ng-template #foto let-item>
+    @if (inventory.images()[item.id]; as url) {
+      <img
+        class="model-image"
+        width="48"
+        height="48"
+        [src]="url"
+        [alt]="'Imagen del modelo ' + (item.modelo || '')"
+        (error)="inventory.hideImage(item.id)"
+      />
+    } @else {
+      <span class="model-image-placeholder">{{
+        item.tieneImagen && inventory.imagesLoading() ? 'Cargando…' : 'Sin imagen'
+      }}</span>
+    }
+  </ng-template>
 </section>
