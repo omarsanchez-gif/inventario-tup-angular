@@ -24,6 +24,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "activos-estado-4593dad",
+      "sha": "4593dadeade4a4ffa2423ff33056258a752684f5",
+      "status": "passed",
+      "command": "Emulator Suite, Playwright, GitHub Actions y aceptación administrativa en inventario-stg.",
+      "result": "Cambio por área y control de versión verificados en emuladores. Archivo y restauración en staging con dos movimientos auditados y retirada del lote sintético.",
+      "criteria": ["ACT-008"]
+    },
+    {
       "id": "activos-serie-6384bdb",
       "sha": "6384bdb73c8478c32a4163fbb4b491b67bc7c786",
       "status": "passed",
@@ -678,7 +686,8 @@
       "criterion": "ACT-008",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-estado-4593dad"
     },
     {
       "requirement": "RN-ACT-005",
