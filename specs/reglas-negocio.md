@@ -23,7 +23,7 @@
 RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricantes, Modelos, Campus y Áreas describen el incremento autorizado e implementado conforme a ADR-007. Su despliegue se limita a staging.
 
 - RN-PER-001: `usuarios` es la fuente canónica de permisos; Custom Claims conserva solo autorización y rol.
-- RN-PER-002: En este incremento solo son autorizables `categorias`, `fabricantes`, `modelosActivos`, `campus` y `areas`.
+- RN-PER-002: En el incremento original de catálogos son autorizables `categorias`, `fabricantes`, `modelosActivos`, `campus` y `areas`.
 - RN-PER-003: Cada módulo admite `ver`, `crear`, `editar`, `cambiarEstado` y `eliminar`; cualquier acción distinta de `ver` exige también `ver`.
 - RN-PER-004: La ausencia del mapa, módulo o acción equivale a denegación para `usuario`; no existen concesiones implícitas por puesto, correo o coordinación.
 - RN-PER-005: Crear un usuario no asigna permisos. La asignación se realiza después mediante una acción independiente.
@@ -32,7 +32,7 @@ RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricant
 - RN-PER-008: Un usuario inactivo no tiene permisos efectivos, aunque su configuración se conserve para una posible reactivación.
 - RN-PER-009: Cada callable revalida el permiso canónico de su acción. Menú, botones y guards solo son defensas de presentación.
 - RN-PER-010: Una reducción entra en vigor inmediatamente en backend; una respuesta de autorización anterior nunca restaura permisos en una sesión nueva.
-- RN-PER-011: Los permisos de los cinco módulos vigentes son funcionales y globales; Áreas no representa alcance territorial y no anticipa Coordinaciones o alcance sobre Activos.
+- RN-PER-011: Los permisos de los cinco catálogos son funcionales y globales; Áreas no representa alcance territorial y no anticipa Coordinaciones o alcance sobre Activos.
 - RN-PER-012: `ver` Modelos permite obtener sus referencias sanitizadas y acceso temporal a sus imágenes, sin conceder acceso administrativo a Categorías o Fabricantes.
 
 ### Ampliación autorizada para Campus
@@ -208,4 +208,4 @@ RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricant
 
 ## Consulta territorial de Activos
 
-El admin activo ve todos los bienes publicados y asigna las áreas del usuario. Para las altas nuevas, placa única institucional y nombre son obligatorios, notas opcionales. Ver y editar son permisos distintos. El alcance por área rige igualmente en Histórico.
+El administrador activo consulta todos los bienes y asigna las áreas de cada usuario. Ver, Crear y Editar son permisos independientes. Crear exige Ver y un área asignada y vigente al guardar. La placa es única aunque el otro bien sea histórico o pertenezca a otra área. Nombre, área, modelo y estado son obligatorios. Las notas son opcionales. El alcance territorial también rige en Histórico.

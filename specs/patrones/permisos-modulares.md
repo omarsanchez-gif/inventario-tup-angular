@@ -2,11 +2,12 @@
 
 ## Estado
 
-Patrón vigente para Categorías, Fabricantes, Modelos de activos, Campus y Áreas. Define el comportamiento común de frontend y backend sin sustituir las specs particulares ni crear un framework CRUD genérico.
+Patrón vigente para los cinco catálogos y Activos. Define el comportamiento común de frontend y backend sin sustituir las specs particulares ni crear un framework CRUD genérico.
 
 ## Contrato canónico
 
-- `usuarios` es la fuente canónica. Los módulos son `categorias`, `fabricantes`, `modelosActivos`, `campus` y `areas`; las acciones son `ver`, `crear`, `editar`, `cambiarEstado` y `eliminar`.
+- `usuarios` es la fuente canónica. Los cinco catálogos admiten `ver`, `crear`, `editar`, `cambiarEstado` y `eliminar`.
+- Activos admite `ver`, `crear` y `editar`. Para el usuario ordinario la consulta y el alta también respetan las áreas asignadas. El alta revalida el área de destino dentro de la transacción.
 - El registro tipado del frontend conserva por módulo identificador, etiqueta y ruta. Usuarios deriva de él las secciones y controles del acordeón; Layout deriva enlaces, correspondencia de ruta y listeners de revocación. Los arreglos de identificadores son proyecciones del registro, no otra enumeración.
 - `admin` tiene todas las acciones por rol. `usuario` requiere la acción exacta y `ver` para cualquier mutación.
 - Menú, botones y guards son defensa de presentación. Cada callable y cada transacción sensible revalida el documento canónico.

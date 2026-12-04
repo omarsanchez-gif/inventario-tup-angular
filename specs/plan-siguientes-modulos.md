@@ -70,7 +70,7 @@ Las decisiones principales abarcan campos mínimos, unicidad, conservación y ad
 
 El alcance de este desarrollo es la administración del inventario. La indicación «Asignado» se conserva como información del activo. Los préstamos entre áreas quedan fuera de este módulo.
 
-El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propuestas](modulo-activos/pruebas.md) recogen el acceso por área, la clasificación de registros sin ubicación y la conservación de las etiquetas y la condición de asignación de Snipe-IT. El primer incremento aprobado implementa la consulta por áreas asignadas directamente desde Usuarios. Siguen pendientes las equivalencias para la carga real.
+El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propuestas](modulo-activos/pruebas.md) recogen el acceso por área, la clasificación de registros sin ubicación y la conservación de las etiquetas y la condición de asignación de Snipe-IT. La consulta y el alta manual por áreas asignadas desde Usuarios están publicadas en staging. La placa se reserva en Activos e Histórico y Crear es independiente de Editar. Siguen pendientes las equivalencias para la carga real.
 
 ### 5. Asignaciones, responsables y responsivas
 

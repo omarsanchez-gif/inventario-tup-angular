@@ -51,3 +51,21 @@ En una sesión administrativa real, el menú abrió Inventario activo e Históri
 
 - ACT-003: un usuario con Ver y Crear puede dar de alta únicamente en un área asignada y vigente. Ver o Editar por sí solos no habilitan el alta. <!-- trace:required -->
 - ACT-004: una placa equivalente ya registrada, incluso en Histórico o en otra área, impide el alta sin alterar contadores. Dos peticiones concurrentes conservan un solo bien. Se exigen nombre y área y se admiten notas vacías. <!-- trace:required -->
+
+## Alta manual en staging
+
+El 4 de diciembre de 2026 la implementación pasó por el [PR #30 a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/30) y el [PR #31 a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/31). GitHub Actions aprobó los commits integrados de [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47391274959) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47392874158). El primer intento del PR a main falló en MOD-036, reemplazo concurrente de imágenes, incidencia registrada ya en la entrega de consulta. La repetición aprobó el mismo código.
+
+En la laptop pasaron 173 pruebas de Angular, 53 unitarias de Functions, 59 de integración con emuladores, ocho de trazabilidad y 14 recorridos de Chromium. Dos intentos de Angular en el entorno aislado agotaron el tiempo al iniciar el proceso de Vitest. La repetición local con el worker disponible pasó las 173. También aprobaron formato, lint y ambas compilaciones. La auditoría de runtime encontró cinco avisos moderados, cero altos y cero críticos.
+
+Con una cuenta ordinaria en emuladores, Ver y Editar dieron HTTP 403 al crear. Tras conceder Ver y Crear se ofreció solo el área asignada. El servidor rechazó el alta en otra área y volvió a rechazarla al retirar la cobertura en la misma sesión. Dos solicitudes simultáneas con la misma placa normalizada devolvieron 200 y 409. Solo la ganadora incrementó los contadores. Se rechazaron la placa, el nombre y el área vacíos, un precio negativo y una fecha inválida. La ficha conservó los opcionales vacíos y aceptó el precio cero explícito.
+
+Hosting publicó la versión `48e7533fa348e61d` desde `f4c7613bf4ee4022828004cee038f90eea412681` a las 13:06:02 de Cancún. Las revisiones `createinventoryasset-00001-yay` y `getinventoryassetcreatecatalogs-00001-daz` recibieron el 100 % del tráfico con mínimo cero y Node.js 22. Las doce Functions previstas quedaron activas. Se verificaron el contenido publicado, ambas rutas del inventario y el rechazo HTTP 401 de las dos nuevas funciones al acceder sin sesión.
+
+En Usuarios, el administrador guardó Ver y Crear con una sola área en el perfil temporal. Firestore confirmó esas dos acciones, el área A y la ausencia de Editar. El formulario marcó como obligatorios placa, nombre, área, modelo y estado. Con esos controles vacíos bloqueó el envío. El alta de un bien utilizable en A abrió su ficha con notas y precio vacíos. Firestore confirmó ambos campos nulos.
+
+En Histórico se observó previamente una placa del área B que carecía de reserva. Al introducir esa placa en A con otra capitalización y espacios exteriores, apareció «La placa ya está registrada». Desde dos pestañas se enviaron también dos altas equivalentes con otra placa. Una abrió la ficha y la otra mostró el aviso de duplicado. El listado mostró dos bienes operativos en A y un archivado en B, con dos reservas nuevas. Los contadores del Campus y la Categoría pasaron de uno a tres. Tras la retirada, tanto Inventario activo como Histórico mostraron cero resultados.
+
+La sesión institucional disponible pertenecía al administrador. La comprobación autenticada del rechazo fuera de área para un usuario ordinario se hizo en emuladores. El perfil sintético de staging sirvió para comprobar la asignación administrativa de permisos.
+
+Se retiraron 19 documentos sintéticos y se comprobaron 20 rutas con cero documentos remanentes. Activos y reservas de placa volvieron a cero. Los totales de Usuarios, Áreas, Campus, Categorías, Fabricantes y Modelos coincidieron con la lectura previa.

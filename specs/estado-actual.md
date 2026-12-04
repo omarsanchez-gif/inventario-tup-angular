@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Alta de Activos en staging — 4 de diciembre de 2026
+
+El administrador puede conceder Crear por área independientemente de Editar. La ficha exige una placa única en todo el inventario, nombre, área, modelo y estado. Se comprobó el alta administrativa con notas vacías y el rechazo de una placa del Histórico. [Resultados y limpieza de los datos de prueba](modulo-activos/pruebas.md#alta-manual-en-staging).
+
 ## Activos e Histórico en staging — 4 de diciembre de 2026
 
 La primera entrega incorpora la consulta por área y la administración de coberturas desde Usuarios. Se publicó el árbol de `main` en `a5c1ab9`, con mínimo cero. La sesión administrativa comprobó ambas vistas y el selector de áreas. La migración sigue pendiente. [Pruebas y publicación](modulo-activos/pruebas.md#verificación-en-staging).

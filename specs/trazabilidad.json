@@ -24,6 +24,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "activos-alta-f4c7613",
+      "sha": "f4c7613bf4ee4022828004cee038f90eea412681",
+      "status": "passed",
+      "command": "Pruebas locales, GitHub Actions, alta administrativa en inventario-stg y verificación de retirada de los datos sintéticos.",
+      "result": "Alta con notas vacías, placa única en ambas vistas y asignación independiente de Crear en staging. Dos pestañas produjeron una sola alta. Emuladores verificaron el rechazo fuera de área.",
+      "criteria": ["ACT-003", "ACT-004"]
+    },
+    {
       "id": "activos-consulta-a5c1ab9",
       "sha": "a5c1ab9b14372beb04526429f024b69a14056a80",
       "status": "passed",
@@ -662,14 +670,19 @@
       "criterion": "ACT-003",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-alta-f4c7613"
     },
     {
       "requirement": "RN-ACT-004",
       "criterion": "ACT-004",
       "verification": "emulator",
-      "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "tests": [
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/asset-models-firestore.spec.ts"
+      ],
+      "state": "deployed-staging",
+      "evidenceId": "activos-alta-f4c7613"
     },
     {
       "requirement": "RN-ACT-001",
