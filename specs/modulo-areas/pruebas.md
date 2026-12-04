@@ -110,3 +110,19 @@ El 3 de diciembre de 2026 se midió la versión de Hosting `15be5e2d622b8d82` y 
 Cloud Logging registró el arranque de instancias distintas para las dos peticiones OPTIONS del listado (2604 y 1940 ms). Sus POST del listado tardaron 626 y 529 ms. En el primer control faltaban puntos recientes de Monitoring. En el segundo registró cero instancias activas e inactivas a las 22:24 y 22:25 UTC. La consulta del filtro `getAreaCatalogs` se ejecutó en paralelo. El control de referencia fue **4063,5 ms en frío y 1030 ms al repetir**, como promedio de los dos ciclos.
 
 El navegador local y [Actions del primer merge en main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47216467519) detectaron que el selector de la prueba podía identificar dos encabezados al mostrarse la tabla vacía. El recorrido ahora selecciona el encabezado exacto Áreas.
+
+### Publicación y mediciones en staging
+
+El cambio llegó a desarrollo en el [PR #21](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/21) y a main en el [PR #22](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/22). La corrección del selector y las mediciones de referencia siguieron el mismo recorrido en los PR [#23](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/23) y [#24](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/24). GitHub Actions aprobó los commits integrados de [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47218368406) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47219224929).
+
+El 3 de diciembre de 2026 se publicó el árbol de aplicación del merge `cf06cdc`, primero `functions:listAreas` y después Hosting, con el alias staging de `inventario-stg`. La revisión `listareas-00003-xib` recibió el 100 % del tráfico en us-central1, con Node 22, 256 MiB, una CPU, mínimo cero y máximo 20 instancias. Las otras 37 Functions conservaron su revisión y fecha de actualización. Hosting publicó la versión `68093b2e64932b02` a las 22:47:24 UTC y sirvió `main-OY74KFIZ.js`. Coincidieron con la compilación limpia el HTML, el favicon, los 13 archivos JS/CSS publicados y seis archivos de la fuente de Functions, incluido el lockfile.
+
+La instalación reproducible, el formato, lint, la compilación de ambos servicios y la trazabilidad pasaron. En la laptop aprobaron 170 pruebas Angular, 53 unitarias de Functions, 56 de integración con emuladores, ocho de trazabilidad y doce recorridos en Chromium. La auditoría de runtime contó cinco avisos moderados, cero altos y cero críticos. Los accesos anónimos tanto al listado como a la modalidad de navegación devolvieron 401. Una solicitud de navegación con un campo adicional devolvió 400 por la ruta directa y por Hosting.
+
+El 4 de diciembre se repitió el recorrido del control desde el Dashboard con la misma cuenta y las tres filas visibles. Como comprobación preliminar se registraron 915 y 831 ms. Los registros muestran que una petición anterior ya había arrancado esa instancia. Estas dos medidas quedan fuera de los promedios en frío y de sus repeticiones emparejadas.
+
+| Ciclo publicado (4 de diciembre) | Clic en frío (UTC) | Primera fila | Clic al repetir (UTC) | Primera fila al repetir |
+| -------------------------------- | ------------------ | -----------: | --------------------- | ----------------------: |
+| 1                                | 14:48:49.742       |      4456 ms | 14:48:55.098          |                 1621 ms |
+
+En el primer ciclo, Monitoring registró cero instancias activas e inactivas a las 14:46 y 14:47 UTC. El POST de autorización inició la instancia y duró 2625 ms. El listado se sirvió desde esa instancia en 243 ms. Al repetir, los POST duraron 313 y 130 ms. Las cuatro peticiones devolvieron 200 en `/api/listAreas`. El catálogo de Campus arrancó por separado y terminó de cargar después de aparecer la primera fila.

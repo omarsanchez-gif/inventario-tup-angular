@@ -64,5 +64,5 @@
 
 ## Rendimiento del listado
 
-- [ ] Verificar la autorización, el listado y el filtro en emuladores y navegador.
+- [x] Verificar la autorización, el listado y el filtro en emuladores y navegador.
 - [ ] Integrar por desarrollo a main, publicar en staging y registrar las mediciones antes y después.
