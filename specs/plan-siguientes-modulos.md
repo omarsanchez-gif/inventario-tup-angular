@@ -62,15 +62,15 @@ Este documento ordena dependencias y condiciones de entrada. Solo el alcance des
 
 **Objetivo:** registrar cada bien físico, referenciar su Modelo y ubicarlo en Campus/Área con los identificadores operativos que se aprueben.
 
-**Dependencias:** Modelos, Campus, Áreas y alcance de Usuarios; definición de identificador patrimonial, serie, estados, bajas, transferencias y visibilidad.
+**Dependencias:** Modelos, Campus, Áreas y alcance de Usuarios. Quedan por definir las reglas de identificación patrimonial, serie, equivalencias de estados y visibilidad.
 
 **Reutilización:** Categoría, Fabricante e imagen se heredan mediante `modeloId`; no se copian archivos. Los contadores de Categoría y Campus comienzan a mantenerse desde la fuente canónica de Activos.
 
-**Decisiones principales:** campos mínimos, unicidad, estados, transferencia, historial, conteos y acceso por cobertura.
+Las decisiones principales abarcan campos mínimos, unicidad, conservación y administración de estados, historial, conteos y acceso por cobertura.
 
-**Límite:** no incluye todavía entrega a personas ni documentos de responsiva.
+El alcance de este desarrollo es la administración del inventario. La indicación «Asignado» se conserva como información del activo. Los préstamos entre áreas quedan fuera de este módulo.
 
-El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propuestas](modulo-activos/pruebas.md) recogen el acceso por una o varias áreas y la clasificación de registros de Snipe-IT sin ubicación. Quedan por aprobar la fuente de cobertura, la regla de adscripción y los criterios de incorporación antes de iniciar la implementación.
+El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propuestas](modulo-activos/pruebas.md) recogen el acceso por área, la clasificación de registros sin ubicación y la conservación de las etiquetas y la condición de asignación de Snipe-IT. Quedan por validar el origen de las coberturas, las equivalencias de migración y los criterios de incorporación.
 
 ### 5. Asignaciones, responsables y responsivas
 
