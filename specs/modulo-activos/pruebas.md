@@ -75,3 +75,19 @@ Se retiraron 19 documentos sintéticos y se comprobaron 20 rutas con cero docume
 - ACT-005: con un corte sintético terminado en 0099, el primer bien recibe 0100 con el mismo prefijo. Verificar concurrencia, reintento del corte, colisión y captura previa. <!-- trace:required -->
 - ACT-006: comprobar que las tres etiquetas de objetos quedan fuera del selector y que el servidor rechaza cada una. <!-- trace:required -->
 - ACT-007: escribir y borrar sin pulsar Buscar, cambiar de campo y página, y consultar ambas vistas con cobertura territorial. Verificar el paginador común y el ancho móvil. <!-- trace:required -->
+
+## Publicación de la serie y la búsqueda dinámica
+
+El 4 de diciembre de 2026 el [PR #33](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/33) llevó el cambio a desarrollo y el [PR #34](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/34) lo integró en main. GitHub Actions aprobó ambos commits. [Desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47416718089) · [Main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47418431868).
+
+El ensayo usó la última placa sintética `QA-0099`. Dos altas distintas recibieron `QA-0100` y `QA-0101`. Una petición repetida devolvió la misma ficha. Repetir el corte conservó el último número y un intento de reemplazarlo por otro lote se rechazó. Una colisión con una placa archivada detuvo la siguiente alta y conservó el contador. El cliente probó tanto la captura anterior al corte como el alta automática. Las pruebas comprobaron las tres etiquetas excluidas, las áreas consultables, el filtrado al escribir y al borrar, los cambios de campo y la vuelta a la primera página. Pasaron las dos pruebas unitarias de la serie, 59 integraciones con emuladores y 14 recorridos de Chromium.
+
+Hosting publicó `1c43ad3158416680` del commit `6384bdb73c8478c32a4163fbb4b491b67bc7c786`. Se verificaron las dos rutas y sus artefactos compilados. Las únicas Functions actualizadas fueron `createinventoryasset-00002-gok`, `getinventoryassetcreatecatalogs-00002-qey`, `listinventoryassets-00003-buf`. Las tres recibieron el 100 % del tráfico con mínimo cero.
+
+En staging se consultaron once bienes operativos y un archivado sintéticos. La primera página mostró diez y la segunda uno. Desde la segunda página, escribir parte de la placa en minúsculas filtró automáticamente a una fila y volvió a la primera página. Cambiar el campo a nombre, buscar el undécimo equipo, escribir un valor sin coincidencias y borrar el texto produjo los resultados esperados. En Histórico se encontró el archivado por prefijo y la búsqueda de placas operativas quedó vacía.
+
+El alta ofreció Utilizable, No asignable, Pendiente, Archivado y la etiqueta histórica «Utilizable Asignados-». El selector excluyó los tres nombres de objetos. Antes de activar el corte, el formulario mantuvo la captura manual de placa. En escritorio la barra y el campo de búsqueda midieron ambos 768 px. Con viewport de 320 px, ambos midieron 244 px. El documento y su contenido midieron 305 px útiles, y el desplazamiento horizontal quedó dentro de la tabla.
+
+La primera ejecución de Actions sobre desarrollo encontró la incidencia preexistente MOD-036 en el reemplazo concurrente de imágenes. La repetición aprobó el mismo commit. La primera lectura del CDN después de la publicación devolvió otro contenido para el índice. La segunda lectura confirmó por SHA-256 los 16 archivos de HTML, JavaScript y CSS y el HTML servido por las dos rutas.
+
+La limpieza retiró 36 documentos sintéticos y comprobó 37 rutas, con cero documentos remanentes. Los recuentos posteriores coincidieron con los previos. La migración real y la activación de la serie quedan para el corte definitivo.

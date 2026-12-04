@@ -24,6 +24,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "activos-serie-6384bdb",
+      "sha": "6384bdb73c8478c32a4163fbb4b491b67bc7c786",
+      "status": "passed",
+      "command": "Vitest, emuladores, Playwright, GitHub Actions y aceptación administrativa en inventario-stg.",
+      "result": "Corte simulado, consecutivos e idempotencia verificados en emuladores. En staging se comprobaron los estados, la búsqueda dinámica, la paginación y la limpieza de los datos sintéticos.",
+      "criteria": ["ACT-005", "ACT-006", "ACT-007"]
+    },
+    {
       "id": "activos-alta-f4c7613",
       "sha": "f4c7613bf4ee4022828004cee038f90eea412681",
       "status": "passed",
@@ -670,21 +678,24 @@
       "criterion": "ACT-005",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "functions/src/inventory-series.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-serie-6384bdb"
     },
     {
       "requirement": "RN-ACT-006",
       "criterion": "ACT-006",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-serie-6384bdb"
     },
     {
       "requirement": "RN-ACT-007",
       "criterion": "ACT-007",
       "verification": "automated",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-serie-6384bdb"
     },
     {
       "requirement": "RN-ACT-003",
