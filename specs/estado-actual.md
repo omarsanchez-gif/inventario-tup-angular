@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Edición de estado de Activos — 4 de diciembre de 2026
+
+En Activos e Histórico se puede cambiar la etiqueta desde la tabla o la ficha. El servidor verifica Editar y el área vigente al guardar. Una persona con esa cobertura puede archivar o restaurar el mismo bien y cada cambio queda registrado con autor y fecha. La aceptación de staging comprobó ambos recorridos, con mínimo de instancias en cero. [Pruebas y límites de la verificación](modulo-activos/pruebas.md#edición-del-estado-en-staging).
+
 ## Serie de placas y búsqueda de Activos — 4 de diciembre de 2026
 
 Staging filtra por prefijo al escribir y usa el paginador común en Activos e Histórico. El alta excluye los tres nombres de objetos. La numeración automática se ensayó con datos sintéticos y se activará con la última placa real al migrar. [Publicación y pruebas](modulo-activos/pruebas.md#publicación-de-la-serie-y-la-búsqueda-dinámica).

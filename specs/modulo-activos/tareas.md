@@ -22,4 +22,5 @@ La edición de otros campos del bien, la importación y las mediciones de rendim
 
 ## Edición del estado
 
-Validar ACT-008 en emuladores y navegador. Promover por desarrollo a main y publicar la función y Hosting en inventario-stg. Comprobar con un bien sintético el ciclo activo → archivado → activo y documentar la limpieza.
+- [x] Verificar ACT-008 con permisos territoriales, reintentos y concurrencia en emuladores y Chromium.
+- [x] Promover por desarrollo a main, publicar en inventario-stg y comprobar archivo y restauración con un bien sintético. [Evidencia y limpieza](pruebas.md#edición-del-estado-en-staging).
