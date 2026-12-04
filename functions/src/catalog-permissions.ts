@@ -27,7 +27,7 @@ export function emptyPermissionMap(): PermissionMap {
 
 export function fullPermissionMap(): PermissionMap {
   return {
-    activos: ['ver', 'editar'],
+    activos: ['ver', 'crear', 'editar'],
     categorias: [...PERMISSION_ACTIONS],
     fabricantes: [...PERMISSION_ACTIONS],
     modelosActivos: [...PERMISSION_ACTIONS],
@@ -37,7 +37,7 @@ export function fullPermissionMap(): PermissionMap {
 }
 
 function actionsFor(module: PermissionModule): readonly PermissionAction[] {
-  return module === 'activos' ? ['ver', 'editar'] : PERMISSION_ACTIONS;
+  return module === 'activos' ? ['ver', 'crear', 'editar'] : PERMISSION_ACTIONS;
 }
 
 export function sanitizePermissionMap(value: unknown): PermissionMap {

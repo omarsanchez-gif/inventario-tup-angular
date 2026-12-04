@@ -56,7 +56,7 @@ export function emptyPermissionMap(): PermissionMap {
 }
 
 export function fullPermissionMap(): PermissionMap {
-  return { ...permissionMap(() => [...permissionActions]), activos: ['ver', 'editar'] };
+  return { ...permissionMap(() => [...permissionActions]), activos: ['ver', 'crear', 'editar'] };
 }
 
 export function hasPermission(
@@ -65,7 +65,8 @@ export function hasPermission(
   module: PermissionModule,
   action: PermissionAction,
 ): boolean {
-  if (module === 'activos' && action !== 'ver' && action !== 'editar') return false;
+  if (module === 'activos' && action !== 'ver' && action !== 'crear' && action !== 'editar')
+    return false;
   return (
     role === 'admin' || (role === 'usuario' && permissions?.[module]?.includes(action) === true)
   );

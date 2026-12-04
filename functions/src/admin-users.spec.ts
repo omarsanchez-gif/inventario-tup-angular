@@ -121,7 +121,13 @@ describe('admin users', () => {
         deps,
       ),
     ).resolves.toMatchObject({ documentId: 'target', permisos });
-    expect(deps.repository.setPermissions).toHaveBeenCalledWith('uid-admin', 'target', permisos);
+    expect(deps.repository.setPermissions).toHaveBeenCalledWith(
+      'uid-admin',
+      'target',
+      permisos,
+      undefined,
+      false,
+    );
 
     await expect(
       setAuthorizedUserPermissions(

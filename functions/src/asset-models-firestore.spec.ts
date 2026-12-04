@@ -156,4 +156,39 @@ emulatorSuite('asset models repositories and rules', () => {
     );
     expect([storageRead.status, storageWrite.status]).toEqual([403, 403]);
   });
+  it('ACT-004 moves existing active and archived category counts with the model', async () => {
+    const source = await categories.create(adminUid, {
+      nombre: 'Origen',
+      nombreNormalizado: 'origen',
+      notas: null,
+    });
+    const destination = await categories.create(adminUid, {
+      nombre: 'Destino',
+      nombreNormalizado: 'destino',
+      notas: null,
+    });
+    const maker = await manufacturers.create(adminUid, {
+      nombre: 'Prueba traslado',
+      nombreNormalizado: 'prueba traslado',
+      notas: null,
+    });
+    const draft = {
+      nombre: 'Traslado',
+      nombreNormalizado: 'traslado',
+      categoriaId: source,
+      fabricanteId: maker,
+      modeloNo: null,
+      modeloNoNormalizado: null,
+      notas: null,
+    };
+    const model = await models.create(adminUid, draft);
+    const batch = firestore.batch();
+    for (const type of ['archived', 'deployable'])
+      batch.set(firestore.doc('activos/transfer-' + type), { tipoEstado: type, modeloId: model });
+    batch.update(firestore.doc('categorias/' + source), { cantidadActivos: 2 });
+    await batch.commit();
+    await models.update(adminUid, { ...draft, documentId: model, categoriaId: destination });
+    expect((await firestore.doc('categorias/' + source).get()).get('cantidadActivos')).toBe(0);
+    expect((await firestore.doc('categorias/' + destination).get()).get('cantidadActivos')).toBe(2);
+  });
 });

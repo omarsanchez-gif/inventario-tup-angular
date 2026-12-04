@@ -356,6 +356,40 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
           previous.fabricanteId,
           'asset-model-manufacturer-unavailable',
         );
+        const moved =
+          previous.categoriaId !== input.categoriaId
+            ? (
+                await transaction.get(
+                  firestore.collection('activos').where('modeloId', '==', input.documentId).count(),
+                )
+              ).data().count
+            : 0;
+        const categoryUpdates = [];
+        if (moved > 0) {
+          const [source, destination] = await transaction.getAll(
+            categories.doc(previous.categoriaId),
+            categories.doc(input.categoriaId),
+          );
+          for (const [doc, delta] of [
+            [source, -moved],
+            [destination, moved],
+          ] as const) {
+            const count = doc?.get('cantidadActivos');
+            if (
+              !doc ||
+              !Number.isSafeInteger(count) ||
+              count < 0 ||
+              !Number.isSafeInteger(count + delta) ||
+              count + delta < 0
+            )
+              throw new AdminAssetModelsError(
+                'asset-model-reconciliation-required',
+                'failed-precondition',
+                'Revise los contadores de categoría.',
+              );
+            categoryUpdates.push({ ref: doc.ref, count: count + delta });
+          }
+        }
         if (previousKey.path !== nextKey.path) {
           const nextKeySnapshot = await transaction.get(nextKey);
           if (nextKeySnapshot.exists) {
@@ -373,6 +407,8 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
             valorNormalizado: input.modeloNoNormalizado ?? input.nombreNormalizado,
           });
         }
+        for (const row of categoryUpdates)
+          transaction.update(row.ref, { cantidadActivos: row.count });
         transaction.update(reference, {
           nombre: input.nombre,
           nombreNormalizado: input.nombreNormalizado,

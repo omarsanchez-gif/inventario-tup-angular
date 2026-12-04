@@ -83,3 +83,5 @@ El endurecimiento y las restricciones administrativas desplegadas se describen e
 ## Activos e Histórico
 
 Firestore permanece cerrado a clientes. La callable listInventoryAssets valida identidad, perfil canónico activo y permiso de consulta en la misma lectura transaccional que los bienes. Los resultados y los totales se restringen a las áreas autorizadas. Una ficha fuera de ámbito y una inexistente producen la misma respuesta. Una cuenta admin activa tiene cobertura completa. Las asignaciones son exclusivas del administrador.
+
+El alta comprueba `activos.crear` y `activos.ver` con la cobertura vigente dentro de la transacción, antes de comprobar una placa. El conflicto de placa carece de referencias al bien existente. El cliente carece de escritura directa sobre bienes, reservas o contadores.

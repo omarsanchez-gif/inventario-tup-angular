@@ -81,9 +81,11 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 
 - Activos individuales, primer incremento aprobado el 4 de diciembre de 2026. Incluye la consulta por área de Activos e Histórico, administración de coberturas desde Usuarios y publicación por desarrollo y main hacia inventario-stg. Se mantiene el mínimo de instancias en cero.
 
+- Alta manual de Activos autorizada con permiso Crear independiente, área vigente y placa institucional única, también en Histórico. La verificación en inventario-stg admite datos y cuenta sintéticos temporales con retirada posterior.
+
 ## Fuera de alcance actual
 
-- Coordinaciones, edición o alta de bienes, migración de datos, personas, ubicaciones y responsivas.
+- Coordinaciones, edición de bienes existentes, migración de datos, personas, ubicaciones y responsivas.
 - Migración o sincronización de Snipe-IT.
 - Métricas funcionales del Dashboard.
 - Creación o despliegue de proyectos Firebase de producción.

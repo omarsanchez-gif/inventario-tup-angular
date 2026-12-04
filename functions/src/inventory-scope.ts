@@ -12,3 +12,7 @@ export function validDocumentId(value: unknown): value is string {
 export function assignedAreas(value: unknown): string[] {
   return Array.isArray(value) && value.every(validDocumentId) ? [...new Set<string>(value)] : [];
 }
+
+export function normalizeInventoryKey(text: string): string {
+  return text.normalize('NFKC').trim().toLowerCase();
+}

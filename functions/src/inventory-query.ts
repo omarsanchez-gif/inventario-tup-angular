@@ -8,7 +8,7 @@ import {
 import { HttpsError } from 'firebase-functions/v2/https';
 import { type AdminIdentity } from './admin-users.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
-import { assignedAreas, validDocumentId } from './inventory-scope.js';
+import { assignedAreas, normalizeInventoryKey, validDocumentId } from './inventory-scope.js';
 
 const pageSize = 25;
 const activeTypes = ['deployable', 'pending', 'undeployable'];
@@ -18,9 +18,6 @@ function invalid(): never {
 }
 function unavailable(): never {
   throw new HttpsError('not-found', 'El activo no está disponible.');
-}
-function normalize(text: string) {
-  return text.trim().normalize('NFKC').toLowerCase();
 }
 function chunks<T>(values: T[], size: number) {
   const groups: T[][] = [];
@@ -204,7 +201,7 @@ export async function consultInventory(
         30,
       );
       const key = field === 'placa' ? 'placaClave' : 'nombreClave';
-      const prefix = normalize(search);
+      const prefix = normalizeInventoryKey(search);
       const batches = await Promise.all(
         types.flatMap((type) =>
           groups.map(async (group) => {

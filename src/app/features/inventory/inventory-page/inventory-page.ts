@@ -8,13 +8,15 @@ import {
   untracked,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { InventoryCreateDialogComponent } from '../inventory-create-dialog/inventory-create-dialog.component';
+import type { CreatedAsset } from '../inventory.gateway';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthFacade } from '../../../core/auth/auth.facade';
 import { InventoryFacade } from '../inventory.facade';
 import type { Cursor, InventoryView } from '../inventory.gateway';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, InventoryCreateDialogComponent],
   providers: [InventoryFacade],
   templateUrl: './inventory-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +26,17 @@ export class InventoryPage {
   protected readonly inventory = inject(InventoryFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthFacade);
+  private readonly router = inject(Router);
+  protected readonly creating = signal(false);
+  protected readonly canCreate = computed(() => this.auth.can('activos', 'crear'));
+  protected showCreated(asset: CreatedAsset) {
+    this.creating.set(false);
+    void this.router.navigate([
+      asset.view === 'historico' ? '/activos/historico' : '/activos',
+      'ficha',
+      asset.id,
+    ]);
+  }
   private readonly params = toSignal(this.route.paramMap, {
     initialValue: this.route.snapshot.paramMap,
   });
@@ -33,7 +46,13 @@ export class InventoryPage {
   private readonly view: InventoryView = this.historical ? 'historico' : 'activo';
   private readonly coverage = computed(() => {
     const u = this.auth.user();
-    return JSON.stringify([u?.uid, u?.rol, u?.areaIds ?? [], this.auth.can('activos', 'ver')]);
+    return JSON.stringify([
+      u?.uid,
+      u?.rol,
+      u?.areaIds ?? [],
+      this.auth.can('activos', 'ver'),
+      this.canCreate(),
+    ]);
   });
   protected readonly field = signal<'placa' | 'nombre'>('placa');
   protected readonly search = signal('');
@@ -50,6 +69,7 @@ export class InventoryPage {
       this.coverage();
       this.id();
       untracked(() => {
+        this.creating.set(false);
         this.selectedArea.set('');
         this.refresh();
       });
