@@ -3,22 +3,6 @@
   color: var(--color-muted);
 }
 
-.model-image,
-.model-image-placeholder {
-  width: 3rem;
-  height: 3rem;
-  border-radius: var(--radius);
-  object-fit: contain;
-  background: var(--color-surface-subtle);
-}
-
-.model-image-placeholder {
-  display: grid;
-  place-items: center;
-  color: var(--color-muted);
-  font-size: 0.75rem;
-}
-
 .image-field {
   display: grid;
   gap: 0.75rem;

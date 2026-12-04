@@ -264,6 +264,7 @@ export async function createAsset(db: Firestore, identity: AdminIdentity | null,
         throw new HttpsError('failed-precondition', 'El contador de inventario requiere revisión.');
     }
     if (series.exists) tx.update(series.ref, { ultimaPlaca: placa });
+    tx.update(area.ref, { revisionBusquedaActivos: FieldValue.serverTimestamp() });
     tx.create(plate, { activoId: asset.id, placaClave });
     tx.create(asset, {
       ...draft,

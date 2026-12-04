@@ -1,0 +1,151 @@
+import { type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore';
+import { validDocumentId } from './inventory-scope.js';
+
+const maxCachedRows = 8000;
+const maxCachedSlices = 128;
+const cacheDurationMs = 60_000;
+
+type Row = { id: string; areaId: string; modeloId: string; placaClave: string; text: string };
+type Slice = { revision: string; expires: number; rows: Row[] };
+const slices = new Map<string, Slice>();
+let cachedRows = 0;
+
+function normalized(value: unknown) {
+  return typeof value === 'string'
+    ? value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim()
+    : '';
+}
+function compare(a: string, b: string) {
+  return Buffer.compare(Buffer.from(a), Buffer.from(b));
+}
+function evictSlice(key: string) {
+  const old = slices.get(key);
+  if (old) {
+    cachedRows -= old.rows.length;
+    slices.delete(key);
+  }
+}
+
+async function areaRows(db: Firestore, tx: Transaction, area: DocumentSnapshot, types: string[]) {
+  const key = JSON.stringify([area.id, types]);
+  // Las escrituras de bienes actualizan la revisión del área en la misma transacción.
+  // Sin esa marca (áreas anteriores al despliegue), se consulta Firestore cada vez.
+  const stamp = area.get('revisionBusquedaActivos');
+  const revision =
+    stamp && area.updateTime ? area.updateTime.seconds + '.' + area.updateTime.nanoseconds : '';
+  const hit = slices.get(key);
+  if (revision && hit?.revision === revision && hit.expires > Date.now()) return hit.rows;
+  const snap = await tx.get(
+    db
+      .collection('activos')
+      .where('areaId', '==', area.id)
+      .where('tipoEstado', 'in', types)
+      .orderBy('placaClave')
+      .select('placa', 'placaClave', 'nombre', 'estado', 'modeloId'),
+  );
+  const rows = snap.docs.map((doc) => ({
+    id: doc.id,
+    areaId: area.id,
+    modeloId: doc.get('modeloId'),
+    placaClave: doc.get('placaClave') ?? '',
+    text: [doc.get('placa'), doc.get('nombre'), doc.get('estado')].map(normalized).join(' '),
+  }));
+  if (revision && rows.length <= maxCachedRows) {
+    evictSlice(key);
+    while (slices.size >= maxCachedSlices || cachedRows + rows.length > maxCachedRows)
+      evictSlice(slices.keys().next().value!);
+    slices.set(key, { revision, expires: Date.now() + cacheDurationMs, rows });
+    cachedRows += rows.length;
+  }
+  return rows;
+}
+
+export async function readLabels(
+  db: Firestore,
+  tx: Transaction,
+  collection: string,
+  ids: unknown[],
+  fields: string[],
+) {
+  const unique = [...new Set(ids.filter(validDocumentId))];
+  const batches: Promise<DocumentSnapshot[]>[] = [];
+  for (let i = 0; i < unique.length; i += 100)
+    batches.push(
+      tx.getAll(...unique.slice(i, i + 100).map((id) => db.collection(collection).doc(id)), {
+        fieldMask: fields,
+      }),
+    );
+  return (await Promise.all(batches)).flat().filter((doc) => doc.exists);
+}
+
+export async function searchInventory(
+  db: Firestore,
+  tx: Transaction,
+  areas: DocumentSnapshot[],
+  types: string[],
+  search: string,
+  cursor: unknown,
+  pageSize: number,
+) {
+  const rows = (await Promise.all(areas.map((a) => areaRows(db, tx, a, types)))).flat();
+  const [models, campuses] = await Promise.all([
+    readLabels(
+      db,
+      tx,
+      'modelos_activos',
+      rows.map((r) => r.modeloId),
+      ['nombre', 'imagen.version'],
+    ),
+    readLabels(
+      db,
+      tx,
+      'campus',
+      areas.map((a) => a.get('campusId')),
+      ['codigo'],
+    ),
+  ]);
+  const modelNames = new Map(
+    models.map((m) => [
+      m.id,
+      normalized(m.get('nombre')) + ' ' + (m.get('imagen.version') ? 'con imagen' : 'sin imagen'),
+    ]),
+  );
+  const codes = new Map(campuses.map((c) => [c.id, normalized(c.get('codigo'))]));
+  const areaNames = new Map(
+    areas.map((a) => [
+      a.id,
+      (codes.get(a.get('campusId')) ?? '') + ' ' + normalized(a.get('nombre')),
+    ]),
+  );
+  const words = normalized(search).split(/\s+/u);
+  const matches = rows
+    .filter((row) => {
+      const text = [
+        row.text,
+        modelNames.get(row.modeloId) ?? 'sin imagen',
+        areaNames.get(row.areaId),
+      ].join(' ');
+      return words.every((w) => text.includes(w));
+    })
+    .sort((a, b) => compare(a.placaClave, b.placaClave) || compare(a.id, b.id));
+  const after = Array.isArray(cursor)
+    ? matches.filter(
+        (row) =>
+          compare(row.placaClave, cursor[0]) > 0 ||
+          (row.placaClave === cursor[0] && compare(row.id, cursor[1]) > 0),
+      )
+    : matches;
+  const page = after.slice(0, pageSize);
+  const last = page.at(-1);
+  const docs = page.length
+    ? await tx.getAll(...page.map((row) => db.collection('activos').doc(row.id)))
+    : [];
+  return {
+    docs: docs.filter(
+      (doc) =>
+        doc.exists && areaNames.has(doc.get('areaId')) && types.includes(doc.get('tipoEstado')),
+    ),
+    total: matches.length,
+    next: after.length > pageSize && last ? [last.placaClave, last.id] : null,
+  };
+}

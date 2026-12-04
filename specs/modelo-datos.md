@@ -346,3 +346,7 @@ El alta reserva `activos_placas/{sha256(placaClave)}` con el ID del bien y la cl
 `inventario_configuracion/serie_placas` registra `lote`, `placaCorte` y `ultimaPlaca`. La herramienta de corte crea el documento una vez con la evidencia de la extracción. Cada alta posterior actualiza `ultimaPlaca` junto con el activo, su reserva institucional y sus contadores. El cliente solo recibe el modo de captura.
 
 En modo automático, `solicitudId` identifica el intento del formulario. El servidor vincula su identificador al UID y guarda `solicitudAltaHash` en el activo para devolver la misma ficha al repetir la misma solicitud.
+
+### Revisión de búsqueda de Activos por área
+
+El alta y cada cambio efectivo de estado actualizan `areas/{id}.revisionBusquedaActivos` con fecha del servidor en la transacción del bien. La importación y cualquier escritura futura que afecte la búsqueda deben actualizar esta marca en cada área afectada, incluidas ambas si cambia la adscripción. Las áreas antiguas siguen siendo consultables. La búsqueda relee las etiquetas vigentes de Modelo, Campus y Área y no copia fotos a los bienes.
