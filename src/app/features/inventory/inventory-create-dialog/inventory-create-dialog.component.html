@@ -13,13 +13,17 @@
     } @else {
       <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()">
         <div class="form-grid">
-          <div class="field">
-            <label for="new-plate">Placa del activo</label
-            ><input id="new-plate" formControlName="placa" maxlength="120" required />
-            @if (form.controls.placa.touched && form.controls.placa.invalid) {
-              <small role="alert">Capture la placa.</small>
-            }
-          </div>
+          @if (options.placaAutomatica) {
+            <p class="dialog__help">La placa se asignará automáticamente al guardar.</p>
+          } @else {
+            <div class="field">
+              <label for="new-plate">Placa del activo</label
+              ><input id="new-plate" formControlName="placa" maxlength="120" required />
+              @if (form.controls.placa.touched && form.controls.placa.invalid) {
+                <small role="alert">Capture la placa.</small>
+              }
+            </div>
+          }
           <div class="field">
             <label for="new-name">Nombre del activo</label
             ><input id="new-name" formControlName="nombre" maxlength="150" required />

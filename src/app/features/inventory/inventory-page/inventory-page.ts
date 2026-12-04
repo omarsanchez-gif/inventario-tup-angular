@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -13,14 +14,16 @@ import type { CreatedAsset } from '../inventory.gateway';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthFacade } from '../../../core/auth/auth.facade';
 import { InventoryFacade } from '../inventory.facade';
-import type { Cursor, InventoryView } from '../inventory.gateway';
+import { inventoryPageSize, type Cursor, type InventoryView } from '../inventory.gateway';
+import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
 
 @Component({
-  imports: [RouterLink, InventoryCreateDialogComponent],
+  imports: [RouterLink, InventoryCreateDialogComponent, AppPagination],
   providers: [InventoryFacade],
   templateUrl: './inventory-page.html',
+  styleUrl: './inventory-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(window:focus)': 'refresh()' },
+  host: { '(window:focus)': 'refresh(true)' },
 })
 export class InventoryPage {
   protected readonly inventory = inject(InventoryFacade);
@@ -56,56 +59,67 @@ export class InventoryPage {
   });
   protected readonly field = signal<'placa' | 'nombre'>('placa');
   protected readonly search = signal('');
-  private readonly appliedSearch = signal('');
-  protected applySearch() {
-    this.appliedSearch.set(this.search());
-    this.refresh();
+  protected readonly pageSize = inventoryPageSize;
+  private timer?: ReturnType<typeof setTimeout>;
+  protected setSearch(value: string) {
+    this.search.set(value);
+    clearTimeout(this.timer);
+    this.inventory.clear(false);
+    this.cursors.set([null]);
+    this.timer = setTimeout(() => this.refresh(), 250);
   }
   protected readonly selectedArea = signal('');
   protected readonly showAreas = signal(false);
   protected readonly cursors = signal<readonly (Cursor | null)[]>([null]);
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
     effect(() => {
       this.coverage();
       this.id();
       untracked(() => {
         this.creating.set(false);
         this.selectedArea.set('');
-        this.refresh();
+        this.inventory.clear();
+        this.refresh(true);
       });
     });
   }
-  protected refresh() {
+  protected refresh(reloadAreas = false) {
+    clearTimeout(this.timer);
     this.cursors.set([null]);
-    void this.load();
+    void this.load(reloadAreas);
   }
   protected toggleAreas() {
     this.showAreas.update((open) => !open);
     this.selectedArea.set('');
-    this.refresh();
+    this.refresh(true);
   }
-  protected next() {
+  protected setPage(target: number) {
+    if (target > this.cursors().length) this.next();
+    else if (target < this.cursors().length) this.previous();
+  }
+  private next() {
     const cursor = this.inventory.page()?.next;
     if (cursor) {
       this.cursors.update((list) => [...list, cursor]);
       void this.load();
     }
   }
-  protected previous() {
+  private previous() {
     this.cursors.update((list) => list.slice(0, -1));
     void this.load();
   }
-  private load() {
+  private load(reloadAreas = false) {
     return this.inventory.load(
       {
         view: this.view,
         field: this.field(),
-        search: this.appliedSearch(),
+        search: this.search(),
         ...(this.selectedArea() ? { areaId: this.selectedArea() } : {}),
       },
       this.id(),
       this.cursors().at(-1) ?? null,
-      this.showAreas(),
+      this.showAreas() && (reloadAreas || !this.inventory.areas().length),
     );
   }
 }

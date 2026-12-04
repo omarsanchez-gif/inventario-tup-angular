@@ -65,7 +65,7 @@ export class InventoryCreateFacade {
             break;
           case 'functions/failed-precondition':
             this.error.set(
-              'El área, el modelo o los contadores cambiaron. Vuelva a abrir el alta para actualizar las opciones.',
+              'Vuelva a abrir el alta para actualizar las opciones. Si el error persiste, solicite la revisión de los catálogos, la serie y los contadores.',
             );
             break;
           default:

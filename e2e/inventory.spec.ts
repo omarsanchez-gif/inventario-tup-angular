@@ -418,7 +418,7 @@ test('FAB-022 closes only the dependent dialog when Editar is revoked', async ({
   await expect(edit).toHaveCount(0);
 });
 
-test('ACT-001 consults both scoped views and removes a revoked archived detail', async ({
+test('ACT-001 ACT-007 consults both scoped views and removes a revoked archived detail', async ({
   page,
 }) => {
   const current = firestore.doc('usuarios/synthetic-admin-e2e');
@@ -454,6 +454,21 @@ test('ACT-001 consults both scoped views and removes a revoked archived detail',
       tipoEstado,
     });
   }
+  for (let n = 1; n <= 10; n++) {
+    const key = 'zz-qa-' + String(n).padStart(2, '0'),
+      ref = firestore.doc('activos/' + key);
+    owned.push(ref);
+    batch.set(ref, {
+      placa: key,
+      placaClave: key,
+      nombre: 'Monitor ' + n,
+      nombreClave: 'monitor ' + n,
+      areaId: 'e2e-area-a',
+      modeloId: model.id,
+      tipoEstado: 'deployable',
+      estado: 'Utilizable',
+    });
+  }
   await batch.commit();
   try {
     await setSyntheticAccess('usuario');
@@ -462,7 +477,21 @@ test('ACT-001 consults both scoped views and removes a revoked archived detail',
     await page.getByRole('link', { name: 'Activos', exact: true }).click();
     await expect(page.getByRole('link', { name: 'vista-a' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'vista-c' })).toHaveCount(0);
+    const search = page.getByRole('searchbox');
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    await expect(page.getByText('Página 2 de 2')).toBeVisible();
+    await search.fill('VIS');
+    await expect(page.getByRole('link', { name: 'vista-a' })).toBeVisible();
+    await expect(page.getByText('Página 1 de 1')).toBeVisible();
+    await page.getByLabel('Campo de búsqueda').selectOption('nombre');
+    await search.fill('Monitor 10');
+    await expect(page.getByRole('link', { name: 'zz-qa-10' })).toBeVisible();
+    await search.fill('ninguno');
+    await expect(page.getByRole('heading', { name: 'No se encontraron activos' })).toBeVisible();
+    await search.fill('');
+    await expect(page.getByText('Página 1 de 2')).toBeVisible();
     await page.getByRole('link', { name: 'Histórico', exact: true }).click();
+    await page.getByRole('searchbox').fill('vista-b');
     await page.getByRole('link', { name: 'vista-b' }).click();
     await expect(page.getByRole('heading', { name: 'vista-b' })).toBeVisible();
     await expect(page.getByText('Modelo de inventario E2E', { exact: true })).toBeVisible();
@@ -479,12 +508,14 @@ test('ACT-001 consults both scoped views and removes a revoked archived detail',
   }
 });
 
-test('ACT-003 grants Crear independently and opens the created asset with optional notes empty', async ({
+test('ACT-003 ACT-005 grants Crear independently and opens the created asset with optional notes empty', async ({
   page,
 }) => {
   const current = firestore.doc('usuarios/synthetic-admin-e2e');
   const key = 'qa-alta-' + Date.now();
   const area = firestore.collection('areas').doc(key);
+  const sequence = firestore.doc('inventario_configuracion/serie_placas');
+  const basePlate = key + '-0099';
   await area.set({ nombre: key, activo: true, campusId: 'synthetic-campus' });
   try {
     await setSyntheticAccess('usuario');
@@ -506,9 +537,25 @@ test('ACT-003 grants Crear independently and opens the created asset with option
     await dialog.getByRole('button', { name: 'Guardar activo' }).click();
     await expect(page.getByRole('heading', { name: 'Alta sintética' })).toBeVisible();
     await expect(page.getByText(key, { exact: true })).toBeVisible();
+    await sequence.create({ lote: key, placaCorte: basePlate, ultimaPlaca: basePlate });
+    await page.getByRole('link', { name: 'Inventario activo', exact: true }).click();
+    await page.getByRole('button', { name: 'Nuevo activo' }).click();
+    await expect(
+      dialog.getByText('La placa se asignará automáticamente al guardar.'),
+    ).toBeVisible();
+    await expect(dialog.getByLabel('Placa del activo')).toHaveCount(0);
+    await dialog.getByLabel('Nombre del activo').fill('Alta consecutiva');
+    await dialog.getByLabel('Área', { exact: true }).selectOption({ label: 'TUP-E2E · ' + key });
+    await models.selectOption({ label: 'Modelo E2E · Fabricante E2E · E2E-LECTURA' });
+    await dialog.getByLabel('Estado', { exact: true }).selectOption('Utilizable');
+    await dialog.getByRole('button', { name: 'Guardar activo' }).click();
+    await expect(page.getByText(key + '-0100', { exact: true })).toBeVisible();
   } finally {
     const assets = await firestore.collection('activos').where('areaId', '==', key).get();
-    const locks = await firestore.collection('activos_placas').where('placaClave', '==', key).get();
+    const locks = await firestore
+      .collection('activos_placas')
+      .where('placaClave', 'in', [key, key + '-0100'])
+      .get();
     const cleanup = firestore.batch();
     for (const doc of [...assets.docs, ...locks.docs]) cleanup.delete(doc.ref);
     if (assets.size) {
@@ -519,6 +566,7 @@ test('ACT-003 grants Crear independently and opens the created asset with option
     }
     cleanup.update(current, { areaIds: [] });
     cleanup.delete(area);
+    if ((await sequence.get()).get('lote') === key) cleanup.delete(sequence);
     await cleanup.commit();
   }
 });
