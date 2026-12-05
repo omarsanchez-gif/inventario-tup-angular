@@ -27,8 +27,8 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 
 ## Consulta general e imágenes
 
-Comprobar la búsqueda automática, el filtro por área y las miniaturas del modelo sobre datos sintéticos. Registrar el alcance de las pruebas y la versión publicada.
+- [x] Verificar la búsqueda automática, el filtro de área y la primera carga de las miniaturas. [Evidencia](pruebas.md#aceptación-de-la-búsqueda-y-las-miniaturas).
 
 ## Edición de la ficha completa
 
-Verificar la edición desde tabla y ficha en ambas vistas, la cobertura en el traslado y la invariancia de la placa. Registrar integración y evidencia de staging.
+- [x] Verificar edición completa, placa y cobertura de ambas áreas. Integrar en main y aceptar la edición en staging con datos sintéticos. [Resultados](pruebas.md#publicación-y-aceptación-en-staging-del-5-de-diciembre-de-2026).

@@ -125,3 +125,25 @@ En la primera publicación de este incremento, una petición inicial de miniatur
 - ACT-011: editar los campos de un activo en ambas vistas, conservar la placa y comprobar obligatorios, asignación independiente, opcionales vacíos, cobertura de origen y destino, concurrencia, contadores y persistencia. <!-- trace:required -->
 
 En la laptop, ACT-011 pasó contra Auth, Functions y Firestore Emulator. Cubrió los diez campos, un cambio entre campus y categorías, el rechazo de placa o acceso inválido y la repetición concurrente. Chromium comprobó cancelación, traslado, asignación desconocida, archivo y restauración en 31,5 s. El control de runtime de la primera ejecución de GitHub encontró una alta en la versión transitiva websocket-driver 0.8.2 y requirió el parche 0.8.3.
+
+### Publicación y aceptación en staging del 5 de diciembre de 2026
+
+La edición completa pasó de desarrollo a main en b595cd6f74137f781592c25252a93cf3cbb40db6. Hosting publicó la versión 7404f71767aa38ab. Las revisiones updateinventoryassetstatus-00003-qih y listinventoryassets-00005-dej recibieron el 100 % del tráfico con mínimo cero. Se cotejaron las dos rutas y los archivos de Hosting contra el build. [PR #42](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/42) · [Actions de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47534464007)
+
+Una sesión administrativa abrió la edición de un bien sintético, confirmó la placa de solo lectura y cambió nombre, área, estado, asignación, serie, notas, precio y ambas fechas. Al guardar, el bien pasó al área de destino en Histórico y conservó la placa y su reserva. Firestore registró un movimiento con la versión, los nueve campos cambiados, ambas áreas, el autor y la fecha. Los dos contadores permanecieron en 12 porque el área de destino pertenecía al mismo campus y se conservó el modelo.
+
+El cambio de modelo y el traslado entre campus y categorías se verificaron en emuladores con un usuario ordinario. Se comprobaron ambos contadores de origen y destino, autorizaciones, reintentos y conflicto de versión. Chromium también comprobó la cancelación, el archivo y el regreso al inventario activo. En staging se utilizó la sesión administrativa disponible.
+
+Se eliminó el movimiento de prueba, la miniatura y los 36 documentos sintéticos del lote. La comprobación de 37 rutas encontró cero documentos residuales. Los recuentos finales de las ocho colecciones coincidieron con los iniciales.
+
+En desarrollo pasaron 174 pruebas Angular, 55 unitarias de Functions, 62 integraciones, 8 pruebas de trazabilidad y 15 recorridos Chromium. Con el parche websocket-driver 0.8.3 pasaron npm ci, la comprobación del workspace y un intercambio de texto local que cerró con código 1000. La auditoría de runtime de cada lockfile dio cinco moderadas y cero altas o críticas. El primer intento de CI con el parche falló en la prueba concurrente de Modelos MOD-036. El mismo commit pasó al repetirla.
+
+### Aceptación de la búsqueda y las miniaturas
+
+El 4 de diciembre de 2026 el PR #39 llevó la búsqueda y las imágenes a desarrollo. El PR #40 integró el código en main, commit 67e4ef22021a0d6d39ee751b4ed3ed901119acb6. Se verificaron lectura de miniaturas y revocación con un usuario ordinario en emuladores y el recorrido administrativo en staging.
+
+En la laptop pasaron 61 pruebas de integración y 15 recorridos de Chromium. El primer intento local superó el límite de tiempo del caso de Usuarios. En el primer intento del PR #39 falló MOD-036 al reemplazar imágenes simultáneamente. Los controles pasaron al repetirlos.
+
+En el emulador se prepararon 3.500 bienes de una sola área y modelo. La consulta sin texto devolvió la primera página en 390 ms. La primera búsqueda general coincidió con los 3.500 en 1.620 ms. Con la proyección de área vigente, un término que coincidió con un bien tardó 156 ms. Repetir la búsqueda amplia tardó 135 ms. Se midió la llamada HTTP autenticada desde la laptop hasta recibir la respuesta y el total. La prueba de volumen corresponde al emulador y cada página devolvió como máximo diez bienes.
+
+La primera versión en staging mostró las imágenes tras buscar, aunque la primera consulta de miniaturas recibió HTTP 401. El [PR #41](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/41) corrigió la ruta de lectura y el reintento. El 5 de diciembre se verificó la imagen sintética de 8 × 8 en la primera carga de Activos, la búsqueda por el texto de campus y área, la ficha histórica y el indicador «Sin imagen» después de retirar la foto de prueba. La corrección quedó publicada con la versión 7404f71767aa38ab.
