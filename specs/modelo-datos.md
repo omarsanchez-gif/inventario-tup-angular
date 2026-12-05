@@ -350,3 +350,5 @@ En modo automático, `solicitudId` identifica el intento del formulario. El serv
 ### Revisión de búsqueda de Activos por área
 
 El alta y cada cambio efectivo de estado actualizan `areas/{id}.revisionBusquedaActivos` con fecha del servidor en la transacción del bien. La importación y cualquier escritura futura que afecte la búsqueda deben actualizar esta marca en cada área afectada, incluidas ambas si cambia la adscripción. Las áreas antiguas siguen siendo consultables. La búsqueda relee las etiquetas vigentes de Modelo, Campus y Área y no copia fotos a los bienes.
+
+En Activos, la edición completa usa la versión compartida `versionEstado`. El registro privado `cambios_estado/{solicitudId}` también admite ediciones de ficha con `campos` (nombres modificados), `areaAnterior`, `areaId` de destino y `huella` de la solicitud para reintentos. El servidor mantiene los contadores de los dos campus o categorías cuando cambian y actualiza la revisión de búsqueda de ambas áreas. La edición manual de `asignado` admite true, false o null.

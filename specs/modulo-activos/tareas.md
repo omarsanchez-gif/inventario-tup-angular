@@ -6,7 +6,7 @@
 - [x] Verificar en emuladores el acceso multiarea, los totales, la ficha directa y la revocación.
 - [x] Integrar por desarrollo y main y verificar la consulta administrativa en staging. [Evidencia](pruebas.md#verificación-en-staging).
 
-La edición de otros campos del bien, la importación y las mediciones de rendimiento con volumen corresponden a incrementos posteriores.
+La importación y las mediciones de rendimiento con volumen corresponden a incrementos posteriores.
 
 ## Alta manual
 
@@ -28,3 +28,7 @@ La edición de otros campos del bien, la importación y las mediciones de rendim
 ## Consulta general e imágenes
 
 Comprobar la búsqueda automática, el filtro por área y las miniaturas del modelo sobre datos sintéticos. Registrar el alcance de las pruebas y la versión publicada.
+
+## Edición de la ficha completa
+
+Verificar la edición desde tabla y ficha en ambas vistas, la cobertura en el traslado y la invariancia de la placa. Registrar integración y evidencia de staging.

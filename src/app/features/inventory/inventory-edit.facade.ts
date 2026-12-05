@@ -1,10 +1,10 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
-import { InventoryGateway, type StatusOptions } from './inventory.gateway';
+import { InventoryGateway, type EditOptions, type EditableDraft } from './inventory.gateway';
 
 @Injectable()
-export class InventoryStatusFacade {
+export class InventoryEditFacade {
   private readonly gateway = inject(InventoryGateway);
   private readonly auth = inject(AuthFacade);
   private readonly scope = inject(SessionScope);
@@ -13,7 +13,7 @@ export class InventoryStatusFacade {
   private readonly user = this.auth.user();
   private readonly coverage = JSON.stringify(this.user?.areaIds ?? []);
   private solicitudId = crypto.randomUUID();
-  readonly options = signal<StatusOptions | null>(null);
+  readonly options = signal<EditOptions | null>(null);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
@@ -33,7 +33,7 @@ export class InventoryStatusFacade {
     this.loading.set(true);
     this.error.set('');
     try {
-      const options = await this.gateway.prepareStatus(id);
+      const options = await this.gateway.prepareEdit(id);
       if (this.current()) {
         this.options.set(options);
         this.solicitudId = crypto.randomUUID();
@@ -41,7 +41,7 @@ export class InventoryStatusFacade {
       }
     } catch (error) {
       if (this.current()) {
-        this.error.set('No se pudo consultar el estado del bien con su acceso actual.');
+        this.error.set('No se pudo cargar la ficha del activo con su acceso actual.');
         await this.auth.revalidatePermissionDenial(error);
       }
     } finally {
@@ -49,26 +49,20 @@ export class InventoryStatusFacade {
     }
     return;
   }
-  async save(id: string, estado: string) {
+  async save(id: string, draft: EditableDraft) {
     const options = this.options();
-    if (
-      !this.current() ||
-      !options?.estados.includes(estado) ||
-      estado === options.estado ||
-      this.saving()
-    )
-      return;
+    if (!this.current() || !options || this.saving()) return;
     this.saving.set(true);
     this.error.set('');
     try {
-      const result = await this.gateway.updateStatus(id, estado, options.version, this.solicitudId);
+      const result = await this.gateway.edit(id, draft, options.version, this.solicitudId);
       if (this.current()) return result;
     } catch (error) {
       if (this.current()) {
         const code = (error as { code?: string })?.code;
         if (code === 'functions/failed-precondition') {
           this.options.set(null);
-          this.error.set('El estado cambió. Consulte el valor actual antes de volver a guardar.');
+          this.error.set('Actualice la ficha y sus opciones antes de volver a guardar.');
         } else if (code === 'functions/permission-denied' || code === 'functions/not-found') {
           this.options.set(null);
           this.error.set('El bien ya no está disponible con su acceso actual.');

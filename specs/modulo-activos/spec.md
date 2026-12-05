@@ -147,10 +147,16 @@ RN-ACT-007. En Activos e Histórico, escribir o borrar texto actualiza la búsqu
 
 RN-ACT-008. Quien tenga Ver, Editar y cobertura del área vigente puede cambiar la etiqueta de estado desde la tabla o la ficha de cualquiera de las dos vistas. El administrador activo tiene cobertura institucional. Archivado mueve el bien a Histórico. Cualquiera de las otras cuatro etiquetas institucionales lo devuelve al inventario activo. La persona que edita ve la placa, la etiqueta actual y el destino antes de guardar.
 
-El servidor comprueba el perfil, el área real del bien y la etiqueta en cada operación. Guarda atómicamente la etiqueta y su tipo, la versión y un registro con valor anterior, nuevo, fecha y autor. Cancelar o repetir una solicitud confirmada conserva los datos. Si otra persona cambió el estado desde que se abrió el diálogo, se debe volver a revisar el valor actual. Se conservan placa, área, asignación, datos de origen y contadores institucionales.
+El servidor comprueba el perfil, el área real del bien y la etiqueta en cada operación. Guarda atómicamente la etiqueta y su tipo, la versión y un registro con valor anterior, nuevo, fecha y autor. Cancelar o repetir una solicitud confirmada conserva los datos. Si otra persona cambió el estado desde que se abrió el diálogo, se debe volver a revisar el valor actual. Al modificar únicamente el estado se conservan placa, área, asignación, datos de origen y contadores institucionales.
 
 ## Búsqueda general e imagen del modelo
 
 RN-ACT-009. Activos e Histórico muestran un único campo «Buscar» y conservan «Filtrar por área». Cada palabra puede coincidir en cualquier parte de la placa, el nombre, el modelo, la etiqueta de estado, el área o el código de campus. Se ignoran mayúsculas y acentos. Se combinan las palabras y el filtro de área dentro de la vista y la cobertura actual. Las coincidencias se cuentan antes de paginar por placa e identificador. Borrar el texto recupera la consulta paginada habitual.
 
 RN-ACT-010. La tabla y la ficha muestran la miniatura privada del modelo asociado. El permiso Ver del bien en su área es suficiente. La consulta de imágenes vuelve a comprobar la vista y el área del bien. La tabla aparece antes de las fotos y conserva una indicación accesible si el modelo carece de imagen o falla su lectura. El módulo consume las imágenes existentes del catálogo.
+
+## Edición de la ficha completa
+
+RN-ACT-011. Editar abre la ficha desde la tabla o el detalle de ambas vistas. Muestra la placa de solo lectura y permite modificar nombre, modelo, estado, asignación, área, serie, notas, precio de compra, fecha de compra y última verificación física. La asignación admite Asignado, Sin asignar y Desconocida independientemente de la etiqueta de estado. Los demás campos siguen las validaciones del alta. El campus procede del área. Fabricante, categoría e imagen proceden del modelo. El editor puede reasignar un bien entre dos áreas de su cobertura. El administrador puede elegir cualquier destino vigente.
+
+Al guardar se comprueban en una transacción el permiso Editar, ambas áreas, las referencias, la versión y los contadores de las categorías y campus afectados. El movimiento invalida la búsqueda en ambas áreas. Se conserva la reserva de placa. Cada cambio confirmado registra autor, fecha, versión, campos modificados, áreas y estado anterior y posterior. Una edición simultánea exige recargar la ficha. Archivo y restauración siguen la regla RN-ACT-008.

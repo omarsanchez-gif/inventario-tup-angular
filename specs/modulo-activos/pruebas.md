@@ -119,3 +119,9 @@ En inventario-stg se publicó el commit `4593dadeade4a4ffa2423ff33056258a752684f
 - ACT-010: comprobar la miniatura en lista y ficha con Ver en el área, modelos sin foto y rechazo de imágenes ajenas, archivadas en otra vista o revocadas. <!-- trace:required -->
 
 En la primera publicación de este incremento, una petición inicial de miniaturas devolvió HTTP 401. La búsqueda siguió disponible y al cambiar la consulta aparecieron las fotos. ACT-010 incluye ahora un 401 inicial simulado en Chromium para comprobar que la miniatura se recupera en la misma tabla sin intervención.
+
+## Edición de la ficha completa
+
+- ACT-011: editar los campos de un activo en ambas vistas, conservar la placa y comprobar obligatorios, asignación independiente, opcionales vacíos, cobertura de origen y destino, concurrencia, contadores y persistencia. <!-- trace:required -->
+
+En la laptop, ACT-011 pasó contra Auth, Functions y Firestore Emulator. Cubrió los diez campos, un cambio entre campus y categorías, el rechazo de placa o acceso inválido y la repetición concurrente. Chromium comprobó cancelación, traslado, asignación desconocida, archivo y restauración en 31,5 s. El control de runtime de la primera ejecución de GitHub encontró una alta en la versión transitiva websocket-driver 0.8.2 y requirió el parche 0.8.3.

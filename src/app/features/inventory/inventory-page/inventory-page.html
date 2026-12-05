@@ -13,14 +13,14 @@
     }
   </header>
   @if (creating() && canCreate()) {
-    <app-inventory-create-dialog (closed)="creating.set(false)" (created)="showCreated($event)" />
+    <app-inventory-form-dialog (closed)="creating.set(false)" (saved)="showCreated($event)" />
   }
   @if (editing(); as item) {
     @if (canEdit()) {
-      <app-inventory-status-dialog
-        [item]="item"
+      <app-inventory-form-dialog
+        [assetId]="item.id"
         (closed)="editing.set(null)"
-        (saved)="statusSaved($event)"
+        (saved)="editSaved($event)"
       />
     }
   }
@@ -88,7 +88,7 @@
       <ng-container [ngTemplateOutlet]="foto" [ngTemplateOutletContext]="{ $implicit: item }" />
       @if (canEdit()) {
         <button class="button button--secondary" type="button" (click)="editing.set(item)">
-          <app-icon name="edit" /> Editar estado
+          <app-icon name="edit" /> Editar activo
         </button>
       }
       <dl>
@@ -188,8 +188,8 @@
                       <button
                         type="button"
                         class="icon-button icon-button--secondary"
-                        [attr.aria-label]="'Editar estado de ' + (item.placa || item.nombre)"
-                        [attr.title]="'Editar estado de ' + (item.placa || item.nombre)"
+                        [attr.aria-label]="'Editar activo ' + (item.placa || item.nombre)"
+                        [attr.title]="'Editar activo ' + (item.placa || item.nombre)"
                         (click)="editing.set(item)"
                       >
                         <app-icon name="edit" />

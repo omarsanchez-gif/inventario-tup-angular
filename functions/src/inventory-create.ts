@@ -58,8 +58,7 @@ function dateValue(value: unknown): string | null {
   return value;
 }
 
-function parseDraft(data: Record<string, unknown>) {
-  if (Object.keys(data).some((key) => !fields.includes(key))) invalid('Campos no admitidos.');
+export function parseDraft(data: Record<string, unknown>) {
   const nombre = visibleText(data['nombre'], 'nombre', 150)!;
   const areaId = data['areaId'],
     modeloId = data['modeloId'],
@@ -108,6 +107,61 @@ async function scope(db: Firestore, tx: Transaction, identity: AdminIdentity) {
   return profile['rol'] === 'admin' ? null : assignedAreas(profile['areaIds']);
 }
 
+export async function inventoryOptions(db: Firestore, tx: Transaction, ids: string[] | null) {
+  if (ids?.length === 0) return { areas: [], modelos: [], estados: [...statusTypes.keys()] };
+  const areas =
+    ids === null
+      ? (
+          await tx.get(
+            db
+              .collection('areas')
+              .where('activo', '==', true)
+              .select('campusId', 'nombre', 'activo'),
+          )
+        ).docs
+      : await tx.getAll(...ids.map((id) => db.collection('areas').doc(id)));
+  const [campuses, models, categories, manufacturers] = await Promise.all([
+    tx.get(db.collection('campus').where('activo', '==', true).select('codigo')),
+    tx.get(
+      db
+        .collection('modelos_activos')
+        .where('activo', '==', true)
+        .select('nombre', 'modeloNo', 'categoriaId', 'fabricanteId'),
+    ),
+    tx.get(db.collection('categorias').where('activo', '==', true).select()),
+    tx.get(db.collection('fabricantes').where('activo', '==', true).select('nombre')),
+  ]);
+  const campusNames = new Map(campuses.docs.map((d) => [d.id, d.get('codigo') as string]));
+  const categoryIds = new Set(categories.docs.map((d) => d.id));
+  const makerNames = new Map(manufacturers.docs.map((d) => [d.id, d.get('nombre') as string]));
+  const options = areas
+    .filter((a) => a.get('activo') === true && campusNames.has(a.get('campusId')))
+    .map((a) => ({
+      id: a.id,
+      nombre: a.get('nombre') as string,
+      campus: campusNames.get(a.get('campusId'))!,
+    }));
+  return {
+    areas: options.sort((a, b) =>
+      (a.campus + ' ' + a.nombre).localeCompare(b.campus + ' ' + b.nombre, 'es'),
+    ),
+    modelos: options.length
+      ? models.docs
+          .filter(
+            (m) => categoryIds.has(m.get('categoriaId')) && makerNames.has(m.get('fabricanteId')),
+          )
+          .map((m) => ({
+            id: m.id,
+            nombre: m.get('nombre') as string,
+            modeloNo: m.get('modeloNo') as string | null,
+            fabricante: makerNames.get(m.get('fabricanteId'))!,
+          }))
+          .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+      : [],
+    estados: [...statusTypes.keys()],
+  };
+}
+
 export async function createCatalogs(db: Firestore, identity: AdminIdentity | null, raw: unknown) {
   const caller = requireIdentity(identity);
   if (Object.keys(record(raw)).length) invalid('La solicitud de opciones debe estar vacía.');
@@ -115,64 +169,45 @@ export async function createCatalogs(db: Firestore, identity: AdminIdentity | nu
     async (tx) => {
       const ids = await scope(db, tx, caller);
       const placaAutomatica = (await tx.get(db.doc(seriesPath))).exists;
-      if (ids?.length === 0)
-        return { areas: [], modelos: [], estados: [...statusTypes.keys()], placaAutomatica };
-      const areas =
-        ids === null
-          ? (
-              await tx.get(
-                db
-                  .collection('areas')
-                  .where('activo', '==', true)
-                  .select('campusId', 'nombre', 'activo'),
-              )
-            ).docs
-          : await tx.getAll(...ids.map((id) => db.collection('areas').doc(id)));
-      const [campuses, models, categories, manufacturers] = await Promise.all([
-        tx.get(db.collection('campus').where('activo', '==', true).select('codigo')),
-        tx.get(
-          db
-            .collection('modelos_activos')
-            .where('activo', '==', true)
-            .select('nombre', 'modeloNo', 'categoriaId', 'fabricanteId'),
-        ),
-        tx.get(db.collection('categorias').where('activo', '==', true).select()),
-        tx.get(db.collection('fabricantes').where('activo', '==', true).select('nombre')),
-      ]);
-      const campusNames = new Map(campuses.docs.map((d) => [d.id, d.get('codigo') as string]));
-      const categoryIds = new Set(categories.docs.map((d) => d.id));
-      const makerNames = new Map(manufacturers.docs.map((d) => [d.id, d.get('nombre') as string]));
-      const options = areas
-        .filter((a) => a.get('activo') === true && campusNames.has(a.get('campusId')))
-        .map((a) => ({
-          id: a.id,
-          nombre: a.get('nombre') as string,
-          campus: campusNames.get(a.get('campusId'))!,
-        }));
-      return {
-        areas: options.sort((a, b) =>
-          (a.campus + ' ' + a.nombre).localeCompare(b.campus + ' ' + b.nombre, 'es'),
-        ),
-        modelos: options.length
-          ? models.docs
-              .filter(
-                (m) =>
-                  categoryIds.has(m.get('categoriaId')) && makerNames.has(m.get('fabricanteId')),
-              )
-              .map((m) => ({
-                id: m.id,
-                nombre: m.get('nombre') as string,
-                modeloNo: m.get('modeloNo') as string | null,
-                fabricante: makerNames.get(m.get('fabricanteId'))!,
-              }))
-              .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-          : [],
-        estados: [...statusTypes.keys()],
-        placaAutomatica,
-      };
+      return { ...(await inventoryOptions(db, tx, ids)), placaAutomatica };
     },
     { readOnly: true },
   );
+}
+
+export async function inventoryParents(
+  db: Firestore,
+  tx: Transaction,
+  areaId: string,
+  modeloId: string,
+) {
+  const [area, model] = await tx.getAll(
+    db.collection('areas').doc(areaId),
+    db.collection('modelos_activos').doc(modeloId),
+  );
+  if (
+    !area ||
+    !model ||
+    area.get('activo') !== true ||
+    model.get('activo') !== true ||
+    !validDocumentId(area.get('campusId')) ||
+    !validDocumentId(model.get('categoriaId')) ||
+    !validDocumentId(model.get('fabricanteId'))
+  )
+    unavailable();
+  const [campus, category, maker] = await tx.getAll(
+    db.collection('campus').doc(area.get('campusId')),
+    db.collection('categorias').doc(model.get('categoriaId')),
+    db.collection('fabricantes').doc(model.get('fabricanteId')),
+  );
+  if (
+    !campus ||
+    !category ||
+    !maker ||
+    [campus, category, maker].some((d) => d.get('activo') !== true)
+  )
+    unavailable();
+  return { area, campus, category };
 }
 
 export async function createAsset(db: Firestore, identity: AdminIdentity | null, raw: unknown) {
@@ -182,6 +217,7 @@ export async function createAsset(db: Firestore, identity: AdminIdentity | null,
   return db.runTransaction(async (tx) => {
     const ids = await scope(db, tx, caller);
     const data = record(raw);
+    if (Object.keys(data).some((key) => !fields.includes(key))) invalid('Campos no admitidos.');
     const draft = parseDraft(data);
     if (ids !== null && !ids.includes(draft.areaId)) denied();
     const series = await tx.get(db.doc(seriesPath));
@@ -223,32 +259,7 @@ export async function createAsset(db: Firestore, identity: AdminIdentity | null,
       if (/[\p{Cf}\p{Cc}]/u.test(placa)) invalid('Revise el campo placa.');
     }
     const placaClave = normalizeInventoryKey(placa);
-    const [area, model] = await tx.getAll(
-      db.collection('areas').doc(draft.areaId),
-      db.collection('modelos_activos').doc(draft.modeloId),
-    );
-    if (
-      !area ||
-      !model ||
-      area.get('activo') !== true ||
-      model.get('activo') !== true ||
-      !validDocumentId(area.get('campusId')) ||
-      !validDocumentId(model.get('categoriaId')) ||
-      !validDocumentId(model.get('fabricanteId'))
-    )
-      unavailable();
-    const [campus, category, maker] = await tx.getAll(
-      db.collection('campus').doc(area.get('campusId')),
-      db.collection('categorias').doc(model.get('categoriaId')),
-      db.collection('fabricantes').doc(model.get('fabricanteId')),
-    );
-    if (
-      !campus ||
-      !category ||
-      !maker ||
-      [campus, category, maker].some((d) => d.get('activo') !== true)
-    )
-      unavailable();
+    const { area, campus, category } = await inventoryParents(db, tx, draft.areaId, draft.modeloId);
     const plate = db
       .collection('activos_placas')
       .doc(createHash('sha256').update(placaClave).digest('hex'));

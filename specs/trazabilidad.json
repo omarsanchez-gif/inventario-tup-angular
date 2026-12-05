@@ -682,6 +682,13 @@
   ],
   "entries": [
     {
+      "requirement": "RN-ACT-011",
+      "criterion": "ACT-011",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-ACT-009",
       "criterion": "ACT-009",
       "verification": "emulator",
