@@ -24,6 +24,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "activos-edicion-b595cd6",
+      "sha": "b595cd6f74137f781592c25252a93cf3cbb40db6",
+      "status": "passed",
+      "command": "Emulator Suite, Chromium, GitHub Actions, verificación de release y sesión administrativa de staging.",
+      "result": "Edición con placa inmutable, asignación, traslados y controles de cobertura. Búsqueda y primera carga de miniaturas verificadas con bienes sintéticos retirados.",
+      "criteria": ["ACT-009", "ACT-010", "ACT-011"]
+    },
+    {
       "id": "activos-estado-4593dad",
       "sha": "4593dadeade4a4ffa2423ff33056258a752684f5",
       "status": "passed",
@@ -686,21 +694,24 @@
       "criterion": "ACT-011",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-edicion-b595cd6"
     },
     {
       "requirement": "RN-ACT-009",
       "criterion": "ACT-009",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-edicion-b595cd6"
     },
     {
       "requirement": "RN-ACT-010",
       "criterion": "ACT-010",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "activos-edicion-b595cd6"
     },
     {
       "requirement": "RN-ACT-008",

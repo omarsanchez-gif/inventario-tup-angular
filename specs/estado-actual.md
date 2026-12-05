@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Edición completa de Activos e Histórico — 5 de diciembre de 2026
+
+El botón Editar de la tabla y de la ficha permite actualizar los diez campos del activo, incluidas el área y la asignación. La placa queda de solo lectura. Se verificaron la edición en staging y los rechazos territoriales en emuladores. [Resultados](modulo-activos/pruebas.md#publicación-y-aceptación-en-staging-del-5-de-diciembre-de-2026).
+
 ## Edición de estado de Activos — 4 de diciembre de 2026
 
 En Activos e Histórico se puede cambiar la etiqueta desde la tabla o la ficha. El servidor verifica Editar y el área vigente al guardar. Una persona con esa cobertura puede archivar o restaurar el mismo bien y cada cambio queda registrado con autor y fecha. La aceptación de staging comprobó ambos recorridos, con mínimo de instancias en cero. [Pruebas y límites de la verificación](modulo-activos/pruebas.md#edición-del-estado-en-staging).
@@ -199,5 +203,3 @@ Las correcciones funcionales quedaron implementadas y probadas sin ampliar módu
 - [Calidad y trazabilidad](calidad/spec.md)
 - [Sistema de diseño](design-system/spec.md)
 - [Spec vigente de Áreas](modulo-areas/spec.md)
-
-El incremento RN-ACT-011 amplía Editar a la ficha completa, incluida la asignación manual y el traslado entre áreas autorizadas. La placa continúa siendo permanente. La verificación por entorno se registra en [pruebas de Activos](modulo-activos/pruebas.md#edición-de-la-ficha-completa).
