@@ -74,7 +74,7 @@ El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propue
 
 ### 5. Asignaciones a usuarios y módulos posteriores
 
-El incremento de custodia utilizará el directorio de Usuarios y la ficha de Activos para registrar entregas y devoluciones. El operador necesitará Ver y Asignar en el área del bien. Cualquier usuario activo podrá recibirlo, incluso con cero áreas. [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
+El incremento de custodia utiliza el directorio de Usuarios y la ficha de Activos para registrar entregas y devoluciones. El operador necesitará Ver y Asignar en el área del bien. Cualquier usuario activo podrá recibirlo, incluso con cero áreas. [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
 
 Responsivas podrá emitir documentos para el titular de una entrega. El perfil de solo lectura de sus propias responsivas se definirá con ese módulo. Mantenimiento podrá consultar el equipo por su identidad estable y mostrar el custodio vigente en el momento correspondiente. Los dos módulos tienen ciclos de vida propios.
 

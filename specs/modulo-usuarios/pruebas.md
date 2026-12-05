@@ -132,3 +132,5 @@
 - USR-044: el receptor mantiene los mismos permisos, áreas y rol después de la entrega. Su desactivación bloquea nuevas entregas y conserva las vigentes y cerradas. Una referencia de custodia protege al usuario frente a eliminación definitiva, incluso si una entrega y la eliminación coinciden. <!-- trace:required -->
 
 Estos escenarios corresponden al diseño pendiente. Se comprobarán con los flujos de Usuarios y las operaciones de Activos.
+
+La persona sintética sin áreas ni acceso previo recibió y devolvió un activo en inventario-stg. Se verificó la conservación de su rol y permisos. [Pruebas de custodia en staging](../modulo-activos/pruebas.md#pruebas-de-custodia-en-staging)
