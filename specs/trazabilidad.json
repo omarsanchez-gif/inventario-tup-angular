@@ -11,18 +11,66 @@
     "manualAcceptance": "complete-area-granular-grant-revoke-and-restoration"
   },
   "matrixScopes": [
-    { "prefix": "ACT", "label": "Activos" },
-    { "prefix": "AUT", "label": "Autenticación" },
-    { "prefix": "USR", "label": "Usuarios" },
-    { "prefix": "LAY", "label": "Layout privado" },
-    { "prefix": "CAT", "label": "Categorías" },
-    { "prefix": "FAB", "label": "Fabricantes" },
-    { "prefix": "CAM", "label": "Campus" },
-    { "prefix": "ARE", "label": "Áreas" },
-    { "prefix": "MOD", "label": "Modelos de activos" },
-    { "prefix": "DEV", "label": "Calidad local" }
+    {
+      "prefix": "ACT",
+      "label": "Activos"
+    },
+    {
+      "prefix": "AUT",
+      "label": "Autenticación"
+    },
+    {
+      "prefix": "USR",
+      "label": "Usuarios"
+    },
+    {
+      "prefix": "LAY",
+      "label": "Layout privado"
+    },
+    {
+      "prefix": "CAT",
+      "label": "Categorías"
+    },
+    {
+      "prefix": "FAB",
+      "label": "Fabricantes"
+    },
+    {
+      "prefix": "CAM",
+      "label": "Campus"
+    },
+    {
+      "prefix": "ARE",
+      "label": "Áreas"
+    },
+    {
+      "prefix": "MOD",
+      "label": "Modelos de activos"
+    },
+    {
+      "prefix": "DEV",
+      "label": "Calidad local"
+    }
   ],
   "executionEvidence": [
+    {
+      "id": "custodia-activos-adddd2c",
+      "sha": "adddd2ce74f3866a6f6f0634221f11ac4e09b5fe",
+      "status": "passed",
+      "command": "Firebase Emulator Suite, Chromium, GitHub Actions sobre main y aceptación administrativa en inventario-stg.",
+      "result": "Entrega a un usuario activo sin áreas, permisos ni UID y devolución del mismo bien en staging. Cobertura, revocación, concurrencia, integridad e idempotencia probadas en emuladores.",
+      "criteria": [
+        "ACT-012",
+        "ACT-013",
+        "ACT-014",
+        "ACT-015",
+        "ACT-016",
+        "ACT-017",
+        "ACT-018",
+        "USR-043",
+        "USR-044"
+      ]
+    },
     {
       "id": "activos-edicion-b595cd6",
       "sha": "b595cd6f74137f781592c25252a93cf3cbb40db6",
@@ -694,63 +742,72 @@
       "criterion": "ACT-012",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "custodia-activos-adddd2c"
     },
     {
       "requirement": "RN-ACT-013",
       "criterion": "ACT-013",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "custodia-activos-adddd2c"
     },
     {
       "requirement": "RN-ACT-014",
       "criterion": "ACT-014",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "custodia-activos-adddd2c"
     },
     {
       "requirement": "RN-ACT-014",
       "criterion": "ACT-015",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "custodia-activos-adddd2c"
     },
     {
       "requirement": "RN-ACT-015",
       "criterion": "ACT-016",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "custodia-activos-adddd2c"
     },
     {
       "requirement": "RN-ACT-014",
       "criterion": "ACT-017",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "custodia-activos-adddd2c"
     },
     {
       "requirement": "RN-ACT-012",
       "criterion": "ACT-018",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "custodia-activos-adddd2c"
     },
     {
       "requirement": "RN-USR-013",
       "criterion": "USR-043",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "custodia-activos-adddd2c"
     },
     {
       "requirement": "RN-USR-013",
       "criterion": "USR-044",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "custodia-activos-adddd2c"
     },
     {
       "requirement": "RN-ACT-011",
