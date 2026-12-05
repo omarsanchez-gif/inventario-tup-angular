@@ -26,6 +26,31 @@ function evictSlice(key: string) {
   }
 }
 
+// Las entregas anteriores al campo responsableNombre conservan el nombre en su movimiento.
+export async function currentHolderNames(tx: Transaction, assets: DocumentSnapshot[]) {
+  const names = new Map<string, string>();
+  const missing = [];
+  for (const asset of assets) {
+    const custodyId = asset.get('custodiaId');
+    if (!validDocumentId(custodyId)) continue;
+    const name = asset.get('responsableNombre');
+    if (typeof name === 'string' && name.trim()) names.set(asset.id, name);
+    else missing.push(asset.ref.collection('custodias').doc(custodyId));
+  }
+  for (let i = 0; i < missing.length; i += 100) {
+    const records = await tx.getAll(...missing.slice(i, i + 100), {
+      fieldMask: ['nombre', 'fechaDevolucion'],
+    });
+    for (const record of records) {
+      const id = record.ref.parent.parent?.id;
+      const name = record.get('nombre');
+      if (id && typeof name === 'string' && name.trim() && !record.get('fechaDevolucion'))
+        names.set(id, name);
+    }
+  }
+  return names;
+}
+
 async function areaRows(db: Firestore, tx: Transaction, area: DocumentSnapshot, types: string[]) {
   const key = JSON.stringify([area.id, types]);
   // Las escrituras de bienes actualizan la revisión del área en la misma transacción.
@@ -41,14 +66,35 @@ async function areaRows(db: Firestore, tx: Transaction, area: DocumentSnapshot, 
       .where('areaId', '==', area.id)
       .where('tipoEstado', 'in', types)
       .orderBy('placaClave')
-      .select('placa', 'placaClave', 'nombre', 'estado', 'modeloId'),
+      .select(
+        'placa',
+        'placaClave',
+        'nombre',
+        'estado',
+        'modeloId',
+        'custodiaId',
+        'asignado',
+        'responsableNombre',
+      ),
   );
+  const activeView = !types.includes('archived');
+  const holders = activeView ? await currentHolderNames(tx, snap.docs) : new Map<string, string>();
   const rows = snap.docs.map((doc) => ({
     id: doc.id,
     areaId: area.id,
     modeloId: doc.get('modeloId'),
     placaClave: doc.get('placaClave') ?? '',
-    text: [doc.get('placa'), doc.get('nombre'), doc.get('estado')].map(normalized).join(' '),
+    text: [
+      doc.get('placa'),
+      doc.get('nombre'),
+      doc.get('estado'),
+      holders.get(doc.id) ??
+        (activeView && (doc.get('asignado') === true || doc.get('custodiaId'))
+          ? 'Por identificar'
+          : ''),
+    ]
+      .map(normalized)
+      .join(' '),
   }));
   if (revision && rows.length <= maxCachedRows) {
     evictSlice(key);

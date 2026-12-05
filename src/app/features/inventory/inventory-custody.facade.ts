@@ -1,12 +1,7 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
-import {
-  InventoryGateway,
-  type InventoryItem,
-  type InventoryView,
-  type Recipient,
-} from './inventory.gateway';
+import { InventoryGateway, type InventoryItem, type Recipient } from './inventory.gateway';
 
 @Injectable()
 export class InventoryCustodyFacade {
@@ -15,14 +10,8 @@ export class InventoryCustodyFacade {
   private readonly scope = inject(SessionScope);
   private context = this.scope.captureCapability('activos', 'asignar');
   private coverage = '';
-  private searchSequence = 0;
-  private timer?: ReturnType<typeof setTimeout>;
   private requestId = crypto.randomUUID();
   readonly item = signal<InventoryItem | null>(null);
-  readonly holder = signal('');
-  readonly term = signal('');
-  readonly page = signal(1);
-  readonly total = signal(0);
   readonly options = signal<Recipient[]>([]);
   readonly selected = signal<Recipient | null>(null);
   readonly confirmed = signal(false);
@@ -42,13 +31,7 @@ export class InventoryCustodyFacade {
     destroy.onDestroy(() => this.close());
   }
   close() {
-    clearTimeout(this.timer);
-    this.searchSequence++;
     this.item.set(null);
-    this.holder.set('');
-    this.term.set('');
-    this.page.set(1);
-    this.total.set(0);
     this.options.set([]);
     this.selected.set(null);
     this.confirmed.set(false);
@@ -58,38 +41,19 @@ export class InventoryCustodyFacade {
     this.error.set('');
     this.stale.set(false);
   }
-  open(row: InventoryItem, view: InventoryView, holder?: string) {
+  open(row: InventoryItem) {
     const item = { ...row };
     this.close();
     this.context = this.scope.captureCapability('activos', 'asignar');
     this.coverage = JSON.stringify(this.auth.user()?.areaIds ?? []);
     this.requestId = crypto.randomUUID();
     this.item.set(item);
-    if (!item.custodiaId) this.listRecipients();
-    else if (holder) this.holder.set(holder);
-    else void this.loadHolder(item, view);
-  }
-  private async loadHolder(item: InventoryItem, view: InventoryView) {
-    try {
-      const { item: detail } = await this.withSession(
-        () => this.gateway.detail(view, item.id),
-        () => this.current(item),
+    if (!item.custodiaId) void this.listRecipients();
+    else if (!item.responsableNombre) {
+      this.stale.set(true);
+      this.error.set(
+        'No se pudo identificar al responsable de la entrega. Actualice los datos del activo.',
       );
-      if (!this.current(item)) return;
-      const current = detail.historial.find(
-        (entry) => entry.id === item.custodiaId && !entry.devolucion,
-      );
-      if (
-        !current ||
-        !current.nombre ||
-        detail.custodiaId !== item.custodiaId ||
-        detail.version !== item.version
-      ) {
-        this.stale.set(true);
-        this.error.set('La custodia cambió. Actualice los datos del activo.');
-      } else this.holder.set(current.nombre);
-    } catch (error) {
-      if (this.current(item)) await this.failed(error);
     }
   }
   private current(item: InventoryItem) {
@@ -110,41 +74,34 @@ export class InventoryCustodyFacade {
       return call();
     }
   }
-  search(term: string) {
-    this.term.set(term);
-    this.listRecipients(1, true);
-  }
-  listRecipients(page = 1, debounce = false) {
+  async listRecipients() {
     const item = this.item();
-    if (!item || item.custodiaId || !this.current(item) || this.stale() || this.saving()) return;
-    clearTimeout(this.timer);
-    const sequence = ++this.searchSequence;
-    this.options.set([]);
-    this.selected.set(null);
+    if (
+      !item ||
+      item.custodiaId ||
+      !this.current(item) ||
+      this.stale() ||
+      this.searching() ||
+      this.saving()
+    )
+      return;
     this.error.set('');
     this.searched.set(false);
     this.searching.set(true);
-    const term = this.term().trim();
-    const fetch = async () => {
-      try {
-        const results = await this.withSession(
-          () => this.gateway.recipients(item.id, term, page),
-          () => this.current(item) && sequence === this.searchSequence,
-        );
-        if (this.current(item) && sequence === this.searchSequence) {
-          this.options.set(results.items);
-          this.page.set(results.page);
-          this.total.set(results.total);
-          this.searched.set(true);
-        }
-      } catch (error) {
-        if (this.current(item) && sequence === this.searchSequence) await this.failed(error);
-      } finally {
-        if (this.current(item) && sequence === this.searchSequence) this.searching.set(false);
+    try {
+      const { items } = await this.withSession(
+        () => this.gateway.recipients(item.id),
+        () => this.current(item),
+      );
+      if (this.current(item)) {
+        this.options.set(items);
+        this.searched.set(true);
       }
-    };
-    if (debounce) this.timer = setTimeout(fetch, 250);
-    else void fetch();
+    } catch (error) {
+      if (this.current(item)) await this.failed(error);
+    } finally {
+      if (this.current(item)) this.searching.set(false);
+    }
   }
   choose(id: string) {
     this.selected.set(this.options().find((person) => person.id === id) ?? null);
@@ -175,7 +132,7 @@ export class InventoryCustodyFacade {
       !this.current(item) ||
       this.saving() ||
       this.stale() ||
-      (item.custodiaId && !this.holder()) ||
+      (item.custodiaId && !item.responsableNombre) ||
       (!item.custodiaId && (!person || (item.asignado === null && !this.confirmed())))
     )
       return false;

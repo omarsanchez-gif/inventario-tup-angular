@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -839,7 +839,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
   }, 90_000);
 
-  it('ACT-012 ACT-013 ACT-014 ACT-015 ACT-016 ACT-017 ACT-018 ACT-019 USR-043 USR-044 delivers and returns to an area-less user with canonical access and atomic history', async () => {
+  it('ACT-012 ACT-013 ACT-014 ACT-015 ACT-016 ACT-017 ACT-018 ACT-019 ACT-020 USR-043 USR-044 delivers and returns to an area-less user with canonical access and atomic history', async () => {
     const operator = await createIdentity('custodia-op@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -865,6 +865,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     };
     const item = {
       placa: 'QA-PC',
+      placaClave: 'qa-pc',
       estado: 'Utilizable',
       tipoEstado: 'deployable',
       asignado: false,
@@ -918,6 +919,17 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         { operation: 'detail', view: 'activo', id: asset.id },
         operator.idToken,
       );
+    const recipients = { operation: 'recipients', id: asset.id };
+    const findHolder = async (term: string) => {
+      const response = await callFunction(
+        'listInventoryAssets',
+        { operation: 'list', view: 'activo', search: term },
+        operator.idToken,
+      );
+      expect(response.status).toBe(200);
+      return (await response.json()).result.items;
+    };
+    expect((await op(recipients)).status).toBe(403);
     expect((await op({ ...search, term: '' })).status).toBe(403);
     expect((await op(search)).status).toBe(403);
     expect((await op(give)).status).toBe(403);
@@ -933,6 +945,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     const directory = (await (await op({ ...search, term: '' })).json()).result;
     expect(directory.items).toHaveLength(10);
     expect(directory.total).toBeGreaterThan(10);
+    const list = (await (await op(recipients)).json()).result.items;
+    expect(list).toHaveLength(directory.total);
+    expect(list).toContainEqual(expect.objectContaining({ id: 'directorio-11' }));
+    expect(list).not.toContainEqual(expect.objectContaining({ id: 'directorio-12' }));
     const first = (await (await op({ ...search, term: 'directorio-', page: 1 })).json()).result;
     const secondPage = (await (await op({ ...search, term: 'directorio-', page: 2 })).json())
       .result;
@@ -951,6 +967,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await (await op(search)).json()).result.items).toHaveLength(1);
     await person.update({ activo: true });
     await profile.update({ areaIds: [b] });
+    expect((await op(recipients)).status).toBe(404);
     expect((await op({ ...search, term: '' })).status).toBe(404);
     expect((await op(search)).status).toBe(404);
     expect((await op(give)).status).toBe(404);
@@ -967,12 +984,29 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       asignado: true,
       versionEstado: 1,
       custodiaId: winner.solicitudId,
+      responsableNombre: data.nombre,
     });
+    await asset.update({ responsableNombre: FieldValue.delete() });
+    await profile.update({ 'permisos.activos': ['ver'] });
+    expect(await findHolder('rosario qa')).toEqual([
+      expect.objectContaining({ id: asset.id, responsableNombre: data.nombre }),
+    ]);
+    await profile.update({ areaIds: [b] });
+    expect(await findHolder('rosario qa')).toEqual([]);
+    await profile.update({ areaIds: [a], 'permisos.activos': ['ver', 'asignar'] });
     for (const tipoEstado of ['pending', 'undeployable', 'archived']) {
       await second.update({ tipoEstado });
       expect((await op({ ...give, id: second.id })).status).toBe(400);
     }
-    await second.update({ tipoEstado: 'deployable', asignado: true });
+    const legacy = firestore.batch();
+    legacy.update(second, { tipoEstado: 'deployable', asignado: true });
+    legacy.update(firestore.doc('areas/' + a), {
+      revisionBusquedaActivos: FieldValue.serverTimestamp(),
+    });
+    await legacy.commit();
+    expect(await findHolder('por identificar')).toEqual([
+      expect.objectContaining({ id: second.id, responsableNombre: null }),
+    ]);
     expect((await op({ ...give, id: second.id })).status).toBe(400);
     await second.update({ asignado: null });
     expect((await op({ ...give, id: second.id })).status).toBe(400);
@@ -1060,7 +1094,12 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await op(back)).status).toBe(404);
     await profile.update({ areaIds: [b] });
     await person.update({ activo: false });
+    expect(await findHolder('rosario qa')).toEqual([
+      expect.objectContaining({ id: asset.id, responsableNombre: data.nombre }),
+    ]);
     expect((await op(back)).status).toBe(200);
+    expect((await asset.get()).get('responsableNombre')).toBeNull();
+    expect(await findHolder('rosario qa')).toEqual([]);
     const renewed = {
       ...give,
       recipientId: other.id,
@@ -1095,6 +1134,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await racePerson.get()).exists).toBe(delivered.ok);
     expect((await raceAsset.collection('custodias').get()).size).toBe(delivered.ok ? 1 : 0);
     expect((await grant(3, { ...permissions, activos: ['ver'] })).status).toBe(200);
+    expect((await op(recipients)).status).toBe(403);
     expect((await op({ ...search, term: '' })).status).toBe(403);
     expect((await op(search)).status).toBe(403);
     expect((await op(back)).status).toBe(403);

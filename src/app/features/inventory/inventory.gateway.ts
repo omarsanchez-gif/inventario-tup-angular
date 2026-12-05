@@ -19,6 +19,7 @@ export interface InventoryItem {
   version: number;
   tipoEstado: string;
   custodiaId: string | null;
+  responsableNombre: string | null;
 }
 export interface CustodyEntry {
   id: string;
@@ -94,12 +95,12 @@ export interface CreatedAsset {
 @Injectable({ providedIn: 'root' })
 export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
-  async recipients(id: string, term: string, page: number) {
+  async recipients(id: string) {
     return (
-      await stagingCallable<object, { items: Recipient[]; page: number; total: number }>(
+      await stagingCallable<object, { items: Recipient[] }>(
         this.functions,
         'manageInventoryCustody',
-      )({ operation: 'search', id, term, page })
+      )({ operation: 'recipients', id })
     ).data;
   }
   async changeCustody(

@@ -39,7 +39,9 @@ export const manageInventoryCustody = onCall(
     if (!validDocumentId(id)) invalid();
     const keys = Object.keys(raw).length;
     const requestedPage = raw['page'] === undefined ? 1 : raw['page'];
-    if (operation === 'search') {
+    if (operation === 'recipients') {
+      if (keys !== 2) invalid();
+    } else if (operation === 'search') {
       if (
         Object.keys(raw).some((key) => !['operation', 'id', 'term', 'page'].includes(key)) ||
         typeof term !== 'string' ||
@@ -87,7 +89,7 @@ export const manageInventoryCustody = onCall(
         !(await tx.get(db.collection('areas').doc(area))).exists
       )
         throw new HttpsError('not-found', 'Bien no disponible.');
-      if (operation === 'search' && typeof term === 'string') {
+      if (operation === 'recipients' || operation === 'search') {
         const users = await tx.get(
           db
             .collection('usuarios')
@@ -97,7 +99,7 @@ export const manageInventoryCustody = onCall(
         );
         if (users.size > MAX_SUPPORTED_USERS)
           throw new HttpsError('resource-exhausted', 'Revise la capacidad del directorio.');
-        const query = normalizeInventoryKey(term);
+        const query = typeof term === 'string' ? normalizeInventoryKey(term) : '';
         const items = users.docs
           .map((d) => ({
             id: d.id,
@@ -106,6 +108,7 @@ export const manageInventoryCustody = onCall(
           }))
           .filter(
             (u) =>
+              !query ||
               normalizeInventoryKey(u.nombre).includes(query) ||
               normalizeInventoryKey(u.correo).includes(query),
           )
@@ -115,6 +118,7 @@ export const manageInventoryCustody = onCall(
               a.correo.localeCompare(b.correo) ||
               a.id.localeCompare(b.id),
           );
+        if (operation === 'recipients') return { items };
         const pageSize = 10;
         const page = Math.min(
           Number(requestedPage),
@@ -154,6 +158,7 @@ export const manageInventoryCustody = onCall(
         version >= Number.MAX_SAFE_INTEGER
       )
         conflict('La ficha cambió. Vuelva a abrirla.');
+      let holderName: string | null = null;
       const change = {
         versionEstado: version + 1,
         asignado: assignment,
@@ -171,9 +176,10 @@ export const manageInventoryCustody = onCall(
         const person = db.collection('usuarios').doc(String(recipientId));
         const recipient = await tx.get(person);
         if (recipient.get('activo') !== true) conflict('El destinatario ya no está activo.');
+        holderName = recipient.get('nombre') ?? '';
         tx.create(eventRef, {
           usuarioId: person.id,
-          nombre: recipient.get('nombre') ?? '',
+          nombre: holderName,
           areaEntrega: area,
           uidEntrega: operator.uid,
           operadorEntrega: profile['nombre'] ?? null,
@@ -200,7 +206,10 @@ export const manageInventoryCustody = onCall(
           solicitudDevolucion: solicitudId,
         });
       }
-      tx.update(ref, change);
+      tx.update(ref, { ...change, responsableNombre: holderName });
+      tx.update(db.collection('areas').doc(area), {
+        revisionBusquedaActivos: FieldValue.serverTimestamp(),
+      });
       return { id };
     });
   },
