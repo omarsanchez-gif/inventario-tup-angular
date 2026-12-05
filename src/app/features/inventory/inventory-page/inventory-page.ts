@@ -44,13 +44,19 @@ export class InventoryPage {
   protected async saveCustody() {
     if (await this.custody.save()) {
       this.custody.close();
-      this.refresh();
+      void this.load();
     }
   }
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthFacade);
   private readonly router = inject(Router);
   protected readonly editing = signal<InventoryItem | null>(null);
+  protected canChangeCustody(item: InventoryItem) {
+    return (
+      this.canAssign() &&
+      (Boolean(item.custodiaId) || (item.tipoEstado === 'deployable' && item.asignado !== true))
+    );
+  }
   protected currentCustody(item: InventoryDetail) {
     return item.historial.find((entry) => entry.id === item.custodiaId);
   }
@@ -81,7 +87,7 @@ export class InventoryPage {
   protected readonly id = computed(() => this.params().get('id'));
   protected readonly historical = this.route.snapshot.data['view'] === 'historico';
   protected readonly base = this.historical ? '/activos/historico' : '/activos';
-  private readonly view: InventoryView = this.historical ? 'historico' : 'activo';
+  protected readonly view: InventoryView = this.historical ? 'historico' : 'activo';
   private readonly coverage = computed(() => {
     const u = this.auth.user();
     return JSON.stringify([

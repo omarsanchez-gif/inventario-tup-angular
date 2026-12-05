@@ -16,6 +16,9 @@ export interface InventoryItem {
   campus: string | null;
   modelo: string | null;
   tieneImagen: boolean;
+  version: number;
+  tipoEstado: string;
+  custodiaId: string | null;
 }
 export interface CustodyEntry {
   id: string;
@@ -31,9 +34,6 @@ export interface Recipient {
   correo: string;
 }
 export interface InventoryDetail extends InventoryItem {
-  version: number;
-  tipoEstado: string;
-  custodiaId: string | null;
   historial: readonly CustodyEntry[];
   categoria: string | null;
   fabricante: string | null;
@@ -94,13 +94,13 @@ export interface CreatedAsset {
 @Injectable({ providedIn: 'root' })
 export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
-  async recipients(id: string, term: string) {
+  async recipients(id: string, term: string, page: number) {
     return (
-      await stagingCallable<object, { items: Recipient[] }>(
+      await stagingCallable<object, { items: Recipient[]; page: number; total: number }>(
         this.functions,
         'manageInventoryCustody',
-      )({ operation: 'search', id, term })
-    ).data.items;
+      )({ operation: 'search', id, term, page })
+    ).data;
   }
   async changeCustody(
     input: { id: string; expectedVersion: number; solicitudId: string } & (

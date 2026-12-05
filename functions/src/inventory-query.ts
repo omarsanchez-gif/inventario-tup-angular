@@ -82,6 +82,9 @@ async function present(db: Firestore, tx: Transaction, docs: DocumentSnapshot[],
       model = models.get(a['modeloId']);
     const value = {
       id: doc.id,
+      custodiaId: a['custodiaId'] ?? null,
+      version: a['versionEstado'] ?? 0,
+      tipoEstado: a['tipoEstado'],
       placa: textValue(a['placa']),
       nombre: textValue(a['nombre']),
       estado: textValue(a['estado']),
@@ -199,9 +202,6 @@ export async function consultInventory(
         return {
           item: {
             ...(await present(db, tx, [doc], true))[0],
-            custodiaId: doc.get('custodiaId') ?? null,
-            version: doc.get('versionEstado') ?? 0,
-            tipoEstado: doc.get('tipoEstado'),
             historial: history.docs.map((record) => ({
               id: record.id,
               nombre: record.get('nombre'),

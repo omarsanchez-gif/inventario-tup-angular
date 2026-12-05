@@ -786,6 +786,13 @@
       "evidenceId": "custodia-activos-adddd2c"
     },
     {
+      "requirement": "RN-ACT-014",
+      "criterion": "ACT-019",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-ACT-012",
       "criterion": "ACT-018",
       "verification": "emulator",

@@ -624,7 +624,7 @@ test('ACT-003 ACT-005 grants Crear independently and opens the created asset wit
   }
 });
 
-test('ACT-012 ACT-013 ACT-014 ACT-018 assigns an asset to an active person without areas and returns it', async ({
+test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 assigns an asset to an active person without areas and returns it', async ({
   page,
 }) => {
   test.slow();
@@ -660,6 +660,7 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 assigns an asset to an active person witho
     await login(page);
     await page.getByRole('link', { name: 'Activos', exact: true }).click();
     await page.getByRole('link', { name: 'QA-CUSTODIA' }).click();
+    await expect(page.getByRole('heading', { name: 'Ficha del activo' })).toBeVisible();
     let expired = true;
     await page.route('**/manageInventoryCustody', async (route) => {
       if (expired && route.request().method() === 'POST') {
@@ -674,32 +675,52 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 assigns an asset to an active person witho
         });
       } else await route.continue();
     });
-    const assign = page.getByRole('button', { name: 'Asignar', exact: true });
+    const detailAssign = page.getByRole('button', { name: 'Asignar', exact: true });
     await expect(page.getByRole('button', { name: 'Editar activo' })).toHaveCount(0);
-    await assign.click();
+    await detailAssign.click();
     let dialog = page.getByRole('dialog', { name: 'Asignar activo' });
+    await expect(dialog.getByRole('radio').first()).toBeVisible();
     await dialog.getByRole('button', { name: 'Cancelar' }).click();
     expect((await asset.get()).get('asignado')).toBe(false);
+    await page.getByRole('link', { name: 'Inventario activo', exact: true }).click();
+    const row = page.getByRole('row').filter({ hasText: 'QA-CUSTODIA' });
+    const assign = row.getByRole('button', { name: 'Asignar', exact: true });
+    await expect(row.getByRole('button', { name: /Editar/ })).toHaveCount(0);
     await assign.click();
     await dialog.getByRole('searchbox').fill('Rosario Custodia');
-    await dialog.getByLabel('Destinatario').selectOption(person.id);
+    await dialog.getByRole('radio', { name: /Rosario Custodia QA/ }).check();
     expect(expired).toBe(false);
     await profile.update({ 'permisos.activos': ['ver'] });
     await dialog.getByRole('button', { name: 'Confirmar entrega' }).click();
-    await expect(page.getByRole('combobox', { name: 'Destinatario' })).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: /Rosario Custodia QA/ })).toHaveCount(0);
     expect((await asset.collection('custodias').get()).empty).toBe(true);
     await profile.update({ 'permisos.activos': ['ver', 'asignar'] });
     await page.reload();
+    await page.getByRole('searchbox', { name: 'Buscar', exact: true }).fill('QA-CUSTODIA');
     await assign.click();
-    await dialog.getByRole('searchbox').fill('Rosario Custodia');
-    await dialog.getByLabel('Destinatario').selectOption(person.id);
+    await expect(dialog.getByRole('searchbox')).toHaveValue('');
+    await expect(dialog.getByRole('button', { name: 'Confirmar entrega' })).toBeDisabled();
+    const recipient = dialog.getByRole('radio', { name: /Rosario Custodia QA/ });
+    await expect(dialog.getByRole('radio').first()).toBeVisible();
+    while (!(await recipient.count())) {
+      const next = dialog.getByRole('button', { name: 'Página siguiente' });
+      await expect(next).toBeEnabled();
+      await next.click();
+      await expect(dialog.getByRole('radio').first()).toBeVisible();
+    }
+    await dialog.getByRole('radio', { name: /Rosario Custodia QA/ }).check();
     await dialog.getByRole('button', { name: 'Confirmar entrega' }).click();
-    const back = page.getByRole('button', { name: 'Registrar devolución' });
+    const back = row.getByRole('button', { name: 'Registrar devolución' });
     await back.click();
     dialog = page.getByRole('dialog', { name: 'Registrar devolución' });
     await expect(dialog.getByText(/Responsable actual: Rosario Custodia QA/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Confirmar devolución' }).click();
     await expect(assign).toBeVisible();
+    await expect(page).toHaveURL(/\/activos$/u);
+    await expect(page.getByRole('searchbox', { name: 'Buscar', exact: true })).toHaveValue(
+      'QA-CUSTODIA',
+    );
+    await row.getByRole('link', { name: 'QA-CUSTODIA' }).click();
     await expect(page.getByRole('heading', { name: 'Historial de asignaciones' })).toBeVisible();
     expect((await asset.get()).get('asignado')).toBe(false);
     expect((await person.get()).get('areaIds')).toEqual([]);
