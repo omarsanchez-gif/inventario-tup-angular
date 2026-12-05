@@ -624,7 +624,7 @@ test('ACT-003 ACT-005 grants Crear independently and opens the created asset wit
   }
 });
 
-test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 assigns an asset to an active person without areas and returns it', async ({
+test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 ACT-020 assigns an asset to an active person without areas and returns it', async ({
   page,
 }) => {
   test.slow();
@@ -691,7 +691,7 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 assigns an asset to an active pers
     await expect(actionsHeader).toHaveCount(0);
     await expect(row.getByRole('button', { name: /Editar/ })).toHaveCount(0);
     await assign.click();
-    await dialog.getByRole('searchbox').fill('Rosario Custodia');
+    await expect(dialog.getByRole('searchbox')).toHaveCount(0);
     await dialog.getByRole('combobox', { name: 'Destinatario' }).selectOption(person.id);
     expect(expired).toBe(false);
     await profile.update({ 'permisos.activos': ['ver'] });
@@ -702,26 +702,24 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 assigns an asset to an active pers
     await page.reload();
     await page.getByRole('searchbox', { name: 'Buscar', exact: true }).fill('QA-CUSTODIA');
     await assign.click();
-    await expect(dialog.getByRole('searchbox')).toHaveValue('');
+    await expect(dialog.getByRole('searchbox')).toHaveCount(0);
     await expect(dialog.getByRole('button', { name: 'Confirmar entrega' })).toBeDisabled();
     const selector = dialog.getByRole('combobox', { name: 'Destinatario' });
     await expect(selector).toHaveValue('');
-    const recipient = selector.getByRole('option', { name: /Rosario Custodia QA/ });
-    await expect(dialog.getByRole('combobox', { name: 'Destinatario' })).toBeVisible();
-    while (!(await recipient.count())) {
-      const next = dialog.getByRole('button', { name: 'Página siguiente' });
-      await expect(next).toBeEnabled();
-      await next.click();
-      await expect(dialog.getByRole('combobox', { name: 'Destinatario' })).toBeVisible();
-    }
-    await dialog.getByRole('combobox', { name: 'Destinatario' }).selectOption(person.id);
+    await selector.selectOption(person.id);
     await dialog.getByRole('button', { name: 'Confirmar entrega' }).click();
+    const holderHeader = page.getByRole('columnheader', { name: 'Asignado a', exact: true });
+    await expect(holderHeader).toBeVisible();
+    const holderColumn = await holderHeader.evaluate((th: HTMLTableCellElement) => th.cellIndex);
+    const holderCell = row.getByRole('cell').nth(holderColumn);
+    await expect(holderCell).toHaveText('Rosario Custodia QA');
     const back = row.getByRole('button', { name: 'Registrar devolución' });
     await back.click();
     dialog = page.getByRole('dialog', { name: 'Registrar devolución' });
     await expect(dialog.getByText(/Responsable actual: Rosario Custodia QA/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Confirmar devolución' }).click();
     await expect(assign).toBeVisible();
+    await expect(holderCell).toHaveText('—');
     await expect(page).toHaveURL(/\/activos$/u);
     await expect(page.getByRole('searchbox', { name: 'Buscar', exact: true })).toHaveValue(
       'QA-CUSTODIA',
@@ -801,6 +799,12 @@ test('ACT-008 ACT-011 an area editor can cancel, archive from the table and rest
     await login(page);
     await page.getByRole('link', { name: 'Activos', exact: true }).click();
     await expect(page.getByRole('link', { name: plate })).toBeVisible();
+    await expect(
+      page
+        .getByRole('row')
+        .filter({ hasText: plate })
+        .getByRole('cell', { name: 'Por identificar', exact: true }),
+    ).toBeVisible();
     const edit = page.getByRole('button', { name: 'Editar activo ' + plate, exact: true });
     await expect(edit).toHaveCount(0);
     await current.update({ 'permisos.activos': ['ver', 'editar'] });

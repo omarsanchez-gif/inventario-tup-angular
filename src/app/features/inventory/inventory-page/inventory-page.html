@@ -32,27 +32,14 @@
     >
       <p>{{ asset.placa }} · {{ asset.nombre }} · {{ asset.area }}</p>
       @if (asset.custodiaId) {
-        @if (custody.holder()) {
-          <p>Responsable actual: {{ custody.holder() }}</p>
+        @if (asset.responsableNombre) {
+          <p>Responsable actual: {{ asset.responsableNombre }}</p>
         } @else if (!custody.error()) {
           <p role="status">Consultando responsable…</p>
         }
       } @else if (!custody.stale()) {
-        <div class="field">
-          <label for="recipient-search">Buscar por nombre o correo institucional</label>
-          <input
-            id="recipient-search"
-            type="search"
-            #term
-            autocomplete="off"
-            maxlength="100"
-            placeholder="Filtrar usuarios"
-            [disabled]="custody.saving()"
-            (input)="custody.search(term.value)"
-          />
-        </div>
         @if (custody.searching()) {
-          <p role="status">Buscando personas…</p>
+          <p role="status">Cargando destinatarios…</p>
         }
         @if (custody.options().length) {
           <div class="field">
@@ -69,16 +56,8 @@
               }
             </select>
           </div>
-          @if (custody.total() > pageSize) {
-            <app-pagination
-              [totalItems]="custody.total()"
-              [page]="custody.page()"
-              [pageSize]="pageSize"
-              (pageChange)="custody.listRecipients($event)"
-            />
-          }
         } @else if (custody.searched()) {
-          <p role="status">Sin coincidencias entre los usuarios activos.</p>
+          <p role="status">No hay usuarios activos disponibles.</p>
         }
         @if (custody.error() && !custody.selected()) {
           <button class="button button--secondary" type="button" (click)="custody.listRecipients()">
@@ -114,7 +93,7 @@
           class="button button--primary"
           [disabled]="
             custody.stale() ||
-            (asset.custodiaId && !custody.holder()) ||
+            (asset.custodiaId && !asset.responsableNombre) ||
             custody.saving() ||
             (!asset.custodiaId &&
               (!custody.selected() || (asset.asignado === null && !custody.confirmed())))
@@ -154,7 +133,11 @@
           type="search"
           autocomplete="off"
           maxlength="150"
-          placeholder="Placa, nombre, modelo, estado, área o campus"
+          [placeholder]="
+            historical
+              ? 'Placa, nombre, modelo, estado, área o campus'
+              : 'Placa, nombre, modelo, estado, área, campus o responsable'
+          "
           [value]="search()"
           (input)="setSearch(term.value)"
         />
@@ -194,11 +177,7 @@
         </button>
       }
       @if (canChangeCustody(item)) {
-        <button
-          class="button button--secondary"
-          type="button"
-          (click)="custody.open(item, view, currentCustody(item)?.nombre)"
-        >
+        <button class="button button--secondary" type="button" (click)="custody.open(item)">
           {{ item.custodiaId ? 'Registrar devolución' : 'Asignar' }}
         </button>
       }
@@ -291,6 +270,9 @@
               <th scope="col">Modelo</th>
               <th scope="col">Estado</th>
               <th scope="col">Área</th>
+              @if (!historical) {
+                <th scope="col">Asignado a</th>
+              }
               @if (!historical && canAssign()) {
                 <th scope="col">Asignar</th>
               }
@@ -324,13 +306,21 @@
                   >
                 </td>
                 <td>{{ item.campus }} · {{ item.area }}</td>
+                @if (!historical) {
+                  <td>
+                    {{
+                      item.responsableNombre ??
+                        (item.asignado === true || item.custodiaId ? 'Por identificar' : '—')
+                    }}
+                  </td>
+                }
                 @if (!historical && canAssign()) {
                   <td>
                     @if (canChangeCustody(item)) {
                       <button
                         type="button"
                         class="button button--secondary"
-                        (click)="custody.open(item, view)"
+                        (click)="custody.open(item)"
                       >
                         {{ item.custodiaId ? 'Registrar devolución' : 'Asignar' }}
                       </button>

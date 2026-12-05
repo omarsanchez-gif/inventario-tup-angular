@@ -15,7 +15,7 @@ import {
   validDocumentId,
 } from './inventory-scope.js';
 
-import { readLabels, searchInventory } from './inventory-search.js';
+import { currentHolderNames, readLabels, searchInventory } from './inventory-search.js';
 
 function invalid(): never {
   throw new HttpsError('invalid-argument', 'Consulta de inventario inválida.');
@@ -76,6 +76,7 @@ async function present(db: Firestore, tx: Transaction, docs: DocumentSnapshot[],
         [...models.values()].map((m) => m?.['fabricanteId']),
       )
     : new Map<string, DocumentData>();
+  const holders = await currentHolderNames(tx, docs);
   return docs.map((doc) => {
     const a = doc.data()!,
       area = areas.get(a['areaId']),
@@ -83,6 +84,7 @@ async function present(db: Firestore, tx: Transaction, docs: DocumentSnapshot[],
     const value = {
       id: doc.id,
       custodiaId: a['custodiaId'] ?? null,
+      responsableNombre: holders.get(doc.id) ?? null,
       version: a['versionEstado'] ?? 0,
       tipoEstado: a['tipoEstado'],
       placa: textValue(a['placa']),
