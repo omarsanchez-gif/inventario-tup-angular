@@ -61,10 +61,13 @@ export interface AssetCreateCatalogs {
   modelos: readonly { id: string; nombre: string; modeloNo: string | null; fabricante: string }[];
   estados: readonly string[];
 }
-export interface StatusOptions {
-  estado: string | null;
+export type EditableDraft = Omit<AssetDraft, 'placa' | 'solicitudId'> & {
+  asignado: boolean | null;
+};
+export interface EditOptions extends Omit<AssetCreateCatalogs, 'placaAutomatica'> {
+  placa: string | null;
   version: number;
-  estados: readonly string[];
+  draft: { [K in keyof EditableDraft]: EditableDraft[K] | null };
 }
 export interface CreatedAsset {
   id: string;
@@ -81,20 +84,20 @@ export class InventoryGateway {
       )({ view, ids })
     ).data.images;
   }
-  async prepareStatus(id: string) {
+  async prepareEdit(id: string) {
     return (
-      await httpsCallable<object, StatusOptions>(
+      await httpsCallable<object, EditOptions>(
         this.functions,
         'updateInventoryAssetStatus',
-      )({ operation: 'prepare', id })
+      )({ operation: 'prepareEdit', id })
     ).data;
   }
-  async updateStatus(id: string, estado: string, expectedVersion: number, solicitudId: string) {
+  async edit(id: string, draft: EditableDraft, expectedVersion: number, solicitudId: string) {
     return (
       await httpsCallable<object, CreatedAsset>(
         this.functions,
         'updateInventoryAssetStatus',
-      )({ operation: 'update', id, estado, expectedVersion, solicitudId })
+      )({ operation: 'edit', id, draft, expectedVersion, solicitudId })
     ).data;
   }
   async createCatalogs(): Promise<AssetCreateCatalogs> {

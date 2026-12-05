@@ -211,3 +211,5 @@ RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricant
 El administrador activo consulta todos los bienes y asigna las áreas de cada usuario. Ver, Crear y Editar son permisos independientes. Crear exige Ver y un área asignada y vigente al guardar. La placa es única aunque el otro bien sea histórico o pertenezca a otra área. Nombre, área, modelo y estado son obligatorios. Las notas son opcionales. El alcance territorial también rige en Histórico.
 
 La continuidad institucional de las placas se activa al cerrar el corte de Snipe-IT. El servidor asigna el sucesor en la misma transacción del alta. El catálogo de estados de alta excluye los tres nombres de objetos identificados en RN-ACT-006.
+
+Editar permite modificar la ficha del bien, actualizar su condición de asignación y trasladarlo a otra área autorizada. La placa patrimonial se conserva durante toda su vida en inventario activo e histórico. El nuevo estado determina la vista y la nueva área determina su visibilidad.

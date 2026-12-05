@@ -699,6 +699,145 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
   }, 90000);
 
+  it('ACT-011 edits the complete asset across authorized areas and transfers parent counts once', async () => {
+    const user = await createIdentity('edicion-ficha@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/edicion-ficha'),
+      asset = firestore.doc('activos/edicion-ficha');
+    const plate = 'FICHA-0001';
+    const batch = firestore.batch();
+    const a = 'ficha-a',
+      b = 'ficha-b';
+    batch.set(profile, {
+      uid: user.localId,
+      rol: 'usuario',
+      activo: true,
+      permisos: { activos: ['ver', 'editar'] },
+      areaIds: [a, b],
+    });
+    batch.set(firestore.doc('fabricantes/' + a), { activo: true, nombre: 'QA' });
+    for (const id of [a, b]) {
+      const count = id === a ? 1 : 0;
+      batch.set(firestore.doc('areas/' + id), { activo: true, nombre: id, campusId: id });
+      batch.set(firestore.doc('campus/' + id), {
+        activo: true,
+        codigo: id,
+        cantidadActivos: count,
+      });
+      batch.set(firestore.doc('categorias/' + id), { activo: true, cantidadActivos: count });
+      batch.set(firestore.doc('modelos_activos/' + id), {
+        activo: true,
+        nombre: id,
+        modeloNo: null,
+        categoriaId: id,
+        fabricanteId: a,
+      });
+    }
+    batch.set(asset, {
+      placa: plate,
+      placaClave: plate.toLowerCase(),
+      nombre: 'Inicial',
+      areaId: a,
+      modeloId: a,
+      estado: 'Utilizable',
+      tipoEstado: 'deployable',
+      asignado: false,
+      estadoOrigen: 'Legado',
+    });
+    await batch.commit();
+    const call = (data: object) => callFunction('updateInventoryAssetStatus', data, user.idToken);
+    const open = { operation: 'prepareEdit', id: asset.id };
+    const prepared = (await (await call(open)).json()).result;
+    expect(prepared).toMatchObject({
+      placa: plate,
+      version: 0,
+      draft: { nombre: 'Inicial', asignado: false, precioCompra: null },
+    });
+    expect(prepared.areas.map((i: { id: string }) => i.id).sort()).toEqual([a, b]);
+    const draft = {
+      nombre: 'Ficha actualizada',
+      areaId: b,
+      modeloId: b,
+      estado: 'Archivado',
+      numeroSerie: 'S-1',
+      notas: 'Revisado',
+      precioCompra: 0,
+      fechaCompra: '2025-12-01',
+      fechaVerificacion: '2026-12-05',
+      asignado: true,
+    };
+    const edit = {
+      operation: 'edit',
+      id: asset.id,
+      draft,
+      solicitudId: randomUUID(),
+      expectedVersion: 0,
+    };
+    for (const invalid of [
+      { placa: 'OTRA' },
+      { nombre: '  ' },
+      { areaId: '' },
+      { estado: 'Asignado' },
+      { fechaCompra: '2026-02-31' },
+      { asignado: 'sí' },
+      { precioCompra: -1 },
+    ])
+      expect((await call({ ...edit, draft: { ...draft, ...invalid } })).status).toBe(400);
+    await profile.update({ areaIds: [a] });
+    expect((await call(edit)).status).toBe(403);
+    await profile.update({ areaIds: [b] });
+    expect((await call(open)).status).toBe(404);
+    expect((await call(edit)).status).toBe(404);
+    await profile.update({ areaIds: [a, b], 'permisos.activos': ['ver', 'crear'] });
+    expect((await call(edit)).status).toBe(403);
+    await profile.update({ 'permisos.activos': ['ver', 'editar'] });
+    expect((await Promise.all([call(edit), call(edit)])).map((r) => r.status)).toEqual([200, 200]);
+    expect((await asset.get()).data()).toMatchObject({
+      ...draft,
+      placa: plate,
+      placaClave: plate.toLowerCase(),
+      estadoOrigen: 'Legado',
+      tipoEstado: 'archived',
+      versionEstado: 1,
+    });
+    for (const kind of ['campus', 'categorias']) {
+      expect((await firestore.doc(kind + '/' + a).get()).get('cantidadActivos')).toBe(0);
+      expect((await firestore.doc(kind + '/' + b).get()).get('cantidadActivos')).toBe(1);
+    }
+    for (const id of [a, b])
+      expect(
+        (await firestore.doc('areas/' + id).get()).get('revisionBusquedaActivos'),
+      ).toBeTruthy();
+    expect((await asset.collection('cambios_estado').get()).size).toBe(1);
+    expect((await call({ ...edit, solicitudId: randomUUID() })).status).toBe(400);
+    const clear = {
+      ...draft,
+      estado: 'Pendiente',
+      asignado: null,
+      numeroSerie: '',
+      notas: '',
+      precioCompra: null,
+      fechaCompra: '',
+      fechaVerificacion: '',
+    };
+    expect(
+      (await call({ ...edit, draft: clear, expectedVersion: 1, solicitudId: randomUUID() })).status,
+    ).toBe(200);
+    expect((await asset.get()).data()).toMatchObject({
+      versionEstado: 2,
+      asignado: null,
+      numeroSerie: null,
+      notas: null,
+      precioCompra: null,
+      fechaCompra: null,
+      fechaVerificacion: null,
+      placa: plate,
+      tipoEstado: 'pending',
+    });
+  }, 90_000);
+
   it('ACT-008 archives and restores only in canonical coverage, with versioned atomic history', async () => {
     const editor = await createIdentity('estado-editor@tecplayacar.edu.mx', {
       authorized: true,

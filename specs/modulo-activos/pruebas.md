@@ -119,3 +119,7 @@ En inventario-stg se publicó el commit `4593dadeade4a4ffa2423ff33056258a752684f
 - ACT-010: comprobar la miniatura en lista y ficha con Ver en el área, modelos sin foto y rechazo de imágenes ajenas, archivadas en otra vista o revocadas. <!-- trace:required -->
 
 En la primera publicación de este incremento, una petición inicial de miniaturas devolvió HTTP 401. La búsqueda siguió disponible y al cambiar la consulta aparecieron las fotos. ACT-010 incluye ahora un 401 inicial simulado en Chromium para comprobar que la miniatura se recupera en la misma tabla sin intervención.
+
+## Edición de la ficha completa
+
+- ACT-011: editar los campos de un activo en ambas vistas, conservar la placa y comprobar obligatorios, asignación independiente, opcionales vacíos, cobertura de origen y destino, concurrencia, contadores y persistencia. <!-- trace:required -->

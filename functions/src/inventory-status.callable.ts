@@ -5,8 +5,11 @@ import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, validDocumentId } from './inventory-scope.js';
 import { statusTypes } from './inventory-statuses.js';
 
+import { inventoryOptions } from './inventory-create.js';
+import { editValues, parseEditDraft, saveAssetEdit } from './inventory-edit.js';
+
 function invalid(): never {
-  throw new HttpsError('invalid-argument', 'Revise los datos del cambio de estado.');
+  throw new HttpsError('invalid-argument', 'Revise los datos de la edición.');
 }
 function unavailable(): never {
   throw new HttpsError('not-found', 'Bien no disponible.');
@@ -14,6 +17,14 @@ function unavailable(): never {
 
 type Request =
   | { operation: 'prepare'; id: string }
+  | { operation: 'prepareEdit'; id: string }
+  | {
+      operation: 'edit';
+      id: string;
+      draft: ReturnType<typeof parseEditDraft>;
+      expectedVersion: number;
+      solicitudId: string;
+    }
   | {
       operation: 'update';
       id: string;
@@ -28,11 +39,10 @@ function parse(raw: unknown): Request {
   if (!validDocumentId(id)) invalid();
   const keys = Object.keys(raw);
   if (operation === 'prepare' && keys.length === 2) return { operation, id };
+  if (operation === 'prepareEdit' && keys.length === 2) return { operation, id };
   if (
-    operation !== 'update' ||
+    (operation !== 'update' && operation !== 'edit') ||
     keys.length !== 5 ||
-    typeof estado !== 'string' ||
-    !statusTypes.has(estado) ||
     typeof expectedVersion !== 'number' ||
     !Number.isSafeInteger(expectedVersion) ||
     expectedVersion < 0 ||
@@ -40,6 +50,15 @@ function parse(raw: unknown): Request {
     !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(solicitudId)
   )
     invalid();
+  if (operation === 'edit')
+    return {
+      operation,
+      id,
+      draft: parseEditDraft((raw as Record<string, unknown>)['draft']),
+      expectedVersion,
+      solicitudId,
+    };
+  if (typeof estado !== 'string' || !statusTypes.has(estado)) invalid();
   return { operation, id, estado, expectedVersion, solicitudId };
 }
 
@@ -71,16 +90,19 @@ export const updateInventoryAssetStatus = onCall(
         throw denied();
 
       const ref = db.collection('activos').doc(input.id);
-      const asset = (await tx.get(ref)).data();
+      const snapshot = await tx.get(ref);
+      const asset = snapshot.data();
+      const scope = profile['rol'] === 'admin' ? null : assignedAreas(profile['areaIds']);
       const area = asset?.['areaId'];
       if (
         !asset ||
         !validDocumentId(area) ||
         ![...statusTypes.values()].includes(asset['tipoEstado']) ||
-        (profile['rol'] !== 'admin' && !assignedAreas(profile['areaIds']).includes(area))
+        (scope && !scope.includes(area))
       )
         unavailable();
-      if (!(await tx.get(db.collection('areas').doc(area))).exists) unavailable();
+      const source = await tx.get(db.collection('areas').doc(area));
+      if (!source.exists) unavailable();
 
       const version = asset['versionEstado'] === undefined ? 0 : asset['versionEstado'];
       if (!Number.isSafeInteger(version) || version < 0 || version >= Number.MAX_SAFE_INTEGER)
@@ -89,11 +111,21 @@ export const updateInventoryAssetStatus = onCall(
       const tipoAnterior = asset['tipoEstado'];
       if (input.operation === 'prepare')
         return { estado: anterior, version, estados: [...statusTypes.keys()] };
+      if (input.operation === 'prepareEdit')
+        return {
+          ...(await inventoryOptions(db, tx, scope)),
+          placa: asset['placa'] ?? null,
+          draft: editValues(asset),
+          version,
+        };
+      if (input.operation === 'edit')
+        return saveAssetEdit(db, tx, snapshot, source, scope, caller.uid, version, input);
       const event = ref.collection('cambios_estado').doc(input.solicitudId);
       const previous = (await tx.get(event)).data();
       const result = { id: ref.id, view: tipoAnterior === 'archived' ? 'historico' : 'activo' };
       if (
         previous &&
+        !previous['huella'] &&
         previous['uid'] === caller.uid &&
         previous['nuevo'] === input.estado &&
         previous['version'] === input.expectedVersion + 1

@@ -10,8 +10,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { InventoryCreateDialogComponent } from '../inventory-create-dialog/inventory-create-dialog.component';
-import { InventoryStatusDialogComponent } from '../inventory-status-dialog/inventory-status-dialog.component';
+import { InventoryFormDialogComponent } from '../inventory-form-dialog/inventory-form-dialog.component';
 import { AppIcon } from '../../../shared/ui/icon/app-icon';
 import type { CreatedAsset, InventoryItem } from '../inventory.gateway';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -21,14 +20,7 @@ import { inventoryPageSize, type Cursor, type InventoryView } from '../inventory
 import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
 
 @Component({
-  imports: [
-    RouterLink,
-    NgTemplateOutlet,
-    InventoryCreateDialogComponent,
-    InventoryStatusDialogComponent,
-    AppIcon,
-    AppPagination,
-  ],
+  imports: [RouterLink, NgTemplateOutlet, InventoryFormDialogComponent, AppIcon, AppPagination],
   providers: [InventoryFacade],
   templateUrl: './inventory-page.html',
   styleUrl: './inventory-page.scss',
@@ -42,7 +34,7 @@ export class InventoryPage {
   private readonly router = inject(Router);
   protected readonly editing = signal<InventoryItem | null>(null);
   protected readonly canEdit = computed(() => this.auth.can('activos', 'editar'));
-  protected statusSaved(result: CreatedAsset) {
+  protected editSaved(result: CreatedAsset) {
     this.editing.set(null);
     if (result.view === this.view) this.refresh();
     else

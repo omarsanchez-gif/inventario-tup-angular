@@ -624,13 +624,27 @@ test('ACT-003 ACT-005 grants Crear independently and opens the created asset wit
   }
 });
 
-test('ACT-008 an area editor can cancel, archive from the table and restore from the detail', async ({
+test('ACT-008 ACT-011 an area editor can cancel, archive from the table and restore from the detail', async ({
   page,
 }) => {
   test.slow();
   const current = firestore.doc('usuarios/synthetic-admin-e2e');
   const area = firestore.doc('areas/e2e-estado');
   const asset = firestore.doc('activos/e2e-estado');
+  const destination = firestore.doc('areas/e2e-edicion-destino');
+  await destination.set({
+    nombre: 'Destino de edición',
+    campusId: 'synthetic-campus',
+    activo: true,
+  });
+  const model = (
+    await firestore
+      .collection('modelos_activos')
+      .where('modeloNo', '==', 'E2E-LECTURA')
+      .limit(1)
+      .get()
+  ).docs[0];
+  if (!model) throw new Error('Falta el modelo sintético de Chromium');
   const plate = 'QA-ESTADO';
   await area.set({ nombre: 'Área de edición', campusId: 'synthetic-campus', activo: true });
   await asset.set({
@@ -639,38 +653,52 @@ test('ACT-008 an area editor can cancel, archive from the table and restore from
     nombre: 'Bien de edición',
     nombreClave: 'bien de edición',
     areaId: area.id,
-    modeloId: 'synthetic-model',
+    modeloId: model.id,
     estado: 'Utilizable',
     tipoEstado: 'deployable',
     asignado: true,
   });
   try {
     await setSyntheticAccess('usuario');
-    await current.update({ areaIds: [area.id], 'permisos.activos': ['ver'] });
+    await current.update({ areaIds: [area.id, destination.id], 'permisos.activos': ['ver'] });
     await login(page);
     await page.getByRole('link', { name: 'Activos', exact: true }).click();
     await expect(page.getByRole('link', { name: plate })).toBeVisible();
-    const edit = page.getByRole('button', { name: 'Editar estado de ' + plate, exact: true });
+    const edit = page.getByRole('button', { name: 'Editar activo ' + plate, exact: true });
     await expect(edit).toHaveCount(0);
     await current.update({ 'permisos.activos': ['ver', 'editar'] });
     await page.reload();
     await edit.click();
-    const dialog = page.getByRole('dialog', { name: 'Editar estado' });
-    const select = dialog.getByLabel('Nuevo estado');
+    const dialog = page.getByRole('dialog', { name: 'Editar activo' });
+    const select = dialog.getByLabel('Estado', { exact: true });
     await select.selectOption({ label: 'Archivado' });
     await dialog.getByRole('button', { name: 'Cancelar' }).click();
     await expect(dialog).toHaveCount(0);
     expect((await asset.get()).get('estado')).toBe('Utilizable');
     await edit.click();
     await select.selectOption({ label: 'Archivado' });
+    await expect(dialog.getByLabel('Placa del activo')).toHaveAttribute('readonly', '');
+    await expect(dialog.getByLabel('Placa del activo')).toHaveValue(plate);
+    await dialog.getByLabel('Nombre del activo').fill('Equipo trasladado');
+    await dialog.getByLabel('Área', { exact: true }).selectOption(destination.id);
+    await dialog.getByLabel('Asignación').selectOption({ label: 'Desconocida' });
+    await dialog.getByLabel('Número de serie').fill('SER-PRUEBA');
+    await dialog.getByLabel('Notas').fill('Verificación de la ficha');
+    await dialog.getByLabel('Precio de compra').fill('0');
+    await dialog.getByLabel('Fecha de compra').fill('2025-12-01');
+    await dialog.getByLabel('Última verificación física').fill('2026-12-05');
     await expect(dialog.getByText(/pasará a Histórico/)).toBeVisible();
-    await dialog.getByRole('button', { name: 'Guardar estado' }).click();
+    await dialog.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page).toHaveURL(/\/activos\/historico\/ficha\/e2e-estado$/u);
     await expect(page.getByText('Archivado', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Editar estado', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Equipo trasladado' })).toBeVisible();
+    await expect(page.getByText('Desconocida', { exact: true })).toBeVisible();
+    await expect(page.getByText('SER-PRUEBA', { exact: true })).toBeVisible();
+    await expect(page.getByText(/TUP-E2E · Destino de edición/)).toBeVisible();
+    await page.getByRole('button', { name: 'Editar activo', exact: true }).click();
     await select.selectOption({ label: 'Pendiente' });
     await expect(dialog.getByText(/volverá al inventario activo/)).toBeVisible();
-    await dialog.getByRole('button', { name: 'Guardar estado' }).click();
+    await dialog.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page).toHaveURL(/\/activos\/ficha\/e2e-estado$/u);
     await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
     expect((await asset.collection('cambios_estado').get()).size).toBe(2);
@@ -679,6 +707,7 @@ test('ACT-008 an area editor can cancel, archive from the table and restore from
     for (const log of (await asset.collection('cambios_estado').get()).docs) batch.delete(log.ref);
     batch.delete(asset);
     batch.delete(area);
+    batch.delete(destination);
     batch.update(current, { areaIds: [] });
     await batch.commit();
   }

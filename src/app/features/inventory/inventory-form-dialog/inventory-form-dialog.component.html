@@ -1,19 +1,28 @@
-<app-dialog title="Nuevo activo" [dismissible]="!state.saving()" (dismissed)="closed.emit()">
+<app-dialog
+  [title]="assetId() ? 'Editar activo' : 'Nuevo activo'"
+  [dismissible]="!state.saving()"
+  (dismissed)="closed.emit()"
+>
   @if (state.error(); as error) {
     <p class="alert alert--error" role="alert">{{ error }}</p>
   }
   @if (state.loading()) {
     <p role="status">Cargando áreas y modelos…</p>
   }
-  @if (state.catalogs(); as options) {
-    @if (!options.areas.length) {
-      <p role="status">No hay áreas disponibles para el alta.</p>
-    } @else if (!options.modelos.length) {
+  @if (options; as catalogs) {
+    @if (!catalogs.areas.length) {
+      <p role="status">No hay áreas disponibles.</p>
+    } @else if (!catalogs.modelos.length) {
       <p role="status">No hay modelos activos disponibles.</p>
     } @else {
       <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()">
         <div class="form-grid">
-          @if (options.placaAutomatica) {
+          @if (assetId()) {
+            <div class="field">
+              <label for="edit-plate">Placa del activo</label
+              ><input id="edit-plate" [value]="editState.options()?.placa ?? ''" readonly />
+            </div>
+          } @else if (createState.catalogs()?.placaAutomatica) {
             <p class="dialog__help">La placa se asignará automáticamente al guardar.</p>
           } @else {
             <div class="field">
@@ -35,7 +44,7 @@
             <label for="new-area">Área</label
             ><select id="new-area" formControlName="areaId" required>
               <option value="">Seleccione un área</option>
-              @for (a of options.areas; track a.id) {
+              @for (a of catalogs.areas; track a.id) {
                 <option [value]="a.id">{{ a.campus }} · {{ a.nombre }}</option>
               }
             </select>
@@ -47,7 +56,7 @@
             <label for="new-model">Modelo</label
             ><select id="new-model" formControlName="modeloId" required>
               <option value="">Seleccione un modelo</option>
-              @for (m of options.modelos; track m.id) {
+              @for (m of catalogs.modelos; track m.id) {
                 <option [value]="m.id">
                   {{ m.nombre }} · {{ m.fabricante }}{{ m.modeloNo ? ' · ' + m.modeloNo : '' }}
                 </option>
@@ -61,7 +70,7 @@
             <label for="new-status">Estado</label
             ><select id="new-status" formControlName="estado" required>
               <option value="">Seleccione un estado</option>
-              @for (e of options.estados; track e) {
+              @for (e of catalogs.estados; track e) {
                 <option [value]="e">{{ e }}</option>
               }
             </select>
@@ -69,6 +78,16 @@
               <small role="alert">Seleccione el estado.</small>
             }
           </div>
+          @if (assetId()) {
+            <div class="field">
+              <label for="edit-assignment">Asignación</label
+              ><select id="edit-assignment" formControlName="asignado">
+                <option [ngValue]="null">Desconocida</option>
+                <option [ngValue]="false">Sin asignar</option>
+                <option [ngValue]="true">Asignado</option>
+              </select>
+            </div>
+          }
           <div class="field">
             <label for="new-serial">Número de serie (opcional)</label
             ><input id="new-serial" formControlName="numeroSerie" maxlength="150" />
@@ -99,6 +118,15 @@
             ><textarea id="new-notes" formControlName="notas" maxlength="1000"></textarea>
           </div>
         </div>
+        @if (editState.options(); as editing) {
+          @if (form.controls.estado.value === 'Archivado' && editing.draft.estado !== 'Archivado') {
+            <p class="dialog__help">Al guardar, el bien pasará a Histórico.</p>
+          } @else if (
+            editing.draft.estado === 'Archivado' && form.controls.estado.value !== 'Archivado'
+          ) {
+            <p class="dialog__help">Al guardar, el bien volverá al inventario activo.</p>
+          }
+        }
         <div class="dialog__actions">
           <button
             class="button button--secondary"
@@ -107,15 +135,17 @@
             (click)="closed.emit()"
           >
             Cancelar</button
-          ><button class="button button--primary" type="submit" [disabled]="state.saving()">
-            {{ state.saving() ? 'Guardando…' : 'Guardar activo' }}
+          ><button
+            class="button button--primary"
+            type="submit"
+            [disabled]="state.saving() || (!!assetId() && form.pristine)"
+          >
+            {{ state.saving() ? 'Guardando…' : assetId() ? 'Guardar cambios' : 'Guardar activo' }}
           </button>
         </div>
       </form>
     }
   } @else if (!state.loading()) {
-    <button class="button button--secondary" type="button" (click)="state.load()">
-      Reintentar
-    </button>
+    <button class="button button--secondary" type="button" (click)="load()">Reintentar</button>
   }
 </app-dialog>

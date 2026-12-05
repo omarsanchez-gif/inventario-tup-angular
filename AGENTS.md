@@ -83,9 +83,11 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 
 - Alta manual de Activos autorizada con permiso Crear independiente, área vigente y placa institucional única, también en Histórico. La verificación en inventario-stg admite datos y cuenta sintéticos temporales con retirada posterior.
 
+- Edición de la ficha de Activos e Histórico con placa inmutable y autorización sobre ambas áreas conforme a RN-ACT-011.
+
 ## Fuera de alcance actual
 
-- Coordinaciones, edición de campos de bienes existentes distintos del estado, migración de datos, personas, ubicaciones y responsivas.
+- Coordinaciones, migración de datos, personas, ubicaciones y responsivas.
 - Migración o sincronización de Snipe-IT.
 - Métricas funcionales del Dashboard.
 - Creación o despliegue de proyectos Firebase de producción.
