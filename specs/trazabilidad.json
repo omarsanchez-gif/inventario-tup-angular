@@ -54,6 +54,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "tabla-custodia-6fc0bd7",
+      "sha": "6fc0bd7fbdaea27ad6f0573bcf5d58f7817f8c3d",
+      "status": "passed",
+      "command": "Firebase Emulator Suite, Chromium, GitHub Actions en main y aceptación en inventario-stg.",
+      "result": "La tabla conservó su filtro en la entrega a un usuario sin áreas y en la devolución del mismo bien. Cuatro destinatarios visibles sin escribir. Paginación y controles de acceso comprobados en emuladores.",
+      "criteria": ["ACT-019"]
+    },
+    {
       "id": "custodia-activos-adddd2c",
       "sha": "adddd2ce74f3866a6f6f0634221f11ac4e09b5fe",
       "status": "passed",
@@ -790,7 +798,8 @@
       "criterion": "ACT-019",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "tabla-custodia-6fc0bd7"
     },
     {
       "requirement": "RN-ACT-012",

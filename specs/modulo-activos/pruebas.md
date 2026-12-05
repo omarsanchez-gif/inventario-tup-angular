@@ -163,6 +163,21 @@ La prueba de Emulator Suite comprobó que una persona activa sin áreas, sin per
 - ACT-019: desde una fila con permiso Asignar, entregar y devolver sin abrir la ficha. Comprobar el listado inicial de usuarios activos, paginación, filtro desde una letra, selección explícita, responsable en la devolución y conservación de la vista. <!-- trace:required -->
 - ACT-018: dos personas activas con el mismo nombre pueden distinguirse en el selector. Al retirar el permiso o área del operador mientras selecciona, la confirmación falla, se descartan las respuestas tardías y el historial y los contadores conservan su valor. <!-- trace:required -->
 
+## Custodia desde la tabla en staging
+
+El 5 de diciembre de 2026 se verificó ACT-019 en la tabla de Activos de `inventario-stg` con una sesión administrativa, un bien sintético y una persona activa de prueba sin áreas, permisos ni primer inicio de sesión. [PR #48](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/48). [GitHub Actions en main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47548531726).
+
+| Paso                           | Resultado                                                                                                                                                                                                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Buscar el bien y abrir Asignar | La fila mostró Editar y Asignar. El diálogo ofreció cuatro usuarios con el buscador vacío. Confirmar entrega estaba deshabilitado hasta seleccionar a una persona.                                                                                                         |
+| Entregar desde la fila         | Se eligió al destinatario sintético sin escribir. La tabla conservó la búsqueda y mostró Registrar devolución. Firestore registró una sola custodia abierta, versión 1, a las 17:41:51 UTC.                                                                                |
+| Registrar devolución           | El diálogo identificó al responsable. Tras confirmar, la misma fila volvió a mostrar Asignar y conservó el filtro por placa en `/activos`. A las 17:42:09 UTC se cerró el mismo movimiento, con versión 2. La placa, el área y los contadores del catálogo se conservaron. |
+| Retirar el lote                | Se retiraron los ocho documentos de prueba y el movimiento de custodia. Se comprobó la ausencia de los nueve.                                                                                                                                                              |
+
+La release de Hosting `2b1df80b7fb2d919` coincide con los 16 archivos comprobados del build de main `6fc0bd7fbdaea27ad6f0573bcf5d58f7817f8c3d`. Las funciones `listInventoryAssets` y `manageInventoryCustody` quedaron activas con mínimo cero. Las peticiones anónimas a custodia recibieron HTTP 401 tanto en la función como en Hosting.
+
+En emuladores se probó el directorio con más de diez destinatarios, la segunda página, el filtro de una letra, la exclusión de usuarios inactivos y el rechazo fuera del área. Chromium recorrió la entrega y la devolución con un operador con Ver y Asignar que carecía de Editar. La paginación del directorio se verificó en emuladores. La sesión de staging mostró cuatro personas en una sola página.
+
 ## Pruebas de custodia en staging
 
 El 5 de diciembre de 2026, desarrollo se integró en main mediante el [PR #45](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/45) y el [PR #46](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/46) para la corrección de Hosting. [GitHub Actions](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47544896075) aprobó el commit `adddd2ce74f3866a6f6f0634221f11ac4e09b5fe`. La release `73e9df00c6fdabac` sirvió los 16 archivos comprobados contra el build de main. Las doce Functions publicadas en inventario-stg quedaron activas con mínimo cero. Una llamada anónima a la función de custodia recibió HTTP 401.
