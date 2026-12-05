@@ -72,17 +72,13 @@ El alcance de este desarrollo es la administración del inventario. La indicaci�
 
 El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propuestas](modulo-activos/pruebas.md) recogen el acceso por área, la clasificación de registros sin ubicación y la conservación de las etiquetas y la condición de asignación de Snipe-IT. La consulta y el alta manual por áreas asignadas desde Usuarios están publicadas en staging. La placa se reserva en Activos e Histórico y Crear es independiente de Editar. Siguen pendientes las equivalencias para la carga real.
 
-### 5. Asignaciones, responsables y responsivas
+### 5. Asignaciones a usuarios y módulos posteriores
 
-**Objetivo:** registrar custodia o entrega de Activos, responsables, vigencia, devolución y evidencia documental.
+El incremento de custodia utilizará el directorio de Usuarios y la ficha de Activos para registrar entregas y devoluciones. El operador necesitará Ver y Asignar en el área del bien. Cualquier usuario activo podrá recibirlo, incluso con cero áreas. [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
 
-**Dependencias:** Activos operativos y alcance autorizado de Usuarios; decisión sobre personas internas/externas, firmas, PDFs, almacenamiento y retención.
+Responsivas podrá emitir documentos para el titular de una entrega. El perfil de solo lectura de sus propias responsivas se definirá con ese módulo. Mantenimiento podrá consultar el equipo por su identidad estable y mostrar el custodio vigente en el momento correspondiente. Los dos módulos tienen ciclos de vida propios.
 
-**Reutilización:** identidad estable de Activo, autorización canónica, Storage privado y patrón de operaciones recuperables cuando sea aplicable.
-
-**Límite:** no se diseña todavía el documento legal ni la firma; requieren aprobación específica.
-
-**Estado:** propuesta de secuencia; sin spec detallada ni autorización.
+Las reglas de custodia están especificadas. Su implementación, los flujos de ambos módulos y la carga real desde Snipe-IT quedan pendientes.
 
 ### 6. Indicadores operativos
 

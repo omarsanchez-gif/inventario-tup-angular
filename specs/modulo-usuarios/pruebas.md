@@ -125,3 +125,10 @@
 - Las 7 suites y 13 pruebas Angular aprobaron, junto con lint, guardia visual, formato y build de staging.
 - El incremento fue desplegado únicamente en Hosting de `inventario-stg`; la verificación remota confirmó HTTP 200 y los bundles esperados.
 - Queda pendiente su aceptación visual autenticada en escritorio y móvil.
+
+## Permiso Asignar y usuarios destinatarios
+
+- USR-043: el administrador concede y retira Asignar con Ver, independientemente de Editar y Crear. Un perfil anterior a la ampliación empieza sin Asignar y guardar permisos desde un cliente anterior conserva la concesión o pide recarga antes de escribir. <!-- trace:required -->
+- USR-044: el receptor mantiene los mismos permisos, áreas y rol después de la entrega. Su desactivación bloquea nuevas entregas y conserva las vigentes y cerradas. Una referencia de custodia protege al usuario frente a eliminación definitiva, incluso si una entrega y la eliminación coinciden. <!-- trace:required -->
+
+Estos escenarios corresponden al diseño pendiente. Se comprobarán con los flujos de Usuarios y las operaciones de Activos.

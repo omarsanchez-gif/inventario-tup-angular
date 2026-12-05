@@ -57,14 +57,14 @@ La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verifi
 | ------------------ | --------------- | ------------------------------------------------------ | ---------------------------------- |
 | Autenticación      | RN-AUT-001–009  | Base, permisos y revocación selectiva implementados    | AUT-001–AUT-023                    |
 | Dashboard inicial  | RN-DASH-001–003 | `features/dashboard`                                   | DASH-001–004                       |
-| Usuarios           | RN-USR-001–012  | Base, matriz y contexto administrativo implementados   | USR-001–USR-042                    |
+| Usuarios           | RN-USR-001–013  | Administración vigente y permiso Asignar especificado  | USR-001–USR-044                    |
 | Layout privado     | RN-LAY-001–013  | Navegación y revocación derivadas del registro         | LAY-001–LAY-033                    |
 | Categorías         | RN-CAT-001–012  | Autorización granular y piloto de primera apertura     | CAT-001–CAT-030                    |
 | Fabricantes        | RN-FAB-001–012  | Base y autorización granular implementadas             | FAB-001–FAB-026                    |
 | Modelos de activos | RN-MOD-001–031  | Base, autorización y limpieza por lotes implementadas  | MOD-001–MOD-066                    |
 | Permisos           | RN-PER-001–026  | Autorización y revocación funcional implementadas      | Cubiertos por criterios de módulos |
 | Campus             | RN-CAM-001–017  | Base y permiso funcional implementados                 | CAM-001–CAM-041                    |
-| Activos            | RN-ACT-001–011  | Consulta, alta y edición completa por área             | ACT-001–ACT-011                    |
+| Activos            | RN-ACT-001–015  | Ficha vigente y custodia personal especificada         | ACT-001–ACT-018                    |
 | Calidad local      | RN-DEV-001–003  | seed, emuladores, Playwright y verificador estructural | DEV-001–DEV-003                    |
 | Áreas              | RN-ARE-001–021  | Catálogo, permisos, transacciones y reconciliación     | ARE-001–ARE-061                    |
 

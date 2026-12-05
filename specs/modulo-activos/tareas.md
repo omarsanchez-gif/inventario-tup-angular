@@ -32,3 +32,10 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 ## Edición de la ficha completa
 
 - [x] Verificar edición completa, placa y cobertura de ambas áreas. Integrar en main y aceptar la edición en staging con datos sintéticos. [Resultados](pruebas.md#publicación-y-aceptación-en-staging-del-5-de-diciembre-de-2026).
+
+## Custodia personal
+
+- [x] Especificar Asignar como acción independiente de Editar, los destinatarios activos en Usuarios y la cobertura del operador.
+- [ ] Implementar búsqueda contextual, entrega y devolución con autorización canónica, versión compartida e historial transaccional.
+- [ ] Incorporar las acciones y confirmaciones a la ficha con el patrón de diálogo accesible y mostrar el responsable, la fecha y los casos pendientes de conciliación.
+- [ ] Proteger el formulario de edición y el archivo frente a cambios de custodia, incluidos los clientes anteriores. Verificar ACT-012 a ACT-018 en emuladores y navegador con datos sintéticos.
