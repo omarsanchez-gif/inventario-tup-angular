@@ -164,6 +164,10 @@ La prueba de Emulator Suite comprobó que una persona activa sin áreas, sin per
 - ACT-019: desde una fila con permiso Asignar, entregar y devolver sin abrir la ficha. Comprobar que la columna Asignar y la columna Acciones con Editar dependan de sus respectivos permisos. El desplegable Destinatario debe iniciar sin selección, ofrecer todos los usuarios activos al abrirlo y ser el único campo para elegir a una persona. Verificar selección explícita, responsable en la devolución y conservación de la vista. <!-- trace:required -->
 - ACT-018: dos personas activas con el mismo nombre pueden distinguirse en el selector. Al retirar el permiso o área del operador mientras selecciona, la confirmación falla, se descartan las respuestas tardías y el historial y los contadores conservan su valor. <!-- trace:required -->
 
+## Selector único y responsable en la tabla
+
+El 5 de diciembre de 2026 se verificó el commit `51ac11e` en emuladores y Chromium. El selector completo incluyó destinatarios posteriores al décimo registro y excluyó los inactivos. La prueba de lectura recuperó al responsable de una entrega anterior desde su movimiento, permitió buscarlo con Ver en su área y lo ocultó fuera de ella. Tras devolver el equipo, la búsqueda dejó de encontrarlo por ese nombre. En Chromium pasaron tanto la entrega y devolución desde la fila como el caso de un bien marcado como asignado con responsable pendiente de identificar.
+
 ## Custodia desde la tabla en staging
 
 El 5 de diciembre de 2026 se verificó ACT-019 en la tabla de Activos de `inventario-stg` con una sesión administrativa, un bien sintético y una persona activa de prueba sin áreas, permisos ni primer inicio de sesión. [PR #48](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/48). [GitHub Actions en main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47548531726).

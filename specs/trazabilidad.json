@@ -54,6 +54,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "asignado-a-51ac11e",
+      "sha": "51ac11ec435dd3df9c9166890f917f5223ad4a43",
+      "status": "passed",
+      "command": "Firebase Emulator Suite (ACT-020) y Chromium (ACT-020 y ACT-008 ACT-011).",
+      "result": "Directorio completo, columna Asignado a con lectura territorial, compatibilidad con entregas anteriores y búsqueda del responsable hasta su devolución. Dos recorridos de navegador aprobados.",
+      "criteria": ["ACT-019", "ACT-020"]
+    },
+    {
       "id": "tabla-custodia-6fc0bd7",
       "sha": "6fc0bd7fbdaea27ad6f0573bcf5d58f7817f8c3d",
       "status": "passed",
@@ -798,7 +806,8 @@
       "criterion": "ACT-020",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "verified-local",
+      "evidenceId": "asignado-a-51ac11e"
     },
     {
       "requirement": "RN-ACT-014",
