@@ -38,5 +38,5 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 - [x] Especificar Asignar como acción independiente de Editar, los destinatarios activos en Usuarios y la cobertura del operador.
 - [x] Implementar búsqueda contextual, entrega y devolución con autorización canónica, versión compartida e historial transaccional.
 - [x] Incorporar las acciones y confirmaciones a la ficha con el patrón de diálogo accesible y mostrar el responsable, la fecha y los casos pendientes de conciliación.
-- [x] Mostrar la acción de custodia en cada fila de Activos y ofrecer destinatarios activos paginados antes de escribir. Cubrir el recorrido directo en ACT-019.
+- [x] Mostrar la columna Asignar en la tabla de Activos y ofrecer un desplegable de destinatarios activos paginados sin exigir texto. Cubrir el recorrido directo en ACT-019.
 - [x] Proteger el formulario de edición y el archivo frente a cambios de custodia, incluidos los clientes anteriores. Verificar ACT-012 a ACT-018 en emuladores y navegador con datos sintéticos.

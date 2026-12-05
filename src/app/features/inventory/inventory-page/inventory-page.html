@@ -55,20 +55,20 @@
           <p role="status">Buscando personas…</p>
         }
         @if (custody.options().length) {
-          <fieldset class="recipients" [disabled]="custody.saving()">
-            <legend>Destinatario</legend>
-            @for (person of custody.options(); track person.id) {
-              <label>
-                <input
-                  type="radio"
-                  name="destinatario"
-                  [checked]="custody.selected()?.id === person.id"
-                  (change)="custody.choose(person)"
-                />
-                <span>{{ person.nombre }} · {{ person.correo }}</span>
-              </label>
-            }
-          </fieldset>
+          <div class="field">
+            <label for="custody-recipient">Destinatario</label>
+            <select
+              id="custody-recipient"
+              #recipient
+              [disabled]="custody.saving()"
+              (change)="custody.choose(recipient.value)"
+            >
+              <option value="" disabled selected>Seleccione un usuario</option>
+              @for (person of custody.options(); track person.id) {
+                <option [value]="person.id">{{ person.nombre }} · {{ person.correo }}</option>
+              }
+            </select>
+          </div>
           @if (custody.total() > pageSize) {
             <app-pagination
               [totalItems]="custody.total()"
@@ -291,7 +291,10 @@
               <th scope="col">Modelo</th>
               <th scope="col">Estado</th>
               <th scope="col">Área</th>
-              @if (canEdit() || (!historical && canAssign())) {
+              @if (!historical && canAssign()) {
+                <th scope="col">Asignar</th>
+              }
+              @if (canEdit()) {
                 <th scope="col">Acciones</th>
               }
             </tr>
@@ -321,30 +324,32 @@
                   >
                 </td>
                 <td>{{ item.campus }} · {{ item.area }}</td>
-                @if (canEdit() || (!historical && canAssign())) {
+                @if (!historical && canAssign()) {
                   <td>
-                    <div class="record-actions inventory-row-actions">
-                      @if (canEdit()) {
-                        <button
-                          type="button"
-                          class="icon-button icon-button--secondary"
-                          [attr.aria-label]="'Editar activo ' + (item.placa || item.nombre)"
-                          [attr.title]="'Editar activo ' + (item.placa || item.nombre)"
-                          (click)="editing.set(item)"
-                        >
-                          <app-icon name="edit" />
-                        </button>
-                      }
-                      @if (!historical && canChangeCustody(item)) {
-                        <button
-                          type="button"
-                          class="button button--secondary"
-                          (click)="custody.open(item, view)"
-                        >
-                          {{ item.custodiaId ? 'Registrar devolución' : 'Asignar' }}
-                        </button>
-                      }
-                    </div>
+                    @if (canChangeCustody(item)) {
+                      <button
+                        type="button"
+                        class="button button--secondary"
+                        (click)="custody.open(item, view)"
+                      >
+                        {{ item.custodiaId ? 'Registrar devolución' : 'Asignar' }}
+                      </button>
+                    } @else {
+                      <span aria-label="Sin operación de custodia disponible">—</span>
+                    }
+                  </td>
+                }
+                @if (canEdit()) {
+                  <td>
+                    <button
+                      type="button"
+                      class="icon-button icon-button--secondary"
+                      [attr.aria-label]="'Editar activo ' + (item.placa || item.nombre)"
+                      [attr.title]="'Editar activo ' + (item.placa || item.nombre)"
+                      (click)="editing.set(item)"
+                    >
+                      <app-icon name="edit" />
+                    </button>
                   </td>
                 }
               </tr>

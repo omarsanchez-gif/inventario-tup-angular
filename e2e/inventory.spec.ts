@@ -679,20 +679,24 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 assigns an asset to an active pers
     await expect(page.getByRole('button', { name: 'Editar activo' })).toHaveCount(0);
     await detailAssign.click();
     let dialog = page.getByRole('dialog', { name: 'Asignar activo' });
-    await expect(dialog.getByRole('radio').first()).toBeVisible();
+    await expect(dialog.getByRole('combobox', { name: 'Destinatario' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Cancelar' }).click();
     expect((await asset.get()).get('asignado')).toBe(false);
     await page.getByRole('link', { name: 'Inventario activo', exact: true }).click();
     const row = page.getByRole('row').filter({ hasText: 'QA-CUSTODIA' });
     const assign = row.getByRole('button', { name: 'Asignar', exact: true });
+    const assignmentHeader = page.getByRole('columnheader', { name: 'Asignar', exact: true });
+    const actionsHeader = page.getByRole('columnheader', { name: 'Acciones', exact: true });
+    await expect(assignmentHeader).toBeVisible();
+    await expect(actionsHeader).toHaveCount(0);
     await expect(row.getByRole('button', { name: /Editar/ })).toHaveCount(0);
     await assign.click();
     await dialog.getByRole('searchbox').fill('Rosario Custodia');
-    await dialog.getByRole('radio', { name: /Rosario Custodia QA/ }).check();
+    await dialog.getByRole('combobox', { name: 'Destinatario' }).selectOption(person.id);
     expect(expired).toBe(false);
     await profile.update({ 'permisos.activos': ['ver'] });
     await dialog.getByRole('button', { name: 'Confirmar entrega' }).click();
-    await expect(page.getByRole('radio', { name: /Rosario Custodia QA/ })).toHaveCount(0);
+    await expect(page.getByRole('combobox', { name: 'Destinatario' })).toHaveCount(0);
     expect((await asset.collection('custodias').get()).empty).toBe(true);
     await profile.update({ 'permisos.activos': ['ver', 'asignar'] });
     await page.reload();
@@ -700,15 +704,17 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 assigns an asset to an active pers
     await assign.click();
     await expect(dialog.getByRole('searchbox')).toHaveValue('');
     await expect(dialog.getByRole('button', { name: 'Confirmar entrega' })).toBeDisabled();
-    const recipient = dialog.getByRole('radio', { name: /Rosario Custodia QA/ });
-    await expect(dialog.getByRole('radio').first()).toBeVisible();
+    const selector = dialog.getByRole('combobox', { name: 'Destinatario' });
+    await expect(selector).toHaveValue('');
+    const recipient = selector.getByRole('option', { name: /Rosario Custodia QA/ });
+    await expect(dialog.getByRole('combobox', { name: 'Destinatario' })).toBeVisible();
     while (!(await recipient.count())) {
       const next = dialog.getByRole('button', { name: 'Página siguiente' });
       await expect(next).toBeEnabled();
       await next.click();
-      await expect(dialog.getByRole('radio').first()).toBeVisible();
+      await expect(dialog.getByRole('combobox', { name: 'Destinatario' })).toBeVisible();
     }
-    await dialog.getByRole('radio', { name: /Rosario Custodia QA/ }).check();
+    await dialog.getByRole('combobox', { name: 'Destinatario' }).selectOption(person.id);
     await dialog.getByRole('button', { name: 'Confirmar entrega' }).click();
     const back = row.getByRole('button', { name: 'Registrar devolución' });
     await back.click();
@@ -720,6 +726,26 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 assigns an asset to an active pers
     await expect(page.getByRole('searchbox', { name: 'Buscar', exact: true })).toHaveValue(
       'QA-CUSTODIA',
     );
+    await profile.update({ 'permisos.activos': ['ver', 'editar', 'asignar'] });
+    await page.reload();
+    await expect(actionsHeader).toBeVisible();
+    await expect(assignmentHeader).toBeVisible();
+    const assignmentColumn = await assignmentHeader.evaluate(
+      (th: HTMLTableCellElement) => th.cellIndex,
+    );
+    const editColumn = await actionsHeader.evaluate((th: HTMLTableCellElement) => th.cellIndex);
+    await expect(
+      row
+        .getByRole('cell')
+        .nth(assignmentColumn)
+        .getByRole('button', { name: 'Asignar', exact: true }),
+    ).toBeVisible();
+    await expect(
+      row
+        .getByRole('cell')
+        .nth(editColumn)
+        .getByRole('button', { name: /Editar activo/ }),
+    ).toBeVisible();
     await row.getByRole('link', { name: 'QA-CUSTODIA' }).click();
     await expect(page.getByRole('heading', { name: 'Historial de asignaciones' })).toBeVisible();
     expect((await asset.get()).get('asignado')).toBe(false);
