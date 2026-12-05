@@ -193,7 +193,25 @@ export async function consultInventory(
           unavailable();
         const area = await tx.get(db.collection('areas').doc(doc.get('areaId')));
         if (!area.exists) unavailable();
-        return { item: (await present(db, tx, [doc], true))[0] };
+        const history = await tx.get(
+          doc.ref.collection('custodias').orderBy('fechaEntrega', 'desc'),
+        );
+        return {
+          item: {
+            ...(await present(db, tx, [doc], true))[0],
+            custodiaId: doc.get('custodiaId') ?? null,
+            version: doc.get('versionEstado') ?? 0,
+            tipoEstado: doc.get('tipoEstado'),
+            historial: history.docs.map((record) => ({
+              id: record.id,
+              nombre: record.get('nombre'),
+              entrega: record.get('fechaEntrega').toDate().toISOString(),
+              devolucion: record.get('fechaDevolucion')?.toDate().toISOString() ?? null,
+              operadorEntrega: record.get('operadorEntrega') ?? null,
+              operadorDevolucion: record.get('operadorDevolucion') ?? null,
+            })),
+          },
+        };
       }
       if (field === 'todos' && search.trim()) {
         const fields = ['nombre', 'campusId', 'revisionBusquedaActivos'];

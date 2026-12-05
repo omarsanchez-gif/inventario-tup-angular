@@ -63,9 +63,9 @@ export class UsersPage implements OnDestroy {
   protected permissionOptions(module: PermissionModule) {
     return module === 'activos'
       ? permissionActionDefinitions.filter(
-          (a) => a.id === 'ver' || a.id === 'crear' || a.id === 'editar',
+          (a) => a.id === 'ver' || a.id === 'crear' || a.id === 'editar' || a.id === 'asignar',
         )
-      : permissionActionDefinitions;
+      : permissionActionDefinitions.filter((a) => a.id !== 'asignar');
   }
   protected async loadAreas(): Promise<void> {
     const request = ++this.areaRequest;
@@ -222,6 +222,7 @@ export class UsersPage implements OnDestroy {
         ver: actions.includes('ver'),
         crear: actions.includes('crear'),
         editar: actions.includes('editar'),
+        asignar: actions.includes('asignar'),
         cambiarEstado: actions.includes('cambiarEstado'),
         eliminar: actions.includes('eliminar'),
       });
@@ -276,6 +277,7 @@ export class UsersPage implements OnDestroy {
     const controls = this.permissionsForm.controls[module].controls;
     if (action === 'ver' && !controls.ver.value) {
       controls.crear.setValue(false);
+      controls.asignar.setValue(false);
       controls.editar.setValue(false);
       controls.cambiarEstado.setValue(false);
       controls.eliminar.setValue(false);

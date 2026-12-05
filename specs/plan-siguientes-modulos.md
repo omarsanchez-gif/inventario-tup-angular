@@ -78,7 +78,7 @@ El incremento de custodia utilizará el directorio de Usuarios y la ficha de Act
 
 Responsivas podrá emitir documentos para el titular de una entrega. El perfil de solo lectura de sus propias responsivas se definirá con ese módulo. Mantenimiento podrá consultar el equipo por su identidad estable y mostrar el custodio vigente en el momento correspondiente. Los dos módulos tienen ciclos de vida propios.
 
-Las reglas de custodia están especificadas. Su implementación, los flujos de ambos módulos y la carga real desde Snipe-IT quedan pendientes.
+Activos incorpora la entrega y devolución. Quedan para incrementos posteriores los flujos de Responsivas y Mantenimiento y la carga real desde Snipe-IT.
 
 ### 6. Indicadores operativos
 

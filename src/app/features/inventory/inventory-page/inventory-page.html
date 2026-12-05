@@ -24,6 +24,90 @@
       />
     }
   }
+  @if (custody.item(); as asset) {
+    <app-dialog
+      [title]="asset.custodiaId ? 'Registrar devolución' : 'Asignar activo'"
+      [dismissible]="!custody.saving()"
+      (dismissed)="custody.close()"
+    >
+      <p>{{ asset.placa }} · {{ asset.nombre }} · {{ asset.area }}</p>
+      @if (asset.custodiaId) {
+        <p>Responsable actual: {{ currentCustody(asset)?.nombre }}</p>
+      } @else if (!custody.stale()) {
+        <div class="field">
+          <label for="recipient-search">Buscar por nombre o correo institucional</label>
+          <input
+            id="recipient-search"
+            type="search"
+            #term
+            autocomplete="off"
+            maxlength="100"
+            placeholder="Escriba al menos dos caracteres"
+            [disabled]="custody.saving()"
+            (input)="custody.search(term.value)"
+          />
+        </div>
+        @if (custody.searching()) {
+          <p role="status">Buscando personas…</p>
+        }
+        @if (custody.options().length) {
+          <div class="field">
+            <label for="custody-person">Destinatario</label
+            ><select
+              id="custody-person"
+              #person
+              [disabled]="custody.saving()"
+              (change)="custody.choose(custody.options()[person.selectedIndex - 1])"
+            >
+              <option value="">Seleccione una persona</option>
+              @for (p of custody.options(); track p.id) {
+                <option [value]="p.id">{{ p.nombre }} · {{ p.correo }}</option>
+              }
+            </select>
+          </div>
+        } @else if (custody.searched()) {
+          <p role="status">Sin coincidencias entre los usuarios activos.</p>
+        }
+        @if (asset.asignado === null) {
+          <label
+            ><input
+              #available
+              type="checkbox"
+              [disabled]="custody.saving()"
+              (change)="custody.confirmed.set(available.checked)"
+            />
+            Confirmo que el activo está disponible para entregar.</label
+          >
+        }
+      }
+      @if (custody.error()) {
+        <p class="alert alert--error" role="alert">{{ custody.error() }}</p>
+      }
+      <div class="dialog__actions">
+        <button
+          type="button"
+          class="button button--secondary"
+          (click)="custody.close()"
+          [disabled]="custody.saving()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="button button--primary"
+          [disabled]="
+            custody.stale() ||
+            custody.saving() ||
+            (!asset.custodiaId &&
+              (!custody.selected() || (asset.asignado === null && !custody.confirmed())))
+          "
+          (click)="saveCustody()"
+        >
+          {{ asset.custodiaId ? 'Confirmar devolución' : 'Confirmar entrega' }}
+        </button>
+      </div>
+    </app-dialog>
+  }
   <nav class="record-actions inventory-views" aria-label="Vistas de inventario">
     <a
       class="button"
@@ -91,6 +175,14 @@
           <app-icon name="edit" /> Editar activo
         </button>
       }
+      @if (
+        canAssign() &&
+        (item.custodiaId || (item.tipoEstado === 'deployable' && item.asignado !== true))
+      ) {
+        <button class="button button--secondary" type="button" (click)="custody.open(item)">
+          {{ item.custodiaId ? 'Registrar devolución' : 'Asignar' }}
+        </button>
+      }
       <dl>
         <dt>Placa del activo</dt>
         <dd>{{ item.placa }}</dd>
@@ -106,7 +198,18 @@
         <dd>{{ item.estado }}</dd>
         <dt>Asignación</dt>
         <dd>
-          {{ item.asignado === null ? 'Desconocida' : item.asignado ? 'Asignado' : 'Sin asignar' }}
+          {{
+            item.custodiaId
+              ? 'Asignado'
+              : item.asignado === true
+                ? 'Asignado · responsable pendiente de identificar'
+                : item.asignado === null
+                  ? 'Asignación desconocida'
+                  : 'Sin asignar'
+          }}
+          @if (item.custodiaId && currentCustody(item); as current) {
+            · {{ current.nombre }} · {{ current.entrega | date: 'dd/MM/yyyy HH:mm' }}
+          }
         </dd>
         <dt>Área</dt>
         <dd>{{ item.campus }} · {{ item.area }}</dd>
@@ -119,6 +222,23 @@
         <dt>Última verificación física</dt>
         <dd>{{ item.fechaVerificacion ?? '—' }}</dd>
       </dl>
+      @if (item.historial.length) {
+        <h3 class="section-title">Historial de asignaciones</h3>
+        <ul>
+          @for (entry of item.historial; track entry.id) {
+            <li>
+              {{ entry.nombre }} · Entrega {{ entry.entrega | date: 'dd/MM/yyyy HH:mm' }}
+              {{ entry.operadorEntrega ? 'por ' + entry.operadorEntrega : '' }} ·
+              {{
+                entry.devolucion
+                  ? 'Devolución ' + (entry.devolucion | date: 'dd/MM/yyyy HH:mm')
+                  : 'Vigente'
+              }}
+              {{ entry.operadorDevolucion ? 'por ' + entry.operadorDevolucion : '' }}
+            </li>
+          }
+        </ul>
+      }
     </div>
   }
   @if (inventory.page(); as page) {

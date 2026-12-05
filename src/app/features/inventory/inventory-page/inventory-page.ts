@@ -8,11 +8,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { AppDialog } from '../../../shared/ui/dialog/app-dialog';
+import { InventoryCustodyFacade } from '../inventory-custody.facade';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { InventoryFormDialogComponent } from '../inventory-form-dialog/inventory-form-dialog.component';
 import { AppIcon } from '../../../shared/ui/icon/app-icon';
-import type { CreatedAsset, InventoryItem } from '../inventory.gateway';
+import type { CreatedAsset, InventoryItem, InventoryDetail } from '../inventory.gateway';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthFacade } from '../../../core/auth/auth.facade';
 import { InventoryFacade } from '../inventory.facade';
@@ -20,8 +22,16 @@ import { inventoryPageSize, type Cursor, type InventoryView } from '../inventory
 import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
 
 @Component({
-  imports: [RouterLink, NgTemplateOutlet, InventoryFormDialogComponent, AppIcon, AppPagination],
-  providers: [InventoryFacade],
+  imports: [
+    AppDialog,
+    DatePipe,
+    RouterLink,
+    NgTemplateOutlet,
+    InventoryFormDialogComponent,
+    AppIcon,
+    AppPagination,
+  ],
+  providers: [InventoryFacade, InventoryCustodyFacade],
   templateUrl: './inventory-page.html',
   styleUrl: './inventory-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,10 +39,21 @@ import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
 })
 export class InventoryPage {
   protected readonly inventory = inject(InventoryFacade);
+  protected readonly custody = inject(InventoryCustodyFacade);
+  protected readonly canAssign = computed(() => this.auth.can('activos', 'asignar'));
+  protected async saveCustody() {
+    if (await this.custody.save()) {
+      this.custody.close();
+      this.refresh();
+    }
+  }
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthFacade);
   private readonly router = inject(Router);
   protected readonly editing = signal<InventoryItem | null>(null);
+  protected currentCustody(item: InventoryDetail) {
+    return item.historial.find((entry) => entry.id === item.custodiaId);
+  }
   protected readonly canEdit = computed(() => this.auth.can('activos', 'editar'));
   protected editSaved(result: CreatedAsset) {
     this.editing.set(null);
@@ -70,6 +91,7 @@ export class InventoryPage {
       this.auth.can('activos', 'ver'),
       this.canCreate(),
       this.canEdit(),
+      this.canAssign(),
     ]);
   });
   protected readonly search = signal('');
@@ -90,6 +112,7 @@ export class InventoryPage {
       this.coverage();
       this.id();
       untracked(() => {
+        this.custody.close();
         this.creating.set(false);
         this.editing.set(null);
         this.selectedArea.set('');

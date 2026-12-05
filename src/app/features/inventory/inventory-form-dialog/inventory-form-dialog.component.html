@@ -71,9 +71,17 @@
             ><select id="new-status" formControlName="estado" required>
               <option value="">Seleccione un estado</option>
               @for (e of catalogs.estados; track e) {
-                <option [value]="e">{{ e }}</option>
+                <option
+                  [value]="e"
+                  [disabled]="e === 'Archivado' && editState.options()?.custodiaAbierta"
+                >
+                  {{ e }}
+                </option>
               }
             </select>
+            @if (editState.options()?.custodiaAbierta) {
+              <small>Registre la devolución antes de archivar.</small>
+            }
             @if (form.controls.estado.touched && form.controls.estado.invalid) {
               <small role="alert">Seleccione el estado.</small>
             }
@@ -81,11 +89,17 @@
           @if (assetId()) {
             <div class="field">
               <label for="edit-assignment">Asignación</label
-              ><select id="edit-assignment" formControlName="asignado">
-                <option [ngValue]="null">Desconocida</option>
-                <option [ngValue]="false">Sin asignar</option>
-                <option [ngValue]="true">Asignado</option>
-              </select>
+              ><input
+                id="edit-assignment"
+                readonly
+                [value]="
+                  form.controls.asignado.value === null
+                    ? 'Desconocida'
+                    : form.controls.asignado.value
+                      ? 'Asignado'
+                      : 'Sin asignar'
+                "
+              />
             </div>
           }
           <div class="field">

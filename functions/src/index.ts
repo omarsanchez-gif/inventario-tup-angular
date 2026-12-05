@@ -326,6 +326,7 @@ export const getAssetModelImageAccess = onCall(options, async (request) =>
   ),
 );
 
+export { manageInventoryCustody } from './inventory-custody.callable.js';
 export { updateInventoryAssetStatus } from './inventory-status.callable.js';
 
 export { getInventoryAssetThumbnails } from './inventory-thumbnails.callable.js';

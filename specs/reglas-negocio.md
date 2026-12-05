@@ -212,8 +212,8 @@ El administrador activo consulta todos los bienes y asigna las áreas de cada us
 
 La continuidad institucional de las placas se activa al cerrar el corte de Snipe-IT. El servidor asigna el sucesor en la misma transacción del alta. El catálogo de estados de alta excluye los tres nombres de objetos identificados en RN-ACT-006.
 
-Editar permite modificar la ficha del bien, actualizar su condición de asignación y trasladarlo a otra área autorizada. La placa patrimonial se conserva durante toda su vida en inventario activo e histórico. El nuevo estado determina la vista y la nueva área determina su visibilidad.
+Editar permite modificar la ficha del bien y trasladarlo a otra área autorizada. La condición de asignación cambia al entregar o devolver el activo. La placa patrimonial se conserva durante toda su vida en inventario activo e histórico. El nuevo estado determina la vista y la nueva área determina su visibilidad.
 
-### Custodia personal especificada
+### Custodia personal
 
-Asignar y registrar devoluciones requieren el permiso Asignar, Ver y cobertura del área vigente del bien para un operador ordinario. El administrador activo tiene alcance institucional. Todo usuario activo puede ser destinatario independientemente de sus propias áreas, rol o permisos. Cada bien admite una sola custodia abierta y cada persona puede recibir varios bienes. Las reglas de entrega, devolución y compatibilidad entrarán en vigor al implementar [RN-ACT-012 a RN-ACT-015](modulo-activos/spec.md#asignación-de-activos-a-usuarios).
+Asignar y registrar devoluciones requieren el permiso Asignar, Ver y cobertura del área vigente del bien para un operador ordinario. El administrador activo tiene alcance institucional. Todo usuario activo puede ser destinatario independientemente de sus propias áreas, rol o permisos. Cada bien admite una sola custodia abierta y cada persona puede recibir varios bienes. La entrega, la devolución y la compatibilidad siguen [RN-ACT-012 a RN-ACT-015](modulo-activos/spec.md#asignación-de-activos-a-usuarios).

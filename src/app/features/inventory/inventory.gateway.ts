@@ -17,7 +17,24 @@ export interface InventoryItem {
   modelo: string | null;
   tieneImagen: boolean;
 }
+export interface CustodyEntry {
+  id: string;
+  nombre: string;
+  entrega: string;
+  devolucion: string | null;
+  operadorEntrega: string | null;
+  operadorDevolucion: string | null;
+}
+export interface Recipient {
+  id: string;
+  nombre: string;
+  correo: string;
+}
 export interface InventoryDetail extends InventoryItem {
+  version: number;
+  tipoEstado: string;
+  custodiaId: string | null;
+  historial: readonly CustodyEntry[];
   categoria: string | null;
   fabricante: string | null;
   numeroSerie: string | null;
@@ -65,6 +82,7 @@ export type EditableDraft = Omit<AssetDraft, 'placa' | 'solicitudId'> & {
   asignado: boolean | null;
 };
 export interface EditOptions extends Omit<AssetCreateCatalogs, 'placaAutomatica'> {
+  custodiaAbierta: boolean;
   placa: string | null;
   version: number;
   draft: { [K in keyof EditableDraft]: EditableDraft[K] | null };
@@ -76,6 +94,22 @@ export interface CreatedAsset {
 @Injectable({ providedIn: 'root' })
 export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
+  async recipients(id: string, term: string) {
+    return (
+      await httpsCallable<object, { items: Recipient[] }>(
+        this.functions,
+        'manageInventoryCustody',
+      )({ operation: 'search', id, term })
+    ).data.items;
+  }
+  async changeCustody(
+    input: { id: string; expectedVersion: number; solicitudId: string } & (
+      | { operation: 'assign'; recipientId: string; confirmarDisponibilidad: boolean }
+      | { operation: 'return'; custodyId: string }
+    ),
+  ) {
+    await httpsCallable(this.functions, 'manageInventoryCustody')(input);
+  }
   async thumbnails(view: InventoryView, ids: string[]) {
     return (
       await catalogReadCallable<object, { images: { ids: string[]; webp: string }[] }>(

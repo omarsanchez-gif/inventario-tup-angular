@@ -148,9 +148,9 @@ En el emulador se prepararon 3.500 bienes de una sola área y modelo. La consult
 
 La primera versión en staging mostró las imágenes tras buscar, aunque la primera consulta de miniaturas recibió HTTP 401. El [PR #41](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/41) corrigió la ruta de lectura y el reintento. El 5 de diciembre se verificó la imagen sintética de 8 × 8 en la primera carga de Activos, la búsqueda por el texto de campus y área, la ficha histórica y el indicador «Sin imagen» después de retirar la foto de prueba. La corrección quedó publicada con la versión 7404f71767aa38ab.
 
-## Asignación y devolución pendientes de implementación
+## Asignación y devolución de activos
 
-Escenarios de aceptación para emuladores y navegador con perfiles y bienes sintéticos. Los resultados se registrarán al implementar el incremento.
+La prueba de Emulator Suite comprobó que una persona activa sin áreas, sin permisos y sin UID recibió dos bienes. La carrera entre dos entregas produjo un solo registro. La devolución fue posible después de desactivar a la persona. Un traslado hizo que el operador del área anterior perdiera acceso. Se conservaron los contadores. Escenarios de aceptación para emuladores y navegador con perfiles y bienes sintéticos. La implementación tiene pruebas de integración en Firebase Emulator Suite y un recorrido de entrega y devolución en Chromium.
 
 - ACT-012: con Ver y Asignar en el área A, un operador sin Crear ni Editar puede entregar y recibir la devolución de una PC de A. Con solo Ver y Editar, con Asignar revocado o sobre un bien fuera de cobertura, el servidor rechaza la operación y el selector. El administrador activo puede operar en ambas áreas. <!-- trace:required -->
 - ACT-013: Rosario activa, sin áreas, permisos de inventario ni UID, puede recibir dos bienes bajo el mismo ID. Los roles y permisos de Rosario y los datos patrimoniales del bien coinciden antes y después. Un destinatario inactivo o desactivado después de abrir el selector queda excluido al confirmar. <!-- trace:required -->

@@ -48,13 +48,13 @@ export class FirebaseUsersGateway implements UsersGateway {
       {
         documentId: string;
         permisos: PermissionMap;
-        versionPermisos: 2;
+        versionPermisos: 3;
         areaIds?: readonly string[];
       },
       unknown
     >(
       this.functions,
       'setAuthorizedUserPermissions',
-    )({ documentId, permisos, versionPermisos: 2, ...(areaIds === undefined ? {} : { areaIds }) });
+    )({ documentId, permisos, versionPermisos: 3, ...(areaIds === undefined ? {} : { areaIds }) });
   }
 }

@@ -157,13 +157,13 @@ RN-ACT-010. La tabla y la ficha muestran la miniatura privada del modelo asociad
 
 ## Edición de la ficha completa
 
-RN-ACT-011. Editar abre la ficha desde la tabla o el detalle de ambas vistas. Muestra la placa de solo lectura y permite modificar nombre, modelo, estado, asignación, área, serie, notas, precio de compra, fecha de compra y última verificación física. La asignación admite Asignado, Sin asignar y Desconocida independientemente de la etiqueta de estado. Los demás campos siguen las validaciones del alta. El campus procede del área. Fabricante, categoría e imagen proceden del modelo. El editor puede reasignar un bien entre dos áreas de su cobertura. El administrador puede elegir cualquier destino vigente.
+RN-ACT-011. Editar abre la ficha desde la tabla o el detalle de ambas vistas. Muestra la placa de solo lectura y permite modificar nombre, modelo, estado, área, serie, notas, precio de compra, fecha de compra y última verificación física. La asignación se muestra en modo de lectura. Entregar y devolver se rigen por RN-ACT-012–015. Los demás campos siguen las validaciones del alta. El campus procede del área. Fabricante, categoría e imagen proceden del modelo. El editor puede reasignar un bien entre dos áreas de su cobertura. El administrador puede elegir cualquier destino vigente.
 
 Al guardar se comprueban en una transacción el permiso Editar, ambas áreas, las referencias, la versión y los contadores de las categorías y campus afectados. El movimiento invalida la búsqueda en ambas áreas. Se conserva la reserva de placa. Cada cambio confirmado registra autor, fecha, versión, campos modificados, áreas y estado anterior y posterior. Una edición simultánea exige recargar la ficha. Archivo y restauración siguen la regla RN-ACT-008.
 
 ## Asignación de activos a usuarios
 
-**Estado del incremento.** Especificado para desarrollo posterior. Hoy Editar permite cambiar manualmente la condición de asignación bajo RN-ACT-011. Al habilitar la custodia personal, las acciones de entrega y devolución pasarán a controlar esa condición.
+**Estado del incremento.** La ficha incorpora entrega, devolución e historial. El permiso Asignar se concede en Usuarios. La edición general conserva la condición de custodia.
 
 **RN-ACT-012. Quién puede operar.** El administrador activo tiene cobertura institucional. Un operador activo necesita `activos.ver`, `activos.asignar` y cobertura del área **actual del bien** para buscar destinatarios, entregar o registrar la devolución. Asignar es independiente de Crear y Editar. Si se retira el permiso o el área mientras el diálogo está abierto, el servidor rechaza la confirmación y la pantalla descarta las opciones anteriores.
 

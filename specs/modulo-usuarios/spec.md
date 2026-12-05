@@ -157,7 +157,7 @@ El grupo Activos admite Ver, Crear y Editar. Crear requiere Ver y es independien
 
 ## Usuarios como destinatarios de Activos
 
-**RN-USR-013. Alcance especificado, pendiente de implementación.** Usuarios será el único directorio para seleccionar a la persona que recibe el bien. El administrador podrá conceder «Asignar» en **Usuarios → Asignar permisos → Activos**. La acción requiere Ver, puede concederse sin Editar ni Crear y queda desactivada por defecto para los perfiles ordinarios existentes. Un cliente anterior que desconozca la acción deberá recargar antes de reemplazar una concesión que podría perderse.
+**RN-USR-013. Asignación implementada en Activos.** Usuarios será el único directorio para seleccionar a la persona que recibe el bien. El administrador podrá conceder «Asignar» en **Usuarios → Asignar permisos → Activos**. La acción requiere Ver, puede concederse sin Editar ni Crear y queda desactivada por defecto para los perfiles ordinarios existentes. Un cliente anterior que desconozca la acción deberá recargar antes de reemplazar una concesión que podría perderse.
 
 Rosario, registrada como usuaria activa, puede recibir una PC aun con cero áreas, cero permisos y UID pendiente del primer inicio de sesión. Puede recibir varios activos usando el mismo registro. La desactivación impide nuevas entregas a Rosario y conserva las existentes para su devolución. Mientras su ID figure en una custodia vigente o histórica, se protege el registro frente a la eliminación definitiva y se ofrece la desactivación. Los cambios de nombre o de rol conservan la relación por ID.
 
