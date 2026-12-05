@@ -64,7 +64,7 @@ La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verifi
 | Modelos de activos | RN-MOD-001–031  | Base, autorización y limpieza por lotes implementadas  | MOD-001–MOD-066                    |
 | Permisos           | RN-PER-001–026  | Autorización y revocación funcional implementadas      | Cubiertos por criterios de módulos |
 | Campus             | RN-CAM-001–017  | Base y permiso funcional implementados                 | CAM-001–CAM-041                    |
-| Activos            | RN-ACT-001–015  | Ficha y acciones de custodia en tabla por área         | ACT-001–ACT-019                    |
+| Activos            | RN-ACT-001–015  | Ficha, columna Asignar y desplegable por área          | ACT-001–ACT-019                    |
 | Calidad local      | RN-DEV-001–003  | seed, emuladores, Playwright y verificador estructural | DEV-001–DEV-003                    |
 | Áreas              | RN-ARE-001–021  | Catálogo, permisos, transacciones y reconciliación     | ARE-001–ARE-061                    |
 

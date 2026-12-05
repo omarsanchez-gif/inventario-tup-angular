@@ -2,7 +2,7 @@
 
 ## Custodia personal de activos
 
-Se definieron las entregas y devoluciones desde Activos con Asignar independiente de Editar. Los destinatarios proceden del directorio de Usuarios y pueden tener cero áreas asignadas. La tabla de Activos y la ficha permiten entregar y devolver. Desde la fila se elige un usuario activo del listado inicial o se filtra por nombre o correo. [Prueba de las acciones desde la tabla](modulo-activos/pruebas.md#custodia-desde-la-tabla-en-staging). Se verificaron en staging la entrega a una persona sin áreas y la devolución del mismo bien. [Evidencia de publicación y aceptación](modulo-activos/pruebas.md#pruebas-de-custodia-en-staging). [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
+Se definieron las entregas y devoluciones desde Activos con Asignar independiente de Editar. Los destinatarios proceden del directorio de Usuarios y pueden tener cero áreas asignadas. La tabla de Activos y la ficha permiten entregar y devolver. La columna Asignar abre el diálogo. El desplegable Destinatario permite elegir sin escribir y el filtro opcional busca por nombre o correo. [Prueba de las acciones desde la tabla](modulo-activos/pruebas.md#custodia-desde-la-tabla-en-staging). Se verificaron en staging la entrega a una persona sin áreas y la devolución del mismo bien. [Evidencia de publicación y aceptación](modulo-activos/pruebas.md#pruebas-de-custodia-en-staging). [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
 
 ## Edición completa de Activos e Histórico — 5 de diciembre de 2026
 

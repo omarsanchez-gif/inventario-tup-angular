@@ -146,8 +146,8 @@ export class InventoryCustodyFacade {
     if (debounce) this.timer = setTimeout(fetch, 250);
     else void fetch();
   }
-  choose(person: Recipient | undefined) {
-    this.selected.set(person ?? null);
+  choose(id: string) {
+    this.selected.set(this.options().find((person) => person.id === id) ?? null);
     this.requestId = crypto.randomUUID();
   }
   private async failed(error: unknown) {
