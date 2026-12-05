@@ -7,7 +7,7 @@ Patrón vigente para los cinco catálogos y Activos. Define el comportamiento co
 ## Contrato canónico
 
 - `usuarios` es la fuente canónica. Los cinco catálogos admiten `ver`, `crear`, `editar`, `cambiarEstado` y `eliminar`.
-- Activos admite `ver`, `crear` y `editar`. Para el usuario ordinario la consulta y el alta también respetan las áreas asignadas. El alta revalida el área de destino dentro de la transacción.
+- Activos admite `ver`, `crear`, `editar` y `asignar`. Asignar requiere Ver y cobertura del área del activo. La elegibilidad de un destinatario solo depende de su registro activo en Usuarios. Para el usuario ordinario la consulta y el alta también respetan las áreas asignadas. El alta revalida el área de destino dentro de la transacción.
 - El registro tipado del frontend conserva por módulo identificador, etiqueta y ruta. Usuarios deriva de él las secciones y controles del acordeón; Layout deriva enlaces, correspondencia de ruta y listeners de revocación. Los arreglos de identificadores son proyecciones del registro, no otra enumeración.
 - `admin` tiene todas las acciones por rol. `usuario` requiere la acción exacta y `ver` para cualquier mutación.
 - Menú, botones y guards son defensa de presentación. Cada callable y cada transacción sensible revalida el documento canónico.

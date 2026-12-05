@@ -624,6 +624,81 @@ test('ACT-003 ACT-005 grants Crear independently and opens the created asset wit
   }
 });
 
+test('ACT-012 ACT-013 ACT-014 ACT-018 assigns an asset to an active person without areas and returns it', async ({
+  page,
+}) => {
+  test.slow();
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e'),
+    person = firestore.doc('usuarios/e2e-custodia-persona'),
+    area = firestore.doc('areas/e2e-custodia'),
+    asset = firestore.doc('activos/e2e-custodia');
+  const batch = firestore.batch();
+  batch.set(person, {
+    uid: null,
+    nombre: 'Rosario Custodia QA',
+    correo: 'custodia-qa@tecplayacar.edu.mx',
+    rol: 'usuario',
+    activo: true,
+    areaIds: [],
+    permisos: {},
+  });
+  batch.set(area, { activo: true, nombre: 'Área custodia', campusId: 'synthetic-campus' });
+  batch.set(asset, {
+    nombre: 'PC Custodia',
+    nombreClave: 'pc custodia',
+    placa: 'QA-CUSTODIA',
+    placaClave: 'qa-custodia',
+    estado: 'Utilizable',
+    tipoEstado: 'deployable',
+    asignado: false,
+    areaId: area.id,
+  });
+  await batch.commit();
+  try {
+    await setSyntheticAccess('usuario');
+    await profile.update({ areaIds: [area.id], 'permisos.activos': ['ver', 'asignar'] });
+    await login(page);
+    await page.getByRole('link', { name: 'Activos', exact: true }).click();
+    await page.getByRole('link', { name: 'QA-CUSTODIA' }).click();
+    const assign = page.getByRole('button', { name: 'Asignar', exact: true });
+    await expect(page.getByRole('button', { name: 'Editar activo' })).toHaveCount(0);
+    await assign.click();
+    let dialog = page.getByRole('dialog', { name: 'Asignar activo' });
+    await dialog.getByRole('button', { name: 'Cancelar' }).click();
+    expect((await asset.get()).get('asignado')).toBe(false);
+    await assign.click();
+    await dialog.getByRole('searchbox').fill('Rosario Custodia');
+    await dialog.getByLabel('Destinatario').selectOption(person.id);
+    await profile.update({ 'permisos.activos': ['ver'] });
+    await dialog.getByRole('button', { name: 'Confirmar entrega' }).click();
+    await expect(page.getByRole('combobox', { name: 'Destinatario' })).toHaveCount(0);
+    expect((await asset.collection('custodias').get()).empty).toBe(true);
+    await profile.update({ 'permisos.activos': ['ver', 'asignar'] });
+    await page.reload();
+    await assign.click();
+    await dialog.getByRole('searchbox').fill('Rosario Custodia');
+    await dialog.getByLabel('Destinatario').selectOption(person.id);
+    await dialog.getByRole('button', { name: 'Confirmar entrega' }).click();
+    const back = page.getByRole('button', { name: 'Registrar devolución' });
+    await back.click();
+    dialog = page.getByRole('dialog', { name: 'Registrar devolución' });
+    await expect(dialog.getByText(/Responsable actual: Rosario Custodia QA/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Confirmar devolución' }).click();
+    await expect(assign).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Historial de asignaciones' })).toBeVisible();
+    expect((await asset.get()).get('asignado')).toBe(false);
+    expect((await person.get()).get('areaIds')).toEqual([]);
+  } finally {
+    const cleanup = firestore.batch();
+    for (const doc of (await asset.collection('custodias').get()).docs) cleanup.delete(doc.ref);
+    cleanup.delete(asset);
+    cleanup.delete(area);
+    cleanup.delete(person);
+    cleanup.update(profile, { areaIds: [] });
+    await cleanup.commit();
+  }
+});
+
 test('ACT-008 ACT-011 an area editor can cancel, archive from the table and restore from the detail', async ({
   page,
 }) => {
@@ -681,7 +756,7 @@ test('ACT-008 ACT-011 an area editor can cancel, archive from the table and rest
     await expect(dialog.getByLabel('Placa del activo')).toHaveValue(plate);
     await dialog.getByLabel('Nombre del activo').fill('Equipo trasladado');
     await dialog.getByLabel('Área', { exact: true }).selectOption(destination.id);
-    await dialog.getByLabel('Asignación').selectOption({ label: 'Desconocida' });
+    await expect(dialog.getByLabel('Asignación')).toHaveAttribute('readonly', '');
     await dialog.getByLabel('Número de serie').fill('SER-PRUEBA');
     await dialog.getByLabel('Notas').fill('Verificación de la ficha');
     await dialog.getByLabel('Precio de compra').fill('0');
@@ -692,7 +767,9 @@ test('ACT-008 ACT-011 an area editor can cancel, archive from the table and rest
     await expect(page).toHaveURL(/\/activos\/historico\/ficha\/e2e-estado$/u);
     await expect(page.getByText('Archivado', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Equipo trasladado' })).toBeVisible();
-    await expect(page.getByText('Desconocida', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('Asignado · responsable pendiente de identificar', { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText('SER-PRUEBA', { exact: true })).toBeVisible();
     await expect(page.getByText(/TUP-E2E · Destino de edición/)).toBeVisible();
     await page.getByRole('button', { name: 'Editar activo', exact: true }).click();

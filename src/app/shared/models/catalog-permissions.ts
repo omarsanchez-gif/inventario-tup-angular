@@ -32,6 +32,7 @@ export const permissionActionDefinitions = [
   { id: 'editar', label: 'Editar' },
   { id: 'cambiarEstado', label: 'Cambiar estado' },
   { id: 'eliminar', label: 'Eliminar' },
+  { id: 'asignar', label: 'Asignar' },
 ] as const;
 
 export type PermissionModule = (typeof permissionModuleDefinitions)[number]['id'];
@@ -56,7 +57,10 @@ export function emptyPermissionMap(): PermissionMap {
 }
 
 export function fullPermissionMap(): PermissionMap {
-  return { ...permissionMap(() => [...permissionActions]), activos: ['ver', 'crear', 'editar'] };
+  return {
+    ...permissionMap(() => permissionActions.filter((a) => a !== 'asignar')),
+    activos: ['ver', 'crear', 'editar', 'asignar'],
+  };
 }
 
 export function hasPermission(
@@ -65,7 +69,10 @@ export function hasPermission(
   module: PermissionModule,
   action: PermissionAction,
 ): boolean {
-  if (module === 'activos' && action !== 'ver' && action !== 'crear' && action !== 'editar')
+  if (
+    (action === 'asignar' && module !== 'activos') ||
+    (module === 'activos' && !['ver', 'crear', 'editar', 'asignar'].includes(action))
+  )
     return false;
   return (
     role === 'admin' || (role === 'usuario' && permissions?.[module]?.includes(action) === true)

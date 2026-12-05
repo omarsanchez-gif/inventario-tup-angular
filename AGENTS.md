@@ -85,6 +85,8 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 
 - Edición de la ficha de Activos e Histórico con placa inmutable y autorización sobre ambas áreas conforme a RN-ACT-011.
 
+- Entrega y devolución de Activos a personas activas del módulo Usuarios, autorizadas conforme a RN-ACT-012–015 y RN-USR-013 en emuladores e inventario-stg.
+
 ## Fuera de alcance actual
 
 - Coordinaciones, migración de datos, personas, ubicaciones y responsivas.

@@ -32,6 +32,8 @@ function userErrorMessage(error: unknown): string {
       return 'La selección de permisos no es válida.';
     case 'user-area-unavailable':
       return 'Un área o su campus ya no está disponible. Cierre y vuelva a abrir la asignación para actualizar las opciones.';
+    case 'user-custody-history':
+      return 'Esta persona tiene historial de activos. Puede desactivarla.';
     case 'user-permissions-contract-outdated':
       return 'La aplicación cambió. Actualice esta pestaña antes de guardar permisos.';
     case 'user-permissions-role-managed':

@@ -172,6 +172,8 @@ En inventario-stg, la revisión `listareas-00003-xib` recibe el 100 % del tráfi
 
 listInventoryAssets sirve autorización de navegación, páginas de hasta 25 bienes y ficha por ID con mínimo de instancias cero. setAuthorizedUserPermissions acepta areaIds y comprueba las nuevas referencias antes de persistir permisos y cobertura. La consulta no requiere conexión a Snipe-IT.
 
+`manageInventoryCustody` recibe `id` de activo. `search` requiere `term` (2–100 caracteres) y devuelve hasta diez destinatarios activos. `assign` recibe `recipientId`, `confirmarDisponibilidad`, `expectedVersion` y `solicitudId` UUID. `return` recibe `custodyId`, `expectedVersion` y `solicitudId`. El mínimo de instancias es cero. `listInventoryAssets` incluye la entrega vigente y el historial solo en la ficha autorizada. `setAuthorizedUserPermissions` usa `versionPermisos: 3` para conceder o retirar Asignar.
+
 `getInventoryAssetCreateCatalogs` devuelve las opciones autorizadas del alta. `createInventoryAsset` valida y guarda el bien. Ambas callables utilizan autenticación Firebase, validación canónica de permisos y mínimo cero.
 
 ### Activación de la serie de placas al migrar

@@ -116,6 +116,7 @@ export const updateInventoryAssetStatus = onCall(
           ...(await inventoryOptions(db, tx, scope)),
           placa: asset['placa'] ?? null,
           draft: editValues(asset),
+          custodiaAbierta: Boolean(asset['custodiaId']),
           version,
         };
       if (input.operation === 'edit')
@@ -134,6 +135,8 @@ export const updateInventoryAssetStatus = onCall(
       if (previous || version !== input.expectedVersion)
         throw new HttpsError('failed-precondition', 'El estado cambió. Vuelva a abrir la edición.');
       const tipoNuevo = statusTypes.get(input.estado)!;
+      if (asset['custodiaId'] && tipoNuevo === 'archived')
+        throw new HttpsError('failed-precondition', 'Registre la devolución antes de archivar.');
       if (input.estado === anterior && tipoAnterior === tipoNuevo) return result;
       tx.update(db.collection('areas').doc(area), {
         revisionBusquedaActivos: FieldValue.serverTimestamp(),

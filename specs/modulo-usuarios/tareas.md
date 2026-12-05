@@ -79,5 +79,5 @@
 ## Usuarios como destinatarios y permiso Asignar
 
 - [x] Especificar la elegibilidad de cualquier usuario activo, incluso antes del primer inicio de sesión y con cero áreas.
-- [ ] Incorporar Asignar al registro de acciones de Activos, al diálogo de permisos y al contrato de reemplazo que protege las concesiones existentes.
+- [x] Incorporar Asignar al registro de acciones de Activos, al diálogo de permisos y al contrato de reemplazo que protege las concesiones existentes.
 - [ ] Proteger frente a eliminación los usuarios referenciados por custodias y probar la desactivación, la revocación y la compatibilidad de clientes con USR-043 y USR-044.

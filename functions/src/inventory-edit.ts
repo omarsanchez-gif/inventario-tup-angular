@@ -94,6 +94,13 @@ export async function saveAssetEdit(
     return result;
   if (prior || input.expectedVersion !== version)
     throw new HttpsError('failed-precondition', 'La ficha cambió. Vuelva a abrir la edición.');
+  if ((asset.get('asignado') ?? null) !== draft.asignado)
+    throw new HttpsError(
+      'failed-precondition',
+      'Use la acción de entrega o devolución para cambiar la asignación.',
+    );
+  if (asset.get('custodiaId') && draft.tipoEstado === 'archived')
+    throw new HttpsError('failed-precondition', 'Registre la devolución antes de archivar.');
   const { area, campus, category } = await inventoryParents(db, tx, draft.areaId, draft.modeloId);
   const changed = editable.filter((key) => (asset.get(key) ?? null) !== draft[key]);
   if (!changed.length && asset.get('tipoEstado') === draft.tipoEstado) return result;

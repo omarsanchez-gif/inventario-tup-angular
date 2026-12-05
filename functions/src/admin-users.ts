@@ -40,6 +40,7 @@ export interface AdminUsersRepository {
     permissions: PermissionMap,
     areaIds?: readonly string[],
     supportsAssetCreation?: boolean,
+    supportsCustody?: boolean,
   ): Promise<ManagedUser>;
 }
 
@@ -288,7 +289,11 @@ export async function setAuthorizedUserPermissions(
   const requester = await requireAdmin(identity, dependencies);
   const request = requestObject(data);
   allowedFields(request, ['documentId', 'permisos', 'areaIds', 'versionPermisos']);
-  if (request['versionPermisos'] !== undefined && request['versionPermisos'] !== 2)
+  if (
+    request['versionPermisos'] !== undefined &&
+    request['versionPermisos'] !== 2 &&
+    request['versionPermisos'] !== 3
+  )
     throw new AdminUsersError(
       'user-permissions-contract-outdated',
       'invalid-argument',
@@ -325,7 +330,8 @@ export async function setAuthorizedUserPermissions(
     documentId(request),
     permissions,
     ids as string[] | undefined,
-    request['versionPermisos'] === 2,
+    request['versionPermisos'] === 2 || request['versionPermisos'] === 3,
+    request['versionPermisos'] === 3,
   );
   return { documentId: user.documentId, permisos: user.permisos, status: 'completed' as const };
 }

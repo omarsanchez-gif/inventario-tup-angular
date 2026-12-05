@@ -8,7 +8,8 @@ export const PERMISSION_MODULES = [
   'areas',
   'activos',
 ] as const;
-export const PERMISSION_ACTIONS = ['ver', 'crear', 'editar', 'cambiarEstado', 'eliminar'] as const;
+const catalogActions = ['ver', 'crear', 'editar', 'cambiarEstado', 'eliminar'] as const;
+export const PERMISSION_ACTIONS = [...catalogActions, 'asignar'] as const;
 
 export type PermissionModule = (typeof PERMISSION_MODULES)[number];
 export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
@@ -27,17 +28,17 @@ export function emptyPermissionMap(): PermissionMap {
 
 export function fullPermissionMap(): PermissionMap {
   return {
-    activos: ['ver', 'crear', 'editar'],
-    categorias: [...PERMISSION_ACTIONS],
-    fabricantes: [...PERMISSION_ACTIONS],
-    modelosActivos: [...PERMISSION_ACTIONS],
-    campus: [...PERMISSION_ACTIONS],
-    areas: [...PERMISSION_ACTIONS],
+    activos: ['ver', 'crear', 'editar', 'asignar'],
+    categorias: [...catalogActions],
+    fabricantes: [...catalogActions],
+    modelosActivos: [...catalogActions],
+    campus: [...catalogActions],
+    areas: [...catalogActions],
   };
 }
 
 function actionsFor(module: PermissionModule): readonly PermissionAction[] {
-  return module === 'activos' ? ['ver', 'crear', 'editar'] : PERMISSION_ACTIONS;
+  return module === 'activos' ? ['ver', 'crear', 'editar', 'asignar'] : catalogActions;
 }
 
 export function sanitizePermissionMap(value: unknown): PermissionMap {

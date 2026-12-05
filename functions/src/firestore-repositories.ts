@@ -184,6 +184,16 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
     }
   }
 
+  async function protectCustody(context: Context, documentId: string) {
+    const person = await context.transaction.get(reference(context, documentId));
+    if (person.get('conHistorialCustodia') === true)
+      throw new AdminUsersError(
+        'user-custody-history',
+        'failed-precondition',
+        'Esta persona tiene historial de activos. Puede desactivarla.',
+      );
+  }
+
   function reference(context: Context, documentId: string): DocumentReference<DocumentData> {
     const result = context.references.get(documentId);
     if (!result) throw new AdminUsersError('user-not-found', 'not-found', 'Usuario inexistente.');
@@ -282,7 +292,8 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
       });
     },
     async prepareDeletion(requesterUid, documentId) {
-      return transact(requesterUid, (context) => {
+      return transact(requesterUid, async (context) => {
+        await protectCustody(context, documentId);
         const previous = target(context.users, documentId);
         if (previous.uid === requesterUid) {
           throw new AdminUsersError(
@@ -301,7 +312,8 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
       });
     },
     async completeDeletion(requesterUid, documentId) {
-      await transact(requesterUid, (context) => {
+      await transact(requesterUid, async (context) => {
+        await protectCustody(context, documentId);
         const user = target(context.users, documentId);
         if (user.uid === requesterUid) {
           throw new AdminUsersError(
@@ -320,7 +332,14 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
         context.transaction.delete(reference(context, documentId));
       });
     },
-    async setPermissions(requesterUid, documentId, permissions, areaIds, supportsAssetCreation) {
+    async setPermissions(
+      requesterUid,
+      documentId,
+      permissions,
+      areaIds,
+      supportsAssetCreation,
+      supportsCustody,
+    ) {
       return transact(requesterUid, async (context) => {
         const previous = target(context.users, documentId);
         if (previous.uid === requesterUid) {
@@ -338,9 +357,12 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
           );
         }
         if (
-          !supportsAssetCreation &&
-          previous.permisos.activos.includes('crear') &&
-          !permissions.activos.includes('crear')
+          (!supportsAssetCreation &&
+            previous.permisos.activos.includes('crear') &&
+            !permissions.activos.includes('crear')) ||
+          (!supportsCustody &&
+            previous.permisos.activos.includes('asignar') !==
+              permissions.activos.includes('asignar'))
         )
           throw new AdminUsersError(
             'user-permissions-contract-outdated',
