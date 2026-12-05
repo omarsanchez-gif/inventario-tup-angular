@@ -60,6 +60,16 @@ export class InventoryCustodyFacade {
       this.coverage === JSON.stringify(this.auth.user()?.areaIds ?? [])
     );
   }
+  private async withSession<T>(call: () => Promise<T>, current: () => boolean) {
+    try {
+      return await call();
+    } catch (error) {
+      if ((error as { code?: string })?.code !== 'functions/unauthenticated' || !current())
+        throw error;
+      if (!(await this.auth.refreshAuthorization()) || !current()) throw error;
+      return call();
+    }
+  }
   search(term: string) {
     const item = this.item();
     if (!item || !this.current(item) || this.stale() || this.saving()) return;
@@ -74,7 +84,10 @@ export class InventoryCustodyFacade {
     if (enough)
       this.timer = setTimeout(async () => {
         try {
-          const results = await this.gateway.recipients(item.id, term.trim());
+          const results = await this.withSession(
+            () => this.gateway.recipients(item.id, term.trim()),
+            () => this.current(item) && sequence === this.searchSequence,
+          );
           if (this.current(item) && sequence === this.searchSequence) {
             this.options.set(results);
             this.searched.set(true);
@@ -122,19 +135,18 @@ export class InventoryCustodyFacade {
     this.error.set('');
     try {
       const common = { id: item.id, expectedVersion: item.version, solicitudId: this.requestId };
-      if (item.custodiaId)
-        await this.gateway.changeCustody({
-          ...common,
-          operation: 'return',
-          custodyId: item.custodiaId,
-        });
-      else if (person)
-        await this.gateway.changeCustody({
-          ...common,
-          operation: 'assign',
-          recipientId: person.id,
-          confirmarDisponibilidad: this.confirmed(),
-        });
+      const operation = item.custodiaId
+        ? { operation: 'return' as const, custodyId: item.custodiaId }
+        : {
+            operation: 'assign' as const,
+            recipientId: person!.id,
+            confirmarDisponibilidad: this.confirmed(),
+          };
+      const input = { ...common, ...operation };
+      await this.withSession(
+        () => this.gateway.changeCustody(input),
+        () => this.current(item),
+      );
       return this.current(item);
     } catch (error) {
       if (this.current(item)) await this.failed(error);

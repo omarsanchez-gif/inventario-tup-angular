@@ -150,6 +150,8 @@ La primera versión en staging mostró las imágenes tras buscar, aunque la prim
 
 ## Asignación y devolución de activos
 
+En la primera release de custodia, el servidor de Cloud Run respondió 401 a la primera búsqueda autenticada antes de ejecutar la función. La corrección incorpora la ruta del mismo origen de Hosting y el reintento con revalidación. ACT-013 incluye un 401 inicial de prueba durante la búsqueda en Chromium.
+
 La prueba de Emulator Suite comprobó que una persona activa sin áreas, sin permisos y sin UID recibió dos bienes. La carrera entre dos entregas produjo un solo registro. La devolución fue posible después de desactivar a la persona. Un traslado hizo que el operador del área anterior perdiera acceso. Se conservaron los contadores. Escenarios de aceptación para emuladores y navegador con perfiles y bienes sintéticos. La implementación tiene pruebas de integración en Firebase Emulator Suite y un recorrido de entrega y devolución en Chromium.
 
 - ACT-012: con Ver y Asignar en el área A, un operador sin Crear ni Editar puede entregar y recibir la devolución de una PC de A. Con solo Ver y Editar, con Asignar revocado o sobre un bien fuera de cobertura, el servidor rechaza la operación y el selector. El administrador activo puede operar en ambas áreas. <!-- trace:required -->

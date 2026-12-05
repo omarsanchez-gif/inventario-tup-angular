@@ -1,7 +1,7 @@
 import { httpsCallable } from 'firebase/functions';
 import { inject, Injectable } from '@angular/core';
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
-import { catalogReadCallable } from '../../core/firebase/catalog-read-callable';
+import { catalogReadCallable, stagingCallable } from '../../core/firebase/catalog-read-callable';
 
 export const inventoryPageSize = 10;
 export type InventoryView = 'activo' | 'historico';
@@ -96,7 +96,7 @@ export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
   async recipients(id: string, term: string) {
     return (
-      await httpsCallable<object, { items: Recipient[] }>(
+      await stagingCallable<object, { items: Recipient[] }>(
         this.functions,
         'manageInventoryCustody',
       )({ operation: 'search', id, term })
@@ -108,7 +108,7 @@ export class InventoryGateway {
       | { operation: 'return'; custodyId: string }
     ),
   ) {
-    await httpsCallable(this.functions, 'manageInventoryCustody')(input);
+    await stagingCallable(this.functions, 'manageInventoryCustody')(input);
   }
   async thumbnails(view: InventoryView, ids: string[]) {
     return (
