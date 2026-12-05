@@ -123,3 +123,5 @@ En la primera publicación de este incremento, una petición inicial de miniatur
 ## Edición de la ficha completa
 
 - ACT-011: editar los campos de un activo en ambas vistas, conservar la placa y comprobar obligatorios, asignación independiente, opcionales vacíos, cobertura de origen y destino, concurrencia, contadores y persistencia. <!-- trace:required -->
+
+En la laptop, ACT-011 pasó contra Auth, Functions y Firestore Emulator. Cubrió los diez campos, un cambio entre campus y categorías, el rechazo de placa o acceso inválido y la repetición concurrente. Chromium comprobó cancelación, traslado, asignación desconocida, archivo y restauración en 31,5 s. El control de runtime de la primera ejecución de GitHub encontró una alta en la versión transitiva websocket-driver 0.8.2 y requirió el parche 0.8.3.

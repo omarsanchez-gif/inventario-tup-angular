@@ -11,3 +11,7 @@ Para CAL-006, instalar con `npm ci`, comprobar con `npm ls cross-spawn --all` qu
 - CAL-009: comprobar con npm ci el workspace, cotejar ambas resoluciones e integridades, verificar el intercambio local con faye-websocket y auditar por separado ambos lockfiles.
 
 La [primera ejecución del PR #9](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47156151067) falló en la auditoría por GHSA-j7r2-xppq-m353. Con 0.8.2 se verificaron versión, URL e integridad en ambos lockfiles, la instalación reproducible y el intercambio de texto por WebSocket local con cierre 1000. El workspace y el paquete autónomo de Cloud Build registraron cinco moderadas, cero altas y cero críticas en runtime. El [workflow de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47160482916) aprobó con el mismo árbol.
+
+El 5 de diciembre de 2026 la auditoría de runtime de desarrollo bloqueó el PR #42 con websocket-driver 0.8.2. El parche 0.8.3 actualiza versión, URL e integridad en los dos lockfiles. La validación de este incremento compara los dos árboles y conserva el umbral de altas y críticas.
+
+La auditoría de runtime con 0.8.3 devolvió cinco avisos moderados, cero altos y cero críticos tanto en el workspace como en el paquete autónomo de Functions.
