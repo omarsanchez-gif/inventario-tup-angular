@@ -32,7 +32,11 @@
     >
       <p>{{ asset.placa }} · {{ asset.nombre }} · {{ asset.area }}</p>
       @if (asset.custodiaId) {
-        <p>Responsable actual: {{ currentCustody(asset)?.nombre }}</p>
+        @if (custody.holder()) {
+          <p>Responsable actual: {{ custody.holder() }}</p>
+        } @else if (!custody.error()) {
+          <p role="status">Consultando responsable…</p>
+        }
       } @else if (!custody.stale()) {
         <div class="field">
           <label for="recipient-search">Buscar por nombre o correo institucional</label>
@@ -42,7 +46,7 @@
             #term
             autocomplete="off"
             maxlength="100"
-            placeholder="Escriba al menos dos caracteres"
+            placeholder="Filtrar usuarios"
             [disabled]="custody.saving()"
             (input)="custody.search(term.value)"
           />
@@ -51,22 +55,35 @@
           <p role="status">Buscando personas…</p>
         }
         @if (custody.options().length) {
-          <div class="field">
-            <label for="custody-person">Destinatario</label
-            ><select
-              id="custody-person"
-              #person
-              [disabled]="custody.saving()"
-              (change)="custody.choose(custody.options()[person.selectedIndex - 1])"
-            >
-              <option value="">Seleccione una persona</option>
-              @for (p of custody.options(); track p.id) {
-                <option [value]="p.id">{{ p.nombre }} · {{ p.correo }}</option>
-              }
-            </select>
-          </div>
+          <fieldset class="recipients" [disabled]="custody.saving()">
+            <legend>Destinatario</legend>
+            @for (person of custody.options(); track person.id) {
+              <label>
+                <input
+                  type="radio"
+                  name="destinatario"
+                  [checked]="custody.selected()?.id === person.id"
+                  (change)="custody.choose(person)"
+                />
+                <span>{{ person.nombre }} · {{ person.correo }}</span>
+              </label>
+            }
+          </fieldset>
+          @if (custody.total() > pageSize) {
+            <app-pagination
+              [totalItems]="custody.total()"
+              [page]="custody.page()"
+              [pageSize]="pageSize"
+              (pageChange)="custody.listRecipients($event)"
+            />
+          }
         } @else if (custody.searched()) {
           <p role="status">Sin coincidencias entre los usuarios activos.</p>
+        }
+        @if (custody.error() && !custody.selected()) {
+          <button class="button button--secondary" type="button" (click)="custody.listRecipients()">
+            Reintentar listado
+          </button>
         }
         @if (asset.asignado === null) {
           <label
@@ -97,6 +114,7 @@
           class="button button--primary"
           [disabled]="
             custody.stale() ||
+            (asset.custodiaId && !custody.holder()) ||
             custody.saving() ||
             (!asset.custodiaId &&
               (!custody.selected() || (asset.asignado === null && !custody.confirmed())))
@@ -175,11 +193,12 @@
           <app-icon name="edit" /> Editar activo
         </button>
       }
-      @if (
-        canAssign() &&
-        (item.custodiaId || (item.tipoEstado === 'deployable' && item.asignado !== true))
-      ) {
-        <button class="button button--secondary" type="button" (click)="custody.open(item)">
+      @if (canChangeCustody(item)) {
+        <button
+          class="button button--secondary"
+          type="button"
+          (click)="custody.open(item, view, currentCustody(item)?.nombre)"
+        >
           {{ item.custodiaId ? 'Registrar devolución' : 'Asignar' }}
         </button>
       }
@@ -272,7 +291,7 @@
               <th scope="col">Modelo</th>
               <th scope="col">Estado</th>
               <th scope="col">Área</th>
-              @if (canEdit()) {
+              @if (canEdit() || (!historical && canAssign())) {
                 <th scope="col">Acciones</th>
               }
             </tr>
@@ -302,18 +321,29 @@
                   >
                 </td>
                 <td>{{ item.campus }} · {{ item.area }}</td>
-                @if (canEdit()) {
+                @if (canEdit() || (!historical && canAssign())) {
                   <td>
-                    <div class="record-actions">
-                      <button
-                        type="button"
-                        class="icon-button icon-button--secondary"
-                        [attr.aria-label]="'Editar activo ' + (item.placa || item.nombre)"
-                        [attr.title]="'Editar activo ' + (item.placa || item.nombre)"
-                        (click)="editing.set(item)"
-                      >
-                        <app-icon name="edit" />
-                      </button>
+                    <div class="record-actions inventory-row-actions">
+                      @if (canEdit()) {
+                        <button
+                          type="button"
+                          class="icon-button icon-button--secondary"
+                          [attr.aria-label]="'Editar activo ' + (item.placa || item.nombre)"
+                          [attr.title]="'Editar activo ' + (item.placa || item.nombre)"
+                          (click)="editing.set(item)"
+                        >
+                          <app-icon name="edit" />
+                        </button>
+                      }
+                      @if (!historical && canChangeCustody(item)) {
+                        <button
+                          type="button"
+                          class="button button--secondary"
+                          (click)="custody.open(item, view)"
+                        >
+                          {{ item.custodiaId ? 'Registrar devolución' : 'Asignar' }}
+                        </button>
+                      }
                     </div>
                   </td>
                 }

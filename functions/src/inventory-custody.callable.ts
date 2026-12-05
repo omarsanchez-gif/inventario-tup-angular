@@ -38,8 +38,16 @@ export const manageInventoryCustody = onCall(
     } = raw;
     if (!validDocumentId(id)) invalid();
     const keys = Object.keys(raw).length;
+    const requestedPage = raw['page'] === undefined ? 1 : raw['page'];
     if (operation === 'search') {
-      if (keys !== 3 || typeof term !== 'string' || term.trim().length < 2 || term.length > 100)
+      if (
+        Object.keys(raw).some((key) => !['operation', 'id', 'term', 'page'].includes(key)) ||
+        typeof term !== 'string' ||
+        term.length > 100 ||
+        typeof requestedPage !== 'number' ||
+        !Number.isSafeInteger(requestedPage) ||
+        requestedPage < 1
+      )
         invalid();
     } else {
       if (
@@ -102,10 +110,21 @@ export const manageInventoryCustody = onCall(
               normalizeInventoryKey(u.correo).includes(query),
           )
           .sort(
-            (a, b) => a.nombre.localeCompare(b.nombre, 'es') || a.correo.localeCompare(b.correo),
-          )
-          .slice(0, 10);
-        return { items };
+            (a, b) =>
+              a.nombre.localeCompare(b.nombre, 'es') ||
+              a.correo.localeCompare(b.correo) ||
+              a.id.localeCompare(b.id),
+          );
+        const pageSize = 10;
+        const page = Math.min(
+          Number(requestedPage),
+          Math.max(1, Math.ceil(items.length / pageSize)),
+        );
+        return {
+          items: items.slice((page - 1) * pageSize, page * pageSize),
+          page,
+          total: items.length,
+        };
       }
       const assignment = operation === 'assign';
       const eventRef = ref

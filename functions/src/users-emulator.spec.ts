@@ -839,7 +839,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
   }, 90_000);
 
-  it('ACT-012 ACT-013 ACT-014 ACT-015 ACT-016 ACT-017 ACT-018 USR-043 USR-044 delivers and returns to an area-less user with canonical access and atomic history', async () => {
+  it('ACT-012 ACT-013 ACT-014 ACT-015 ACT-016 ACT-017 ACT-018 ACT-019 USR-043 USR-044 delivers and returns to an area-less user with canonical access and atomic history', async () => {
     const operator = await createIdentity('custodia-op@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -887,6 +887,15 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
     batch.set(person, { ...data, correo: 'qa-una@tecplayacar.edu.mx' });
     batch.set(other, { ...data, correo: 'qa-otra@tecplayacar.edu.mx' });
+    for (let i = 1; i <= 12; i++) {
+      const number = String(i).padStart(2, '0');
+      batch.set(firestore.doc('usuarios/directorio-' + number), {
+        ...data,
+        nombre: 'Ñ' + number,
+        correo: 'directorio-' + number + '@example.test',
+        activo: i < 12,
+      });
+    }
     batch.set(asset, item);
     batch.set(second, { ...item, placa: 'QA-MONITOR' });
     batch.set(firestore.doc('areas/' + a), { nombre: a });
@@ -909,6 +918,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         { operation: 'detail', view: 'activo', id: asset.id },
         operator.idToken,
       );
+    expect((await op({ ...search, term: '' })).status).toBe(403);
     expect((await op(search)).status).toBe(403);
     expect((await op(give)).status).toBe(403);
     const permissions = { ...emptyPermissionMap(), activos: ['ver', 'asignar'] };
@@ -920,6 +930,18 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       );
     expect((await grant(3, permissions)).status).toBe(200);
     expect((await grant(2, { ...permissions, activos: ['ver'] })).status).toBe(400);
+    const directory = (await (await op({ ...search, term: '' })).json()).result;
+    expect(directory.items).toHaveLength(10);
+    expect(directory.total).toBeGreaterThan(10);
+    const first = (await (await op({ ...search, term: 'directorio-', page: 1 })).json()).result;
+    const secondPage = (await (await op({ ...search, term: 'directorio-', page: 2 })).json())
+      .result;
+    expect(first).toMatchObject({ total: 11, page: 1 });
+    expect(first.items).toHaveLength(10);
+    expect(secondPage).toMatchObject({ total: 11, page: 2, items: [{ id: 'directorio-11' }] });
+    expect((await op({ ...search, term: 'ñ' })).status).toBe(200);
+    expect((await op({ ...search, page: 0 })).status).toBe(400);
+    expect((await op({ ...search, extra: true })).status).toBe(400);
     const people = (await (await op(search)).json()).result.items;
     expect(people).toHaveLength(2);
     expect(people[0].correo).not.toBe(people[1].correo);
@@ -929,6 +951,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await (await op(search)).json()).result.items).toHaveLength(1);
     await person.update({ activo: true });
     await profile.update({ areaIds: [b] });
+    expect((await op({ ...search, term: '' })).status).toBe(404);
     expect((await op(search)).status).toBe(404);
     expect((await op(give)).status).toBe(404);
     expect((await op(search, admin.idToken)).status).toBe(200);
@@ -1072,6 +1095,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await racePerson.get()).exists).toBe(delivered.ok);
     expect((await raceAsset.collection('custodias').get()).size).toBe(delivered.ok ? 1 : 0);
     expect((await grant(3, { ...permissions, activos: ['ver'] })).status).toBe(200);
+    expect((await op({ ...search, term: '' })).status).toBe(403);
     expect((await op(search)).status).toBe(403);
     expect((await op(back)).status).toBe(403);
   }, 120_000);
