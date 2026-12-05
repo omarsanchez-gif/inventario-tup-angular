@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Custodia personal de activos — especificación
+
+Se definieron las entregas y devoluciones desde Activos con Asignar independiente de Editar. Los destinatarios proceden del directorio de Usuarios y pueden tener cero áreas asignadas. La versión publicada todavía registra la condición manual. La implementación y las pruebas funcionales de custodia están pendientes. [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
+
 ## Edición completa de Activos e Histórico — 5 de diciembre de 2026
 
 El botón Editar de la tabla y de la ficha permite actualizar los diez campos del activo, incluidas el área y la asignación. La placa queda de solo lectura. Se verificaron la edición en staging y los rechazos territoriales en emuladores. [Resultados](modulo-activos/pruebas.md#publicación-y-aceptación-en-staging-del-5-de-diciembre-de-2026).

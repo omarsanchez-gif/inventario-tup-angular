@@ -91,3 +91,9 @@ El alta comprueba `activos.crear` y `activos.ver` con la cobertura vigente dentr
 El cliente solicita hasta diez identificadores de bienes y su vista. El servidor comprueba el perfil canónico, Ver en Activos, la vista y la existencia y cobertura del área antes de resolver la miniatura de cada modelo. Devuelve los bytes de la miniatura privada. La búsqueda y las imágenes descartan respuestas tardías al cambiar la sesión o la cobertura. [Reglas de Activos](modulo-activos/spec.md#búsqueda-general-e-imagen-del-modelo).
 
 En la edición completa de un activo, el servidor revalida Editar y la cobertura canónica del origen y destino en la misma transacción. El selector ofrece únicamente destinos vigentes de la cobertura. La placa y los campos derivados quedan fuera del contrato de escritura.
+
+## Custodia personal de activos
+
+Para el incremento especificado, cada búsqueda de destinatarios y cada entrega o devolución se autoriza en el servidor contra el perfil activo y el área canónica actual del activo. La lectura de su historial requiere Ver en esa área. El destinatario se elige entre registros activos de Usuarios mediante una búsqueda acotada que devuelve únicamente identificador, nombre y el dato institucional necesario para distinguir homónimos. UID, roles, permisos y áreas del destinatario quedan fuera de la respuesta. El servidor vuelve a comprobar su actividad al entregar. Una devolución admite un destinatario que después fue desactivado.
+
+La cobertura exigida es la del operador. El vínculo de custodia conserva los derechos previos de la persona que recibe el equipo. La autorización para una futura responsiva propia deberá comprobar en el servidor que el documento pertenece al usuario autenticado. [Criterios de aceptación](modulo-activos/pruebas.md#asignación-y-devolución-pendientes-de-implementación)

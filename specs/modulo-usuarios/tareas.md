@@ -75,3 +75,9 @@
 - [x] Vincular listado y mutaciones de Usuarios a la generación de acceso `admin`, además de la sesión.
 - [x] Limpiar estado y cerrar diálogos al reducir el rol sin cerrar la sesión válida.
 - [x] Impedir que `admin → usuario → admin` rehabilite respuestas de la primera etapa administrativa.
+
+## Usuarios como destinatarios y permiso Asignar
+
+- [x] Especificar la elegibilidad de cualquier usuario activo, incluso antes del primer inicio de sesión y con cero áreas.
+- [ ] Incorporar Asignar al registro de acciones de Activos, al diálogo de permisos y al contrato de reemplazo que protege las concesiones existentes.
+- [ ] Proteger frente a eliminación los usuarios referenciados por custodias y probar la desactivación, la revocación y la compatibilidad de clientes con USR-043 y USR-044.

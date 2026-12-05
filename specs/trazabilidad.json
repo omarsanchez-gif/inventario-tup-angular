@@ -690,6 +690,60 @@
   ],
   "entries": [
     {
+      "requirement": "RN-ACT-012",
+      "criterion": "ACT-012",
+      "verification": "manual",
+      "state": "future"
+    },
+    {
+      "requirement": "RN-ACT-013",
+      "criterion": "ACT-013",
+      "verification": "manual",
+      "state": "future"
+    },
+    {
+      "requirement": "RN-ACT-014",
+      "criterion": "ACT-014",
+      "verification": "manual",
+      "state": "future"
+    },
+    {
+      "requirement": "RN-ACT-014",
+      "criterion": "ACT-015",
+      "verification": "manual",
+      "state": "future"
+    },
+    {
+      "requirement": "RN-ACT-015",
+      "criterion": "ACT-016",
+      "verification": "manual",
+      "state": "future"
+    },
+    {
+      "requirement": "RN-ACT-014",
+      "criterion": "ACT-017",
+      "verification": "manual",
+      "state": "future"
+    },
+    {
+      "requirement": "RN-ACT-012",
+      "criterion": "ACT-018",
+      "verification": "manual",
+      "state": "future"
+    },
+    {
+      "requirement": "RN-USR-013",
+      "criterion": "USR-043",
+      "verification": "manual",
+      "state": "future"
+    },
+    {
+      "requirement": "RN-USR-013",
+      "criterion": "USR-044",
+      "verification": "manual",
+      "state": "future"
+    },
+    {
       "requirement": "RN-ACT-011",
       "criterion": "ACT-011",
       "verification": "emulator",
