@@ -46,6 +46,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/manageInventoryCustody",
+        "function": { "functionId": "manageInventoryCustody", "region": "us-central1" }
+      },
+      {
         "source": "/api/getInventoryAssetThumbnails",
         "function": { "functionId": "getInventoryAssetThumbnails", "region": "us-central1" }
       },

@@ -660,6 +660,20 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 assigns an asset to an active person witho
     await login(page);
     await page.getByRole('link', { name: 'Activos', exact: true }).click();
     await page.getByRole('link', { name: 'QA-CUSTODIA' }).click();
+    let expired = true;
+    await page.route('**/manageInventoryCustody', async (route) => {
+      if (expired && route.request().method() === 'POST') {
+        expired = false;
+        await route.fulfill({
+          status: 401,
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({
+            error: { status: 'UNAUTHENTICATED', message: 'Sesión de prueba' },
+          }),
+        });
+      } else await route.continue();
+    });
     const assign = page.getByRole('button', { name: 'Asignar', exact: true });
     await expect(page.getByRole('button', { name: 'Editar activo' })).toHaveCount(0);
     await assign.click();
@@ -669,6 +683,7 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 assigns an asset to an active person witho
     await assign.click();
     await dialog.getByRole('searchbox').fill('Rosario Custodia');
     await dialog.getByLabel('Destinatario').selectOption(person.id);
+    expect(expired).toBe(false);
     await profile.update({ 'permisos.activos': ['ver'] });
     await dialog.getByRole('button', { name: 'Confirmar entrega' }).click();
     await expect(page.getByRole('combobox', { name: 'Destinatario' })).toHaveCount(0);

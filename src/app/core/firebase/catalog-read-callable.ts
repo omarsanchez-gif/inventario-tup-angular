@@ -9,9 +9,9 @@ export type CatalogReadTarget =
   | 'listCampuses'
   | 'listAreas';
 
-export function catalogReadCallable<Input, Output>(
+export function stagingCallable<Input, Output>(
   functions: Functions,
-  target: CatalogReadTarget,
+  target: CatalogReadTarget | 'manageInventoryCustody',
   origin = globalThis.location.origin,
 ) {
   if (
@@ -23,3 +23,5 @@ export function catalogReadCallable<Input, Output>(
   }
   return httpsCallable<Input, Output>(functions, target);
 }
+
+export const catalogReadCallable = stagingCallable;
