@@ -420,7 +420,7 @@ test('FAB-022 closes only the dependent dialog when Editar is revoked', async ({
   await expect(edit).toHaveCount(0);
 });
 
-test('ACT-001 ACT-007 ACT-009 ACT-010 consults both scoped views and removes a revoked archived detail', async ({
+test('ACT-001 ACT-007 ACT-009 ACT-010 ACT-021 consults both scoped views and removes a revoked archived detail', async ({
   page,
 }) => {
   const current = firestore.doc('usuarios/synthetic-admin-e2e');
@@ -479,7 +479,9 @@ test('ACT-001 ACT-007 ACT-009 ACT-010 consults both scoped views and removes a r
   try {
     await setSyntheticAccess('usuario');
     let imageDenials = 0;
+    let thumbnailPosts = 0;
     await page.route('**/getInventoryAssetThumbnails', async (route) => {
+      if (route.request().method() === 'POST') thumbnailPosts++;
       if (route.request().method() === 'POST' && imageDenials === 0) {
         imageDenials++;
         await route.fulfill({
@@ -516,6 +518,7 @@ test('ACT-001 ACT-007 ACT-009 ACT-010 consults both scoped views and removes a r
       .poll(() => firstPhoto.evaluate((img) => (img as HTMLImageElement).naturalWidth))
       .toBe(8);
     expect(imageDenials).toBe(1);
+    expect(thumbnailPosts).toBe(2);
     const search = page.getByRole('searchbox');
     await page.getByRole('button', { name: 'Página siguiente' }).click();
     await expect(page.getByText('Página 2 de 2')).toBeVisible();
@@ -537,6 +540,7 @@ test('ACT-001 ACT-007 ACT-009 ACT-010 consults both scoped views and removes a r
     await expect
       .poll(() => photo.evaluate((img) => (img as HTMLImageElement).naturalWidth))
       .toBe(8);
+    expect(thumbnailPosts).toBe(2);
     await search.fill('ninguno');
     await expect(page.getByRole('heading', { name: 'No se encontraron activos' })).toBeVisible();
     await search.fill('');
@@ -548,6 +552,7 @@ test('ACT-001 ACT-007 ACT-009 ACT-010 consults both scoped views and removes a r
     await expect(page.getByText('Modelo de inventario E2E', { exact: true })).toBeVisible();
     await expect(page.getByText('TUP-E2E · Oficina b', { exact: true })).toBeVisible();
     await expect(photo).toBeVisible();
+    expect(thumbnailPosts).toBeGreaterThan(2);
     await current.update({ areaIds: ['e2e-area-a'] });
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.getByRole('alert')).toContainText('La ficha no está disponible');

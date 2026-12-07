@@ -40,3 +40,8 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 - [x] Incorporar las acciones y confirmaciones a la ficha con el patrón de diálogo accesible y mostrar el responsable, la fecha y los casos pendientes de conciliación.
 - [x] Mostrar la columna Asignar en la tabla de Activos y ofrecer un único desplegable con todos los destinatarios activos. Mostrar y buscar el nombre de la custodia vigente en la columna Asignado a, incluidas entregas anteriores a esta versión. Cubrir el recorrido directo en ACT-019.
 - [x] Proteger el formulario de edición y el archivo frente a cambios de custodia, incluidos los clientes anteriores. Verificar ACT-012 a ACT-018 en emuladores y navegador con datos sintéticos.
+
+## Piloto de miniaturas
+
+- [ ] Implementar ACT-021 y validar versiones, acceso, límite y recuperación de errores.
+- [ ] Comparar la misma miniatura en staging antes y después, verificar mínimo cero y registrar la release de main.

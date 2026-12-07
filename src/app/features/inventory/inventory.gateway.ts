@@ -16,6 +16,7 @@ export interface InventoryItem {
   campus: string | null;
   modelo: string | null;
   tieneImagen: boolean;
+  imagenClave?: string;
   version: number;
   tipoEstado: string;
   custodiaId: string | null;
@@ -113,7 +114,10 @@ export class InventoryGateway {
   }
   async thumbnails(view: InventoryView, ids: string[]) {
     return (
-      await catalogReadCallable<object, { images: { ids: string[]; webp: string }[] }>(
+      await catalogReadCallable<
+        object,
+        { images: { ids: string[]; webp: string; imagenClave?: string }[] }
+      >(
         this.functions,
         'getInventoryAssetThumbnails',
       )({ view, ids })

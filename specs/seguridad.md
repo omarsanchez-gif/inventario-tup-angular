@@ -90,6 +90,8 @@ El alta comprueba `activos.crear` y `activos.ver` con la cobertura vigente dentr
 
 El cliente solicita hasta diez identificadores de bienes y su vista. El servidor comprueba el perfil canónico, Ver en Activos, la vista y la existencia y cobertura del área antes de resolver la miniatura de cada modelo. Devuelve los bytes de la miniatura privada. La búsqueda y las imágenes descartan respuestas tardías al cambiar la sesión o la cobertura. [Reglas de Activos](modulo-activos/spec.md#búsqueda-general-e-imagen-del-modelo).
 
+En ACT-021 solo puede reutilizarse una miniatura en memoria tras recibir la clave de la lista o ficha autorizada para ese bien. Se purga la caché al invalidar la sesión, cambiar de identidad, rol o cobertura o perder Ver. No se persisten fotos en disco ni se comparten entre cuentas o vistas. Una clave nunca sustituye las verificaciones de acceso.
+
 En la edición completa de un activo, el servidor revalida Editar y la cobertura canónica del origen y destino en la misma transacción. El selector ofrece únicamente destinos vigentes de la cobertura. La placa y los campos derivados quedan fuera del contrato de escritura.
 
 ## Custodia personal de activos

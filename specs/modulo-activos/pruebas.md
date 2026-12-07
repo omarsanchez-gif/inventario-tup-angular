@@ -117,8 +117,15 @@ En inventario-stg se publicó el commit `4593dadeade4a4ffa2423ff33056258a752684f
 
 - ACT-009: buscar fragmentos en todas las columnas de datos, palabras repartidas entre columnas y texto con acentos. Combinar búsqueda y área, paginar, borrar y comprobar el aislamiento entre áreas y vistas. <!-- trace:required -->
 - ACT-010: comprobar la miniatura en lista y ficha con Ver en el área, modelos sin foto y rechazo de imágenes ajenas, archivadas en otra vista o revocadas. <!-- trace:required -->
+- ACT-021: comprobar reutilización entre bienes del mismo modelo en lista y ficha, lotes parciales, versiones, errores, expulsión y aislamiento por sesión, áreas, permiso y vista. Contrastar la recarga y cinco regresos desde un área vacía, la visibilidad de la fila y la foto y los POST de miniaturas en staging. <!-- trace:required -->
 
 En la primera publicación de este incremento, una petición inicial de miniaturas devolvió HTTP 401. La búsqueda siguió disponible y al cambiar la consulta aparecieron las fotos. ACT-010 incluye ahora un 401 inicial simulado en Chromium para comprobar que la miniatura se recupera en la misma tabla sin intervención.
+
+### ACT-021 · Comparación de miniaturas
+
+El 7 de diciembre de 2026 en `inventario-stg`, se midió con la sesión administrativa del navegador integrado y una fila de prueba con imagen WebP de 256 × 256. Se recargó la página completa y se alternó cinco veces desde un área sin resultados a Todas mis áreas. Cada muestra parte de la acción y registra la detección de la placa y de la imagen visible, comprobando su decodificación. Son tiempos de observación del navegador, con sondeo y red incluidos. La recarga vacía la memoria del cliente y no acredita un arranque en frío del servidor.
+
+Antes, en main `0e71bde`, Hosting `b0c86b1741fe08b2`, de 16:50:35 a 16:50:50 UTC, la recarga tardó 2.519 ms hasta la fila y 2.988 ms hasta la imagen. Los cinco regresos tardaron 489, 394, 492, 380 y 290 ms hasta la fila y 850, 742, 743, 632 y 646 ms hasta la imagen. La mediana hasta la foto fue 742 ms y la mediana de la espera adicional fue 348 ms. Cloud Logging registró seis POST de miniaturas con HTTP 200 de 6.644 bytes cada uno y trece POST de lista, autorización y áreas.
 
 ## Edición de la ficha completa
 
