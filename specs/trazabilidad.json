@@ -54,6 +54,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "miniaturas-30112c6",
+      "sha": "30112c66d5e9782200bd0d5a0483fd319574c72b",
+      "status": "passed",
+      "command": "GitHub Actions 47875424726, Angular, Emulator Suite, Chromium, revisión de Hosting y Functions y dos series completas autenticadas en inventario-stg.",
+      "result": "Seis visualizaciones con una sola descarga en cada serie. La mediana entre fila y foto pasó de 348 a 23 ms. Mínimo cero en ambas funciones. El intento interrumpido y los tiempos individuales se registran en modulo-activos/pruebas.md.",
+      "criteria": ["ACT-021"]
+    },
+    {
       "id": "asignado-a-51ac11e",
       "sha": "51ac11ec435dd3df9c9166890f917f5223ad4a43",
       "status": "passed",
@@ -866,7 +874,8 @@
         "functions/src/users-emulator.spec.ts",
         "e2e/inventory.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "miniaturas-30112c6"
     },
     {
       "requirement": "RN-ACT-010",

@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Miniaturas de Activos · 7 de diciembre de 2026
+
+En `inventario-stg` se verificó el piloto ACT-021 sobre main `30112c6`. La tabla y la ficha reutilizan hasta 32 imágenes en memoria por sesión tras autorizar cada consulta. En cinco regresos a la misma foto, la mediana hasta visualizarla bajó de 742 a 420 ms. Se mantuvo el mínimo de instancias en cero. La primera descarga sigue dependiendo de la red y el servidor. [Método, intento interrumpido y resultados](modulo-activos/pruebas.md#act-021--comparación-de-miniaturas).
+
 ## Custodia personal de activos
 
 Se definieron las entregas y devoluciones desde Activos con Asignar independiente de Editar. Los destinatarios proceden del directorio de Usuarios y pueden tener cero áreas asignadas. La tabla de Activos y la ficha permiten entregar y devolver. La columna Asignar abre el diálogo. Destinatario es el único selector y ofrece los usuarios activos sin escribir. La columna Asignado a muestra el responsable vigente y admite la búsqueda general por nombre. [Prueba de las acciones desde la tabla](modulo-activos/pruebas.md#custodia-desde-la-tabla-en-staging). Se verificaron en staging la entrega a una persona sin áreas y la devolución del mismo bien. [Evidencia de publicación y aceptación](modulo-activos/pruebas.md#pruebas-de-custodia-en-staging). [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)

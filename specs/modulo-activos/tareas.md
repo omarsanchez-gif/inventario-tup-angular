@@ -43,5 +43,5 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 
 ## Piloto de miniaturas
 
-- [ ] Implementar ACT-021 y validar versiones, acceso, límite y recuperación de errores.
-- [ ] Comparar la misma miniatura en staging antes y después, verificar mínimo cero y registrar la release de main.
+- [x] Implementar ACT-021 y validar versiones, acceso, límite y recuperación de errores.
+- [x] Comparar la misma miniatura en staging antes y después, verificar mínimo cero y registrar la [release de main y sus mediciones](pruebas.md#act-021--comparación-de-miniaturas).
