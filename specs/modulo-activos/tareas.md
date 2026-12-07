@@ -49,7 +49,7 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 ## Primera miniatura de Activos
 
 - [x] Compartir la lectura autorizada de miniaturas y comprobar el paquete, el aislamiento por área, la caché, el reintento y la compatibilidad de Histórico.
-- [ ] Publicar primero la función de lectura y después Hosting. Comparar la primera imagen y cinco repeticiones, verificar el mínimo cero y documentar ACT-024.
+- [x] Publicar primero la función de lectura y después Hosting. Comparar la primera imagen y cinco repeticiones, verificar el mínimo cero y documentar [ACT-024](pruebas.md#act-024--primera-miniatura-de-activos).
 
 ## Apertura directa de Activos
 

@@ -1,8 +1,12 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Primera foto del inventario activo · 7 de diciembre de 2026
+
+En `inventario-stg` se publicó ACT-024 desde main `f7a783a`, con Hosting `36334e31040ed167` y mínimo cero. Activos obtiene las miniaturas desde la función de consulta, que comprueba de nuevo el permiso Ver y las áreas. Histórico conserva su ruta. En una apertura en frío por versión, la espera entre la fila y la foto bajó de 3.788 a 897 ms. La fila tardó 273 ms más y el total hasta ver la imagen pasó de 9.325 a 6.707 ms. [Mediciones, repeticiones y límites](modulo-activos/pruebas.md#act-024--primera-miniatura-de-activos).
+
 ## Apertura directa de Activos · 7 de diciembre de 2026
 
-Hosting de `inventario-stg` sirve la versión `0adf567bcc6a80eb` de main `99b3577`. ACT-023 elimina una autorización duplicada al recargar `/activos`. Con las funciones activas la mediana hasta la fila pasó de 1.600,5 a 1.330 ms. En una recarga con arranque en frío se observaron 5.537 ms hasta la fila y 9.325 ms hasta la imagen. Se mantiene el mínimo cero y cada lectura conserva los controles por área. [Diagnóstico y comparación](modulo-activos/pruebas.md#act-023--apertura-directa-de-activos).
+Hosting de `inventario-stg` publicó la versión `0adf567bcc6a80eb` de main `99b3577`. ACT-023 elimina una autorización duplicada al recargar `/activos`. Con las funciones activas la mediana hasta la fila pasó de 1.600,5 a 1.330 ms. En una recarga con arranque en frío se observaron 5.537 ms hasta la fila y 9.325 ms hasta la imagen. Se mantiene el mínimo cero y cada lectura conserva los controles por área. [Diagnóstico y comparación](modulo-activos/pruebas.md#act-023--apertura-directa-de-activos).
 
 ## Consultas de Activos · 7 de diciembre de 2026
 
