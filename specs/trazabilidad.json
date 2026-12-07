@@ -870,6 +870,7 @@
       "criterion": "ACT-022",
       "verification": "emulator",
       "tests": [
+        "src/app/core/firebase/categories-read-callable.spec.ts",
         "functions/src/inventory-page-cache.spec.ts",
         "functions/src/users-emulator.spec.ts"
       ],

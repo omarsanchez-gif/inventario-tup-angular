@@ -1,12 +1,14 @@
 import { initializeApp } from 'firebase/app';
-import { getFunctions, httpsCallable, httpsCallableFromURL } from 'firebase/functions';
-import { describe, expect, it, vi } from 'vitest';
+import { getFunctions } from 'firebase/functions';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { catalogReadCallable } from './catalog-read-callable';
 
-vi.mock('firebase/functions', { spy: true });
-
-describe('CAT-029 ARE-061 Catalog callable origin', () => {
+describe('CAT-029 ARE-061 ACT-022 Catalog callable origin', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
   it.each([
+    'listInventoryAssets',
     'manageInventoryCustody',
     'getInventoryAssetThumbnails',
     'listCategories',
@@ -16,8 +18,9 @@ describe('CAT-029 ARE-061 Catalog callable origin', () => {
     'listAreas',
   ] as const)(
     'routes %s only the staging project on its own Hosting domains through Hosting',
-    (target) => {
-      vi.clearAllMocks();
+    async (target) => {
+      const request = vi.fn(async () => Response.json({ data: {} }));
+      vi.stubGlobal('fetch', request);
       const functions = getFunctions(
         initializeApp({ projectId: 'inventario-stg' }, 'categories-origin'),
       );
@@ -25,17 +28,26 @@ describe('CAT-029 ARE-061 Catalog callable origin', () => {
         'https://inventario-stg.web.app',
         'https://inventario-stg.firebaseapp.com',
       ]) {
-        catalogReadCallable(functions, target, origin);
-        expect(httpsCallableFromURL).toHaveBeenLastCalledWith(functions, origin + '/api/' + target);
+        await catalogReadCallable(functions, target, origin)({});
+        expect(request).toHaveBeenLastCalledWith(
+          origin + '/api/' + target,
+          expect.objectContaining({ method: 'POST' }),
+        );
       }
-      catalogReadCallable(functions, target, 'http://localhost:4200');
-      expect(httpsCallable).toHaveBeenLastCalledWith(functions, target);
+      await catalogReadCallable(functions, target, 'http://localhost:4200')({});
+      expect(request).toHaveBeenLastCalledWith(
+        'https://us-central1-inventario-stg.cloudfunctions.net/' + target,
+        expect.objectContaining({ method: 'POST' }),
+      );
       const demo = getFunctions(
         initializeApp({ projectId: 'demo-inventario-tup' }, 'categories-demo'),
       );
-      catalogReadCallable(demo, target, 'https://inventario-stg.web.app');
-      expect(httpsCallable).toHaveBeenLastCalledWith(demo, target);
-      expect(httpsCallableFromURL).toHaveBeenCalledTimes(2);
+      await catalogReadCallable(demo, target, 'https://inventario-stg.web.app')({});
+      expect(request).toHaveBeenLastCalledWith(
+        'https://us-central1-demo-inventario-tup.cloudfunctions.net/' + target,
+        expect.objectContaining({ method: 'POST' }),
+      );
+      expect(request).toHaveBeenCalledTimes(4);
     },
   );
 });
