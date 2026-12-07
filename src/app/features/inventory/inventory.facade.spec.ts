@@ -59,7 +59,7 @@ describe('ACT-021 miniaturas de Activos', () => {
     facade.hideImage('0');
     thumbnails.mockRejectedValueOnce(new Error('red'));
     await load(['b']);
-    expect(facade.imagesLoading()).toBe(false);
+    await vi.waitFor(() => expect(facade.imagesLoading()).toBe(false));
     respond();
     await load(['b']);
     expect(facade.images()['0']).toContain('foto');
