@@ -42,6 +42,8 @@ Un documento anterior se sanitiza con `campus[]` vacío para `usuario`; la ausen
 
 Para el mismo UID, Angular conserva además revisiones independientes por módulo y acción. La revalidación compara el mapa anterior con el nuevo: retirar `ver` invalida todo el módulo y retirar otra acción invalida solo las operaciones iniciadas con ella. Negativas acumuladas antes de iniciar una ronda la comparten; una negativa recibida durante perfil o claims agenda una ronda posterior. Los errores y finalizaciones de intentos sustituidos no modifican la sesión vigente. El patrón completo está en `../patrones/permisos-modulares.md`.
 
+ACT-023 inicia la restauración de sesión de la entrada directa a `/activos` en el guard de la ruta protegida. Usa la misma autorización canónica mediante `listInventoryAssets`. La comprobación vale una sola vez dentro de esa navegación e intento vigentes. El resto de rutas conserva la inicialización general.
+
 ## Fuera de alcance
 
 Registro público, contraseña, MFA, otros proveedores, invitaciones y alcance por Campus/Coordinación/Área.

@@ -420,6 +420,46 @@ test('FAB-022 closes only the dependent dialog when Editar is revoked', async ({
   await expect(edit).toHaveCount(0);
 });
 
+test('ACT-023 restores direct Activos once and rejects a revoked user before reading', async ({
+  page,
+}) => {
+  test.slow();
+  await login(page);
+  const calls: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() !== 'POST') return;
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith('/listInventoryAssets')) calls.push(request.postDataJSON().data.operation);
+    if (path.endsWith('/bootstrapAuthorization') || path.endsWith('/v1/token')) calls.push(path);
+  });
+  await page.goto('/activos');
+  await expect(page.getByRole('heading', { name: 'Inventario activo' })).toBeVisible();
+  const results = page
+    .getByRole('table', { name: 'Inventario activo' })
+    .or(page.getByRole('heading', { name: 'No hay activos registrados' }));
+  await expect(results).toBeVisible();
+  expect(calls[0]).toBe('authorizeNavigation');
+  expect(calls.slice(1).sort()).toEqual(['areas', 'list']);
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/u);
+  calls.length = 0;
+  await page.getByRole('link', { name: 'Activos', exact: true }).click();
+  await expect(results).toBeVisible();
+  expect(calls[0]).toBe('authorizeNavigation');
+  expect(calls.slice(1).sort()).toEqual(['areas', 'list']);
+  await setSyntheticAccess('usuario');
+  calls.length = 0;
+  await page.reload();
+  await expect(page).toHaveURL(/\/dashboard$/u);
+  expect(calls.filter((call) => !call.endsWith('/v1/token'))).toEqual(['authorizeNavigation']);
+  await expect(page.getByRole('link', { name: 'Activos', exact: true })).toHaveCount(0);
+  await setAdminActive(false);
+  calls.length = 0;
+  await page.goto('/activos');
+  await expect(page).toHaveURL(/\/login$/u);
+  expect(calls).toEqual(['authorizeNavigation']);
+});
+
 test('ACT-001 ACT-007 ACT-009 ACT-010 ACT-021 consults both scoped views and removes a revoked archived detail', async ({
   page,
 }) => {

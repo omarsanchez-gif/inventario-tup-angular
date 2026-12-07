@@ -155,6 +155,12 @@ RN-ACT-009. Activos e Histórico muestran un único campo «Buscar» y conservan
 
 RN-ACT-010. La tabla y la ficha muestran la miniatura privada del modelo asociado. El permiso Ver del bien en su área es suficiente. La consulta de imágenes vuelve a comprobar la vista y el área del bien. La tabla aparece antes de las fotos y conserva una indicación accesible si el modelo carece de imagen o falla su lectura. El módulo consume las imágenes existentes del catálogo.
 
+### ACT-023 · Apertura directa del inventario activo
+
+Al abrir o recargar directamente `/activos` con sesión restaurada, una sola autorización canónica en `listInventoryAssets` cubre el inicio y el guard de esa navegación. Se espera el perfil y la validación del token antes de permitir la vista. Solo tras verificar `activos.ver` se solicitan las áreas y la lista, con sus controles independientes en servidor. Una navegación posterior vuelve a autorizar. No se guardan decisiones de acceso entre visitas.
+
+Se conservan el inicio habitual en las demás rutas, el acceso desde Dashboard, Histórico, fichas, cambios de sesión, foco y revalidación tras una negativa. Se mantiene el mínimo de cero instancias. El objetivo es eliminar la autorización duplicada y medir el tiempo hasta la primera petición a Activos y la fila visible por separado.
+
 ### ACT-022 · Caché de consultas del inventario activo
 
 En cada petición de lista se consulta el perfil canónico y se determinan las áreas vigentes antes de buscar en caché. El servidor puede reutilizar durante 30 segundos una página, su total y su cursor para el mismo usuario, perfil, alcance, filtro, campo, texto, tamaño y posición. Se incluyen búsquedas y páginas vacías con cobertura válida. No se guardan permisos, fichas ni páginas de Histórico en esta caché. El navegador espera la respuesta autorizada y mantiene la caché de imágenes de ACT-021.
