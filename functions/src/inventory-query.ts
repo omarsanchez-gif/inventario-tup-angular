@@ -16,6 +16,7 @@ import {
 } from './inventory-scope.js';
 
 import { currentHolderNames, readLabels, searchInventory } from './inventory-search.js';
+import { inventoryImageKey } from './inventory-image-key.js';
 
 function invalid(): never {
   throw new HttpsError('invalid-argument', 'Consulta de inventario inválida.');
@@ -81,6 +82,8 @@ async function present(db: Firestore, tx: Transaction, docs: DocumentSnapshot[],
     const a = doc.data()!,
       area = areas.get(a['areaId']),
       model = models.get(a['modeloId']);
+    const image = model?.['imagen'];
+    const tieneImagen = validDocumentId(image?.version);
     const value = {
       id: doc.id,
       custodiaId: a['custodiaId'] ?? null,
@@ -94,7 +97,10 @@ async function present(db: Firestore, tx: Transaction, docs: DocumentSnapshot[],
       area: textValue(area?.['nombre']),
       campus: textValue(campuses.get(area?.['campusId'])?.['codigo']),
       modelo: textValue(model?.['nombre']),
-      tieneImagen: validDocumentId(model?.['imagen']?.version),
+      tieneImagen,
+      ...(tieneImagen && a['tipoEstado'] !== 'archived'
+        ? { imagenClave: inventoryImageKey(a['modeloId'], image) }
+        : {}),
     };
     if (!detail) return value;
     return {

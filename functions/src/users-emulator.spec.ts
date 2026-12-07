@@ -571,7 +571,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
   }, 60_000);
 
-  it('ACT-009 ACT-010 searches the visible columns and serves only authorized model thumbnails', async () => {
+  it('ACT-009 ACT-010 ACT-021 searches the visible columns and serves only authorized model thumbnails', async () => {
     const user = await createIdentity('busca@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -655,7 +655,16 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         (await (await callFunction('getInventoryAssetThumbnails', payload, user.idToken)).json())
           .result.images;
       expect((await callFunction('getInventoryAssetThumbnails', payload)).status).toBe(401);
-      expect(await thumbs()).toEqual([{ ids: [asset.id], webp: bytes.toString('base64') }]);
+      const key = (await query('')).items[0].imagenClave;
+      expect(key).toMatch(/^[\w-]{43}$/);
+      expect(await thumbs()).toEqual([
+        { ids: [asset.id], webp: bytes.toString('base64'), imagenClave: key },
+      ]);
+      expect((await query('camara')).items[0].imagenClave).toBe(key);
+      expect((await query('', { view: 'historico' })).items[0]).not.toHaveProperty('imagenClave');
+      await photo.update({ 'imagen.version': 'test-v2' });
+      expect((await query('')).items[0].imagenClave).not.toBe(key);
+      await photo.update({ 'imagen.version': 'test-v1' });
       await photo.update({ nombre: 'Óptica nueva' });
       expect((await query('termica')).total).toBe(0);
       expect((await query('optica')).total).toBe(1);

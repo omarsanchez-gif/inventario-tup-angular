@@ -155,6 +155,12 @@ RN-ACT-009. Activos e Histórico muestran un único campo «Buscar» y conservan
 
 RN-ACT-010. La tabla y la ficha muestran la miniatura privada del modelo asociado. El permiso Ver del bien en su área es suficiente. La consulta de imágenes vuelve a comprobar la vista y el área del bien. La tabla aparece antes de las fotos y conserva una indicación accesible si el modelo carece de imagen o falla su lectura. El módulo consume las imágenes existentes del catálogo.
 
+### Piloto de caché de imágenes (ACT-021)
+
+En Inventario activo, la tabla y la ficha pueden reutilizar la misma miniatura únicamente tras una consulta autorizada y vigente del bien. El navegador guarda en memoria hasta 32 miniaturas por sesión y descarta primero la menos utilizada recientemente. Cada cambio de modelo, versión o generación del objeto exige la clave correspondiente. Se solicitan en un solo lote únicamente los faltantes. Una respuesta de otra versión se descarta. Ante un error de decodificación se retira la entrada para permitir el reintento.
+
+La recarga completa vacía la caché. La sesión, el rol, las áreas y el permiso Ver delimitan su uso. Se excluyen Histórico, los demás módulos, la persistencia local y el almacenamiento de filas o permisos. Se conserva el mínimo de cero instancias.
+
 ## Edición de la ficha completa
 
 RN-ACT-011. Editar abre la ficha desde la tabla o el detalle de ambas vistas. Muestra la placa de solo lectura y permite modificar nombre, modelo, estado, área, serie, notas, precio de compra, fecha de compra y última verificación física. La asignación se muestra en modo de lectura. Entregar y devolver se rigen por RN-ACT-012–015. Los demás campos siguen las validaciones del alta. El campus procede del área. Fabricante, categoría e imagen proceden del modelo. El editor puede reasignar un bien entre dos áreas de su cobertura. El administrador puede elegir cualquier destino vigente.

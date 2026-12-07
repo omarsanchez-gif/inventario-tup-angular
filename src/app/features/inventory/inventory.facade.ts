@@ -1,6 +1,7 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { SessionScope } from '../../core/auth/session-scope';
 import { AuthFacade } from '../../core/auth/auth.facade';
+import { InventoryImageCache } from './inventory-image-cache';
 import {
   InventoryGateway,
   type AreaOption,
@@ -15,6 +16,7 @@ import {
 @Injectable()
 export class InventoryFacade {
   private readonly gateway = inject(InventoryGateway);
+  private readonly cache = inject(InventoryImageCache);
   private readonly auth = inject(AuthFacade);
   private readonly scope = inject(SessionScope);
   private sequence = 0;
@@ -24,6 +26,8 @@ export class InventoryFacade {
   readonly images = signal<Record<string, string>>({});
   readonly imagesLoading = signal(false);
   hideImage(id: string) {
+    const url = this.images()[id];
+    if (url) this.cache.discard(url);
     this.images.update((urls) =>
       Object.fromEntries(Object.entries(urls).filter(([key]) => key !== id)),
     );
@@ -33,7 +37,17 @@ export class InventoryFacade {
     items: readonly InventoryItem[],
     current: () => boolean,
   ) {
-    const ids = items.filter((item) => item.tieneImagen).map((item) => item.id);
+    const missing = new Map<string, string | undefined>();
+    const urls = new Map<string, string>();
+    for (const item of items) {
+      if (!item.tieneImagen) continue;
+      const key = view === 'activo' ? item.imagenClave : undefined;
+      const cached = key && this.cache.get(key);
+      if (cached) urls.set(item.id, cached);
+      else missing.set(item.id, key);
+    }
+    if (urls.size) this.images.set(Object.fromEntries(urls));
+    const ids = [...missing.keys()];
     if (!ids.length) return;
     this.imagesLoading.set(true);
     try {
@@ -43,14 +57,21 @@ export class InventoryFacade {
         if (!(await this.auth.refreshAuthorization()) || !current()) throw error;
         return this.gateway.thumbnails(view, ids);
       });
-      if (current())
-        this.images.set(
-          Object.fromEntries(
-            images.flatMap((image) =>
-              image.ids.map((id) => [id, 'data:image/webp;base64,' + image.webp]),
-            ),
-          ),
-        );
+      if (!current()) return;
+      const downloaded = new Map<string, string>();
+      for (const image of images) {
+        const url = 'data:image/webp;base64,' + image.webp;
+        for (const id of image.ids) {
+          if (!missing.has(id)) continue;
+          const key = missing.get(id);
+          if (key && image.imagenClave) {
+            if (image.imagenClave !== key) continue;
+            this.cache.set(key, url);
+          }
+          downloaded.set(id, url);
+        }
+      }
+      this.images.update((previous) => ({ ...previous, ...Object.fromEntries(downloaded) }));
     } catch (error) {
       if (current()) await this.auth.revalidatePermissionDenial(error);
     } finally {
@@ -89,8 +110,10 @@ export class InventoryFacade {
     if (!this.auth.can('activos', 'ver')) return;
     const sequence = this.sequence;
     const context = this.scope.captureCapability('activos', 'ver');
+    const coverage = this.cache.coverage();
     const current = () =>
       this.sequence === sequence &&
+      this.cache.coverage() === coverage &&
       this.scope.isCapabilityCurrent(context) &&
       this.auth.can('activos', 'ver');
     this.loading.set(true);

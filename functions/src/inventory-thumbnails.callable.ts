@@ -2,6 +2,7 @@ import { getStorage } from 'firebase-admin/storage';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { firestore, adminIdentity } from './authorization-runtime.js';
 import { assetModelImagePaths } from './asset-model-image-storage.js';
+import { inventoryImageKey } from './inventory-image-key.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, inventoryViewTypes, validDocumentId } from './inventory-scope.js';
 
@@ -79,6 +80,7 @@ export const getInventoryAssetThumbnails = onCall(
           return [
             {
               ids: grouped.get(model.id)!,
+              imagenClave: view === 'activo' ? inventoryImageKey(model.id, info) : undefined,
               path,
               generation:
                 typeof info.thumbnailGeneration === 'string' ? info.thumbnailGeneration : undefined,
@@ -102,7 +104,13 @@ export const getInventoryAssetThumbnails = onCall(
             bytes.toString('ascii', 8, 12) !== 'WEBP'
           )
             return [];
-          return [{ ids: image.ids, webp: bytes.toString('base64') }];
+          return [
+            {
+              ids: image.ids,
+              webp: bytes.toString('base64'),
+              ...(image.imagenClave ? { imagenClave: image.imagenClave } : {}),
+            },
+          ];
         } catch {
           return [];
         }

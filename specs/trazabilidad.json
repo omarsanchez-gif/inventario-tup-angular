@@ -859,6 +859,17 @@
     },
     {
       "requirement": "RN-ACT-010",
+      "criterion": "ACT-021",
+      "verification": "browser",
+      "tests": [
+        "src/app/features/inventory/inventory.facade.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "e2e/inventory.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-ACT-010",
       "criterion": "ACT-010",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
