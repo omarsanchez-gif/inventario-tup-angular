@@ -155,6 +155,12 @@ RN-ACT-009. Activos e Histórico muestran un único campo «Buscar» y conservan
 
 RN-ACT-010. La tabla y la ficha muestran la miniatura privada del modelo asociado. El permiso Ver del bien en su área es suficiente. La consulta de imágenes vuelve a comprobar la vista y el área del bien. La tabla aparece antes de las fotos y conserva una indicación accesible si el modelo carece de imagen o falla su lectura. El módulo consume las imágenes existentes del catálogo.
 
+### ACT-025 · Autorización inicial en frío
+
+La función de consulta de Activos debe poder iniciar la autorización desde cero instancias sin cargar el transporte de Firestore archivo por archivo. El paquete de Node 22 agrupa el cliente generado, sus protocolos JSON y el código de transporte. Se conservan las rutas de los protocolos auxiliares de cada dependencia y la carga diferida de Storage. El mínimo sigue en cero, sin calentamiento programado ni recursos adicionales.
+
+La petición de navegación sigue obteniendo el perfil canónico en cada acceso. Se mantienen la comprobación de identidad, el registro transaccional del acceso, la sincronización de claims y la revocación. Las consultas y miniaturas vuelven a validar el permiso Ver y las áreas vigentes. No se guardan decisiones de autorización. El contrato, la interfaz, Histórico y los demás módulos conservan su comportamiento.
+
 ### ACT-024 · Primera miniatura del inventario activo
 
 La tabla y la ficha activas muestran los datos sin esperar la imagen. Para las miniaturas que falten en ACT-021 se envía un lote independiente al mismo servicio que ya autorizó y consultó Activos. Esto evita depender del arranque de un segundo servicio. La plataforma puede asignar otra instancia. Ambas funciones conservan el mínimo de cero y no se realizarán llamadas para mantenerlas activas.

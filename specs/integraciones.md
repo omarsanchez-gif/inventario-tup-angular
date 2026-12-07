@@ -184,6 +184,8 @@ La preparación usa `npm run functions:build` y `node scripts/serie-placas.mjs c
 
 ### Consulta general de Activos
 
+ACT-025 cambia únicamente cómo se compila `list-inventory.bundle.mjs` para `listInventoryAssets`. Se incluyen el cliente de Firestore, google-gax y gRPC con las versiones resueltas por cada consumidor. Node conserva la resolución de rutas auxiliares de protocolos desde el paquete correspondiente. Storage sigue externo. No cambian los endpoints, el cuerpo de las solicitudes, el proyecto, la región, los límites de instancias ni el transporte. Se publica solo esta función. Para revertir, reconstruir y publicar la misma función desde main anterior a ACT-025.
+
 ACT-024 añade `listInventoryAssets({ operation: 'thumbnails', ids: string[] })` para la vista activa. Se admiten entre uno y diez identificadores válidos sin duplicados. Responde `{ images: [{ ids, webp, imagenClave? }] }` con grupos autorizados por modelo y WebP base64 de hasta 256 KiB antes de codificar. Se omiten bienes fuera de cobertura, archivados e imágenes ausentes o inválidas. Sin identidad se devuelve UNAUTHENTICATED, con perfil o permiso insuficiente PERMISSION_DENIED y con entrada inválida INVALID_ARGUMENT. La operación no carga el cliente de Storage hasta tener imágenes autorizadas. La lista y la ficha no esperan una descarga.
 
 La ruta existente de Hosting usa la misma callable. Se publica primero `listInventoryAssets` y después Hosting. Se conserva `getInventoryAssetThumbnails({ view, ids })` para Histórico y clientes anteriores. Para revertir se restaura primero Hosting. No se modifican los mínimos de instancias ni se crean servicios.

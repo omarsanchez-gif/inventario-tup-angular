@@ -121,6 +121,18 @@ En inventario-stg se publicó el commit `4593dadeade4a4ffa2423ff33056258a752684f
 
 En la primera publicación de este incremento, una petición inicial de miniaturas devolvió HTTP 401. La búsqueda siguió disponible y al cambiar la consulta aparecieron las fotos. ACT-010 incluye ahora un 401 inicial simulado en Chromium para comprobar que la miniatura se recupera en la misma tabla sin intervención.
 
+### ACT-025 · Autorización inicial en frío
+
+- ACT-025: iniciar el paquete de Activos en un proceso limpio contra Auth y Firestore emulados. Verificar el mínimo cero y que el transporte quede incluido. Comprobar identidad, áreas vigentes, consulta fuera de área, revocación y rechazo de solicitudes inválidas y anónimas. Comparar en staging el primer POST, la primera fila y la foto con las cinco recargas siguientes. <!-- trace:required -->
+
+La referencia es la serie de ACT-024 del 7 de diciembre de 2026 a las 22:48:53 UTC en `listinventoryassets-00011-wus`. Cloud Monitoring registró cero instancias y Cloud Logging un inicio a las 22:48:55,004. La comprobación de disponibilidad pasó a las 22:48:58,468 y la verificación de la solicitud a las 22:48:58,646. Arrancar la instancia consumió 3.464 de los 4.001 ms del POST inicial. Este intervalo incluye el arranque de la plataforma y la carga del código. No equivale al tiempo dedicado exclusivamente a leer permisos.
+
+#### Comprobación local del paquete
+
+Se alternaron cinco pares de procesos nuevos de Node 22 con los dos archivos de entrada, invirtiendo el orden en cada par. Se midió el tiempo de importar el paquete hasta obtener la callable, sin petición ni red. Antes se observaron 1.414, 1.500, 1.593, 1.497 y 1.498 ms (mediana 1.498 ms). Después se observaron 5.640, 629, 604, 732 y 625 ms (mediana 629 ms). Se incluye la primera ejecución lenta de la versión nueva. El archivo pasó de 1.230.721 a 5.129.746 bytes y las entradas en `require.cache` al importarlo directamente pasaron de 530 a una. La comparación en la laptop no predice la latencia de Cloud Run.
+
+Pasaron las cuatro pruebas de `users-emulator.spec.ts` seleccionadas por `ACT-02` en `demo-inventario-tup`. En un proceso con `FUNCTION_TARGET=listInventoryAssets`, ACT-025 validó perfil, permisos, acceso registrado y áreas. Se retiró la cobertura, luego Ver y por último se inactivó al usuario conservando el mismo proceso y token. Se comprobó el rechazo y la retirada de claims. La función devolvió 401 sin sesión y 400 al intentar imponer áreas en la autorización. ACT-024 también obtuvo la miniatura autorizada y comprobó la carga diferida de Storage.
+
 ### ACT-024 · Primera miniatura de Activos
 
 - ACT-024: comprobar el paquete desplegable en un proceso nuevo, autorización por lote, rechazo anónimo, entradas inválidas, área ajena, archivado, revocación, versión y WebP. Verificar la caché, recuperación de 401 y transporte separado de Histórico en Chromium. Contrastar instancias y tiempos de la fila y la foto en staging. <!-- trace:required -->
