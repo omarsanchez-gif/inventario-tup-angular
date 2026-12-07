@@ -17,6 +17,26 @@ import {
 
 import { currentHolderNames, readLabels, searchInventory } from './inventory-search.js';
 import { inventoryImageKey } from './inventory-image-key.js';
+import {
+  InventoryPageCache,
+  inventoryPageKey,
+  type ObserveDocuments,
+} from './inventory-page-cache.js';
+
+type Page = {
+  items: Awaited<ReturnType<typeof present>>;
+  total: number;
+  sinAreas: boolean;
+  next: string[] | null;
+};
+const pages = new InventoryPageCache<Page>();
+
+function recordCache(result: 'hit' | 'miss' | 'bypass', search: string) {
+  if (process.env['GCLOUD_PROJECT'] === 'inventario-stg')
+    console.info(
+      JSON.stringify({ event: 'inventory.pageCache', result, hasSearch: !!search.trim() }),
+    );
+}
 
 function invalid(): never {
   throw new HttpsError('invalid-argument', 'Consulta de inventario inválida.');
@@ -30,11 +50,18 @@ function chunks<T>(values: T[], size: number) {
   return groups;
 }
 
-async function names(db: Firestore, tx: Transaction, collection: string, ids: string[]) {
+async function names(
+  db: Firestore,
+  tx: Transaction,
+  collection: string,
+  ids: string[],
+  observe?: ObserveDocuments,
+) {
   const unique = [...new Set(ids.filter(validDocumentId))];
   const docs = unique.length
     ? await tx.getAll(...unique.map((id) => db.collection(collection).doc(id)))
     : [];
+  observe?.(docs);
   return new Map(docs.map((d) => [d.id, d.data()]));
 }
 
@@ -42,25 +69,40 @@ function textValue(value: unknown) {
   return typeof value === 'string' ? value : null;
 }
 
-async function present(db: Firestore, tx: Transaction, docs: DocumentSnapshot[], detail: boolean) {
-  const areas = await names(
-    db,
-    tx,
-    'areas',
-    docs.map((d) => d.get('areaId')),
-  );
-  const models = await names(
-    db,
-    tx,
-    'modelos_activos',
-    docs.map((d) => d.get('modeloId')),
-  );
-  const campuses = await names(
-    db,
-    tx,
-    'campus',
-    [...areas.values()].map((a) => a?.['campusId']),
-  );
+async function present(
+  db: Firestore,
+  tx: Transaction,
+  docs: DocumentSnapshot[],
+  detail: boolean,
+  scope?: DocumentSnapshot[],
+  observe?: ObserveDocuments,
+) {
+  observe?.(docs);
+  const areas = scope
+    ? new Map(scope.map((area) => [area.id, area.data()]))
+    : await names(
+        db,
+        tx,
+        'areas',
+        docs.map((d) => d.get('areaId')),
+      );
+  const [models, campuses, holders] = await Promise.all([
+    names(
+      db,
+      tx,
+      'modelos_activos',
+      docs.map((d) => d.get('modeloId')),
+      observe,
+    ),
+    names(
+      db,
+      tx,
+      'campus',
+      docs.map((d) => areas.get(d.get('areaId'))?.['campusId']),
+      observe,
+    ),
+    currentHolderNames(tx, docs, observe),
+  ]);
   const categories = detail
     ? await names(
         db,
@@ -77,7 +119,6 @@ async function present(db: Firestore, tx: Transaction, docs: DocumentSnapshot[],
         [...models.values()].map((m) => m?.['fabricanteId']),
       )
     : new Map<string, DocumentData>();
-  const holders = await currentHolderNames(tx, docs);
   return docs.map((doc) => {
     const a = doc.data()!,
       area = areas.get(a['areaId']),
@@ -221,32 +262,63 @@ export async function consultInventory(
           },
         };
       }
-      if (field === 'todos' && search.trim()) {
-        const fields = ['nombre', 'campusId', 'revisionBusquedaActivos'];
-        let areas: DocumentSnapshot[];
-        if (global && areaId === undefined)
-          areas = (await tx.get(db.collection('areas').select(...fields))).docs;
-        else
-          areas = await readLabels(
-            db,
-            tx,
-            'areas',
-            typeof areaId === 'string' ? (global || ids.includes(areaId) ? [areaId] : []) : ids,
-            fields,
-          );
-        const found = await searchInventory(db, tx, areas, types, search, cursor, pageSize);
-        return {
-          items: await present(db, tx, found.docs, false),
-          total: found.total,
-          next: found.next,
-          sinAreas: !global && !ids.length,
-        };
+      const fields = ['nombre', 'campusId', 'revisionBusquedaActivos'];
+      const areas =
+        global && areaId === undefined
+          ? (await tx.get(db.collection('areas').select(...fields))).docs
+          : await readLabels(
+              db,
+              tx,
+              'areas',
+              typeof areaId === 'string' ? (global || ids.includes(areaId) ? [areaId] : []) : ids,
+              fields,
+            );
+      const cacheKey =
+        view === 'activo'
+          ? inventoryPageKey(profiles.docs[0]!, areas, [
+              identity.uid,
+              identity.role,
+              view,
+              areaId,
+              field,
+              search,
+              cursor,
+              pageSize,
+            ])
+          : null;
+      if (cacheKey) {
+        const hit = await pages.read(cacheKey, db, tx);
+        if (hit) {
+          recordCache('hit', search);
+          return hit;
+        }
       }
-      const coveredIds = global
-        ? (await tx.get(db.collection('areas').select())).docs.map((area) => area.id)
-        : ids;
+      const { observe, save } = pages.collect(cacheKey);
+      const finish = async (docs: DocumentSnapshot[], total: number, next: string[] | null) => {
+        const page = {
+          items: await present(db, tx, docs, false, areas, observe),
+          total,
+          next,
+          sinAreas: !global && ids.length === 0,
+        };
+        if (view === 'activo') recordCache(save(page) ? 'miss' : 'bypass', search);
+        return page;
+      };
+      if (field === 'todos' && search.trim()) {
+        const found = await searchInventory(
+          db,
+          tx,
+          areas,
+          types,
+          search,
+          cursor,
+          pageSize,
+          observe,
+        );
+        return finish(found.docs, found.total, found.next);
+      }
       const groups = chunks(
-        typeof areaId === 'string' ? coveredIds.filter((key) => key === areaId) : coveredIds,
+        areas.map((area) => area.id),
         30,
       );
       const key = field === 'nombre' ? 'nombreClave' : 'placaClave';
@@ -278,12 +350,11 @@ export async function consultInventory(
         );
       const results = orderedDocs.slice(0, pageSize);
       const last = results.at(-1);
-      return {
-        items: await present(db, tx, results, false),
-        total: batches.reduce((n, b) => n + b.total, 0),
-        sinAreas: !global && ids.length === 0,
-        next: orderedDocs.length > pageSize && last ? [last.get(key), last.id] : null,
-      };
+      return finish(
+        results,
+        batches.reduce((n, b) => n + b.total, 0),
+        orderedDocs.length > pageSize && last ? [last.get(key), last.id] : null,
+      );
     },
     { readOnly: true },
   );

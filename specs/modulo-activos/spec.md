@@ -155,6 +155,12 @@ RN-ACT-009. Activos e Histórico muestran un único campo «Buscar» y conservan
 
 RN-ACT-010. La tabla y la ficha muestran la miniatura privada del modelo asociado. El permiso Ver del bien en su área es suficiente. La consulta de imágenes vuelve a comprobar la vista y el área del bien. La tabla aparece antes de las fotos y conserva una indicación accesible si el modelo carece de imagen o falla su lectura. El módulo consume las imágenes existentes del catálogo.
 
+### ACT-022 · Caché de consultas del inventario activo
+
+En cada petición de lista se consulta el perfil canónico y se determinan las áreas vigentes antes de buscar en caché. El servidor puede reutilizar durante 30 segundos una página, su total y su cursor para el mismo usuario, perfil, alcance, filtro, campo, texto, tamaño y posición. Se incluyen búsquedas y páginas vacías con cobertura válida. No se guardan permisos, fichas ni páginas de Histórico en esta caché. El navegador espera la respuesta autorizada y mantiene la caché de imágenes de ACT-021.
+
+Un alta, edición, traslado, cambio de estado, entrega o devolución invalida la página mediante la revisión transaccional del área. Los traslados afectan al origen y al destino. Se comprueban además las versiones de los bienes de la página, modelos, campus y custodias consultadas. Un cambio obliga a recalcular. Ante error de autorización o de lectura se descarta la respuesta, sin presentar datos antiguos. Las instancias pueden perder la memoria o atender llamadas distintas. No se garantiza un acierto ni una reducción del arranque en frío.
+
 ### Piloto de caché de imágenes (ACT-021)
 
 En Inventario activo, la tabla y la ficha pueden reutilizar la misma miniatura únicamente tras una consulta autorizada y vigente del bien. El navegador guarda en memoria hasta 32 miniaturas por sesión y descarta primero la menos utilizada recientemente. Cada cambio de modelo, versión o generación del objeto exige la clave correspondiente. Se solicitan en un solo lote únicamente los faltantes. Una respuesta de otra versión se descarta. Ante un error de decodificación se retira la entrada para permitir el reintento.

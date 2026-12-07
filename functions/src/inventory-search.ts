@@ -1,5 +1,6 @@
 import { type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { validDocumentId } from './inventory-scope.js';
+import type { ObserveDocuments } from './inventory-page-cache.js';
 
 const maxCachedRows = 8000;
 const maxCachedSlices = 128;
@@ -27,7 +28,11 @@ function evictSlice(key: string) {
 }
 
 // Las entregas anteriores al campo responsableNombre conservan el nombre en su movimiento.
-export async function currentHolderNames(tx: Transaction, assets: DocumentSnapshot[]) {
+export async function currentHolderNames(
+  tx: Transaction,
+  assets: DocumentSnapshot[],
+  observe?: ObserveDocuments,
+) {
   const names = new Map<string, string>();
   const missing = [];
   for (const asset of assets) {
@@ -41,6 +46,7 @@ export async function currentHolderNames(tx: Transaction, assets: DocumentSnapsh
     const records = await tx.getAll(...missing.slice(i, i + 100), {
       fieldMask: ['nombre', 'fechaDevolucion'],
     });
+    observe?.(records);
     for (const record of records) {
       const id = record.ref.parent.parent?.id;
       const name = record.get('nombre');
@@ -112,6 +118,7 @@ export async function readLabels(
   collection: string,
   ids: unknown[],
   fields: string[],
+  observe?: ObserveDocuments,
 ) {
   const unique = [...new Set(ids.filter(validDocumentId))];
   const batches: Promise<DocumentSnapshot[]>[] = [];
@@ -121,7 +128,9 @@ export async function readLabels(
         fieldMask: fields,
       }),
     );
-  return (await Promise.all(batches)).flat().filter((doc) => doc.exists);
+  const docs = (await Promise.all(batches)).flat();
+  observe?.(docs);
+  return docs.filter((doc) => doc.exists);
 }
 
 export async function searchInventory(
@@ -132,6 +141,7 @@ export async function searchInventory(
   search: string,
   cursor: unknown,
   pageSize: number,
+  observe?: ObserveDocuments,
 ) {
   const rows = (await Promise.all(areas.map((a) => areaRows(db, tx, a, types)))).flat();
   const [models, campuses] = await Promise.all([
@@ -141,6 +151,7 @@ export async function searchInventory(
       'modelos_activos',
       rows.map((r) => r.modeloId),
       ['nombre', 'imagen.version'],
+      observe,
     ),
     readLabels(
       db,
@@ -148,6 +159,7 @@ export async function searchInventory(
       'campus',
       areas.map((a) => a.get('campusId')),
       ['codigo'],
+      observe,
     ),
   ]);
   const modelNames = new Map(

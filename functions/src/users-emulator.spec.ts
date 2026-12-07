@@ -478,7 +478,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       activos: [],
     });
   }, 20_000);
-  it('ACT-001 checks the current coverage, both views, search, pages and direct detail', async () => {
+  it('ACT-001 ACT-022 checks the current coverage, both views, search, pages and direct detail', async () => {
     const admin = await createIdentity('inventory-admin@tecplayacar.edu.mx', {
       authorized: true,
       role: 'admin',
@@ -547,8 +547,13 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     const first = (await response.json()).result;
     expect(first.total).toBe(28);
     expect(first.items).toHaveLength(25);
+    expect((await (await read(list)).json()).result).toEqual(first);
+    expect((await (await read({ ...list, pageSize: 10 })).json()).result.items).toHaveLength(10);
+    const filtered = { ...list, areaId: 'inv-a' };
+    expect((await (await read(filtered)).json()).result.total).toBe(14);
     const second = (await (await read({ ...list, cursor: first.next })).json()).result;
     expect(second.items).toHaveLength(3);
+    expect((await (await read({ ...list, cursor: first.next })).json()).result).toEqual(second);
     expect(new Set([...first.items, ...second.items].map((x) => x.id)).size).toBe(28);
     expect((await (await read({ ...list, view: 'historico' })).json()).result.total).toBe(1);
     expect(
@@ -561,6 +566,11 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await read({ ...detail, view: 'activo' })).status).toBe(404);
     expect((await read({ ...detail, id: 'missing' })).status).toBe(404);
     expect((await assign(['inv-b'])).status).toBe(200);
+    expect((await (await read(filtered)).json()).result).toMatchObject({
+      items: [],
+      total: 0,
+      next: null,
+    });
     expect((await read(detail)).status).toBe(404);
     expect((await (await read(list)).json()).result.total).toBe(14);
     expect((await assign([])).status).toBe(200);
@@ -571,7 +581,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
   }, 60_000);
 
-  it('ACT-009 ACT-010 ACT-021 searches the visible columns and serves only authorized model thumbnails', async () => {
+  it('ACT-009 ACT-010 ACT-021 ACT-022 searches the visible columns and serves only authorized model thumbnails', async () => {
     const user = await createIdentity('busca@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -665,9 +675,11 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await photo.update({ 'imagen.version': 'test-v2' });
       expect((await query('')).items[0].imagenClave).not.toBe(key);
       await photo.update({ 'imagen.version': 'test-v1' });
+      expect((await query('optica')).total).toBe(0);
       await photo.update({ nombre: 'Óptica nueva' });
       expect((await query('termica')).total).toBe(0);
       expect((await query('optica')).total).toBe(1);
+      expect((await query('')).items[0].modelo).toBe('Óptica nueva');
       expect(
         (
           await callFunction(
@@ -685,8 +697,21 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       ).toBe(200);
       expect((await query('optica')).total).toBe(0);
       expect((await query('optica', { view: 'historico' })).total).toBe(2);
+      expect((await query('')).total).toBe(0);
+      const add = firestore.batch();
+      add.set(firestore.doc('activos/busca-nuevo'), {
+        ...fields,
+        placa: 'ACT022',
+        placaClave: 'act022',
+      });
+      add.update(area, { revisionBusquedaActivos: FieldValue.serverTimestamp() });
+      await add.commit();
+      expect((await query('')).total).toBe(1);
+      expect((await query('optica')).total).toBe(1);
       expect(await thumbs()).toEqual([]);
       await profile.update({ areaIds: [] });
+      expect((await query('')).total).toBe(0);
+      expect((await query('optica')).total).toBe(0);
       expect((await query('optica', { view: 'historico' })).total).toBe(0);
       expect(
         (
@@ -700,6 +725,15 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         ).result.images,
       ).toEqual([]);
       await profile.update({ 'permisos.activos': [] });
+      expect(
+        (
+          await callFunction(
+            'listInventoryAssets',
+            { operation: 'list', view: 'activo' },
+            user.idToken,
+          )
+        ).status,
+      ).toBe(403);
       expect(
         (await callFunction('getInventoryAssetThumbnails', payload, user.idToken)).status,
       ).toBe(403);
