@@ -460,7 +460,7 @@ test('ACT-023 restores direct Activos once and rejects a revoked user before rea
   expect(calls).toEqual(['authorizeNavigation']);
 });
 
-test('ACT-001 ACT-007 ACT-009 ACT-010 ACT-021 consults both scoped views and removes a revoked archived detail', async ({
+test('ACT-001 ACT-007 ACT-009 ACT-010 ACT-021 ACT-024 consults both scoped views and removes a revoked archived detail', async ({
   page,
 }) => {
   const current = firestore.doc('usuarios/synthetic-admin-e2e');
@@ -520,9 +520,21 @@ test('ACT-001 ACT-007 ACT-009 ACT-010 ACT-021 consults both scoped views and rem
     await setSyntheticAccess('usuario');
     let imageDenials = 0;
     let thumbnailPosts = 0;
-    await page.route('**/getInventoryAssetThumbnails', async (route) => {
-      if (route.request().method() === 'POST') thumbnailPosts++;
-      if (route.request().method() === 'POST' && imageDenials === 0) {
+    const legacyViews: string[] = [];
+    page.on('request', (request) => {
+      if (
+        request.method() === 'POST' &&
+        new URL(request.url()).pathname.endsWith('/getInventoryAssetThumbnails')
+      ) {
+        legacyViews.push(request.postDataJSON().data.view);
+      }
+    });
+    await page.route('**/listInventoryAssets', async (route) => {
+      const request = route.request();
+      if (request.method() !== 'POST' || request.postDataJSON().data.operation !== 'thumbnails')
+        return route.continue();
+      thumbnailPosts++;
+      if (imageDenials === 0) {
         imageDenials++;
         await route.fulfill({
           status: 401,
@@ -581,6 +593,7 @@ test('ACT-001 ACT-007 ACT-009 ACT-010 ACT-021 consults both scoped views and rem
       .poll(() => photo.evaluate((img) => (img as HTMLImageElement).naturalWidth))
       .toBe(8);
     expect(thumbnailPosts).toBe(2);
+    expect(legacyViews).toEqual([]);
     await search.fill('ninguno');
     await expect(page.getByRole('heading', { name: 'No se encontraron activos' })).toBeVisible();
     await search.fill('');
@@ -592,7 +605,9 @@ test('ACT-001 ACT-007 ACT-009 ACT-010 ACT-021 consults both scoped views and rem
     await expect(page.getByText('Modelo de inventario E2E', { exact: true })).toBeVisible();
     await expect(page.getByText('TUP-E2E · Oficina b', { exact: true })).toBeVisible();
     await expect(photo).toBeVisible();
-    expect(thumbnailPosts).toBeGreaterThan(2);
+    expect(thumbnailPosts).toBe(2);
+    expect(legacyViews.length).toBeGreaterThan(0);
+    expect(legacyViews.every((view) => view === 'historico')).toBe(true);
     await current.update({ areaIds: ['e2e-area-a'] });
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.getByRole('alert')).toContainText('La ficha no está disponible');

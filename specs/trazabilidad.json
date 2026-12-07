@@ -883,6 +883,13 @@
     },
     {
       "requirement": "RN-ACT-001",
+      "criterion": "ACT-024",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-ACT-001",
       "criterion": "ACT-023",
       "verification": "browser",
       "tests": ["src/app/core/auth/auth.facade.spec.ts", "e2e/inventory.spec.ts"],

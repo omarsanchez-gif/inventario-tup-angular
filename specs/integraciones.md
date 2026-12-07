@@ -184,6 +184,10 @@ La preparación usa `npm run functions:build` y `node scripts/serie-placas.mjs c
 
 ### Consulta general de Activos
 
+ACT-024 añade `listInventoryAssets({ operation: 'thumbnails', ids: string[] })` para la vista activa. Se admiten entre uno y diez identificadores válidos sin duplicados. Responde `{ images: [{ ids, webp, imagenClave? }] }` con grupos autorizados por modelo y WebP base64 de hasta 256 KiB antes de codificar. Se omiten bienes fuera de cobertura, archivados e imágenes ausentes o inválidas. Sin identidad se devuelve UNAUTHENTICATED, con perfil o permiso insuficiente PERMISSION_DENIED y con entrada inválida INVALID_ARGUMENT. La operación no carga el cliente de Storage hasta tener imágenes autorizadas. La lista y la ficha no esperan una descarga.
+
+La ruta existente de Hosting usa la misma callable. Se publica primero `listInventoryAssets` y después Hosting. Se conserva `getInventoryAssetThumbnails({ view, ids })` para Histórico y clientes anteriores. Para revertir se restaura primero Hosting. No se modifican los mínimos de instancias ni se crean servicios.
+
 ACT-023 usa en la entrada directa a `/activos` la operación existente `listInventoryAssets({ operation: 'authorizeNavigation' })`, que delega en `authorizeRequest`. El guard de sesión inicia esa comprobación y el de capacidad consume el resultado para esa navegación. Se elimina el POST adicional a `bootstrapAuthorization` en este recorrido. Solo se publica Hosting, sin modificaciones de Functions, mínimo de instancias, reglas ni datos.
 
 `listInventoryAssets` admite búsqueda automática sobre los valores visibles y conserva el contrato anterior de campo explícito para clientes ya abiertos. Con el buscador vacío mantiene la consulta paginada con índices. Cuando hay texto, el servidor consulta las proyecciones de las áreas autorizadas. Una instancia puede reutilizarlas hasta un minuto si sigue vigente la revisión del área. La primera búsqueda o un área sin revisión requiere leer las filas de esa área y vista. La respuesta entrega una página con su total.

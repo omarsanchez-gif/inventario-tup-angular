@@ -23,7 +23,8 @@ await build({
   keepNames: true,
   // Estos paquetes cargan protocolos y módulos relativos a su instalación. Firestore
   // puede tener una versión de google-gax distinta de la que se instala en la raíz.
-  external: ['google-gax', '@google-cloud/firestore-api'],
+  // Storage se resuelve solo al descargar una miniatura autorizada.
+  external: ['google-gax', '@google-cloud/firestore-api', '@google-cloud/storage'],
   banner: {
     js: [
       "import { createRequire as runtimeRequire } from 'node:module';",

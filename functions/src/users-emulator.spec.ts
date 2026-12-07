@@ -581,7 +581,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
   }, 60_000);
 
-  it('ACT-009 ACT-010 ACT-021 ACT-022 searches the visible columns and serves only authorized model thumbnails', async () => {
+  it('ACT-009 ACT-010 ACT-021 ACT-022 ACT-024 searches the visible columns and serves only authorized model thumbnails', async () => {
     const user = await createIdentity('busca@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -661,6 +661,25 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       }
       expect((await query('camara', { areaId: 'busca-otra' })).total).toBe(0);
       const payload = { view: 'activo', ids: [asset.id, 'busca-fuera', 'busca-hist'] };
+      const batch = { operation: 'thumbnails', ids: payload.ids };
+      const active = async () =>
+        (await (await callFunction('listInventoryAssets', batch, user.idToken)).json()).result
+          .images;
+      expect((await callFunction('listInventoryAssets', batch)).status).toBe(401);
+      for (const invalid of [
+        { view: 'historico' },
+        { areaId: area.id },
+        { path },
+        { ids: [] },
+        { ids: [asset.id, asset.id] },
+        { ids: ['bad/id'] },
+        { ids: Array.from({ length: 11 }, (_, n) => String(n)) },
+      ]) {
+        expect(
+          (await callFunction('listInventoryAssets', { ...batch, ...invalid }, user.idToken))
+            .status,
+        ).toBe(400);
+      }
       const thumbs = async () =>
         (await (await callFunction('getInventoryAssetThumbnails', payload, user.idToken)).json())
           .result.images;
@@ -670,9 +689,44 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect(await thumbs()).toEqual([
         { ids: [asset.id], webp: bytes.toString('base64'), imagenClave: key },
       ]);
+      expect(await active()).toEqual(await thumbs());
+      // Exercise the targeted ESM bundle against Storage, not just the discovery entry point.
+      const checkBundle = `
+        const api = require('./functions');
+        const read = api.listInventoryAssets;
+        const auth = {uid:process.env.ASSET_TEST_UID,token:{authorized:true,role:'usuario'}};
+        const storageLoaded = () => Object.keys(require.cache).some(file => file.split(require('node:path').sep).join('/').includes('/@google-cloud/storage/'));
+        (async () => {
+          await read.run({auth, data: {operation:'list',view:'activo'}});
+          const before = storageLoaded();
+          const result = await read.run({auth, data: JSON.parse(process.env.ASSET_TEST_BATCH)});
+          console.log(JSON.stringify({names:Object.keys(api),min:read.__endpoint.minInstances,before,images:result.images}));
+        })().catch(error => {console.error(error); process.exitCode=1;});
+      `;
+      const output = execFileSync(process.execPath, ['-e', checkBundle], {
+        env: {
+          ...process.env,
+          FUNCTION_TARGET: 'listInventoryAssets',
+          ASSET_TEST_UID: user.localId,
+          ASSET_TEST_BATCH: JSON.stringify(batch),
+          FIREBASE_CONFIG: JSON.stringify({ projectId, storageBucket: projectId + '.appspot.com' }),
+        },
+        encoding: 'utf8',
+        timeout: 30_000,
+      });
+      expect(JSON.parse(output.trim().split('\n').at(-1)!)).toEqual({
+        names: ['listInventoryAssets'],
+        min: 0,
+        before: false,
+        images: [{ ids: [asset.id], webp: bytes.toString('base64'), imagenClave: key }],
+      });
+      await profile.update({ areaIds: [] });
+      expect(await active()).toEqual([]);
+      await profile.update({ areaIds: [area.id] });
       expect((await query('camara')).items[0].imagenClave).toBe(key);
       expect((await query('', { view: 'historico' })).items[0]).not.toHaveProperty('imagenClave');
       await photo.update({ 'imagen.version': 'test-v2' });
+      expect(await active()).toEqual([]);
       expect((await query('')).items[0].imagenClave).not.toBe(key);
       await photo.update({ 'imagen.version': 'test-v1' });
       expect((await query('optica')).total).toBe(0);
@@ -709,6 +763,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect((await query('')).total).toBe(1);
       expect((await query('optica')).total).toBe(1);
       expect(await thumbs()).toEqual([]);
+      expect(await active()).toEqual([]);
       await profile.update({ areaIds: [] });
       expect((await query('')).total).toBe(0);
       expect((await query('optica')).total).toBe(0);
@@ -737,6 +792,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect(
         (await callFunction('getInventoryAssetThumbnails', payload, user.idToken)).status,
       ).toBe(403);
+      expect((await callFunction('listInventoryAssets', batch, user.idToken)).status).toBe(403);
     } finally {
       await object.delete({ ignoreNotFound: true });
     }
