@@ -92,6 +92,8 @@ El cliente solicita hasta diez identificadores de bienes y su vista. El servidor
 
 En ACT-021 solo puede reutilizarse una miniatura en memoria tras recibir la clave de la lista o ficha autorizada para ese bien. Se purga la caché al invalidar la sesión, cambiar de identidad, rol o cobertura o perder Ver. No se persisten fotos en disco ni se comparten entre cuentas o vistas. Una clave nunca sustituye las verificaciones de acceso.
 
+ACT-022 limita las páginas a la memoria de una instancia del servidor. Cada solicitud repite la autorización y valida las versiones en una transacción de lectura. La clave incluye la identidad, la versión del perfil y las áreas efectivas con sus versiones. Sin cobertura no se reutilizan páginas. Se impide publicar listas compartidas en Hosting, devolver datos sin conexión o registrar identificadores, filtros o contenido de filas como métricas de caché.
+
 En la edición completa de un activo, el servidor revalida Editar y la cobertura canónica del origen y destino en la misma transacción. El selector ofrece únicamente destinos vigentes de la cobertura. La placa y los campos derivados quedan fuera del contrato de escritura.
 
 ## Custodia personal de activos

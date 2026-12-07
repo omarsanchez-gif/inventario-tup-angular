@@ -121,6 +121,14 @@ En inventario-stg se publicó el commit `4593dadeade4a4ffa2423ff33056258a752684f
 
 En la primera publicación de este incremento, una petición inicial de miniaturas devolvió HTTP 401. La búsqueda siguió disponible y al cambiar la consulta aparecieron las fotos. ACT-010 incluye ahora un 401 inicial simulado en Chromium para comprobar que la miniatura se recupera en la misma tabla sin intervención.
 
+### ACT-022 · Caché de consultas
+
+- ACT-022: comprobar aciertos, caducidad fija, límites, separación de consultas, usuarios y áreas, revocación con el mismo token, páginas, totales, cambios de modelo, estado y custodia. Repetir en staging la misma serie de filtros y búsquedas con autorización y mínimo cero. <!-- trace:required -->
+
+El 7 de diciembre de 2026 se usó una sesión administrativa en el navegador integrado con una fila de prueba. Se recarga desde un área vacía y se mide hasta ver el enlace de la placa. Con la foto ya cargada se alternan diez veces el área vacía y Todas mis áreas. Se alternan después seis búsquedas sin coincidencia y por la misma placa. Se mide desde seleccionar el filtro o rellenar Buscar hasta detectar la fila, incluidos red, sondeo y 250 ms de espera del buscador. Se espera la foto antes del siguiente paso, fuera del cronómetro. La recarga del navegador no demuestra un arranque en frío de la función.
+
+Antes del cambio, la serie completa de 17:59:29 a 17:59:47 UTC registró una recarga de 1.826 ms. Los regresos tardaron 423, 386, 408, 394, 388, 721, 372, 363, 382 y 387 ms (mediana 387,5 ms). Las búsquedas tardaron 628, 603, 622, 619, 626 y 632 ms (mediana 624 ms). En una exploración anterior se cambió el filtro sin esperar las imágenes, con descargas adicionales. Otro intento agotó la espera de la placa. Ambos quedan fuera de la serie comparable.
+
 ### ACT-021 · Comparación de miniaturas
 
 El 7 de diciembre de 2026 en `inventario-stg`, se midió con la sesión administrativa del navegador integrado y una fila de prueba con imagen WebP de 256 × 256. Se recargó la página completa y se alternó cinco veces desde un área sin resultados a Todas mis áreas. Cada muestra parte de la acción y registra la detección de la placa y de la imagen visible, comprobando su decodificación. Son tiempos de observación del navegador, con sondeo y red incluidos. La recarga vacía la memoria del cliente y no acredita un arranque en frío del servidor.
