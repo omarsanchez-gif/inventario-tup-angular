@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Consultas de Activos · 7 de diciembre de 2026
+
+En `inventario-stg` se publicó ACT-022 desde main `6a9de34`. La lista activa reutiliza páginas por usuario hasta 30 segundos en la misma instancia, tras verificar permisos, áreas y versiones. El mínimo sigue en cero. En dos series posteriores, la mediana conjunta hasta ver la fila pasó de 387,5 a 291 ms al volver a Todas mis áreas y de 624 a 608,5 ms al buscar. Ambas recargas completas fueron más lentas. [Mediciones, permisos e intentos interrumpidos](modulo-activos/pruebas.md#act-022--caché-de-consultas).
+
 ## Miniaturas de Activos · 7 de diciembre de 2026
 
 En `inventario-stg` se verificó el piloto ACT-021 sobre main `30112c6`. La tabla y la ficha reutilizan hasta 32 imágenes en memoria por sesión tras autorizar cada consulta. En cinco regresos a la misma foto, la mediana hasta visualizarla bajó de 742 a 420 ms. Se mantuvo el mínimo de instancias en cero. La primera descarga sigue dependiendo de la red y el servidor. [Método, intento interrumpido y resultados](modulo-activos/pruebas.md#act-021--comparación-de-miniaturas).

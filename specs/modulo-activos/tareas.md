@@ -48,5 +48,5 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 
 ## Caché de consultas
 
-- [ ] Implementar ACT-022 en la lista activa, validar caducidad, alcance, paginación e invalidación y conservar ACT-021.
-- [ ] Verificar la revisión de la función, mínimo cero, tiempos y reutilización antes y después en inventario-stg.
+- [x] Implementar ACT-022 en la lista activa, validar caducidad, alcance, paginación e invalidación y conservar ACT-021.
+- [x] Verificar la revisión de la función, mínimo cero, tiempos y reutilización antes y después en inventario-stg. [Resultados y límites del piloto](pruebas.md#act-022--caché-de-consultas).
