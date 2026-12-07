@@ -127,6 +127,25 @@ El 7 de diciembre de 2026 en `inventario-stg`, se midió con la sesión administ
 
 Antes, en main `0e71bde`, Hosting `b0c86b1741fe08b2`, de 16:50:35 a 16:50:50 UTC, la recarga tardó 2.519 ms hasta la fila y 2.988 ms hasta la imagen. Los cinco regresos tardaron 489, 394, 492, 380 y 290 ms hasta la fila y 850, 742, 743, 632 y 646 ms hasta la imagen. La mediana hasta la foto fue 742 ms y la mediana de la espera adicional fue 348 ms. Cloud Logging registró seis POST de miniaturas con HTTP 200 de 6.644 bytes cada uno y trece POST de lista, autorización y áreas.
 
+El [PR #52](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/52) integró desarrollo en main `30112c66d5e9782200bd0d5a0483fd319574c72b`. A las 17:19:48 UTC se publicó la release de Hosting `b41a6e436470f07c`. Coincidieron los 16 archivos comprobados con el build de main. Solo cambiaron las revisiones `listinventoryassets-00009-bir` y `getinventoryassetthumbnails-00002-bot`, ambas activas en Node.js 22 con mínimo cero. El acceso anónimo a las miniaturas recibió HTTP 401 tanto directo como por Hosting.
+
+| Medición en ms                                 | Antes | Después | Repetición de control |
+| ---------------------------------------------- | ----: | ------: | --------------------: |
+| Recarga hasta la fila                          | 2.519 |   2.375 |                 1.932 |
+| Recarga hasta la foto                          | 2.988 |   2.754 |                 2.294 |
+| Mediana hasta la fila al regresar              |   394 |     393 |                   395 |
+| Mediana hasta la foto al regresar              |   742 |     420 |                   419 |
+| Mediana del intervalo entre fila y foto        |   348 |      23 |                    24 |
+| POST de miniaturas en recarga y cinco regresos |     6 |       1 |                     1 |
+
+La primera serie completa después del despliegue comenzó a las 17:21:29 UTC. Los regresos tardaron 600, 393, 503, 393 y 381 ms hasta la fila y 623, 420, 527, 413 y 404 ms hasta la imagen. En el control de las 17:21:41 UTC fueron 397, 379, 295, 606 y 395 ms hasta la fila y 420, 401, 320, 641 y 419 ms hasta la imagen. Se calcula la mediana de los cinco intervalos individuales. En cada serie Cloud Logging registró trece POST de la función de lista y uno de miniaturas de 6.704 bytes. Abrir la ficha tras el control mostró la misma foto decodificada sin otro POST de miniaturas.
+
+En el primer intento a las 17:20:41 UTC, la recarga tardó 7.530 ms hasta la fila y 8.780 ms hasta la imagen. El primer regreso fue de 408 y 432 ms, respectivamente. En el segundo, el navegador agotó la espera de la placa y se observó «Cargando activos». El servidor registró un POST de lista con HTTP 200 en 239 ms a las 17:20:56.991 UTC y ninguna nueva descarga de miniatura. Se desconoce la causa de la espera del cliente. Se reinició el protocolo completo y se conservó el incidente fuera de las medianas de series completas.
+
+La mediana hasta la foto bajó un 43,4 % en los regresos y la espera adicional un 93,4 %. Se evitaron cinco descargas de seis. El tiempo hasta la fila fue similar. La muestra corresponde a un bien y una sesión. No permite extrapolar la mejora al arranque en frío ni a todo el inventario.
+
+[GitHub Actions en main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47875424726) aprobó 180 pruebas Angular, 55 unitarias de Functions, 63 de emuladores, ocho de trazabilidad, 16 de navegador, formato, lint, compilación y auditoría de runtime sin altas ni críticas. Quedaron cinco moderadas de runtime. La instalación completa informó 21 moderadas y tres altas. El piloto no modificó dependencias. En desarrollo se repitió el mismo commit tras un fallo de las pruebas de origen de llamadas de catálogo. La repetición, el PR y main pasaron. Chromium local completó el recorrido en 46,2 s al ampliar el límite solo en la línea de comandos tras agotar los 30 s iniciales.
+
 ## Edición de la ficha completa
 
 - ACT-011: editar los campos de un activo en ambas vistas, conservar la placa y comprobar obligatorios, asignación independiente, opcionales vacíos, cobertura de origen y destino, concurrencia, contadores y persistencia. <!-- trace:required -->
