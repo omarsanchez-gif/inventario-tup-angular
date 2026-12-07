@@ -159,6 +159,12 @@ En la primera recarga posterior, `listInventoryAssets` recibió el primer POST a
 
 La validación de [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47898978652) y la [del PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47898992883) aprobaron. Se comprobó que el árbol integrado coincidía con el de desarrollo. La prueba ACT-023 de Chromium con emuladores verificó una única autorización sin renovación forzada con token coincidente, una nueva comprobación al volver desde Dashboard, la pérdida de Ver sin lecturas y la redirección de una cuenta inactiva al inicio de sesión. Las pruebas unitarias cubrieron sustitución de navegación, cierre de sesión, perfil ajeno y renovación de token. En staging se mantuvieron los permisos y datos existentes.
 
+#### Verificación local y contingencia de GitHub
+
+Las primeras ejecuciones de la evidencia del [PR #57](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/57) terminaron con `startup_failure` antes de crear trabajos. GitHub rechazó su reintento y publicó una [incidencia de Actions](https://www.githubstatus.com/incidents/53t083fsgv4t). En ese momento no figuraba una ejecución separada del merge `99b3577`. El flujo de CI permaneció sin cambios.
+
+Se verificaron localmente formato, lint, primitivas visuales, compilaciones de Functions y staging, 186 pruebas de Angular, 58 unitarias de Functions, ocho de trazabilidad y 17 de Chromium. En la suite de emuladores pasaron 61 de 63 en el primer intento. La comprobación del administrador canónico y la aplicación inmediata de permisos agotaron los límites de 15 y 20 segundos. Se inició de nuevo Emulator Suite en `demo-inventario-tup`, se enviaron OPTIONS locales a las funciones de catálogos y administración y se repitieron los nueve archivos completos sin cambiar límites ni aserciones. Pasaron las 63 pruebas. La auditoría de ejecución informó cinco vulnerabilidades moderadas y ninguna alta o crítica. No cambiaron las dependencias.
+
 ### ACT-022 · Caché de consultas
 
 - ACT-022: comprobar aciertos, caducidad fija, límites, separación de consultas, usuarios y áreas, revocación con el mismo token, páginas, totales, cambios de modelo, estado y custodia. Repetir en staging la misma serie de filtros y búsquedas con autorización y mínimo cero. <!-- trace:required -->
