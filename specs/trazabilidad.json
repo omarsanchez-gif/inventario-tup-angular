@@ -54,6 +54,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "apertura-99b3577",
+      "sha": "99b3577320482db2fbc10a9c2a0c1fb35f0cf119",
+      "status": "passed",
+      "command": "GitHub Actions 47898978652 y 47898992883, comparación del árbol integrado, verificación de Hosting y Functions, Chromium con emuladores y recargas autenticadas de inventario-stg con Cloud Logging.",
+      "result": "Una autorización por entrada directa. Mediana de 826 a 413 ms entre autorización y petición de lista, fila de 1.600,5 a 1.330 ms con servicios activos. En frío se observaron 5.537 ms hasta la fila. Hosting 0adf567bcc6a80eb, mínimo cero y 401 anónimo por ambas rutas.",
+      "criteria": ["ACT-023"]
+    },
+    {
       "id": "consultas-6a9de34",
       "sha": "6a9de34065603e4bf8d82ed3f931078955fdf282",
       "status": "passed",
@@ -878,7 +886,8 @@
       "criterion": "ACT-023",
       "verification": "browser",
       "tests": ["src/app/core/auth/auth.facade.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "apertura-99b3577"
     },
     {
       "requirement": "RN-ACT-001",
