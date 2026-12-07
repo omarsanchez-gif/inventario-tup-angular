@@ -67,6 +67,82 @@ describe('AuthFacade session lifecycle', () => {
     });
   });
 
+  describe('ACT-023 direct inventory entry', () => {
+    const user = { uid: 'inventory-user' } as User;
+    const token = {
+      claims: { sub: user.uid, authorized: true, role: 'admin' },
+    } as unknown as IdTokenResult;
+    const navigation = vi.fn();
+
+    beforeEach(() => {
+      navigation.mockReturnValue({ id: 7 });
+      Object.assign(router, { currentNavigation: navigation });
+      bootstrap.mockResolvedValue(profile(user.uid, 'Test'));
+      vi.mocked(authGateway.refreshClaims).mockResolvedValue(token);
+    });
+
+    async function restore() {
+      const facade = TestBed.inject(AuthFacade);
+      const ready = facade.initialize(7);
+      emitSession(user);
+      await ready;
+      return facade;
+    }
+
+    it('uses one canonical check only for the matching guard and checks again on return', async () => {
+      const facade = await restore();
+      expect(await facade.refreshAuthorization('inventory')).toBe(true);
+      expect(bootstrap.mock.calls).toEqual([['listInventoryAssets']]);
+      expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([[user, false]]);
+      expect(await facade.refreshAuthorization('inventory')).toBe(true);
+      expect(bootstrap).toHaveBeenCalledTimes(2);
+    });
+
+    it('cannot carry the result to a different navigation', async () => {
+      const facade = await restore();
+      navigation.mockReturnValue({ id: 8 });
+      await facade.refreshAuthorization('inventory');
+      expect(bootstrap).toHaveBeenCalledTimes(2);
+    });
+
+    it('discards the entry on logout and ignores a replaced session', async () => {
+      const facade = await restore();
+      await facade.logout();
+      expect(await facade.refreshAuthorization('inventory')).toBe(false);
+      emitSession(user);
+      await vi.waitFor(() => expect(facade.authorized()).toBe(true));
+      await facade.refreshAuthorization('inventory');
+      expect(bootstrap.mock.calls).toEqual([
+        ['listInventoryAssets'],
+        ['bootstrapAuthorization'],
+        ['listInventoryAssets'],
+      ]);
+    });
+
+    it('forces renewal after a claim change or token mismatch', async () => {
+      bootstrap.mockResolvedValueOnce({ ...profile(user.uid, 'Test'), claimsUpdated: true });
+      const facade = await restore();
+      expect(vi.mocked(authGateway.refreshClaims).mock.calls).toEqual([[user, true]]);
+      await facade.refreshAuthorization('inventory');
+      vi.mocked(authGateway.refreshClaims).mockResolvedValueOnce({
+        claims: { sub: 'other' },
+      } as unknown as IdTokenResult);
+      expect(await facade.refreshAuthorization('inventory')).toBe(true);
+      expect(vi.mocked(authGateway.refreshClaims).mock.calls.slice(1)).toEqual([
+        [user, false],
+        [user, true],
+      ]);
+    });
+
+    it('rejects a foreign profile before allowing any inventory access', async () => {
+      bootstrap.mockResolvedValueOnce(profile('other', 'Test'));
+      const facade = await restore();
+      expect(facade.authorized()).toBe(false);
+      expect(authGateway.refreshClaims).not.toHaveBeenCalled();
+      expect(authGateway.signOut).toHaveBeenCalled();
+    });
+  });
+
   it('AUT-011 ignores an authorization response that finishes after the session disappears', async () => {
     const pending = deferred<BootstrapAuthorizationResult>();
     bootstrap.mockReturnValueOnce(pending.promise);

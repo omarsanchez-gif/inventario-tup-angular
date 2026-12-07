@@ -82,6 +82,8 @@ El endurecimiento y las restricciones administrativas desplegadas se describen e
 
 ## Activos e Histórico
 
+ACT-023 vincula la autorización inicial a la navegación directa de la lista activa y al intento vigente. Un cambio de identidad, cierre de sesión, nueva autorización o navegación sustituida impide aprovecharla. El servidor sigue verificando cada lectura por área. Solo con `claimsUpdated === false` y coincidencia de sujeto, rol y autorización se admite el token vigente. Una discrepancia obliga a renovar y volver a comprobar. Un fallo cierra el acceso.
+
 Firestore permanece cerrado a clientes. La callable listInventoryAssets valida identidad, perfil canónico activo y permiso de consulta en la misma lectura transaccional que los bienes. Los resultados y los totales se restringen a las áreas autorizadas. Una ficha fuera de ámbito y una inexistente producen la misma respuesta. Una cuenta admin activa tiene cobertura completa. Las asignaciones son exclusivas del administrador.
 
 El alta comprueba `activos.crear` y `activos.ver` con la cobertura vigente dentro de la transacción, antes de comprobar una placa. El conflicto de placa carece de referencias al bien existente. El cliente carece de escritura directa sobre bienes, reservas o contadores.

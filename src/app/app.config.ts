@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import {
   ApplicationConfig,
   inject,
@@ -39,6 +40,10 @@ export const appConfig: ApplicationConfig = {
     { provide: MANUFACTURERS_GATEWAY, useExisting: FirebaseManufacturersGateway },
     FirebaseUsersGateway,
     { provide: USERS_GATEWAY, useExisting: FirebaseUsersGateway },
-    provideAppInitializer(() => inject(AuthFacade).initialize()),
+    provideAppInitializer(() => {
+      const auth = inject(AuthFacade);
+      // Only the direct inventory entry starts its session inside the guarded navigation.
+      return inject(Location).path() === '/activos' ? undefined : auth.initialize();
+    }),
   ],
 };

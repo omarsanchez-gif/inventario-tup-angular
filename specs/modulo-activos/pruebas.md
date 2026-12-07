@@ -121,6 +121,14 @@ En inventario-stg se publicó el commit `4593dadeade4a4ffa2423ff33056258a752684f
 
 En la primera publicación de este incremento, una petición inicial de miniaturas devolvió HTTP 401. La búsqueda siguió disponible y al cambiar la consulta aparecieron las fotos. ACT-010 incluye ahora un 401 inicial simulado en Chromium para comprobar que la miniatura se recupera en la misma tabla sin intervención.
 
+### ACT-023 · Apertura directa de Activos
+
+- ACT-023: comprobar con sesión restaurada que se autoriza una vez, que se comprueba el token y se fuerza su renovación ante cambios o discrepancias. Verificar cambio de sesión, navegación sustituida, acceso denegado sin lecturas y nueva autorización al regresar. Comparar recargas de staging tras correlacionar las peticiones de ambas funciones. <!-- trace:required -->
+
+En la recarga de ACT-022 del 7 de diciembre de 2026 a las 18:35:39,669 UTC, la primera petición registrada llegó a `bootstrapAuthorization` a los 1.328 ms. El OPTIONS tardó 3.386 ms con inicio de instancia confirmado y el POST otros 782 ms. Angular esperaba también una renovación forzada del token. La autorización de `listInventoryAssets` empezó a los 6.122 ms y la fila se detectó a los 6.801 ms. Los dos servicios ejecutan el mismo `authorizeRequest`. La foto inició su propia petición después de la lista.
+
+La referencia de seis recargas directas de las 19:02:15 a las 19:02:28 UTC en Hosting `b41a6e436470f07c` registró seis POST a `bootstrapAuthorization`, dos OPTIONS y seis autorizaciones adicionales en `listInventoryAssets`. No se registraron inicios de instancia en esa serie. La mediana hasta detectar la fila fue de 1.600,5 ms.
+
 ### ACT-022 · Caché de consultas
 
 - ACT-022: comprobar aciertos, caducidad fija, límites, separación de consultas, usuarios y áreas, revocación con el mismo token, páginas, totales, cambios de modelo, estado y custodia. Repetir en staging la misma serie de filtros y búsquedas con autorización y mínimo cero. <!-- trace:required -->

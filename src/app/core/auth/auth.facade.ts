@@ -63,6 +63,7 @@ export class AuthFacade {
   private sessionUid: string | null = null;
   private authorizationGeneration = 0;
   private authorizationAttempt = 0;
+  private inventoryEntry: { navigationId: number; attempt: number } | null = null;
   private firebaseUser: User | null = null;
 
   readonly user = this.userState.asReadonly();
@@ -95,6 +96,16 @@ export class AuthFacade {
     await this.initialize();
     const user = this.firebaseUser;
     if (!user) return false;
+    const entry = this.inventoryEntry;
+    this.inventoryEntry = null;
+    if (
+      round === 'inventory' &&
+      entry &&
+      entry.attempt === this.authorizationAttempt &&
+      entry.navigationId === this.router.currentNavigation()?.id &&
+      this.userState()?.uid === user.uid
+    )
+      return true;
     const generation = this.authorizationGeneration;
     // Una ronda de otro catálogo o de foco espera la ronda de lectura anterior.
     while (
@@ -128,7 +139,7 @@ export class AuthFacade {
     }
   }
 
-  initialize(): Promise<void> {
+  initialize(inventoryNavigationId?: number): Promise<void> {
     if (this.initializationPromise) return this.initializationPromise;
     this.initializationPromise = new Promise<void>((resolve) => {
       let completed = false;
@@ -141,7 +152,11 @@ export class AuthFacade {
         }
       };
       this.authGateway.observeSession(
-        (user) => void this.handleSession(user).finally(finish),
+        (user) => {
+          const initialNavigation = inventoryNavigationId;
+          inventoryNavigationId = undefined;
+          void this.handleSession(user, initialNavigation).finally(finish);
+        },
         (error) => {
           this.invalidateSession(null, true);
           this.errorState.set(mapAuthError(error));
@@ -204,7 +219,7 @@ export class AuthFacade {
     }
   }
 
-  private async handleSession(user: User | null): Promise<void> {
+  private async handleSession(user: User | null, inventoryNavigationId?: number): Promise<void> {
     if (!user) {
       this.firebaseUser = null;
       const hadSession = this.sessionUid !== null;
@@ -217,9 +232,19 @@ export class AuthFacade {
     let attempt = this.authorizationAttempt;
     this.loadingState.set(true);
     try {
-      const operation = this.authorize(user, generation);
+      const operation = this.authorize(
+        user,
+        generation,
+        inventoryNavigationId === undefined ? 'standard' : 'inventory',
+      );
       attempt = this.authorizationAttempt;
       await operation;
+      if (
+        inventoryNavigationId !== undefined &&
+        this.isCurrentAuthorization(user.uid, generation, attempt)
+      ) {
+        this.inventoryEntry = { navigationId: inventoryNavigationId, attempt };
+      }
     } catch (error) {
       if (error instanceof StaleSessionError || !this.isCurrentSession(user.uid, generation))
         return;
@@ -227,7 +252,9 @@ export class AuthFacade {
       this.errorState.set(mapAuthError(error));
       await this.safeSignOut();
       this.loadingState.set(false);
-      await this.navigateToLogin();
+      // The initial guard redirects after initialization. Waiting on the login guard here
+      // would make it wait for its own initialization to finish.
+      if (inventoryNavigationId === undefined) await this.navigateToLogin();
     } finally {
       if (this.isCurrentAuthorization(user.uid, generation, attempt)) this.loadingState.set(false);
     }
@@ -333,6 +360,7 @@ export class AuthFacade {
   }
 
   private clearState(): void {
+    this.inventoryEntry = null;
     const previous = this.userState();
     this.sessionScope.reconcileAdminAccess(previous?.rol ?? null, null);
     this.userState.set(null);
