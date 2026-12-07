@@ -49,7 +49,7 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 ## Apertura directa de Activos
 
 - [x] Cubrir la restauración de sesión y la entrada directa con una sola autorización canónica, comprobar identidad, renovación, negativas y navegaciones posteriores.
-- [ ] Comparar las recargas en staging, comprobar Hosting y mínimo cero y publicar los resultados de ACT-023.
+- [x] Comparar las recargas en staging, comprobar Hosting y mínimo cero y publicar los [resultados de ACT-023](pruebas.md#act-023--apertura-directa-de-activos).
 
 ## Caché de consultas
 

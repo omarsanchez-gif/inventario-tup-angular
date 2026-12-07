@@ -129,6 +129,42 @@ En la recarga de ACT-022 del 7 de diciembre de 2026 a las 18:35:39,669 UTC, la p
 
 La referencia de seis recargas directas de las 19:02:15 a las 19:02:28 UTC en Hosting `b41a6e436470f07c` registró seis POST a `bootstrapAuthorization`, dos OPTIONS y seis autorizaciones adicionales en `listInventoryAssets`. No se registraron inicios de instancia en esa serie. La mediana hasta detectar la fila fue de 1.600,5 ms.
 
+#### Comparación de la entrada directa en staging
+
+El [PR #56](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/56) llevó el cambio de desarrollo a main `99b3577`. Se publicó únicamente Hosting en `inventario-stg`, versión `0adf567bcc6a80eb`. Se compararon con la compilación de main el HTML y los archivos JS y CSS publicados, 16 archivos en total. Ninguna revisión de Functions cambió. Se comprobaron Node.js 22, estado activo y mínimo cero en `bootstrapAuthorization`, `listInventoryAssets` y `getInventoryAssetThumbnails`. La autorización anónima por URL directa y por Hosting devolvió 401.
+
+El 7 de diciembre de 2026 se recargó `/activos` en el mismo navegador integrado con sesión administrativa y una fila de prueba. El cronómetro del navegador se inició justo antes de cada recarga. Se registró el enlace visible de la placa y luego la miniatura visible antes de repetir. Los tiempos incluyen red y sondeo de la interfaz. Cloud Logging permitió distinguir las autorizaciones, las respuestas de áreas y lista y el inicio de instancias por servicio. Los intervalos entre POST usan el reloj del servidor. Los tiempos de llegada desde el inicio de la recarga combinan dos relojes y son aproximados. No miden el instante exacto en que el navegador envió los paquetes.
+
+| Medianas con servicios activos                                          | Antes, 6 recargas | Después, 11 recargas |
+| ----------------------------------------------------------------------- | ----------------: | -------------------: |
+| Primer POST registrado entre las funciones observadas                   |          ≈ 809 ms |             ≈ 871 ms |
+| Primer POST a Activos desde la recarga                                  |        ≈ 1.275 ms |             ≈ 871 ms |
+| Del primer POST de autorización al POST de la lista, reloj del servidor |            826 ms |               413 ms |
+| Fila visible                                                            |        1.600,5 ms |             1.330 ms |
+| Miniatura visible                                                       |        2.000,5 ms |             1.791 ms |
+
+La autorización del módulo pasó a ser la primera llamada. La espera hasta contactar cualquier función observada no bajó. Se eliminó la ronda intermedia, con un 50 % menos de tiempo entre la primera autorización y la consulta de datos en estas muestras. La fila apareció un 16,9 % antes con las funciones activas. La prueba desde Dashboard y el cambio a un área vacía y de vuelta mostraron el resultado esperado.
+
+| Serie UTC                  | Fila visible en ms, en orden             | Foto visible en ms, en orden             |
+| -------------------------- | ---------------------------------------- | ---------------------------------------- |
+| Antes, 19:02:15–19:02:28   | 2.134, 1.614, 1.580, 1.688, 1.587, 1.492 | 2.506, 2.088, 1.925, 2.059, 1.942, 1.742 |
+| Después, 19:20:48–19:21:08 | 5.537, 1.426, 1.301, 1.489, 2.617, 1.504 | 9.325, 1.894, 1.791, 1.859, 2.987, 1.867 |
+| Después, 19:21:11–19:21:22 | 1.306, 1.372, 1.232, 1.330, 1.158, 1.187 | 2.026, 1.739, 1.489, 1.706, 1.518, 1.459 |
+
+En las 12 recargas posteriores hubo 48 POST con HTTP 200, cuatro por recarga, correspondientes a autorización, áreas, lista y foto. No hubo llamadas a `bootstrapAuthorization` durante las series. La mediana de las 12 filas fue de 1.351 ms. En el segundo lote completo sin arranques fue de 1.269 ms. La comparación con servicios activos incluye las 11 repeticiones, también la de 2.617 ms.
+
+#### Arranque en frío y límites
+
+En la primera recarga posterior, `listInventoryAssets` recibió el primer POST aproximadamente a los 1.750 ms y tardó 2.805 ms con inicio de instancia confirmado. La fila apareció a los 5.537 ms. La petición de miniatura tuvo otro arranque y duró 3.472 ms. La foto apareció a los 9.325 ms. El episodio previo de 6.801 ms tuvo un arranque en otra función, la de autorización general. Son episodios individuales con distintas instancias frías y no permiten prometer una reducción porcentual en frío. El mínimo cero permite que esta espera reaparezca. La muestra tampoco representa un inventario completo de 3.500 bienes.
+
+La validación de [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47898978652) y la [del PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47898992883) aprobaron. Se comprobó que el árbol integrado coincidía con el de desarrollo. La prueba ACT-023 de Chromium con emuladores verificó una única autorización sin renovación forzada con token coincidente, una nueva comprobación al volver desde Dashboard, la pérdida de Ver sin lecturas y la redirección de una cuenta inactiva al inicio de sesión. Las pruebas unitarias cubrieron sustitución de navegación, cierre de sesión, perfil ajeno y renovación de token. En staging se mantuvieron los permisos y datos existentes.
+
+#### Verificación local y contingencia de GitHub
+
+Las primeras ejecuciones de la evidencia del [PR #57](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/57) terminaron con `startup_failure` antes de crear trabajos. GitHub rechazó su reintento y publicó una [incidencia de Actions](https://www.githubstatus.com/incidents/53t083fsgv4t). En ese momento no figuraba una ejecución separada del merge `99b3577`. El flujo de CI permaneció sin cambios.
+
+Se verificaron localmente formato, lint, primitivas visuales, compilaciones de Functions y staging, 186 pruebas de Angular, 58 unitarias de Functions, ocho de trazabilidad y 17 de Chromium. En la suite de emuladores pasaron 61 de 63 en el primer intento. La comprobación del administrador canónico y la aplicación inmediata de permisos agotaron los límites de 15 y 20 segundos. Se inició de nuevo Emulator Suite en `demo-inventario-tup`, se enviaron OPTIONS locales a las funciones de catálogos y administración y se repitieron los nueve archivos completos sin cambiar límites ni aserciones. Pasaron las 63 pruebas. La auditoría de ejecución informó cinco vulnerabilidades moderadas y ninguna alta o crítica. No cambiaron las dependencias.
+
 ### ACT-022 · Caché de consultas
 
 - ACT-022: comprobar aciertos, caducidad fija, límites, separación de consultas, usuarios y áreas, revocación con el mismo token, páginas, totales, cambios de modelo, estado y custodia. Repetir en staging la misma serie de filtros y búsquedas con autorización y mínimo cero. <!-- trace:required -->
