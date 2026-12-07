@@ -131,6 +131,30 @@ El 7 de diciembre de 2026 se usó una sesión administrativa en el navegador int
 
 Antes del cambio, la serie completa de 17:59:29 a 17:59:47 UTC registró una recarga de 1.826 ms. Los regresos tardaron 423, 386, 408, 394, 388, 721, 372, 363, 382 y 387 ms (mediana 387,5 ms). Las búsquedas tardaron 628, 603, 622, 619, 626 y 632 ms (mediana 624 ms). En una exploración anterior se cambió el filtro sin esperar las imágenes, con descargas adicionales. Otro intento agotó la espera de la placa. Ambos quedan fuera de la serie comparable.
 
+#### Resultados en inventario-stg
+
+El [PR #54](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/54) pasó de desarrollo a main `6a9de34`. Solo se publicó `listInventoryAssets` en us-central1, de `listinventoryassets-00009-bir` a `listinventoryassets-00010-yuf`. Se verificaron estado activo, Node.js 22 y mínimo de cero instancias. Las demás revisiones y Hosting `b41a6e436470f07c` siguieron iguales. La función directa y la ruta de Hosting rechazaron la consulta anónima con HTTP 401 y UNAUTHENTICATED.
+
+| Tiempo en ms                                 | Antes | Después, serie 1 | Después, serie 2 |
+| -------------------------------------------- | ----: | ---------------: | ---------------: |
+| Recarga hasta la fila, una por serie         | 1.826 |            6.801 |            2.179 |
+| Regreso a Todas mis áreas, mediana de 10     | 387,5 |              381 |              282 |
+| Búsqueda por placa, mediana de 6             |   624 |              623 |            526,5 |
+| Latencia HTTP del servidor en esos regresos  | 131,7 |             85,5 |             58,5 |
+| Latencia HTTP del servidor en esas búsquedas | 130,9 |             77,7 |             55,6 |
+
+- Serie 1, 18:35:39,669 a 18:36:04,556 UTC. Regresos de 396, 604, 487, 385, 377, 403, 281, 281, 285 y 287 ms. Búsquedas de 619, 627, 601, 633, 616 y 634 ms.
+- Serie 2, 18:37:07,120 a 18:37:22,386 UTC. Regresos de 283, 297, 273, 267, 312, 295, 307, 267, 281 y 265 ms. Búsquedas de 635, 518, 495, 535, 512 y 576 ms.
+- Entre ambas, otro intento agotó los 20 s de espera de la fila durante la alternancia. La tabla mostraba «Cargando activos» y luego se recuperó. Los POST registrados en ese intervalo devolvieron 200. Se excluye la serie incompleta y queda sin determinar la causa de la pausa.
+
+Cloud Logging registró 35 POST con HTTP 200 por serie completa, incluidos dos de autorización y áreas. Se asociaron las respuestas con fila por orden, hora y tamaño. Se excluyeron los eventos del filtro preparatorio anteriores al primer POST de recarga. De 33 consultas por serie, la primera tuvo 29 aciertos y cuatro cálculos nuevos. La segunda también tuvo 29 aciertos y cuatro cálculos nuevos. El evento de las 18:37:21,391 apareció con retraso en los registros y confirmó el último acierto pendiente. En ambas series se recalcularon la lista inicial, el área vacía y las dos búsquedas distintas. La fila y su foto reaparecieron tras cada regreso y búsqueda con coincidencia.
+
+Al agrupar las dos series posteriores, la mediana del navegador bajó a 291 ms en 20 regresos y a 608,5 ms en 12 búsquedas. La mejora fue mayor en el servidor que en pantalla. La recarga completa empeoró en las dos muestras. En la primera pasaron unos 6,1 s hasta el primer POST a esta función. No hubo eventos de inicio de instancia en las ventanas medidas. Estos datos no demuestran una mejora del arranque en frío ni permiten extrapolar a 3.500 activos o calcular ahorro de facturación. Los aciertos siguen requiriendo red y lecturas para comprobar acceso y vigencia.
+
+#### Verificación de permisos y regresión
+
+En emuladores se comprobó la revocación de cobertura con el mismo token, el aislamiento de vistas, la paginación y la actualización de datos relacionados. En staging se usó únicamente el perfil administrador y consultas de lectura. Las pruebas unitarias cubrieron límites y vencimiento. Tras un fallo del espía de módulos en la primera versión del PR, se verificó el transporte simulado del SDK. [GitHub Actions de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47890649378) pasó con 181 pruebas Angular, 58 de Functions, 63 con emuladores, ocho de trazabilidad y 16 de navegador. La auditoría de ejecución informó cinco moderadas, ninguna alta o crítica. La instalación con desarrollo informó 21 moderadas y tres altas. Este incremento no modificó las dependencias.
+
 ### ACT-021 · Comparación de miniaturas
 
 El 7 de diciembre de 2026 en `inventario-stg`, se midió con la sesión administrativa del navegador integrado y una fila de prueba con imagen WebP de 256 × 256. Se recargó la página completa y se alternó cinco veces desde un área sin resultados a Todas mis áreas. Cada muestra parte de la acción y registra la detección de la placa y de la imagen visible, comprobando su decodificación. Son tiempos de observación del navegador, con sondeo y red incluidos. La recarga vacía la memoria del cliente y no acredita un arranque en frío del servidor.

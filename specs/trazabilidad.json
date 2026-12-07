@@ -54,6 +54,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "consultas-6a9de34",
+      "sha": "6a9de34065603e4bf8d82ed3f931078955fdf282",
+      "status": "passed",
+      "command": "GitHub Actions 47890649378, Emulator Suite, Chromium, despliegue limitado a listInventoryAssets, verificación de revisión y acceso anónimo, navegador autenticado y Cloud Logging de inventario-stg.",
+      "result": "Mínimo cero. Acceso por área comprobado en emuladores. En staging se confirmaron 58 aciertos y ocho cálculos nuevos en 66 consultas. Medianas de regreso de 387,5 a 291 ms y de búsqueda de 624 a 608,5 ms. Recargas más lentas. Ver modulo-activos/pruebas.md.",
+      "criteria": ["ACT-022"]
+    },
+    {
       "id": "miniaturas-30112c6",
       "sha": "30112c66d5e9782200bd0d5a0483fd319574c72b",
       "status": "passed",
@@ -874,7 +882,8 @@
         "functions/src/inventory-page-cache.spec.ts",
         "functions/src/users-emulator.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "consultas-6a9de34"
     },
     {
       "requirement": "RN-ACT-010",
