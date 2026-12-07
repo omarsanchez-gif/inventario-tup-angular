@@ -131,6 +131,46 @@ Antes, en Hosting `0adf567bcc6a80eb`, de 21:58:10 a 21:58:24 UTC, se observaron 
 
 El paquete de `listInventoryAssets` pasó de 1.223.387 a 1.230.721 bytes. En el proceso de prueba se comprobó que el cliente de Storage seguía sin cargar tras listar y que después se obtuvo el WebP esperado desde el emulador. La prueba comprobó la omisión de activos de otra área o archivados, la pérdida de cobertura, el cambio de versión, los límites de lote y el rechazo anónimo o sin permiso Ver. En Chromium el recorrido aislado agotó sus 30 s al esperar la foto de Histórico. Al repetir ACT-023 y ACT-024 en el orden de CI, sin modificar límites, ambos pasaron en 19,6 y 16,6 s. Se comprobó la recuperación de un 401 simulado, la reutilización de la imagen y el uso de la función anterior solo para Histórico.
 
+#### Publicación y primera descarga
+
+El [PR #58](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/58) llevó ACT-024 de desarrollo a main `f7a783a`. Aprobaron las validaciones de [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47930636684), [PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47930649545) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47931825588). En main pasaron 186 pruebas de Angular, 58 unitarias de Functions, 63 con emuladores, 8 de trazabilidad y 17 de Chromium.
+
+En `inventario-stg` se publicó primero `listInventoryAssets` (revisión `listinventoryassets-00011-wus`) y después Hosting `36334e31040ed167`. Los 16 archivos HTML, JS y CSS comprobados coincidieron byte a byte con la compilación. La función de consulta, `bootstrapAuthorization` y `getInventoryAssetThumbnails` siguieron activas con Node.js 22 y mínimo cero. Solo cambió la revisión de consulta. La operación de miniaturas sin sesión devolvió 401 por URL directa y por Hosting. Se conservaron los permisos, las reglas y los datos de staging.
+
+La nueva versión pide la imagen después de los datos y vuelve a validar Ver y las áreas. En la primera apertura directa desde Dashboard y seis recargas entre 22:18:37 y 22:19:13 UTC, los identificadores de instancia de Cloud Logging vincularon las siete respuestas de imagen (HTTP 200, 6.704 bytes) con el mismo proceso que sirvió la lista. No hubo peticiones al servicio independiente de miniaturas. Al pasar a un área sin resultados y regresar a todas a las 22:19:18 UTC se recuperó la foto de memoria sin volver a descargarla.
+
+| Escenario                                            | Hasta la fila | Hasta la imagen | De fila a imagen |
+| ---------------------------------------------------- | ------------: | --------------: | ---------------: |
+| Antes, lista disponible y servicio de imagen en frío |      1.621 ms |        4.956 ms |         3.335 ms |
+| Después, primera imagen tras publicar                |      3.394 ms |        4.103 ms |           709 ms |
+| Antes, mediana de cinco repeticiones                 |      1.225 ms |        1.560 ms |           250 ms |
+| Después, mediana de cinco repeticiones cronometradas |      1.290 ms |        1.542 ms |           348 ms |
+
+En la primera descarga el POST de imagen pasó de 2.920 a 474 ms. El despliegue ya había iniciado dos instancias a las 22:16:03 y 22:16:06 UTC. La entrada posterior incluyó además una autorización general y otra consulta de datos. Esta comparación mide la primera imagen con la lista disponible. La espera adicional disminuyó 2.626 ms, aunque en las repeticiones aumentó 98 ms. Cada columna usa su propia mediana. Las cinco repeticiones posteriores dieron 1.389, 1.290, 1.163, 1.306 y 1.132 ms hasta la fila, con esperas adicionales de 361, 252, 367, 348 y 157 ms.
+
+Una recarga adicional intercalada tras la segunda repetición agotó la espera del localizador de la placa. La comprobación siguiente encontró la fila y la imagen visibles. Entre el inicio del POST de autorización de las 22:18:45,796 UTC y el de datos de las 22:19:03,691 UTC transcurrieron 17,895 s. El POST de imagen posterior tardó 435 ms. No se pudo determinar la causa de esa pausa previa a los datos ni medir los dos instantes de pantalla. Se registró el incidente fuera de las medianas y se completaron las cinco repeticiones.
+
+#### Comparación desde cero instancias
+
+Se tomó como referencia la primera entrada de ACT-023 del mismo día a las 19:20:48 UTC, con la versión anterior de Hosting y la misma fila de prueba. Se volvieron a consultar los registros. Hubo un arranque de la consulta a las 19:20:49,857 y otro de la función de miniaturas a las 19:20:53,938 UTC.
+
+Tras publicar ACT-024 se esperó al escalado natural, sin llamadas de calentamiento. A las 22:47 UTC Cloud Monitoring registró cero instancias activas y cero ociosas en la revisión nueva. A las 22:48:53,861 UTC se abrió directamente `/activos`. Cloud Logging registró un único inicio a las 22:48:55,004 UTC. La misma instancia autorizó y sirvió las áreas, la página y la imagen. En la apertura y las cinco recargas se observaron 24 POST con HTTP 200 y seis imágenes completas de 256 × 256.
+
+| Desde cero, una apertura por versión       |    Antes |  Después |
+| ------------------------------------------ | -------: | -------: |
+| Arranques de instancia observados          |        2 |        1 |
+| POST de autorización, incluido el arranque | 2.805 ms | 4.001 ms |
+| Hasta ver la primera fila                  | 5.537 ms | 5.810 ms |
+| POST de miniatura                          | 3.472 ms |   759 ms |
+| Espera de la fila a la foto                | 3.788 ms |   897 ms |
+| Hasta ver la foto desde la apertura        | 9.325 ms | 6.707 ms |
+
+La espera entre fila y foto bajó 2.891 ms (76,3 %) y el tiempo total hasta ver la foto bajó 2.618 ms (28,1 %). La fila tardó 273 ms más. El mayor tiempo observado sigue siendo la autorización de entrada con el arranque de la función de consulta.
+
+Las cinco recargas siguientes entre 22:49:00 y 22:49:08 UTC tardaron 1.120, 1.243, 1.133, 1.131 y 1.074 ms hasta la fila y 1.493, 1.487, 1.383, 1.381 y 1.324 ms hasta la imagen. Sus medianas fueron 1.131 y 1.383 ms, con una mediana de 250 ms entre fila y foto. Se mantienen separadas de las cinco repeticiones inmediatamente posteriores al despliegue.
+
+La mejora observada en frío consiste en evitar arrancar un segundo servicio para la imagen. El mínimo cero permite que vuelva a arrancar el primero. La plataforma puede repartir solicitudes entre instancias. Un solo episodio en frío por versión con un bien de prueba no predice el tiempo habitual ni el de una página con varios modelos o un inventario de 3.500 activos.
+
 ### ACT-023 · Apertura directa de Activos
 
 - ACT-023: comprobar con sesión restaurada que se autoriza una vez, que se comprueba el token y se fuerza su renovación ante cambios o discrepancias. Verificar cambio de sesión, navegación sustituida, acceso denegado sin lecturas y nueva autorización al regresar. Comparar recargas de staging tras correlacionar las peticiones de ambas funciones. <!-- trace:required -->
