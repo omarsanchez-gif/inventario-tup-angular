@@ -121,6 +121,16 @@ En inventario-stg se publicó el commit `4593dadeade4a4ffa2423ff33056258a752684f
 
 En la primera publicación de este incremento, una petición inicial de miniaturas devolvió HTTP 401. La búsqueda siguió disponible y al cambiar la consulta aparecieron las fotos. ACT-010 incluye ahora un 401 inicial simulado en Chromium para comprobar que la miniatura se recupera en la misma tabla sin intervención.
 
+### ACT-024 · Primera miniatura de Activos
+
+- ACT-024: comprobar el paquete desplegable en un proceso nuevo, autorización por lote, rechazo anónimo, entradas inválidas, área ajena, archivado, revocación, versión y WebP. Verificar la caché, recuperación de 401 y transporte separado de Histórico en Chromium. Contrastar instancias y tiempos de la fila y la foto en staging. <!-- trace:required -->
+
+El 7 de diciembre de 2026 se midieron seis recargas de `/activos` con la misma sesión administrativa y una fila de prueba. Cada recarga vacía la caché de miniaturas de Angular. Se cronometra desde recargar hasta detectar el enlace de la placa y después la imagen visible. Se comprueba que la foto esté completa y mida 256 × 256. Los tiempos incluyen la red y el sondeo. Cloud Logging permite distinguir arranques efectivos de simples recargas.
+
+Antes, en Hosting `0adf567bcc6a80eb`, de 21:58:10 a 21:58:24 UTC, se observaron 1.621 ms hasta la fila y 4.956 ms hasta la foto. La función de la lista estaba activa y la de miniaturas arrancó en frío. El POST de la foto tardó 2.920 ms y la espera adicional en pantalla fue de 3.335 ms. En las cinco repeticiones la espera adicional fue de 357, 247, 250, 367 y 246 ms, con mediana de 250 ms.
+
+El paquete de `listInventoryAssets` pasó de 1.223.387 a 1.230.721 bytes. En el proceso de prueba se comprobó que el cliente de Storage seguía sin cargar tras listar y que después se obtuvo el WebP esperado desde el emulador. La prueba comprobó la omisión de activos de otra área o archivados, la pérdida de cobertura, el cambio de versión, los límites de lote y el rechazo anónimo o sin permiso Ver. En Chromium el recorrido aislado agotó sus 30 s al esperar la foto de Histórico. Al repetir ACT-023 y ACT-024 en el orden de CI, sin modificar límites, ambos pasaron en 19,6 y 16,6 s. Se comprobó la recuperación de un 401 simulado, la reutilización de la imagen y el uso de la función anterior solo para Histórico.
+
 ### ACT-023 · Apertura directa de Activos
 
 - ACT-023: comprobar con sesión restaurada que se autoriza una vez, que se comprueba el token y se fuerza su renovación ante cambios o discrepancias. Verificar cambio de sesión, navegación sustituida, acceso denegado sin lecturas y nueva autorización al regresar. Comparar recargas de staging tras correlacionar las peticiones de ambas funciones. <!-- trace:required -->

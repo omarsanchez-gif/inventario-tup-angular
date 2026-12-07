@@ -46,6 +46,11 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 - [x] Implementar ACT-021 y validar versiones, acceso, límite y recuperación de errores.
 - [x] Comparar la misma miniatura en staging antes y después, verificar mínimo cero y registrar la [release de main y sus mediciones](pruebas.md#act-021--comparación-de-miniaturas).
 
+## Primera miniatura de Activos
+
+- [x] Compartir la lectura autorizada de miniaturas y comprobar el paquete, el aislamiento por área, la caché, el reintento y la compatibilidad de Histórico.
+- [ ] Publicar primero la función de lectura y después Hosting. Comparar la primera imagen y cinco repeticiones, verificar el mínimo cero y documentar ACT-024.
+
 ## Apertura directa de Activos
 
 - [x] Cubrir la restauración de sesión y la entrada directa con una sola autorización canónica, comprobar identidad, renovación, negativas y navegaciones posteriores.
