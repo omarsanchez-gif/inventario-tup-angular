@@ -478,6 +478,92 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       activos: [],
     });
   }, 20_000);
+  it('ACT-025 authorizes a fresh inventory bundle and rechecks coverage on the same instance', async () => {
+    const email = 'arranque-activos@tecplayacar.edu.mx';
+    const user = await createIdentity(email, { authorized: true, role: 'usuario' });
+    const ref = firestore.doc('usuarios/arranque-activos');
+    const area = firestore.doc('areas/arranque-a');
+    const navigation = { operation: 'authorizeNavigation' };
+    expect((await callFunction('listInventoryAssets', navigation)).status).toBe(401);
+    expect(
+      (
+        await callFunction(
+          'listInventoryAssets',
+          { ...navigation, areaIds: ['otra'] },
+          user.idToken,
+        )
+      ).status,
+    ).toBe(400);
+    await area.set({ campusId: 'arranque', nombre: 'Autorizada' });
+    await ref.set({
+      uid: user.localId,
+      correo: email,
+      rol: 'usuario',
+      activo: true,
+      areaIds: [area.id],
+      permisos: { activos: ['ver'] },
+    });
+    try {
+      const probe = `
+        const assert = require('node:assert/strict');
+        const api = require('./functions');
+        const fn = api.listInventoryAssets;
+        const auth = { uid: process.env.ASSET_TEST_UID, token: {
+          email: process.env.ASSET_TEST_EMAIL, email_verified: true, authorized: true, role: 'usuario',
+        }};
+        const run = data => fn.run({auth, data});
+        const authorize = () => run({operation:'authorizeNavigation'});
+        const areas = () => run({operation:'areas'});
+        (async () => {
+          assert.deepEqual(Object.keys(api), ['listInventoryAssets']);
+          assert.equal(fn.__endpoint.minInstances, 0);
+          const profile = await authorize();
+          assert.equal(profile.uid, auth.uid);
+          assert.equal(profile.claimsUpdated, false);
+          assert.deepEqual(profile.permisos.activos, ['ver']);
+          assert.deepEqual(profile.areaIds, ['arranque-a']);
+          assert.deepEqual((await areas()).areas.map(a => a.id), ['arranque-a']);
+          assert.equal((await run({operation:'list',view:'activo',areaId:'otra'})).total, 0);
+          const loaded = Object.keys(require.cache).map(p => p.split(require('node:path').sep).join('/'));
+          assert.ok(loaded.some(p => p.endsWith('/list-inventory.bundle.mjs')));
+          assert.ok(!loaded.some(p => ['/google-gax/', '/@grpc/grpc-js/', '/@google-cloud/firestore-api/', '/@google-cloud/storage/'].some(pkg => p.includes(pkg))));
+          // Change the canonical profile in the emulator while keeping the same process and token.
+          const app = require('firebase-admin/app').initializeApp({projectId: 'demo-inventario-tup'}, 'act025');
+          const db = require('firebase-admin/firestore').getFirestore(app);
+          const ref = db.doc('usuarios/arranque-activos');
+          await ref.update({areaIds: []});
+          assert.deepEqual((await areas()).areas, []);
+          assert.equal((await authorize()).areaIds, undefined);
+          await ref.update({permisos: {activos: []}});
+          await assert.rejects(areas, {code:'permission-denied'});
+          await ref.update({activo:false});
+          await assert.rejects(authorize, {code:'permission-denied'});
+          await db.terminate();
+        })().catch(error => {console.error(error); process.exitCode=1;});
+      `;
+      execFileSync(
+        process.execPath,
+        ['--env-file=functions/.env.demo-inventario-tup', '-e', probe],
+        {
+          env: {
+            ...process.env,
+            FUNCTION_TARGET: 'listInventoryAssets',
+            ASSET_TEST_UID: user.localId,
+            ASSET_TEST_EMAIL: email,
+          },
+          timeout: 30_000,
+        },
+      );
+      expect((await ref.get()).get('ultimoAcceso')).toBeInstanceOf(Timestamp);
+      expect((await auth.getUser(user.localId)).customClaims).toMatchObject({
+        authorized: false,
+        role: null,
+      });
+    } finally {
+      await Promise.all([ref.delete(), area.delete()]);
+    }
+  }, 60_000);
+
   it('ACT-001 ACT-022 checks the current coverage, both views, search, pages and direct detail', async () => {
     const admin = await createIdentity('inventory-admin@tecplayacar.edu.mx', {
       authorized: true,
