@@ -133,6 +133,39 @@ Se alternaron cinco pares de procesos nuevos de Node 22 con los dos archivos de 
 
 Pasaron las cuatro pruebas de `users-emulator.spec.ts` seleccionadas por `ACT-02` en `demo-inventario-tup`. En un proceso con `FUNCTION_TARGET=listInventoryAssets`, ACT-025 validó perfil, permisos, acceso registrado y áreas. Se retiró la cobertura, luego Ver y por último se inactivó al usuario conservando el mismo proceso y token. Se comprobó el rechazo y la retirada de claims. La función devolvió 401 sin sesión y 400 al intentar imponer áreas en la autorización. ACT-024 también obtuvo la miniatura autorizada y comprobó la carga diferida de Storage.
 
+#### Publicación de la función y método de medición
+
+El [PR #60](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/60) integró desarrollo en main `a158b0a`. Aprobaron [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47946253432), [PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47946263296) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/47947462588). El primer intento del PR falló únicamente en MOD-036 por la limpieza de una imagen durante el reemplazo concurrente. La repetición aprobó sobre el mismo commit. En main pasaron 186 pruebas Angular, 58 unitarias de Functions, 64 con emuladores, 8 de trazabilidad y 17 de Chromium.
+
+Se publicó exclusivamente `functions:listInventoryAssets` con `--project staging`. En `inventario-stg` la revisión cambió de `listinventoryassets-00011-wus` a `listinventoryassets-00012-wiz`. El servicio quedó activo en Node 22 con mínimo cero. Las otras revisiones y Hosting `36334e31040ed167` permanecieron iguales. La operación de autorización sin sesión respondió 401 por URL directa y por Hosting. La prueba administrativa devolvió una fila con foto, cero filas al filtrar por un área vacía y de nuevo una al quitar el filtro. Los ensayos de revocación se limitaron al emulador.
+
+Se abrió directamente `/activos` desde Dashboard en el navegador integrado con sesión administrativa y una fila sintética. El reloj del navegador midió desde abrir o recargar hasta el enlace de placa visible y la imagen visible, que se comprobó completa a 256 × 256. Incluye red y sondeo. Los tiempos del POST de autorización y del intervalo entre inicio y disponibilidad de la instancia proceden de Cloud Logging. El segundo intervalo forma parte del primero. Se contrastaron los inicios con la métrica de instancias activas y ociosas de Cloud Monitoring. No se enviaron llamadas de calentamiento.
+
+En cinco recargas adicionales con servicio disponible a las 23:27:54 UTC se midieron medianas de 155 ms en autorización, 1.381 ms hasta la fila y 1.878 ms hasta la foto. Se excluyen de las series desde cero, al igual que la apertura inmediatamente después del despliegue a las 23:48:44 UTC (756, 2.837 y 3.521 ms). En esa apertura el despliegue ya había iniciado dos instancias.
+
+#### Resultados en frío y en las cinco repeticiones
+
+Las tres entradas se midieron el 7 de diciembre de 2026 en Cancún (UTC−5). La última corresponde al 8 de diciembre en UTC. Se muestran por separado las dos observaciones de la versión anterior para reflejar la variación del arranque.
+
+| Inicio local desde cero                  | Instancia lista desde el inicio | POST de autorización | Hasta la fila | Hasta la foto |
+| ---------------------------------------- | ------------------------------: | -------------------: | ------------: | ------------: |
+| Antes, referencia ACT-024 a las 17:48:53 |                        3.464 ms |             4.001 ms |      5.810 ms |      6.707 ms |
+| Antes, control inmediato a las 18:46:08  |                        1.861 ms |             2.641 ms |      4.797 ms |      5.422 ms |
+| Después, ACT-025 a las 19:05:58          |                        1.282 ms |             2.089 ms |      4.076 ms |      4.818 ms |
+
+En el control inmediato, la revisión anterior llegó a cero a las 18:45. Arrancó a las 18:46:10,041 y quedó lista a las 18:46:11,902. La nueva registró cero instancias activas y ociosas a las 19:04. Arrancó a las 19:05:59,512, quedó lista a las 19:06:00,794 y verificó la solicitud a las 19:06:00,905. En cada una de las dos series hubo un solo inicio y 24 POST con HTTP 200 entre la apertura y las cinco recargas.
+
+Frente al control inmediato, el arranque se acortó 579 ms y la autorización completa 552 ms (20,9 %). La fila apareció 721 ms antes (15,0 %) y la imagen 604 ms antes. El resto del POST, descontando el intervalo hasta la disponibilidad, pasó de 780 a 807 ms. El cambio observado se concentra en iniciar el servicio. Los permisos siguen comprobándose en el servidor.
+
+| Cinco recargas con instancia disponible, en orden | Antes                             | Después                           |
+| ------------------------------------------------- | --------------------------------- | --------------------------------- |
+| POST de autorización en ms                        | 201, 158, 154, 164, 181           | 214, 166, 177, 171, 189           |
+| Fila en ms                                        | 1.484, 1.249, 1.299, 1.240, 1.229 | 1.512, 1.330, 1.381, 1.355, 1.355 |
+| Foto en ms                                        | 1.875, 1.625, 1.567, 1.526, 1.622 | 1.791, 1.726, 1.650, 1.618, 1.634 |
+| Medianas de autorización, fila y foto             | 164, 1.249 y 1.622 ms             | 177, 1.355 y 1.650 ms             |
+
+En estas repeticiones las medianas aumentaron 13, 106 y 28 ms, respectivamente. No se observó mejora sostenida con el servicio disponible. Una sola apertura posterior desde cero y una fila de prueba no bastan para predecir resultados con 3.500 activos o asegurar una reducción fija. El mínimo cero conserva la posibilidad de nuevos arranques.
+
 ### ACT-024 · Primera miniatura de Activos
 
 - ACT-024: comprobar el paquete desplegable en un proceso nuevo, autorización por lote, rechazo anónimo, entradas inválidas, área ajena, archivado, revocación, versión y WebP. Verificar la caché, recuperación de 401 y transporte separado de Histórico en Chromium. Contrastar instancias y tiempos de la fila y la foto en staging. <!-- trace:required -->

@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Autorización inicial de Activos · 7 de diciembre de 2026
+
+En `inventario-stg` se actualizó únicamente `listInventoryAssets` desde main `a158b0a`. La revisión `listinventoryassets-00012-wiz` mantiene el mínimo cero y la autorización canónica por área. Frente a la medición inmediatamente anterior, el POST en frío pasó de 2.641 a 2.089 ms y la fila de 4.797 a 4.076 ms. En cinco recargas con instancia disponible, la mediana hasta la fila aumentó de 1.249 a 1.355 ms. [Comparación, variabilidad y comprobaciones de permisos](modulo-activos/pruebas.md#act-025--autorización-inicial-en-frío).
+
 ## Primera foto del inventario activo · 7 de diciembre de 2026
 
 En `inventario-stg` se publicó ACT-024 desde main `f7a783a`, con Hosting `36334e31040ed167` y mínimo cero. Activos obtiene las miniaturas desde la función de consulta, que comprueba de nuevo el permiso Ver y las áreas. Histórico conserva su ruta. En una apertura en frío por versión, la espera entre la fila y la foto bajó de 3.788 a 897 ms. La fila tardó 273 ms más y el total hasta ver la imagen pasó de 9.325 a 6.707 ms. [Mediciones, repeticiones y límites](modulo-activos/pruebas.md#act-024--primera-miniatura-de-activos).

@@ -54,6 +54,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "autorizacion-activos-a158b0a",
+      "sha": "a158b0a0107a67e3b06a2ab7d42d6a315db72e96",
+      "status": "passed",
+      "command": "GitHub Actions 47946253432, 47946263296 y 47947462588, paquete con emuladores, revisión de Functions, recargas de inventario-stg, Cloud Monitoring y Cloud Logging.",
+      "result": "Solo cambió listInventoryAssets a 00012-wiz, mínimo cero y 401 sin sesión por ambas rutas. Permisos y revocación verificados en emuladores. Frente al control inmediato desde cero la autorización pasó de 2.641 a 2.089 ms y la fila de 4.797 a 4.076 ms. En cinco recargas la mediana de la fila pasó de 1.249 a 1.355 ms.",
+      "criteria": ["ACT-025"]
+    },
+    {
       "id": "miniatura-f7a783a",
       "sha": "f7a783a5675de11e8662fd6f066fe43b604f7f94",
       "status": "passed",
@@ -894,7 +902,8 @@
       "criterion": "ACT-025",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "autorizacion-activos-a158b0a"
     },
     {
       "requirement": "RN-ACT-001",
