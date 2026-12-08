@@ -20,6 +20,7 @@ function category(index = 1, overrides: Partial<ManagedCategory> = {}): ManagedC
     nombre: `Categoría ${index}`,
     nombreNormalizado: `categoria ${index}`,
     notas: null,
+    requiereResponsiva: false,
     activo: true,
     cantidadActivos: 0,
     fechaCreacion: '2026-11-07T12:00:00.000Z',
@@ -85,6 +86,22 @@ describe('admin categories', () => {
       ),
     ).rejects.toMatchObject({ functionalCode: 'invalid-argument' });
   });
+
+  it.each([null, 1, 'false'])(
+    'RESP-001 rejects %j before any write',
+    async (requiereResponsiva) => {
+      const deps = dependencies();
+      const draft = { nombre: 'PC', requiereResponsiva };
+      await expect(createCategory(admin, draft, deps)).rejects.toMatchObject({
+        functionalCode: 'invalid-argument',
+      });
+      await expect(
+        updateCategory(admin, { ...draft, documentId: 'pc' }, deps),
+      ).rejects.toMatchObject({ functionalCode: 'invalid-argument' });
+      expect(deps.repository.create).not.toHaveBeenCalled();
+      expect(deps.repository.update).not.toHaveBeenCalled();
+    },
+  );
 
   it('validates name and notes limits before writing', async () => {
     const deps = dependencies();

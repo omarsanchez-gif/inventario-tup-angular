@@ -5,6 +5,7 @@ import type { InventoryCategory } from '../../../shared/models/inventory-categor
 export interface CategoryDraft {
   readonly nombre: string;
   readonly notas: string | null;
+  readonly requiereResponsiva: boolean;
 }
 
 export interface CategoryUpdate extends CategoryDraft {

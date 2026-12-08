@@ -92,7 +92,7 @@ RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricant
 ## Categorías
 
 - RN-CAT-001: Un `admin` o un `usuario` con la acción canónica correspondiente puede operar Categorías; cada callable exige su permiso específico.
-- RN-CAT-002: Los únicos campos capturados son `nombre` y `notas`; no existen tipo, acuerdo de uso, imagen ni opciones de notificación en este módulo.
+- RN-CAT-002: El formulario captura `nombre`, `notas` y `requiereResponsiva`. RN-RESP-001 habilita la decisión por categoría. Su efecto en entregas corresponde a la etapa 3.
 - RN-CAT-003: El nombre es obligatorio, tiene máximo 120 caracteres y es único después de normalizar mayúsculas, diacríticos y espacios.
 - RN-CAT-004: Las notas son opcionales, se recortan y admiten máximo 1,000 caracteres.
 - RN-CAT-005: Toda categoría se crea activa; el estado se administra mediante una acción separada y no forma parte del formulario de alta o edición.
@@ -217,3 +217,9 @@ Editar permite modificar la ficha del bien y trasladarlo a otra área autorizada
 ### Custodia personal
 
 Asignar y registrar devoluciones requieren el permiso Asignar, Ver y cobertura del área vigente del bien para un operador ordinario. El administrador activo tiene alcance institucional. Todo usuario activo puede ser destinatario independientemente de sus propias áreas, rol o permisos. Cada bien admite una sola custodia abierta y cada persona puede recibir varios bienes. La entrega, la devolución y la compatibilidad siguen [RN-ACT-012 a RN-ACT-015](modulo-activos/spec.md#asignación-de-activos-a-usuarios).
+
+## Responsivas · propuesta
+
+Las [reglas RN-RESP-001 a RN-RESP-017](modulo-responsivas/spec.md) describen el próximo módulo, previo a Mantenimiento. La decisión de exigir documento se toma por categoría al entregar. La unidad documental es una custodia de un activo a una persona de Usuarios. Una nueva entrega inicia un expediente independiente. Se permiten sustituciones vinculadas y como máximo una emisión vigente por entrega.
+
+La generación no acredita la firma. El operador autorizado registra manualmente que se recabaron las firmas y se entregaron el bien y los accesorios. El original digital se conserva sin escaneos. Devolver cierra la entrega aunque falte la confirmación. Anular no desasigna. Ninguna de estas operaciones habilita préstamos ni importa datos históricos.

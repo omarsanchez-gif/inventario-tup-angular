@@ -1,5 +1,15 @@
 # Matriz de trazabilidad
 
+## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026
+
+[RN-RESP-001 de Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se implementó en el formulario, la tabla y las tres callables. Su validación incluye [RESP-001](modulo-responsivas/pruebas.md#etapa-1-categorías) y la parte aplicable de RESP-023. El [seguimiento por etapa](modulo-responsivas/tareas.md) identifica el trabajo pendiente. La tabla recoge el diseño completo.
+
+| Alcance     | Reglas          | Implementación o propuesta                                         | Pruebas           |
+| ----------- | --------------- | ------------------------------------------------------------------ | ----------------- |
+| Responsivas | RN-RESP-001–017 | [Etapa 1 implementada y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
+
+RESP-001 es obligatorio. Los demás [criterios de aceptación](modulo-responsivas/pruebas.md) se incorporarán según el alcance de cada etapa.
+
 ## Piloto de apertura de Categorías — 2 de diciembre de 2026
 
 CAT-030 incluye la carga del artefacto empaquetado en un proceso nuevo y su acceso a Auth y Firestore en emuladores. [Comparación con la referencia en frío](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).

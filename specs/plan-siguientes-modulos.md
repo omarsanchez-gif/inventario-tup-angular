@@ -76,9 +76,11 @@ El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propue
 
 El incremento de custodia utiliza el directorio de Usuarios y la ficha de Activos para registrar entregas y devoluciones. El operador necesitará Ver y Asignar en el área del bien. Cualquier usuario activo podrá recibirlo, incluso con cero áreas. [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
 
-Responsivas podrá emitir documentos para el titular de una entrega. El perfil de solo lectura de sus propias responsivas se definirá con ese módulo. Mantenimiento podrá consultar el equipo por su identidad estable y mostrar el custodio vigente en el momento correspondiente. Los dos módulos tienen ciclos de vida propios.
+### 5.1. Responsivas antes de Mantenimiento
 
-Activos incorpora la entrega y devolución. Quedan para incrementos posteriores los flujos de Responsivas y Mantenimiento y la carga real desde Snipe-IT.
+El [plan de diez etapas](modulo-responsivas/tareas.md) empieza con la [especificación de «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas). Cada etapa incluye especificación, implementación, pruebas, integración por desarrollo y main, publicación en staging y evidencia de aceptación antes de iniciar la siguiente.
+
+Mantenimiento podrá consultar el equipo por su identidad estable y mostrar el custodio vigente en el momento correspondiente. Su desarrollo y la carga real desde Snipe-IT y Sheets quedan fuera de esta especificación.
 
 ### 6. Indicadores operativos
 

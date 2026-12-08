@@ -1,5 +1,9 @@
 # Tareas: Categorías
 
+## Etapa 1 de Responsivas
+
+- [x] Incorporar «Requiere responsiva» en el diálogo, la tabla, la búsqueda y las operaciones de consulta, alta y edición. [Seguimiento de pruebas y publicación](../modulo-responsivas/tareas.md#seguimiento-de-la-etapa-1).
+
 ## Especificación
 
 - [x] Aprobar el alcance reducido frente a Snipe-IT.
