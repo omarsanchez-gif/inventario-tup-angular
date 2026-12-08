@@ -16,7 +16,6 @@ import {
   sections,
   signerKeys,
   variables,
-  type Template,
   type BlockKey,
 } from '../../../../functions/src/responsiva-template';
 
