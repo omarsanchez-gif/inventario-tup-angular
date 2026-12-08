@@ -108,7 +108,7 @@ La cobertura exigida es la del operador. El vínculo de custodia conserva los de
 
 ## Responsivas (propuesta)
 
-La [etapa 1 en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) aplica los permisos canónicos del catálogo a `requiereResponsiva`. Los cambios verifican de nuevo el permiso en la transacción. El campo carece de efectos sobre el acceso a Activos y la custodia. Las reglas siguientes corresponden a las etapas posteriores.
+La [etapa 1 en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) aplica los permisos canónicos del catálogo a `requiereResponsiva`. Los cambios verifican de nuevo el permiso en la transacción. El campo carece de efectos sobre el acceso a Activos y la custodia. La etapa 2 aplica la [matriz de capacidades](modulo-responsivas/spec.md#acceso-y-navegación) con perfil canónico activo en servidor y revocación por ámbito en sesión. No se almacenan permisos en claims ni se habilita acceso directo a documentos. Las operaciones documentales siguientes son futuras.
 
 Aplicar [RN-RESP-004 a RN-RESP-006](modulo-responsivas/spec.md#acceso-y-navegación) y ADR-007. En cada lectura, acción y descarga, el servidor revalida la sesión, perfil canónico único, actividad, rol, permiso y alcance. Las claims no contienen áreas ni sustituyen la comprobación. La vista personal resuelve el ID de Usuarios desde el UID autenticado y comprueba la titularidad de la entrega, sin aceptar otro destinatario desde el cliente. Los nombres y correos no sirven como clave de autorización.
 

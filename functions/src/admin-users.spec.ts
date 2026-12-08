@@ -95,6 +95,7 @@ describe('admin users', () => {
   it('replaces a valid complete permission map and rejects invalid dependencies', async () => {
     const deps = dependencies();
     const permisos = {
+      ...emptyPermissionMap(),
       categorias: ['ver', 'crear'] as const,
       fabricantes: [] as const,
       modelosActivos: ['ver', 'editar'] as const,
@@ -126,8 +127,7 @@ describe('admin users', () => {
       'target',
       permisos,
       undefined,
-      false,
-      false,
+      undefined,
     );
 
     await expect(

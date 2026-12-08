@@ -39,4 +39,12 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 - [x] Publicar y comprobar el incremento en staging.
 - [x] Documentar la evidencia y cerrar la etapa 1.
 
-La etapa 2 empieza tras ese cierre. La generación de pendientes corresponde a la etapa 3 y se aplica desde su activación a las nuevas entregas. Las custodias anteriores pasan a revisión por separado.
+## Seguimiento de la etapa 2
+
+- [x] Especificar los dos ámbitos de acceso y el submenú sin rutas en [RN-RESP-004 a 006](spec.md#acceso-y-navegación).
+- [x] Implementar los permisos de Usuarios, el perfil efectivo y la navegación.
+- [ ] Probar RESP-007 a RESP-009 y los controles aplicables de RESP-023.
+- [ ] Integrar por desarrollo y main, comprobar Actions y publicar en staging.
+- [ ] Registrar las comprobaciones y cerrar la etapa.
+
+La generación de pendientes corresponde a la etapa 3 y se aplica desde su activación a las nuevas entregas. Las custodias anteriores pasan a revisión por separado.

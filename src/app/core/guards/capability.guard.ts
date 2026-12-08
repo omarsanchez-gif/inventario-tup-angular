@@ -2,7 +2,6 @@ import { inject } from '@angular/core';
 import { type CanActivateFn, Router } from '@angular/router';
 
 import { AuthFacade } from '../auth/auth.facade';
-import type { PermissionModule } from '../../shared/models/catalog-permissions';
 
 const navigationRounds = {
   activos: 'inventory',
@@ -13,7 +12,7 @@ const navigationRounds = {
   areas: 'areas',
 } as const;
 
-export function capabilityGuard(module: PermissionModule): CanActivateFn {
+export function capabilityGuard(module: keyof typeof navigationRounds): CanActivateFn {
   return async () => {
     const auth = inject(AuthFacade);
     const router = inject(Router);

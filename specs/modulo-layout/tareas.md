@@ -1,5 +1,9 @@
 # Tareas: Layout privado
 
+## Responsivas · etapa 2
+
+Comprobar el desplegable por permiso, la retirada del último acceso y las opciones sin destino. [Criterios y seguimiento](../modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación).
+
 - [x] Ampliar tokens y primitivas globales del sistema de diseño.
 - [x] Crear el registro y componente compartido de iconos SVG.
 - [x] Incorporar iconos a cada módulo visible en la navegación.

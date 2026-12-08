@@ -7,9 +7,17 @@ export const PERMISSION_MODULES = [
   'campus',
   'areas',
   'activos',
+  'misResponsivas',
+  'responsivas',
 ] as const;
 const catalogActions = ['ver', 'crear', 'editar', 'cambiarEstado', 'eliminar'] as const;
-export const PERMISSION_ACTIONS = [...catalogActions, 'asignar'] as const;
+export const PERMISSION_ACTIONS = [
+  ...catalogActions,
+  'asignar',
+  'generar',
+  'confirmarEntrega',
+  'anular',
+] as const;
 
 export type PermissionModule = (typeof PERMISSION_MODULES)[number];
 export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
@@ -18,6 +26,8 @@ export type PermissionMap = Readonly<Record<PermissionModule, readonly Permissio
 export function emptyPermissionMap(): PermissionMap {
   return {
     activos: [],
+    misResponsivas: [],
+    responsivas: [],
     categorias: [],
     fabricantes: [],
     modelosActivos: [],
@@ -27,17 +37,14 @@ export function emptyPermissionMap(): PermissionMap {
 }
 
 export function fullPermissionMap(): PermissionMap {
-  return {
-    activos: ['ver', 'crear', 'editar', 'asignar'],
-    categorias: [...catalogActions],
-    fabricantes: [...catalogActions],
-    modelosActivos: [...catalogActions],
-    campus: [...catalogActions],
-    areas: [...catalogActions],
-  };
+  return Object.fromEntries(
+    PERMISSION_MODULES.map((module) => [module, actionsFor(module)]),
+  ) as PermissionMap;
 }
 
-function actionsFor(module: PermissionModule): readonly PermissionAction[] {
+export function actionsFor(module: PermissionModule): readonly PermissionAction[] {
+  if (module === 'misResponsivas') return ['ver'];
+  if (module === 'responsivas') return ['ver', 'generar', 'confirmarEntrega', 'anular'];
   return module === 'activos' ? ['ver', 'crear', 'editar', 'asignar'] : catalogActions;
 }
 

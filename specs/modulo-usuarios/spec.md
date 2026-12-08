@@ -43,6 +43,10 @@ permisos:
   fabricantes: ("ver" | "crear" | "editar" | "cambiarEstado" | "eliminar")[]
   modelosActivos: ("ver" | "crear" | "editar" | "cambiarEstado" | "eliminar")[]
   campus: ("ver" | "crear" | "editar" | "cambiarEstado" | "eliminar")[]
+  areas: ("ver" | "crear" | "editar" | "cambiarEstado" | "eliminar")[]
+  activos: ("ver" | "crear" | "editar" | "asignar")[]
+  misResponsivas: ("ver")[]
+  responsivas: ("ver" | "generar" | "confirmarEntrega" | "anular")[]
 ```
 
 - Las listas no contienen duplicados y se persisten en el orden canónico mostrado.
@@ -63,13 +67,13 @@ permisos:
 
 - La ausencia de `campus` en documentos anteriores se interpreta como lista vacía para `usuario` y acceso total para `admin` por rol.
 - En ese corte la tabla resumía hasta cuatro módulos y Campus aparecía como cuarto `fieldset`; Áreas amplía ahora el mismo contrato a cinco.
-- Guardar sigue siendo un reemplazo completo y atómico. El contrato vigente exige Categorías, Fabricantes, Modelos, Campus y Áreas.
+- Guardar sigue siendo un reemplazo completo y atómico. En ese corte se exigían Categorías, Fabricantes, Modelos, Campus y Áreas.
 - Un cliente anterior que envíe solo tres módulos recibirá `user-permissions-invalid`; el mapa existente no se modificará y la interfaz solicitará recargar.
 - Conceder Campus no concede acceso a Activos de un Campus ni asigna Coordinaciones o Áreas.
 
 ## Administración de permisos
 
-- La tabla agrega una columna `Permisos` con `Acceso total`, `Sin permisos` o la cantidad de módulos vigentes con `ver`; actualmente admite de uno a cinco.
+- La tabla agrega una columna `Permisos` con `Acceso total`, `Sin permisos` o la cantidad de módulos vigentes con `ver`; actualmente admite de uno a siete. Las dos lecturas de Responsivas cuentan como un solo módulo.
 - Una acción iconográfica `Asignar permisos` abre un `AppDialog` independiente; no se incorpora al alta o edición de identidad.
 - El diálogo identifica al usuario y presenta los módulos como un acordeón de apertura individual derivado del registro tipado: solo un módulo puede estar expandido y cada panel conserva su `fieldset` con las acciones declaradas mediante controles nativos etiquetados.
 - Al abrir el diálogo se expande el primer módulo que ya tenga permisos; si ninguno los tiene, se expande el primero. Cada encabezado muestra el nombre, un resumen textual (`Sin acceso`, `Solo ver`, cantidad de permisos o `Acceso completo`) y un indicador de expansión.
@@ -89,12 +93,17 @@ Entrada:
 
 ```text
 documentId: string
+versionPermisos: 4
+areaIds?: string[]
 permisos:
   categorias: string[]
   fabricantes: string[]
   modelosActivos: string[]
   campus: string[]
   areas: string[]
+  activos: string[]
+  misResponsivas: string[]
+  responsivas: string[]
 ```
 
 Comportamiento:
@@ -163,6 +172,6 @@ Rosario, registrada como usuaria activa, puede recibir una PC aun con cero área
 
 La acción «Asignar» habilita un selector limitado al contexto del bien autorizado. La administración del directorio sigue siendo exclusiva del administrador. La futura lectura de responsivas personales se autorizará por titularidad del documento. Recibir un activo conserva los permisos operativos previos. [Flujo de custodia](../modulo-activos/spec.md#asignación-de-activos-a-usuarios)
 
-## Ampliación prevista para Responsivas
+## Responsivas · etapa 2
 
-En Usuarios → Asignar permisos se propone una sección con Ver propias, Ver generales, Generar, Confirmar entrega y Anular. [Matriz de acceso de Responsivas](../modulo-responsivas/spec.md#acceso-y-navegación). Ver propias es independiente, sin áreas ni lectura de Activos. Solo las tres acciones operativas dependen de Ver generales. No se añade un rol ni un directorio. El mapa completo incluirá `misResponsivas` y `responsivas`. Documentos antiguos sin estos ámbitos no otorgan acceso ordinario. Un cliente que no pueda conservar el mapa vigente deberá recargar antes de sustituirlo.
+En Usuarios → Asignar permisos se incorpora una sección con Ver propias, Ver generales, Generar, Confirmar entrega y Anular. [Matriz de acceso de Responsivas](../modulo-responsivas/spec.md#acceso-y-navegación). Ver propias es independiente, sin áreas ni lectura de Activos. Solo las tres acciones operativas dependen de Ver generales. No se añade un rol ni un directorio. El mapa completo incluye `misResponsivas` y `responsivas`. Documentos antiguos sin estos ámbitos no otorgan acceso ordinario. Un cliente que no pueda conservar el mapa vigente deberá recargar antes de sustituirlo.

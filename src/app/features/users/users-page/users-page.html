@@ -132,7 +132,7 @@
                 >
                   <span class="disclosure__label">{{ module.label }}</span>
                   <span class="disclosure__summary">
-                    {{ permissionSelectionSummary(module.id) }}
+                    {{ permissionSelectionSummary(module.options) }}
                   </span>
                   <app-icon class="disclosure__icon" name="next" />
                 </button>
@@ -145,16 +145,24 @@
                 [attr.inert]="openPermissionModule() === module.id ? null : ''"
               >
                 <div class="disclosure__panel-clip">
-                  <fieldset class="disclosure__panel permissions-group" [formGroupName]="module.id">
+                  <fieldset class="disclosure__panel permissions-group">
                     <legend class="sr-only">Permisos de {{ module.label }}</legend>
+                    @if (module.id === 'responsivas') {
+                      <p>
+                        Ver propias no requiere áreas. Ver generales usa las áreas seleccionadas en
+                        Activos. Las vistas estarán disponibles próximamente.
+                      </p>
+                    }
                     <div class="permissions-group__actions">
-                      @for (action of permissionOptions(module.id); track action.id) {
-                        <label class="checkbox-field" [for]="module.id + '-' + action.id">
+                      @for (action of module.options; track action.module + '-' + action.id) {
+                        <label class="checkbox-field" [for]="action.module + '-' + action.id">
                           <input
-                            [id]="module.id + '-' + action.id"
+                            [id]="action.module + '-' + action.id"
                             type="checkbox"
-                            [formControlName]="action.id"
-                            (change)="permissionChanged(module.id, action.id)"
+                            [formControl]="
+                              permissionsForm.controls[action.module].controls[action.id]
+                            "
+                            (change)="permissionChanged(action.module, action.id)"
                           />
                           {{ action.label }}
                         </label>

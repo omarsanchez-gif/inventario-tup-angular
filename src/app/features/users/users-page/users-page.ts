@@ -21,6 +21,7 @@ import type { InventoryArea } from '../../../shared/models/inventory-area';
 import type { UserRole } from '../../../shared/models/authorized-user';
 import type { SystemUser } from '../../../shared/models/system-user';
 import {
+  actionsFor,
   permissionActionDefinitions,
   permissionActions,
   permissionModuleDefinitions,
@@ -33,6 +34,12 @@ import { AppDialog } from '../../../shared/ui/dialog/app-dialog';
 import { AppIcon } from '../../../shared/ui/icon/app-icon';
 import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
 import { UsersFacade } from '../state/users.facade';
+
+interface PermissionOption {
+  module: PermissionModule;
+  id: PermissionAction;
+  label: string;
+}
 
 type PermissionActionControls = Record<PermissionAction, FormControl<boolean>>;
 type PermissionFormControls = Record<PermissionModule, FormGroup<PermissionActionControls>>;
@@ -54,19 +61,26 @@ export class UsersPage implements OnDestroy {
   protected readonly pendingDeletion = signal<SystemUser | null>(null);
   protected readonly permissionsUser = signal<SystemUser | null>(null);
   protected readonly openPermissionModule = signal<PermissionModule | null>(null);
-  protected readonly permissionModules = permissionModuleDefinitions;
+  protected readonly permissionModules = [
+    ...permissionModuleDefinitions,
+    { id: 'responsivas', label: 'Responsivas' } as const,
+  ].map((section) => {
+    const options: PermissionOption[] = permissionActionDefinitions
+      .filter(({ id }) => actionsFor(section.id).includes(id))
+      .map(({ id, label }) => ({
+        module: section.id,
+        id,
+        label: section.id === 'responsivas' && id === 'ver' ? 'Ver generales' : label,
+      }));
+    if (section.id === 'responsivas')
+      options.unshift({ module: 'misResponsivas', id: 'ver', label: 'Ver propias' });
+    return { ...section, options };
+  });
   private readonly areasGateway = inject(AREAS_GATEWAY);
   protected readonly areaOptions = signal<readonly InventoryArea[]>([]);
   protected readonly areaIds = signal<readonly string[]>([]);
   protected readonly areaStatus = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
   private areaRequest = 0;
-  protected permissionOptions(module: PermissionModule) {
-    return module === 'activos'
-      ? permissionActionDefinitions.filter(
-          (a) => a.id === 'ver' || a.id === 'crear' || a.id === 'editar' || a.id === 'asignar',
-        )
-      : permissionActionDefinitions.filter((a) => a.id !== 'asignar');
-  }
   protected async loadAreas(): Promise<void> {
     const request = ++this.areaRequest;
     const user = this.permissionsUser();
@@ -218,18 +232,14 @@ export class UsersPage implements OnDestroy {
     this.users.clearMessages();
     for (const module of permissionModules) {
       const actions = user.permisos[module] ?? [];
-      this.permissionsForm.controls[module].setValue({
-        ver: actions.includes('ver'),
-        crear: actions.includes('crear'),
-        editar: actions.includes('editar'),
-        asignar: actions.includes('asignar'),
-        cambiarEstado: actions.includes('cambiarEstado'),
-        eliminar: actions.includes('eliminar'),
-      });
+      for (const action of permissionActions) {
+        this.permissionsForm.controls[module].controls[action].setValue(actions.includes(action));
+      }
     }
     this.openPermissionModule.set(
-      this.permissionModules.find(({ id }) => (user.permisos[id]?.length ?? 0) > 0)?.id ??
-        this.permissionModules[0].id,
+      this.permissionModules.find(({ options }) =>
+        options.some(({ module }) => user.permisos[module]?.includes('ver')),
+      )?.id ?? this.permissionModules[0].id,
     );
     this.permissionsUser.set(user);
     this.areaRequest++;
@@ -264,23 +274,20 @@ export class UsersPage implements OnDestroy {
     return `${module}-permissions-panel`;
   }
 
-  protected permissionSelectionSummary(module: PermissionModule): string {
-    const controls = this.permissionsForm.controls[module].controls;
-    const selected = permissionActions.filter((action) => controls[action].value);
-    if (selected.length === 0) return 'Sin acceso';
-    if (selected.length === this.permissionOptions(module).length) return 'Acceso completo';
-    if (selected.length === 1 && selected[0] === 'ver') return 'Solo ver';
+  protected permissionSelectionSummary(options: readonly PermissionOption[]): string {
+    const selected = options.filter(
+      ({ module, id }) => this.permissionsForm.controls[module].controls[id].value,
+    );
+    if (!selected.length) return 'Sin acceso';
+    if (selected.length === options.length) return 'Acceso completo';
+    if (selected.length === 1) return selected[0].label === 'Ver' ? 'Solo ver' : selected[0].label;
     return `${selected.length} permisos`;
   }
 
   protected permissionChanged(module: PermissionModule, action: PermissionAction): void {
     const controls = this.permissionsForm.controls[module].controls;
     if (action === 'ver' && !controls.ver.value) {
-      controls.crear.setValue(false);
-      controls.asignar.setValue(false);
-      controls.editar.setValue(false);
-      controls.cambiarEstado.setValue(false);
-      controls.eliminar.setValue(false);
+      this.permissionsForm.controls[module].reset();
     } else if (action !== 'ver' && controls[action].value) {
       controls.ver.setValue(true);
     }
@@ -293,7 +300,7 @@ export class UsersPage implements OnDestroy {
     const permissions = Object.fromEntries(
       permissionModules.map((module) => [
         module,
-        permissionActions.filter((action) => raw[module][action]),
+        actionsFor(module).filter((action) => raw[module][action]),
       ]),
     ) as unknown as PermissionMap;
     const previous = new Set(user.areaIds ?? []);
@@ -309,8 +316,8 @@ export class UsersPage implements OnDestroy {
 
   protected permissionSummary(user: SystemUser): string {
     if (user.rol === 'admin') return 'Acceso total por rol';
-    const count = permissionModules.filter((module) =>
-      user.permisos[module]?.includes('ver'),
+    const count = this.permissionModules.filter(({ options }) =>
+      options.some(({ module }) => user.permisos[module]?.includes('ver')),
     ).length;
     return count === 0 ? 'Sin permisos' : count === 1 ? '1 módulo' : `${count} módulos`;
   }

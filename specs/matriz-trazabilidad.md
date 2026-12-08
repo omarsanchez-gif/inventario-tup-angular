@@ -4,9 +4,11 @@
 
 [RN-RESP-001 de Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se implementó en el formulario, la tabla y las tres callables. Su validación incluye [RESP-001](modulo-responsivas/pruebas.md#etapa-1-categorías) y la parte aplicable de RESP-023. El [seguimiento por etapa](modulo-responsivas/tareas.md) identifica el trabajo pendiente. La tabla recoge el diseño completo.
 
-| Alcance     | Reglas          | Implementación o propuesta                                         | Pruebas           |
-| ----------- | --------------- | ------------------------------------------------------------------ | ----------------- |
-| Responsivas | RN-RESP-001–017 | [Etapa 1 implementada y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
+| Alcance     | Reglas          | Implementación o propuesta                                 | Pruebas           |
+| ----------- | --------------- | ---------------------------------------------------------- | ----------------- |
+| Responsivas | RN-RESP-001–017 | [Etapas 1 y 2 y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
+
+RN-RESP-004 a 006 se vinculan con [RESP-007 a 009](modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación) para Usuarios, contrato de permisos, perfil y sidebar. Las vistas y operaciones documentales se validarán en sus etapas.
 
 RESP-001 se verificó en `inventario-stg` con el commit `2c6d20b`. La [evidencia de la etapa 1](modulo-responsivas/pruebas.md#etapa-1-categorías) incluye los resultados de los emuladores, Chromium, GitHub Actions y la comprobación de la publicación.
 

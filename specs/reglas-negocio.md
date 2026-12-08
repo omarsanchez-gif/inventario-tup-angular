@@ -218,7 +218,9 @@ Editar permite modificar la ficha del bien y trasladarlo a otra área autorizada
 
 Asignar y registrar devoluciones requieren el permiso Asignar, Ver y cobertura del área vigente del bien para un operador ordinario. El administrador activo tiene alcance institucional. Todo usuario activo puede ser destinatario independientemente de sus propias áreas, rol o permisos. Cada bien admite una sola custodia abierta y cada persona puede recibir varios bienes. La entrega, la devolución y la compatibilidad siguen [RN-ACT-012 a RN-ACT-015](modulo-activos/spec.md#asignación-de-activos-a-usuarios).
 
-## Responsivas · propuesta
+## Responsivas · etapas 1 y 2 y diseño futuro
+
+La [etapa 2](modulo-responsivas/spec.md#acceso-y-navegación) separa lectura propia y gestión por áreas. Los permisos solo habilitan la visibilidad del submenú durante esta etapa.
 
 Las [reglas RN-RESP-001 a RN-RESP-017](modulo-responsivas/spec.md) describen el próximo módulo, previo a Mantenimiento. La decisión de exigir documento se toma por categoría al entregar. La unidad documental es una custodia de un activo a una persona de Usuarios. Una nueva entrega inicia un expediente independiente. Se permiten sustituciones vinculadas y como máximo una emisión vigente por entrega.
 
