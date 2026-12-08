@@ -1,6 +1,6 @@
 # Responsivas
 
-**Estado al 8 de diciembre de 2026.** Etapa 4 de 10 [verificada en staging](pruebas.md#verificación-de-la-etapa-4) desde `1246b46`. Etapa 3 [verificada en staging](pruebas.md#etapa-3-categorías-y-custodia) desde `91276e1`. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. La consulta general cubre RN-RESP-006, RN-RESP-007 y RN-RESP-009.
+**Estado al 8 de diciembre de 2026.** Etapa 5 de 10 en desarrollo. Etapa 4 [verificada en staging](pruebas.md#verificación-de-la-etapa-4) desde `1246b46`. Etapa 3 [verificada en staging](pruebas.md#etapa-3-categorías-y-custodia) desde `91276e1`. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. La consulta general cubre RN-RESP-006, RN-RESP-007 y RN-RESP-009.
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas--etapa-4) · [Seguridad](../seguridad.md#responsivas--etapa-4) · [Contratos](../integraciones.md#responsivas--etapa-4)
 
@@ -63,6 +63,18 @@ El grupo desplegable muestra las opciones concedidas como controles deshabilitad
 - **RN-RESP-009. Activos.** La tabla y ficha muestran el estado documental cuando el operador puede consultarlo. Distinguir «No requiere», «Pendiente», «Por firmar y entregar» y «Firmada y entregada». Sin custodia se muestra un guion. Una custodia anterior sin decisión se identifica como «Por revisar». Los accesos a Generar, Consultar o al historial siguen los permisos de Responsivas. Ocultar datos y acciones documentales a quien solo tiene acceso al inventario. No añadir una solicitud por fila ni esperar al PDF para mostrar los bienes.
 
 Usar el [sistema de diseño](../design-system/spec.md), búsqueda sin botón, etiquetas además del color, estados de carga, vacío y error, teclado, foco restaurado, WCAG 2.2 AA y ancho de 320 px. Formularios y confirmaciones en `AppDialog`.
+
+## Etapa 5. Configuración de responsivas
+
+El administrador abre **Configuraciones → Responsivas** en `/configuraciones/responsivas`. Consulta el estado del borrador, versión publicada, siguiente folio proyectado e historial con autor y fecha. Un diálogo amplio agrupa cinco secciones y una vista previa con datos ficticios que cambia al editar.
+
+1. **Identidad.** Nombre, razón social, dirección, ciudad, estado, moneda y formato de fecha. Permitir reemplazar o retirar el logotipo. Aceptar PNG, JPEG o WebP estático de hasta 1 MiB. Reducir y normalizar en el servidor antes de guardar. Sin URL externa.
+2. **Textos.** Encabezado, recepción, título de descripción, responsabilidades, pérdidas o daños, despedida, observaciones y pie. Usar controles de negrita, cursiva, alineación y viñetas, saltos de línea y selector de variables `{{receptor}}`, `{{placa}}`, `{{modelo}}`, `{{area}}`, `{{fechaEntrega}}` y `{{valor}}`. Mostrar texto seguro sin ejecutar HTML. Admitir borradores incompletos. Revisar el contenido institucional antes de publicar.
+3. **Firmantes.** Seleccionar otorgante y Vo. Bo. predeterminados de Usuarios activos, con nombre canónico, cargo y etiqueta por función. Etiqueta del receptor configurable. El destinatario real procederá de la custodia. Las excepciones para un documento particular y sus descripciones se prepararán al emitir en la etapa 6. No se cambia Usuarios ni se guardan firmas.
+4. **Diseño.** Carta con márgenes, tipografía y tamaño, espaciado, ancho y alineación de logotipo, escala de imagen, firmas en columnas o filas y visibilidad de serie, valor, imagen, accesorios y observaciones. La muestra presenta dos columnas de datos, una ilustración de equipo y tres espacios de firma. Si el contenido crece, permitir desplazamiento sin cortar texto. La paginación definitiva se prueba con el PDF en la etapa 6.
+5. **Folios.** Proponer prefijo TUP-SIS- y tres dígitos como mínimo de presentación, ambos configurables. Capturar el último consecutivo conciliado, incluido cero para una serie nueva. Iniciar sin corte, sin deducirlo de capturas. Mostrar el siguiente número sin consumirlo. Exigir confirmación expresa al publicar la serie o modificarla. Rechazar retrocesos, desbordamiento, colisiones y escritura concurrente obsoleta. No tocar la serie de placas.
+
+Guardar borrador no publica ni consume folios. Publicar fija una versión inmutable y los nombres y cargos revisados. Recuperar una versión anterior la abre para revisión como borrador con la serie vigente. Su publicación crea otra versión. La vista previa usa exclusivamente datos ficticios, sin consultar bienes ni generar archivos. No inicializar datos institucionales durante el despliegue.
 
 ## Elaboración y documento
 

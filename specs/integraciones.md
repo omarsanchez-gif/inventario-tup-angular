@@ -206,6 +206,10 @@ La callable existente updateInventoryAssetStatus admite prepareEdit y edit para 
 
 `setAuthorizedUserPermissions` v4 exige el mapa completo de ocho ámbitos. Las versiones anteriores (sin versión, 2 y 3) pueden guardar el mapa anterior si no introducen ni suprimen permisos de Responsivas. Ante incompatibilidad se rechaza con `user-permissions-contract-outdated` y se solicita recargar. La transacción comprueba el valor vigente. El listado, alta y cambio de rol de Usuarios, el perfil inicial y los listados con autorización integrada comparten el registro. Sin endpoints nuevos.
 
+## Responsivas · etapa 5
+
+`manageResponsivaSettings` es una callable administrativa en us-central1 con mínimo cero. Admite `read` con página de historial, `version` con número para recuperar una copia y `draft` o `publish` con plantilla y revisión esperada. Publicar añade la confirmación de serie. La lectura incluye opciones mínimas de hasta 500 usuarios activos para distinguir homónimos. La escritura devuelve la revisión confirmada. Cada publicación añade una versión y actualiza puntero y serie en la misma transacción. Sin llamadas al generador, cambios de reglas ni Storage.
+
 ## Responsivas · etapa 4
 
 `listResponsivas` (us-central1, mínimo cero) se expone también por `/api/listResponsivas` en Hosting. Admite `authorizeNavigation`, `list` con búsqueda de hasta 150 caracteres, área, categoría, fechas ISO de calendario y página positiva, y `detail` con ID. Cada página recalcula el alcance y total antes de recortar a diez, sin cursores reutilizables ni acceso por UID recibido. Devuelve opciones derivadas de las custodias autorizadas y el indicador sin áreas. Una sola función para lista y detalle general. El contrato personal se reserva para la etapa 8.

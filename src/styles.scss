@@ -378,6 +378,10 @@ a {
   background: transparent;
 }
 
+.dialog--wide {
+  width: min(82rem, calc(100vw - 2rem));
+}
+
 .dialog::backdrop {
   background: rgb(8 28 48 / 58%);
   backdrop-filter: blur(2px);

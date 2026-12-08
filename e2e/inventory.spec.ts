@@ -415,6 +415,112 @@ test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at
   await expect(page).toHaveURL(/\/dashboard$/u);
 });
 
+test('RESP-025 RESP-028 configures, reviews and restores a template without issuing a folio', async ({
+  page,
+}) => {
+  test.slow();
+  const signers = ['otorgante', 'vistoBueno'];
+  const refs = signers.map((key) => firestore.doc('usuarios/r5-' + key));
+  const settings = [
+    'responsivas_configuracion/plantilla',
+    'responsivas_configuracion/serie',
+    'responsivas_plantillas/1',
+    'responsivas_plantillas/2',
+  ];
+  const dialog = page.getByRole('dialog');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const tab = async (name: string) => dialog.getByRole('button', { name, exact: true }).click();
+  const preview = dialog.getByRole('region', { name: 'Documento de ejemplo' });
+  const publish = async (version: number) => {
+    await tab('Publicar plantilla');
+    await expect(button('Confirmar publicación')).toBeDisabled();
+    await dialog.getByRole('checkbox', { name: /Confirmo el prefijo/u }).check();
+    await tab('Confirmar publicación');
+    await expect(page.getByText('Se publicó la versión ' + version + '.')).toBeVisible();
+  };
+  try {
+    await Promise.all(
+      refs.map((r, i) =>
+        r.create({
+          uid: null,
+          rol: 'usuario',
+          activo: true,
+          nombre: 'Firmante ' + i,
+          correo: 'r5-' + i + '@tecplayacar.edu.mx',
+          permisos: {},
+          areaIds: [],
+        }),
+      ),
+    );
+    await login(page);
+    await button('Configuraciones').click();
+    await page.getByRole('link', { name: 'Responsivas', exact: true }).click();
+    await button('Configurar plantilla').press('Enter');
+    await dialog.getByLabel('Razón social').fill('Institución de prueba');
+    await dialog.getByLabel('Dirección', { exact: true }).fill('Dirección de ejemplo');
+    await dialog.locator('#r-logo').setInputFiles({
+      name: 'qa.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        'base64',
+      ),
+    });
+    await expect(preview.getByAltText('Logotipo institucional')).toBeVisible();
+    await tab('Textos');
+    await dialog.locator('#r-block').selectOption('pie');
+    await dialog.locator('#r-text').fill('<script>texto</script> · ');
+    await dialog.locator('#r-variable').selectOption('placa');
+    await expect(preview).toContainText('<script>texto</script> · DEMO-001');
+    await expect(preview.locator('script')).toHaveCount(0);
+    await tab('Firmantes');
+    for (const key of signers) {
+      await dialog.locator('#r-' + key).selectOption('r5-' + key);
+      await dialog.locator('#r-cargo-' + key).fill('Cargo ' + key);
+    }
+    await tab('Diseño');
+    await dialog.locator('#r-puntos').fill('12');
+    await dialog.getByRole('checkbox', { name: 'Valor' }).uncheck();
+    await expect(preview).not.toContainText('MXN');
+    await tab('Folios');
+    await dialog.locator('#r-prefix').fill('QA-');
+    await dialog.locator('#r-cut').fill('232');
+    await expect(preview).toContainText('QA-233');
+    await page.setViewportSize({ width: 320, height: 780 });
+    await expect.poll(() => dialog.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+    await tab('Ampliar');
+    await tab('Ajustar');
+    await tab('Guardar borrador');
+    await expect(page.getByText(/Borrador guardado/u)).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.reload();
+    await button('Continuar borrador').click();
+    await expect(preview).toContainText('Firmante 0');
+    await expect(preview.getByAltText('Logotipo institucional')).toBeVisible();
+    await publish(1);
+    await button('Editar plantilla').click();
+    await dialog.getByLabel('Razón social').fill('Segunda versión');
+    await tab('Folios');
+    await dialog.locator('#r-cut').fill('300');
+    await publish(2);
+    await button('Recuperar versión 1 como borrador').click();
+    await expect(preview).toContainText('QA-301');
+    await expect(preview).toContainText('Institución de prueba');
+    await expect(preview).not.toContainText('Segunda versión');
+    expect((await firestore.collection('responsivas_folios').limit(1).get()).empty).toBe(true);
+    await setSyntheticAccess('usuario', { responsivas: ['ver', 'generar'] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(dialog).toHaveCount(0);
+    await page.goto('/configuraciones/responsivas');
+    await expect(page).toHaveURL(/\/dashboard$/u);
+  } finally {
+    await Promise.all(
+      [...refs, ...settings.map((path) => firestore.doc(path))].map((ref) => ref.delete()),
+    );
+  }
+});
+
 test('RESP-010 RESP-011 filters current responsivas, preserves the page and revokes the detail', async ({
   page,
 }) => {

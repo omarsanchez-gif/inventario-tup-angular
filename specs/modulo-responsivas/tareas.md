@@ -1,6 +1,6 @@
 # Responsivas · Plan de implementación
 
-**8 de diciembre de 2026 · Etapa 4 de 10.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
+**8 de diciembre de 2026 · Etapa 5 de 10.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
 
 ## Orden de desarrollo
 
@@ -48,6 +48,12 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 - [x] Probar RESP-007 a RESP-009 y los controles aplicables de RESP-023.
 - [x] Integrar por desarrollo y main, comprobar Actions y publicar en staging.
 - [x] Registrar las comprobaciones y cerrar la etapa.
+
+## Seguimiento de la etapa 5
+
+- [x] Delimitar el editor y la serie sin emisión ni cambio en custodias.
+- [ ] Implementar y validar RESP-025 a RESP-028.
+- [ ] Integrar por desarrollo y main, comprobar staging y documentar la retirada de datos de prueba.
 
 ## Seguimiento de la etapa 4
 

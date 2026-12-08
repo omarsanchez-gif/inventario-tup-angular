@@ -150,6 +150,13 @@ Se abrió el menú con Enter. En escritorio y a 320 px se comprobó el orden de 
 
 Los escenarios de usuario restringido se ejecutaron con identidades sintéticas en emuladores. No se incorporaron rutas documentales, cambios de custodia, pendientes, folios, PDF ni operaciones de entrega de documentos. Las vistas se evaluarán en sus propias etapas.
 
+## Configuración de plantilla y serie
+
+- RESP-025: abrir solo como administrador, verificar las cinco secciones, texto con formato, variables, edición de diseño, logotipo, ejemplo inmediato, teclado y 320 px. Guardar y volver a abrir el borrador. <!-- trace:required -->
+- RESP-026: denegar sesión anónima, usuario común incluso con permisos documentales y administrador revocado. Rechazar archivos inválidos, valores fuera de rango, variables desconocidas y firmantes inactivos o modificados. <!-- trace:required -->
+- RESP-027: con el último número sintético 232 mostrar 233 sin reservarlo. Exigir confirmación, rechazar retroceso y colisión y comprobar que solo una de dos publicaciones con la misma revisión se confirma. Conservar originales y serie al recuperar versiones. <!-- trace:required -->
+- RESP-028: publicar con usuarios sintéticos, cambiar un texto, recuperar como borrador sin retroceder la numeración, probar revocación en sesión y comprobar ausencia de emisiones y reservas. <!-- trace:required -->
+
 ## Verificación de la etapa 4
 
 El [PR #71](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/71) llevó `b822ff6` a `desarrollo` (`20e99ff`). El [PR #72](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/72) integró el mismo contenido en `main` (`1246b46`). Las comprobaciones de GitHub Actions pasaron en el [primer PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48138021210), [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48139509658), [segundo PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48139632486) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48141033668/attempts/2).

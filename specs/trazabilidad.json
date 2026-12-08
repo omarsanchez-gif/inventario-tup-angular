@@ -830,6 +830,34 @@
   ],
   "entries": [
     {
+      "requirement": "RN-RESP-011",
+      "criterion": "RESP-025",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-011",
+      "criterion": "RESP-026",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-011",
+      "criterion": "RESP-027",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-011",
+      "criterion": "RESP-028",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-RESP-007",
       "criterion": "RESP-010",
       "verification": "browser",

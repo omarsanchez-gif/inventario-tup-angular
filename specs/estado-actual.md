@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Responsivas · etapa 5 de 10 · 8 de diciembre de 2026
+
+En desarrollo. [Plantilla, firmantes y serie](modulo-responsivas/spec.md#etapa-5-configuración-de-responsivas).
+
 ## Responsivas · etapa 4 de 10 · 8 de diciembre de 2026
 
 **Etapa 4 cerrada.** [Consulta general por área de entrega y estado en Activos](modulo-responsivas/spec.md#etapa-4-ver-responsivas). Se publicaron desde `main` en `1246b46` las funciones `listResponsivas` y `listInventoryAssets` con mínimo cero y Hosting `e144d0fad1d4a5ea` en `inventario-stg`. Se verificó el detalle, la exclusión tras devolución y la retirada de los 15 documentos sintéticos. [Resultados y tiempos](modulo-responsivas/pruebas.md#verificación-de-la-etapa-4).

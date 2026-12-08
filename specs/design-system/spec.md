@@ -108,6 +108,8 @@ El grupo Responsivas reutiliza el botón de expansión del sidebar. Las opciones
 
 ## Diálogos y formularios administrativos
 
+El editor de plantilla admite la variante amplia de AppDialog para mostrar controles y muestra en paralelo. En móvil se apilan y el contenido se desplaza dentro del diálogo. El ancho normal de los demás formularios se conserva.
+
 - La clase global `checkbox-field` comparte el estilo de casilla entre Usuarios y Categorías. La etiqueta permite activar la opción en toda su altura de 44 px. La ayuda de Requiere responsiva se vincula mediante `aria-describedby`.
 - Altas y ediciones se muestran mediante `AppDialog`; el formulario no desplaza ni se inserta dentro del contenido del módulo.
 - Las eliminaciones requieren un diálogo de confirmación explícito con acción secundaria `Cancelar` y acción destructiva `Eliminar`.

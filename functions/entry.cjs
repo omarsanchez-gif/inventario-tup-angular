@@ -17,6 +17,9 @@ switch (process.env.FUNCTION_TARGET) {
       ],
     };
     break;
+  case 'manageResponsivaSettings':
+    module.exports = require('./lib/responsiva-settings.callable.js');
+    break;
   case 'listResponsivas':
     module.exports = require('./lib/list-responsivas.callable.js');
     break;
