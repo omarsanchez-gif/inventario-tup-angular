@@ -13,6 +13,7 @@ describe('CategoriesPage', () => {
     documentId: 'category-1',
     nombre: 'Laptops',
     notas: 'Equipos portátiles',
+    requiereResponsiva: true,
     activo: true,
     cantidadActivos: 41,
     fechaCreacion: '2026-11-07T12:00:00.000Z',
@@ -100,6 +101,42 @@ describe('CategoriesPage', () => {
       'Desactivar Laptops',
       'Eliminar Laptops',
     ]);
+  });
+
+  it('RESP-001 discards a canceled edit and starts new categories unchecked', async () => {
+    const checkbox = () => element.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    action('Editar Laptops').click();
+    await fixture.whenStable();
+    expect(checkbox().checked).toBe(true);
+    checkbox().click();
+    textButton('Cancelar').click();
+    await fixture.whenStable();
+    expect(categories.update).not.toHaveBeenCalled();
+    action('Editar Laptops').click();
+    await fixture.whenStable();
+    expect(checkbox().checked).toBe(true);
+    textButton('Cancelar').click();
+    await fixture.whenStable();
+    textButton('Nueva categoría').click();
+    await fixture.whenStable();
+    expect(checkbox().checked).toBe(false);
+  });
+
+  it('RESP-001 exposes only the granted actions while keeping the decision visible', async () => {
+    const allowed = new Set<string>();
+    authCan.mockImplementation((_module: string, actionName: string) => allowed.has(actionName));
+    for (const permission of ['ver', 'crear', 'editar']) {
+      allowed.add('ver');
+      allowed.add(permission);
+      categories.filteredCategories.set([{ ...category }]);
+      await fixture.whenStable();
+      expect(element.querySelector('tbody td:nth-child(3)')?.textContent).toBe('Sí');
+      expect(element.textContent?.includes('Nueva categoría')).toBe(permission === 'crear');
+      expect(!!element.querySelector('button[aria-label="Editar Laptops"]')).toBe(
+        permission === 'editar',
+      );
+      allowed.clear();
+    }
   });
 
   it('uses shared dialogs for create, edit and deletion', async () => {

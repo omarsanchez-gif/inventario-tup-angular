@@ -1,8 +1,12 @@
 # Pruebas: Categorías
 
+## Etapa 1 de Responsivas
+
+[RESP-001](../modulo-responsivas/pruebas.md#etapa-1-categorías) cubre permisos, compatibilidad, edición, búsqueda, teclado, vista móvil y aislamiento de la custodia.
+
 ## Backend y seguridad
 
-- CAT-001: `admin` activo puede listar; `usuario`, anónimo y perfil inactivo son rechazados.
+- CAT-001: `admin` activo y `usuario` activo con `categorias.ver` pueden listar. Se rechazan sesiones anónimas, perfiles inactivos y usuarios sin Ver.
 - CAT-002: toda lectura o escritura directa a `categorias` y `categorias_nombres` es rechazada.
 - CAT-003: alta válida crea categoría activa, reserva de nombre y fechas de servidor en una transacción.
 - CAT-004: nombre vacío o de más de 120 caracteres es rechazado sin escrituras parciales.
@@ -22,8 +26,8 @@
 
 - CAT-016: `Configuraciones` y `Categorías` son visibles solo para `admin`; Fabricantes y Modelos de activos no aparecen.
 - CAT-017: el grupo se opera por ratón y teclado, informa su expansión, se abre por ruta activa y cierra el drawer móvil al navegar.
-- CAT-018: alta y edición usan `AppDialog`, validan Nombre y Notas y no muestran Tipo ni campos descartados de Snipe-IT.
-- CAT-019: búsqueda automática por nombre o notas ocupa todo el ancho, reinicia página y el paginador limita a 10 registros.
+- CAT-018: alta y edición usan `AppDialog`, validan Nombre y Notas e incluyen la casilla Requiere responsiva con ayuda accesible.
+- CAT-019: búsqueda automática por nombre, notas o responsiva ocupa todo el ancho, reinicia página y el paginador limita a 10 registros.
 - CAT-020: tabla, badges, acciones iconográficas, estados de carga/error/vacío y diálogos funcionan por teclado y desde 320 px.
 - CAT-021: una categoría nueva expone `cantidadActivos: 0` y ninguna callable administrativa acepta modificarlo.
 - CAT-022: la tabla muestra `Cantidad de activos` como entero no editable y conserva el valor al buscar, paginar, editar o cambiar estado.

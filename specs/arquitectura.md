@@ -165,3 +165,9 @@ Callable → caso de uso de Campus → repositorio → Admin SDK
 ## Lectura por área
 
 Activos utiliza página Angular, facade y gateway de lectura con navegación por el mismo origen en staging. Functions agrupa las áreas por el límite de la consulta Firestore, aplica el cursor por clave e ID y mezcla únicamente las páginas autorizadas. La sesión descarta respuestas tardías.
+
+## Responsivas (propuesta)
+
+Seguir [el flujo de Responsivas](modulo-responsivas/spec.md) con rutas diferidas, páginas, facades con Signals, gateways y callables. Controles desde el registro tipado, formularios reactivos y diálogos compartidos. La consulta personal y la general tienen estados y alcances separados. Invalidar resultados ante cambios de identidad, permiso y área. No reutilizar cachés de inventario para documentos privados.
+
+Mantener el generador de PDF fuera del arranque de Activos y de los listados. Mínimo cero, sin calentamiento, generación solo al solicitarla. Las transacciones de Firestore reservan y finalizan la emisión. La escritura en Storage sucede entre ambas, fuera de cualquier callback que pueda repetirse. Usar un destino por emisión y creación condicionada a que no exista. Ante un fallo, recuperar el intento y comprobar la huella del objeto antes de finalizar. Un archivo sin emisión confirmada no es descargable. Si ya no procede finalizar, conservar la reserva y reconciliar el objeto privado sin reutilizar el folio. No elegir librería ni aprovisionar recursos en esta fase.

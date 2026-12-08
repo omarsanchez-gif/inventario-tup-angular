@@ -70,7 +70,9 @@ export class CategoriesFacade {
     const query = searchable(this.queryState().trim());
     return query
       ? this.categoriesState().filter((category) =>
-          searchable(`${category.nombre} ${category.notas ?? ''}`).includes(query),
+          searchable(
+            `${category.nombre} ${category.notas ?? ''} ${category.requiereResponsiva ? 'Sí' : 'No'}`,
+          ).includes(query),
         )
       : this.categoriesState();
   });

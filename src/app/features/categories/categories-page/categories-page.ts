@@ -46,6 +46,7 @@ export class CategoriesPage {
   protected readonly form = this.formBuilder.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(120)]],
     notas: ['', Validators.maxLength(1_000)],
+    requiereResponsiva: false,
   });
 
   constructor() {
@@ -59,14 +60,18 @@ export class CategoriesPage {
   protected openNew(): void {
     this.categories.clearMessages();
     this.editingId.set(null);
-    this.form.reset({ nombre: '', notas: '' });
+    this.form.reset();
     this.formVisible.set(true);
   }
 
   protected edit(category: InventoryCategory): void {
     this.categories.clearMessages();
     this.editingId.set(category.documentId);
-    this.form.reset({ nombre: category.nombre, notas: category.notas ?? '' });
+    this.form.reset({
+      nombre: category.nombre,
+      notas: category.notas ?? '',
+      requiereResponsiva: category.requiereResponsiva,
+    });
     this.formVisible.set(true);
   }
 
@@ -82,7 +87,7 @@ export class CategoriesPage {
       return;
     }
     const raw = this.form.getRawValue();
-    const input = { nombre: raw.nombre, notas: raw.notas.trim() || null };
+    const input = { ...raw, notas: raw.notas.trim() || null };
     const editingId = this.editingId();
     const completed = editingId
       ? await this.categories.update({ documentId: editingId, ...input })
