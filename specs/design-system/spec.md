@@ -1,5 +1,9 @@
 # Sistema de diseño institucional
 
+## Responsivas · etapa 2
+
+El grupo Responsivas reutiliza el botón de expansión del sidebar. Las opciones pendientes llevan «Próximamente» visible y estado deshabilitado. Usuarios mantiene la sección desplegable de casillas etiquetadas. [Criterios y seguimiento](../modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación).
+
 ## Principios
 
 - Identidad institucional sobria y consistente.

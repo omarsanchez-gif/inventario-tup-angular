@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Responsivas · etapa 2 de 10 · 8 de diciembre de 2026
+
+En desarrollo. [Permisos y submenú](modulo-responsivas/spec.md#acceso-y-navegación), sin rutas documentales ni cambios en asignaciones.
+
 ## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026
 
 **Etapa 1 cerrada.** La [opción «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se publicó en `inventario-stg` desde `main` en `2c6d20b`. Hosting `86ff2a9716d8d70a` y tres funciones con mínimo cero. Se verificaron alta, edición, búsqueda y recarga y se retiraron los datos sintéticos. El efecto sobre las asignaciones está previsto para la etapa 3. [Pruebas y publicación](modulo-responsivas/pruebas.md#etapa-1-categorías).

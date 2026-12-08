@@ -1,5 +1,9 @@
 # Pruebas: Layout privado
 
+## Responsivas · etapa 2
+
+Comprobar el desplegable por permiso, la retirada del último acceso y las opciones sin destino. [Criterios y seguimiento](../modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación).
+
 - LAY-001: Dashboard y Usuarios muestran su texto y un icono compartido único.
 - LAY-002: en escritorio el sidebar inicia visible, se oculta totalmente y reaparece desde el mismo botón.
 - LAY-003: en móvil el menú inicia cerrado y abre como drawer sin desplazar el contenido.

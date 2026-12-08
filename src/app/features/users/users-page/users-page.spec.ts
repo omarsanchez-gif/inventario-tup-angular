@@ -222,7 +222,7 @@ describe('UsersPage dialogs', () => {
     const moduleTriggers = element.querySelectorAll<HTMLButtonElement>(
       '[aria-controls$="-permissions-panel"]',
     );
-    expect(moduleTriggers).toHaveLength(permissionModuleDefinitions.length);
+    expect(moduleTriggers).toHaveLength(permissionModuleDefinitions.length + 1);
     for (const module of permissionModuleDefinitions) {
       const triggers = element.querySelectorAll<HTMLButtonElement>(
         `[aria-controls="${module.id}-permissions-panel"]`,
@@ -235,7 +235,7 @@ describe('UsersPage dialogs', () => {
           (
             module.id === 'activos'
               ? ['ver', 'crear', 'editar', 'asignar'].includes(action.id)
-              : action.id !== 'asignar'
+              : ['ver', 'crear', 'editar', 'cambiarEstado', 'eliminar'].includes(action.id)
           )
             ? 1
             : 0,
@@ -269,6 +269,43 @@ describe('UsersPage dialogs', () => {
       [...permissionModules].sort(),
     );
     expect(element.querySelector('dialog[open]')).toBeNull();
+  });
+
+  it('RESP-007 handles independent personal and general access as one panel', async () => {
+    users.filteredUsers.set([
+      { ...managedUser, permisos: { ...emptyPermissionMap(), misResponsivas: ['ver'] } },
+    ]);
+    await fixture.whenStable();
+    actionButton('Asignar permisos a Usuario Prueba').click();
+    await fixture.whenStable();
+    const panel = element.querySelector('#responsivas-permissions-panel')!;
+    expect(panel.getAttribute('aria-hidden')).toBeNull();
+    expect([...panel.querySelectorAll('label')].map((l) => l.textContent?.trim())).toEqual([
+      'Ver propias',
+      'Ver generales',
+      'Generar',
+      'Confirmar entrega',
+      'Anular',
+    ]);
+    const [own, general, ...actions] = panel.querySelectorAll<HTMLInputElement>('input');
+    expect(own.checked).toBe(true);
+    expect(general.checked).toBe(false);
+    for (const action of actions) {
+      action.click();
+      expect(general.checked).toBe(true);
+      expect(actions.filter((a) => a.checked)).toHaveLength(1);
+      general.click();
+      expect(actions.some((a) => a.checked)).toBe(false);
+      expect(own.checked).toBe(true);
+    }
+    own.click();
+    actions[1].click();
+    button('Guardar permisos').click();
+    await fixture.whenStable();
+    expect(users.setPermissions.mock.calls[0]?.[1]).toEqual({
+      ...emptyPermissionMap(),
+      responsivas: ['ver', 'confirmarEntrega'],
+    });
   });
 
   it('ACT-002 assigns two homonymous areas with read-only access', async () => {
@@ -401,7 +438,7 @@ describe('UsersPage dialogs', () => {
     users.filteredUsers.set([{ ...managedUser, permisos: fullPermissionMap() }]);
     await fixture.whenStable();
     expect(element.querySelector('tbody tr td:nth-child(6)')?.textContent?.trim()).toBe(
-      `${permissionModuleDefinitions.length} módulos`,
+      `${permissionModuleDefinitions.length + 1} módulos`,
     );
   });
 

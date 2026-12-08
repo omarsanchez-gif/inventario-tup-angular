@@ -1,5 +1,9 @@
 # Patrón: permisos modulares y revocación en sesión
 
+## Responsivas · etapa 2
+
+El registro de capacidades incluye ámbitos sin ruta cuando la vista aún está en desarrollo. Responsivas agrupa dos ámbitos en una sección. Cada acción de gestión exige la lectura general y nunca concede lectura personal. [Criterios y seguimiento](../modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación).
+
 ## Estado
 
 Patrón vigente para los cinco catálogos y Activos. Define el comportamiento común de frontend y backend sin sustituir las specs particulares ni crear un framework CRUD genérico.

@@ -1,5 +1,9 @@
 # Modelo de datos
 
+## Permisos de Responsivas · etapa 2
+
+En `usuarios/{id}.permisos`, `misResponsivas` solo admite `ver`. `responsivas` admite `ver`, `generar`, `confirmarEntrega` y `anular`. Ambas listas inician vacías y la ausencia equivale a lista vacía para usuarios ordinarios. Se reutiliza `areaIds` para el alcance general. Sin migración masiva.
+
 ## Estado
 
 El modelo implementado comprende autorización, Categorías, Fabricantes, Modelos de activos, Campus y Áreas. Firestore Rules protege sus colecciones e índices técnicos; implementación y despliegue no crean documentos de negocio. Coordinaciones, Activos y migración continúan pendientes.

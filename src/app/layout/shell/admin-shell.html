@@ -52,6 +52,32 @@
           ><app-icon name="dashboard" /><span>Activos</span></a
         >
       }
+      @if (responsivaOptions().length) {
+        <div class="navigation-group">
+          <button
+            class="navigation__link navigation__group-toggle"
+            type="button"
+            aria-controls="responsivas-navigation"
+            [attr.aria-expanded]="responsivasOpen()"
+            (click)="toggleResponsivas()"
+          >
+            <app-icon name="document" />
+            <span>Responsivas</span>
+            <app-icon
+              class="navigation__chevron"
+              name="next"
+              [class.navigation__chevron--expanded]="responsivasOpen()"
+            />
+          </button>
+          <div class="navigation__subnav" id="responsivas-navigation" [hidden]="!responsivasOpen()">
+            @for (option of responsivaOptions(); track option.id) {
+              <button type="button" class="navigation__sublink navigation__pending" disabled>
+                {{ option.label }} <small>Próximamente</small>
+              </button>
+            }
+          </div>
+        </div>
+      }
       @if (settingsVisible()) {
         <div class="navigation-group">
           <button

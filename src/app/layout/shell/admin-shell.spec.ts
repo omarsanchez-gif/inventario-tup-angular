@@ -162,7 +162,9 @@ describe('AdminShell', () => {
   it('shows an accessible admin settings group with the implemented children', async () => {
     createShell();
     const element = fixture.nativeElement as HTMLElement;
-    const settings = element.querySelector<HTMLButtonElement>('.navigation__group-toggle')!;
+    const settings = element.querySelector<HTMLButtonElement>(
+      '[aria-controls="settings-navigation"]',
+    )!;
 
     expect(settings).toBeTruthy();
     expect(settings.getAttribute('aria-expanded')).toBe('false');
@@ -172,7 +174,9 @@ describe('AdminShell', () => {
     fixture.detectChanges();
     expect(settings.getAttribute('aria-expanded')).toBe('true');
     expect(
-      [...element.querySelectorAll('.navigation__sublink')].map((link) => link.textContent?.trim()),
+      [...element.querySelectorAll('#settings-navigation .navigation__sublink')].map((link) =>
+        link.textContent?.trim(),
+      ),
     ).toEqual(
       permissionModuleDefinitions.filter(({ id }) => id !== 'activos').map(({ label }) => label),
     );
@@ -193,7 +197,7 @@ describe('AdminShell', () => {
     fixture.detectChanges();
     expect(settings.getAttribute('aria-expanded')).toBe('false');
     expect(settings.classList).toContain('navigation__link--parent-active');
-    expect(element.querySelector('.navigation__subnav')).toBeFalsy();
+    expect(element.querySelector('#settings-navigation')).toBeFalsy();
 
     settings.click();
     fixture.detectChanges();
@@ -207,7 +211,7 @@ describe('AdminShell', () => {
     createShell();
     const element = fixture.nativeElement as HTMLElement;
     const links = element.querySelectorAll<HTMLElement>('.navigation > .navigation__link');
-    const settings = element.querySelector<HTMLElement>('.navigation__group-toggle')!;
+    const settings = element.querySelector<HTMLElement>('[aria-controls="settings-navigation"]')!;
     const dashboardStyle = getComputedStyle(links[0]);
     const usersStyle = getComputedStyle(links[1]);
     const settingsStyle = getComputedStyle(settings);
@@ -218,12 +222,49 @@ describe('AdminShell', () => {
     expect(settingsStyle.fontWeight).toBe(usersStyle.fontWeight);
   });
 
+  it('RESP-008 RESP-009 filters both options independently and removes an empty group on refresh', () => {
+    roleState.set('usuario');
+    const grants = signal(['misResponsivas', 'responsivas']);
+    can.mockImplementation(
+      (id: string, action: string) => action === 'ver' && grants().includes(id),
+    );
+    createShell();
+    const root = fixture.nativeElement as HTMLElement;
+    const toggle = () =>
+      root.querySelector<HTMLButtonElement>('[aria-controls="responsivas-navigation"]');
+    toggle()!.click();
+    fixture.detectChanges();
+    const options = () =>
+      [...root.querySelectorAll<HTMLButtonElement>('#responsivas-navigation button:disabled')].map(
+        (b) => b.textContent?.trim(),
+      );
+    expect(options()).toEqual(['Mis responsivas Próximamente', 'Ver responsivas Próximamente']);
+    expect(
+      root.querySelector('#responsivas-navigation a, [href^="/responsivas"], [href="/usuarios"]'),
+    ).toBeNull();
+    for (const [id, name] of [
+      ['responsivas', 'Ver responsivas'],
+      ['misResponsivas', 'Mis responsivas'],
+    ]) {
+      grants.set([id]);
+      fixture.detectChanges();
+      expect(toggle()?.getAttribute('aria-expanded')).toBe('true');
+      expect(options()).toEqual([name + ' Próximamente']);
+    }
+    grants.set([]);
+    fixture.detectChanges();
+    expect(toggle()).toBeNull();
+    grants.set(['misResponsivas']);
+    fixture.detectChanges();
+    expect(toggle()?.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('hides settings from the usuario role', () => {
     roleState.set('usuario');
     createShell();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelector('.navigation__group-toggle')).toBeFalsy();
+    expect(element.querySelector('[aria-controls="settings-navigation"]')).toBeFalsy();
     expect(element.textContent).not.toContain('Categorías');
   });
 
@@ -232,11 +273,13 @@ describe('AdminShell', () => {
     can.mockImplementation((module: string) => module === 'fabricantes');
     createShell();
     const element = fixture.nativeElement as HTMLElement;
-    element.querySelector<HTMLButtonElement>('.navigation__group-toggle')!.click();
+    element.querySelector<HTMLButtonElement>('[aria-controls="settings-navigation"]')!.click();
     fixture.detectChanges();
 
     expect(
-      [...element.querySelectorAll('.navigation__sublink')].map((link) => link.textContent?.trim()),
+      [...element.querySelectorAll('#settings-navigation .navigation__sublink')].map((link) =>
+        link.textContent?.trim(),
+      ),
     ).toEqual(['Fabricantes']);
     expect(element.textContent).not.toContain('Usuarios');
     expect(element.textContent).not.toContain('Campus');
@@ -248,11 +291,13 @@ describe('AdminShell', () => {
     can.mockImplementation((module: string) => module === 'campus');
     createShell();
     const element = fixture.nativeElement as HTMLElement;
-    element.querySelector<HTMLButtonElement>('.navigation__group-toggle')!.click();
+    element.querySelector<HTMLButtonElement>('[aria-controls="settings-navigation"]')!.click();
     fixture.detectChanges();
 
     expect(
-      [...element.querySelectorAll('.navigation__sublink')].map((link) => link.textContent?.trim()),
+      [...element.querySelectorAll('#settings-navigation .navigation__sublink')].map((link) =>
+        link.textContent?.trim(),
+      ),
     ).toEqual(['Campus']);
     expect(element.textContent).not.toContain('Usuarios');
   });
@@ -262,10 +307,12 @@ describe('AdminShell', () => {
     can.mockImplementation((module: string) => module === 'areas');
     createShell();
     const element = fixture.nativeElement as HTMLElement;
-    element.querySelector<HTMLButtonElement>('.navigation__group-toggle')!.click();
+    element.querySelector<HTMLButtonElement>('[aria-controls="settings-navigation"]')!.click();
     fixture.detectChanges();
     expect(
-      [...element.querySelectorAll('.navigation__sublink')].map((link) => link.textContent?.trim()),
+      [...element.querySelectorAll('#settings-navigation .navigation__sublink')].map((link) =>
+        link.textContent?.trim(),
+      ),
     ).toEqual(['Áreas']);
     expect(element.textContent).not.toContain('Usuarios');
   });

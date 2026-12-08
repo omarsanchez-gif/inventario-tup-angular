@@ -1,5 +1,9 @@
 # Pruebas: Usuarios
 
+## Responsivas · etapa 2
+
+Verificar un único panel de cinco permisos, independencia de las lecturas y conservación del mapa al editar. [Criterios y seguimiento](../modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación).
+
 - USR-001: `admin` accede; `usuario` y anónimo son rechazados.
 - USR-002: toda lectura y escritura directa a Firestore se rechaza, incluso con token de `admin`.
 - USR-003: alta válida crea autorización sin cuenta Authentication.
