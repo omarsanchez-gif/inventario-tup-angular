@@ -2,7 +2,7 @@
 
 [Especificación](spec.md) · [Plan](tareas.md)
 
-RESP-001 es obligatorio en la etapa 1. RESP-007 a RESP-009 son obligatorios para los permisos y el menú de la etapa 2. Los demás criterios orientan las siguientes etapas. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
+RESP-001 es obligatorio en la etapa 1. RESP-007 a RESP-009 son obligatorios para los permisos y el menú de la etapa 2. RESP-002 a RESP-004 son obligatorios para la etapa 3. Los demás criterios orientan las siguientes etapas. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
 
 ## Etapa 1. Categorías
 
@@ -61,9 +61,11 @@ También se obtuvo HTTP 401 desde `/api/listCategories`. Los permisos granulares
 
 ## Etapa 3. Categorías y custodia
 
-- RESP-002: activar o desactivar la exigencia y cambiar el modelo tras una entrega. La entrega anterior conserva su decisión y la siguiente utiliza la configuración vigente.
-- RESP-003: asignar en ambas categorías con Ver y Asignar de Activos y sin permisos documentales. Solo la categoría marcada genera un pendiente sin folio. Asignar sigue pidiendo únicamente destinatario. Una referencia rota produce un error recuperable sin escritura parcial.
-- RESP-004: repetir una solicitud de entrega, simular escrituras simultáneas y fallo al crear el pendiente. Debe haber una sola custodia y obligación coherentes o ninguna. Una segunda entrega tras devolución usa una clave distinta, incluso para el mismo titular.
+- RESP-002: activar o desactivar la exigencia y cambiar el modelo tras una entrega. La entrega anterior conserva su decisión y la siguiente utiliza la configuración vigente. <!-- trace:required -->
+- RESP-003: asignar en ambas categorías con Ver y Asignar de Activos y sin permisos documentales. Solo la categoría marcada genera un pendiente sin folio. Asignar sigue pidiendo únicamente destinatario. Una referencia rota produce un error recuperable sin escritura parcial. <!-- trace:required -->
+- RESP-004: repetir una solicitud de entrega, simular escrituras simultáneas y fallo al crear el pendiente. Debe haber una sola custodia y obligación coherentes o ninguna. Una segunda entrega tras devolución usa una clave distinta, incluso para el mismo titular. <!-- trace:required -->
+
+Comprobar también la ausencia del campo en categorías anteriores, el rechazo de valores inválidos y datos documentales enviados por el cliente, y la denegación directa en Firestore. Conservar el contrato de respuesta de Activos. Verificar en staging con datos sintéticos y retirar las custodias y pendientes de prueba.
 
 ## Autorización y navegación · RN-RESP-004–006
 

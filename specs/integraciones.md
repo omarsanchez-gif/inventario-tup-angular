@@ -206,13 +206,16 @@ La callable existente updateInventoryAssetStatus admite prepareEdit y edit para 
 
 `setAuthorizedUserPermissions` v4 exige el mapa completo de ocho ámbitos. Las versiones anteriores (sin versión, 2 y 3) pueden guardar el mapa anterior si no introducen ni suprimen permisos de Responsivas. Ante incompatibilidad se rechaza con `user-permissions-contract-outdated` y se solicita recargar. La transacción comprueba el valor vigente. El listado, alta y cambio de rol de Usuarios, el perfil inicial y los listados con autorización integrada comparten el registro. Sin endpoints nuevos.
 
+## Responsivas · etapa 3
+
+`manageInventoryCustody` mantiene el contrato de `assign` y responde solo con `{ id }`. Además de las lecturas de custodia, una entrega nueva consulta modelo, campus y categoría, reutiliza el área y añade como máximo una escritura de expediente. La decisión se resuelve al confirmar en servidor. Las referencias inválidas o la colisión con un expediente existente impiden la entrega con `failed-precondition`. El formulario existente permite cerrar y actualizar la ficha. Se conserva la idempotencia por solicitud. Sin llamadas desde el navegador a Responsivas, funciones nuevas ni cambios en `return`, `search` o `recipients`. Mínimo de instancias en cero.
+
 ## Responsivas (propuesta)
 
 [RN-RESP-001](modulo-categorias/spec.md#etapa-1-de-responsivas) amplía `listCategories`, `createCategory` y `updateCategory` con el booleano `requiereResponsiva`. La autorización de navegación conserva su respuesta. Los contratos siguientes corresponden a etapas futuras.
 
 | Operación prevista                     | Entrada y resultado esperado                                                                                                                                                                                                                |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Usuarios                               | Incorporar los dos ámbitos de lectura en el mapa tipado de permisos y en la autorización. No borrar concesiones por omisión en clientes anteriores.                                                                                         |
 | `listResponsivas`                      | Vista propia o general, filtros, página y cursor ligado a la consulta. Devolver filas e indicadores autorizados. El servidor deriva el titular y el alcance.                                                                                |
 | `getResponsiva`                        | Vista e ID de expediente. Proyección personal mínima o detalle de gestión. Resolver las opciones de firmantes sin abrir el directorio completo.                                                                                             |
 | `manageResponsivaSettings`             | Consultar y publicar versiones o inicializar la serie conciliada. Solo administrador. No permitir retroceso del contador.                                                                                                                   |

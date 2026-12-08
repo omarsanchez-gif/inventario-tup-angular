@@ -367,9 +367,17 @@ La operación actualizará en una transacción la referencia vigente, el indicad
 
 ## Responsivas (propuesta)
 
-Estructura futura para [RN-RESP-001 a RN-RESP-017](modulo-responsivas/spec.md). No se han creado colecciones, índices ni objetos.
+### Etapa 3. Datos al asignar
 
-- `categorias/{id}.requiereResponsiva` es booleano. Ausente equivale a falso en registros anteriores. En las nuevas custodias guardar la decisión y la referencia a categoría, modelo y área de entrega con sus nombres y campus. La ausencia de decisión en una custodia anterior significa «Por revisar».
+- En `activos/{activoId}/custodias/{custodiaId}`, además de `areaEntrega`, `usuarioId` y la fecha existentes, se guardan `requiereResponsiva` (booleano), `responsivaId` (ID o nulo), `modeloId`, `modeloNombre`, `categoriaId`, `categoriaNombre`, `areaNombre`, `campusId`, `campusNombre` y `campusCodigo`. Solo se añaden en nuevas entregas. La devolución no altera estos campos.
+- Si se exige documento, `responsivas/{responsivaId}` se crea una vez. El ID es el SHA-256 hexadecimal del JSON compacto de `[activoId, custodiaId]` en UTF-8. Contiene `activoId`, `custodiaId`, `usuarioId`, `areaId` de entrega, `fechaEntrega` del servidor compartida con la custodia, `requiereResponsiva: true`, `estado: "pendiente"`, `version: 1` y `emisionVigenteId: null`. No existe campo de folio ni datos de emisión. Sin copias de correo, UID, notas ni imágenes en el expediente.
+- El campo ausente en una categoría existente equivale a falso. La ausencia de decisión en una custodia anterior significa «Por revisar».
+- Si la decisión es falsa no existe expediente para ese par. Sin índices nuevos. Para conocer la vigencia se consulta la custodia original. Una futura vista no debe tratar un pendiente de custodia cerrada como una entrega vigente.
+
+### Diseño para etapas posteriores
+
+Evolución prevista de [RN-RESP-001 a RN-RESP-017](modulo-responsivas/spec.md).
+
 - `responsivas/{expedienteId}` identifica de forma determinista el par `activoId` y `custodiaId`. Conserva `usuarioId` de Usuarios, área y fecha de entrega, decisión, referencia a emisión vigente, estado documental, versión y referencia a la devolución. La custodia sigue siendo la fuente de vigencia. La proyección para consultas cambia en la misma transacción de cierre.
 - `responsivas/{expedienteId}/emisiones/{emisionId}` conserva folio, versión de plantilla, datos impresos de RN-RESP-010, fecha de emisión, operador, referencia privada al original, generación del objeto y huella de integridad. No se sobrescribe una emisión. Una sustitución apunta al ID anterior. Representar el dinero en unidades menores con moneda explícita y ausencia como `null`, distinta de cero.
 - `responsivas/{expedienteId}/eventos/{solicitudId}` conserva acción, emisión afectada, actor, fecha del servidor, versión y datos mínimos de confirmación, anulación o cierre. La fecha efectiva de firma y entrega es una fecha civil institucional. Los eventos internos no forman parte de la respuesta personal.

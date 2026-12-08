@@ -1,8 +1,8 @@
 # Responsivas
 
-**Estado al 8 de diciembre de 2026.** Etapa 2 de 10 [verificada en staging](pruebas.md#etapa-2-usuarios-y-navegación) desde `808368a`. A RN-RESP-001 se suman los permisos y la navegación de RN-RESP-004 a 006. Las operaciones sobre documentos corresponden a las etapas siguientes, antes de Mantenimiento. SIGA TUP es una propuesta de identidad.
+**Estado al 8 de diciembre de 2026.** Etapa 3 de 10 en desarrollo. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. Este incremento aplica RN-RESP-002 y RN-RESP-003 únicamente a las nuevas asignaciones de Activos.
 
-[Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas-propuesta) · [Seguridad](../seguridad.md#responsivas-propuesta) · [Contratos](../integraciones.md#responsivas-propuesta)
+[Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#etapa-3-datos-al-asignar) · [Seguridad](../seguridad.md#responsivas--etapa-3) · [Contratos](../integraciones.md#responsivas--etapa-3)
 
 La [etapa 1](pruebas.md#etapa-1-categorías) quedó verificada en `inventario-stg` desde `main` en `2c6d20b`. El recorrido siguiente describe el objetivo del módulo completo.
 
@@ -17,6 +17,14 @@ Sustituir la recaptura en Sheets y Autocrat. Una persona puede tener varios equi
 - **RN-RESP-001. Categoría.** En alta y edición de Categorías se agrega «Requiere responsiva», con ayuda y columna Sí/No. Se mantienen los permisos de Crear y Editar del catálogo. Las categorías nuevas inician desmarcadas. Un campo ausente en una categoría anterior equivale a falso. Editar otros campos desde un cliente anterior nunca desmarca una opción existente.
 - **RN-RESP-002. Asignación.** Se mantiene «Destinatario» como único campo de selección en Asignar. El servidor usa el modelo y la categoría de la entrega. Si corresponde, crea exactamente un pendiente en la transacción de custodia aunque quien asigna no pueda gestionar documentos. Si no corresponde, registra la decisión sin crear pendiente ni reservar folio. Se conserva el resultado ante reintentos. Una referencia inválida no equivale a una exención.
 - **RN-RESP-003. Identidad y continuidad.** La clave de negocio combina activo y custodia. Cambiar categoría, modelo, receptor en el directorio o configuración jamás reescribe entregas previas. Una reasignación exige devolución y nueva entrega, incluso al mismo titular. La regularización de custodias preexistentes se revisa por separado. «Asignado» sin titular conciliado no genera expediente.
+
+### Etapa 3. Decisión al confirmar la entrega
+
+1. Mantener el selector de destinatario y la confirmación de disponibilidad que ya se exige si se desconoce la asignación. El cliente no envía una decisión documental. Se comprueban el operador, el área, el destinatario activo, el estado, la versión y la disponibilidad en la transacción de custodia.
+2. Leer el modelo actual del activo y su categoría, junto al área y su campus. Conservar en la custodia los identificadores y nombres de ese momento. Una categoría existente sin el campo se interpreta como falso. Un valor que no sea booleano o una referencia ausente o inválida impiden confirmar. El operador puede volver a intentar la entrega tras corregir los datos.
+3. Registrar siempre la decisión. Solo un verdadero crea el expediente en estado `pendiente` para el par activo y custodia. El titular es el ID del destinatario de Usuarios, aunque no tenga UID, áreas o permisos. La custodia, el activo, el marcador del destinatario, la invalidación de búsqueda del área y el eventual pendiente se confirman juntos o se descartan juntos.
+4. Un reintento idéntico autorizado conserva el resultado original, sin volver a consultar la configuración ni escribir. Reutilizar la clave con otros datos no sobrescribe la entrega. Una nueva asignación tras devolver genera otra custodia, incluso si se elige a la misma persona. Cambios posteriores de modelo, categoría o área no afectan a la decisión anterior.
+5. Las custodias anteriores sin decisión quedan por revisar. No se crean expedientes retroactivos. La vigencia procede de la custodia, no del estado documental. Una devolución sigue cerrando solo la custodia. La consulta y proyección en Activos corresponden a la etapa 4 y el cierre documental a la 9. No se reservan folios ni se generan documentos.
 
 ## Acceso y navegación
 

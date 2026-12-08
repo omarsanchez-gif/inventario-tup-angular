@@ -785,14 +785,16 @@ test('ACT-003 ACT-005 grants Crear independently and opens the created asset wit
   }
 });
 
-test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 ACT-020 assigns an asset to an active person without areas and returns it', async ({
+test('RESP-003 ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 ACT-020 assigns an asset to an active person without areas and returns it', async ({
   page,
 }) => {
   test.slow();
   const profile = firestore.doc('usuarios/synthetic-admin-e2e'),
     person = firestore.doc('usuarios/e2e-custodia-persona'),
     area = firestore.doc('areas/e2e-custodia'),
-    asset = firestore.doc('activos/e2e-custodia');
+    asset = firestore.doc('activos/e2e-custodia'),
+    model = firestore.doc('modelos_activos/e2e-custodia'),
+    category = firestore.doc('categorias/e2e-custodia');
   const batch = firestore.batch();
   batch.set(person, {
     uid: null,
@@ -804,7 +806,15 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 ACT-020 assigns an asset to an act
     permisos: {},
   });
   batch.set(area, { activo: true, nombre: 'Área custodia', campusId: 'synthetic-campus' });
+  batch.set(category, { nombre: 'Custodia QA', activo: true, requiereResponsiva: true });
+  batch.set(model, {
+    nombre: 'Equipo QA',
+    activo: true,
+    categoriaId: category.id,
+    fabricanteId: 'synthetic-manufacturer',
+  });
   batch.set(asset, {
+    modeloId: model.id,
     nombre: 'PC Custodia',
     nombreClave: 'pc custodia',
     placa: 'QA-CUSTODIA',
@@ -874,6 +884,20 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 ACT-020 assigns an asset to an act
     const holderColumn = await holderHeader.evaluate((th: HTMLTableCellElement) => th.cellIndex);
     const holderCell = row.getByRole('cell').nth(holderColumn);
     await expect(holderCell).toHaveText('Rosario Custodia QA');
+    const custodyId = (await asset.get()).get('custodiaId');
+    const pending = await firestore
+      .collection('responsivas')
+      .where('activoId', '==', asset.id)
+      .get();
+    expect(pending.size).toBe(1);
+    expect(pending.docs[0].data()).toMatchObject({
+      custodiaId: custodyId,
+      estado: 'pendiente',
+      usuarioId: person.id,
+      areaId: area.id,
+    });
+    expect(pending.docs[0].get('folio')).toBeUndefined();
+    await expect(page.getByRole('button', { name: 'Responsivas', exact: true })).toHaveCount(0);
     const back = row.getByRole('button', { name: 'Registrar devolución' });
     await back.click();
     dialog = page.getByRole('dialog', { name: 'Registrar devolución' });
@@ -912,6 +936,12 @@ test('ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 ACT-020 assigns an asset to an act
   } finally {
     const cleanup = firestore.batch();
     for (const doc of (await asset.collection('custodias').get()).docs) cleanup.delete(doc.ref);
+    for (const doc of (
+      await firestore.collection('responsivas').where('activoId', '==', asset.id).get()
+    ).docs)
+      cleanup.delete(doc.ref);
+    cleanup.delete(category);
+    cleanup.delete(model);
     cleanup.delete(asset);
     cleanup.delete(area);
     cleanup.delete(person);
