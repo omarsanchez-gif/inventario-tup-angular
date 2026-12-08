@@ -18,7 +18,7 @@ const emptyPermissions = { categorias: [], fabricantes: [], modelosActivos: [], 
 
 async function setSyntheticAccess(
   role: 'admin' | 'usuario',
-  permisos = emptyPermissions,
+  permisos: Record<string, string[]> = emptyPermissions,
 ): Promise<void> {
   await Promise.all([
     auth.setCustomUserClaims('synthetic-admin-e2e', { authorized: true, role }),
@@ -369,7 +369,50 @@ test('LAY-020 keeps mobile navigation and forms usable at 320 px', async ({ page
   expect(hasGlobalOverflow).toBe(false);
 });
 
-test('USR-022 USR-035 USR-036 ARE-044 assigns registered module permissions through the accessible module accordion', async ({
+test('RESP-009 RESP-008 shows only permitted future options and reacts to revocation at 320px', async ({
+  page,
+}) => {
+  await setSyntheticAccess('usuario', {
+    ...emptyPermissions,
+    misResponsivas: ['ver'],
+    responsivas: ['ver'],
+  });
+  await login(page);
+  await page.setViewportSize({ width: 320, height: 700 });
+  const menu = page.getByRole('button', { name: 'Mostrar menú principal' });
+  await menu.click();
+  const toggle = page.getByRole('button', { name: 'Responsivas', exact: true });
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const group = page.locator('#responsivas-navigation');
+  await expect(group.getByRole('button')).toHaveCount(2);
+  await expect(group.getByRole('button').first()).toHaveAccessibleName(
+    'Mis responsivas Próximamente',
+  );
+  await expect(group.getByRole('button').last()).toHaveAccessibleName(
+    'Ver responsivas Próximamente',
+  );
+  for (const option of await group.getByRole('button').all()) await expect(option).toBeDisabled();
+  await expect(page.getByRole('link', { name: 'Activos' })).toHaveCount(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  const ref = firestore.doc('usuarios/synthetic-admin-e2e');
+  await ref.update({ 'permisos.responsivas': [] });
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(group.getByRole('button')).toHaveCount(1);
+  await expect(group.getByRole('button')).toHaveAccessibleName('Mis responsivas Próximamente');
+  await ref.update({ 'permisos.misResponsivas': [] });
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(toggle).toHaveCount(0);
+  await page.goto('/responsivas/generales');
+  await expect(page).toHaveURL(/\/dashboard$/u);
+});
+
+test('RESP-007 USR-022 USR-035 USR-036 ARE-044 assigns registered module permissions through the accessible module accordion', async ({
   page,
 }) => {
   const reference = firestore.collection('usuarios').doc('permission-target-e2e');
@@ -408,6 +451,10 @@ test('USR-022 USR-035 USR-036 ARE-044 assigns registered module permissions thro
     await categoriesTrigger.click();
     await dialog.getByLabel('Editar', { exact: true }).first().check();
     await expect(dialog.getByLabel('Ver', { exact: true }).first()).toBeChecked();
+    await dialog.locator('[aria-controls="responsivas-permissions-panel"]').click();
+    await dialog.getByLabel('Ver propias', { exact: true }).check();
+    await dialog.getByLabel('Generar', { exact: true }).check();
+    await expect(dialog.getByLabel('Ver generales', { exact: true })).toBeChecked();
     await dialog.getByRole('button', { name: 'Guardar permisos' }).click();
     await expect(dialog).toBeHidden();
     expect((await reference.get()).data()?.['permisos']).toEqual({
@@ -417,6 +464,8 @@ test('USR-022 USR-035 USR-036 ARE-044 assigns registered module permissions thro
       campus: [],
       areas: [],
       activos: [],
+      misResponsivas: ['ver'],
+      responsivas: ['ver', 'generar'],
     });
   } finally {
     await reference.delete();

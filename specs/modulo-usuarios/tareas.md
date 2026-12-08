@@ -1,5 +1,9 @@
 # Tareas: Usuarios
 
+## Responsivas · etapa 2
+
+Verificar un único panel de cinco permisos, independencia de las lecturas y conservación del mapa al editar. [Criterios y seguimiento](../modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación).
+
 - [x] Definir modelo y seguridad.
 - [x] Crear casos de uso y repositorio backend.
 - [x] Exponer cinco callables administrativas.

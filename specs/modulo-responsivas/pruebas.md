@@ -2,7 +2,7 @@
 
 [Especificación](spec.md) · [Plan](tareas.md)
 
-RESP-001 es obligatorio en la etapa 1. Los demás criterios orientan las siguientes etapas. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
+RESP-001 es obligatorio en la etapa 1. RESP-007 a RESP-009 son obligatorios para los permisos y el menú de la etapa 2. Los demás criterios orientan las siguientes etapas. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
 
 ## Etapa 1. Categorías
 
@@ -69,9 +69,14 @@ También se obtuvo HTTP 401 desde `/api/listCategories`. Los permisos granulares
 
 - RESP-005: dar Ver propias a una persona activa sin áreas ni permisos de Activos. Tras vincular su UID solo puede consultar sus documentos, sin directorio, notas internas, pendientes sin emitir ni acceso a inventario. La entrega previa al primer inicio de sesión conserva su titular.
 - RESP-006: alterar usuario, ID, ruta, cursor y referencia del PDF para intentar leer documentos de un homónimo. Denegar sin revelar datos ni totales ajenos. También el administrador ve solo sus documentos en la vista personal.
-- RESP-007: comprobar cada acción con y sin Ver generales, cero áreas, área A, áreas A y B, administrador, cuenta inactiva y solicitud anónima. Generar, confirmar y anular son independientes. Ver generales no concede Ver propias ni acceso al catálogo de Usuarios.
-- RESP-008: retirar permiso o área con lista, diálogo, vista previa o descarga en curso. Revalidar, descartar resultados tardíos y cerrar solo lo afectado. Un mapa antiguo no borra permisos nuevos. Cambiar de sesión no recupera documentos de la anterior.
-- RESP-009: probar combinaciones de ambos permisos de lectura, grupo vacío, configuración solo para admin, enlace directo y regreso a Dashboard por revocación. El menú y las rutas coinciden con el registro tipado.
+
+### Etapa 2. Usuarios y navegación
+
+- RESP-007: comprobar las cinco capacidades, sus dependencias, denegación por defecto y separación de Activos y Usuarios. Verificar titular sin áreas, coberturas vacía, simple y múltiple, administrador, inactivo y anónimo. <!-- trace:required -->
+- RESP-008: comprobar guardado, relectura y revocación en el perfil y la sesión, incluidas áreas y compatibilidad con mapas anteriores sin pérdida de permisos. <!-- trace:required -->
+- RESP-009: verificar cada combinación de lecturas, orden, grupo vacío, teclado, móvil, opciones deshabilitadas y ausencia de rutas futuras. <!-- trace:required -->
+
+En las etapas de cada vista, ampliar la matriz a las operaciones reales por área, la navegación directa y el regreso a Dashboard por revocación. Probar la cancelación de resultados tardíos en listas, diálogos, vistas previas y descargas, cambio de sesión y configuración exclusiva del administrador.
 
 ## Listas y elaboración · RN-RESP-007–012
 

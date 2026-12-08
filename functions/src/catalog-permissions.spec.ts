@@ -8,6 +8,28 @@ import {
 } from './catalog-permissions.js';
 
 describe('catalog permissions', () => {
+  it('RESP-007 separates both readings and requires general access for each management action', () => {
+    const profile = { activo: true, rol: 'usuario', permisos: { misResponsivas: ['ver'] } };
+    expect(canonicalPermissionFromData(profile, 'misResponsivas', 'ver')).toBe(true);
+    expect(canonicalPermissionFromData(profile, 'responsivas', 'ver')).toBe(false);
+    expect(
+      canonicalPermissionFromData({ ...profile, activo: false }, 'misResponsivas', 'ver'),
+    ).toBe(false);
+    for (const action of ['generar', 'confirmarEntrega', 'anular'] as const) {
+      const grant = { ...emptyPermissionMap(), responsivas: ['ver', action] };
+      expect(validatePermissionMap(grant)).toEqual(grant);
+      expect(validatePermissionMap({ ...grant, responsivas: [action] })).toBeNull();
+      expect(validatePermissionMap({ ...grant, misResponsivas: ['ver', action] })).toBeNull();
+      expect(validatePermissionMap({ ...grant, activos: ['ver', action] })).toBeNull();
+      expect(sanitizePermissionMap({ responsivas: [action] }).responsivas).toEqual([]);
+      expect(canonicalPermissionFromData({ ...profile, rol: 'admin' }, 'responsivas', action)).toBe(
+        true,
+      );
+      expect(
+        canonicalPermissionFromData({ ...profile, rol: 'admin' }, 'misResponsivas', action),
+      ).toBe(false);
+    }
+  });
   it('USR-021 USR-031 USR-037 AUT-021 ARE-053 CAM-035 denies absent and malformed legacy maps while preserving known canonical actions', () => {
     expect(sanitizePermissionMap(undefined)).toEqual(emptyPermissionMap());
     expect(
@@ -24,6 +46,8 @@ describe('catalog permissions', () => {
       campus: [],
       areas: [],
       activos: [],
+      misResponsivas: [],
+      responsivas: [],
     });
   });
 
@@ -36,6 +60,8 @@ describe('catalog permissions', () => {
         campus: [],
         areas: [],
         activos: [],
+        misResponsivas: [],
+        responsivas: [],
       }),
     ).toEqual({
       categorias: ['ver', 'editar'],
@@ -44,6 +70,8 @@ describe('catalog permissions', () => {
       campus: [],
       areas: [],
       activos: [],
+      misResponsivas: [],
+      responsivas: [],
     });
     expect(
       validatePermissionMap({
@@ -53,6 +81,8 @@ describe('catalog permissions', () => {
         campus: [],
         areas: [],
         activos: [],
+        misResponsivas: [],
+        responsivas: [],
       }),
     ).toBeNull();
     expect(
@@ -66,6 +96,8 @@ describe('catalog permissions', () => {
         campus: [],
         areas: [],
         activos: [],
+        misResponsivas: [],
+        responsivas: [],
       }),
     ).toBeNull();
   });
@@ -86,6 +118,8 @@ describe('catalog permissions', () => {
             campus: [],
             areas: [],
             activos: [],
+            misResponsivas: [],
+            responsivas: [],
           },
         },
         'categorias',
@@ -104,6 +138,8 @@ describe('catalog permissions', () => {
             campus: [],
             areas: [],
             activos: [],
+            misResponsivas: [],
+            responsivas: [],
           },
         },
         'categorias',

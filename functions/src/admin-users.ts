@@ -39,8 +39,7 @@ export interface AdminUsersRepository {
     documentId: string,
     permissions: PermissionMap,
     areaIds?: readonly string[],
-    supportsAssetCreation?: boolean,
-    supportsCustody?: boolean,
+    version?: 2 | 3 | 4,
   ): Promise<ManagedUser>;
 }
 
@@ -292,14 +291,26 @@ export async function setAuthorizedUserPermissions(
   if (
     request['versionPermisos'] !== undefined &&
     request['versionPermisos'] !== 2 &&
-    request['versionPermisos'] !== 3
+    request['versionPermisos'] !== 3 &&
+    request['versionPermisos'] !== 4
   )
     throw new AdminUsersError(
       'user-permissions-contract-outdated',
       'invalid-argument',
       'Actualice el formulario de permisos.',
     );
-  const permissions = validatePermissionMap(request['permisos']);
+  const version = request['versionPermisos'];
+  const map = request['permisos'];
+  const legacy =
+    version !== 4 &&
+    map &&
+    typeof map === 'object' &&
+    !Array.isArray(map) &&
+    !Object.hasOwn(map, 'misResponsivas') &&
+    !Object.hasOwn(map, 'responsivas');
+  const permissions = validatePermissionMap(
+    legacy ? { ...map, misResponsivas: [], responsivas: [] } : map,
+  );
   if (!permissions) {
     const permissionValue = request['permisos'];
     const isOutdatedContract =
@@ -316,6 +327,13 @@ export async function setAuthorizedUserPermissions(
         : 'Los permisos no son válidos.',
     );
   }
+  if (version !== 4 && (permissions.misResponsivas.length || permissions.responsivas.length)) {
+    throw new AdminUsersError(
+      'user-permissions-contract-outdated',
+      'invalid-argument',
+      'Actualice el formulario de permisos.',
+    );
+  }
   const ids = request['areaIds'];
   if (
     ids !== undefined &&
@@ -330,8 +348,7 @@ export async function setAuthorizedUserPermissions(
     documentId(request),
     permissions,
     ids as string[] | undefined,
-    request['versionPermisos'] === 2 || request['versionPermisos'] === 3,
-    request['versionPermisos'] === 3,
+    version,
   );
   return { documentId: user.documentId, permisos: user.permisos, status: 'completed' as const };
 }

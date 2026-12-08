@@ -68,6 +68,6 @@ Personalización de tema, modo oscuro, ordenamiento de módulos y persistencia d
 - Retirar `areas.ver` oculta enlace y grupo si queda vacío y redirige una ruta de Áreas abierta a `/dashboard` sin cerrar sesión ni alterar otros módulos.
 - Las acciones internas se muestran por capacidad; reconciliación permanece visible solo para `admin`.
 
-## Navegación propuesta de Responsivas
+## Navegación de Responsivas · etapa 2
 
-El [grupo Responsivas](../modulo-responsivas/spec.md#acceso-y-navegación) reutiliza la expansión accesible del sidebar. «Mis responsivas» (`/responsivas/mis-responsivas`) y «Ver responsivas» (`/responsivas/generales`) se autorizan de forma independiente. «Configuraciones → Responsivas» (`/configuraciones/responsivas`) exige administrador. La pérdida de una lectura oculta únicamente su enlace, limpia el estado asociado y abandona su ruta a Dashboard. No se presenta un grupo vacío. Las rutas se incorporarán al registro tipado al implementar el módulo.
+Hasta que se implementen las vistas, las entradas autorizadas se muestran deshabilitadas con «Próximamente». Las direcciones siguientes quedan reservadas. El [grupo Responsivas](../modulo-responsivas/spec.md#acceso-y-navegación) reutiliza la expansión accesible del sidebar. «Mis responsivas» (`/responsivas/mis-responsivas`) y «Ver responsivas» (`/responsivas/generales`) se autorizan de forma independiente. «Configuraciones → Responsivas» (`/configuraciones/responsivas`) exige administrador. La pérdida de una lectura oculta únicamente su enlace, limpia el estado asociado y abandona su ruta a Dashboard. No se presenta un grupo vacío. Las rutas se incorporarán al registro tipado al implementar el módulo.

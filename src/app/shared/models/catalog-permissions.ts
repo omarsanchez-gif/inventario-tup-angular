@@ -26,6 +26,12 @@ export const permissionModuleDefinitions = [
   },
   { id: 'activos', label: 'Activos', route: '/activos' },
 ] as const;
+export const responsivaModuleDefinitions = [
+  { id: 'misResponsivas', label: 'Mis responsivas' },
+  { id: 'responsivas', label: 'Ver responsivas' },
+] as const;
+const allModules = [...permissionModuleDefinitions, ...responsivaModuleDefinitions] as const;
+const catalogActions = ['ver', 'crear', 'editar', 'cambiarEstado', 'eliminar'] as const;
 export const permissionActionDefinitions = [
   { id: 'ver', label: 'Ver' },
   { id: 'crear', label: 'Crear' },
@@ -33,22 +39,25 @@ export const permissionActionDefinitions = [
   { id: 'cambiarEstado', label: 'Cambiar estado' },
   { id: 'eliminar', label: 'Eliminar' },
   { id: 'asignar', label: 'Asignar' },
+  { id: 'generar', label: 'Generar' },
+  { id: 'confirmarEntrega', label: 'Confirmar entrega' },
+  { id: 'anular', label: 'Anular' },
 ] as const;
 
-export type PermissionModule = (typeof permissionModuleDefinitions)[number]['id'];
+export type PermissionModule = (typeof allModules)[number]['id'];
 export type PermissionAction = (typeof permissionActionDefinitions)[number]['id'];
 export type PermissionMap = Readonly<Record<PermissionModule, readonly PermissionAction[]>>;
 
-export const permissionModules = permissionModuleDefinitions.map(
-  ({ id }) => id,
-) as readonly PermissionModule[];
+export const permissionModules = allModules.map(({ id }) => id) as readonly PermissionModule[];
 export const permissionActions = permissionActionDefinitions.map(
   ({ id }) => id,
 ) as readonly PermissionAction[];
 
-function permissionMap(factory: () => readonly PermissionAction[]): PermissionMap {
+function permissionMap(
+  factory: (module: PermissionModule) => readonly PermissionAction[],
+): PermissionMap {
   return Object.fromEntries(
-    permissionModules.map((module) => [module, factory()]),
+    permissionModules.map((module) => [module, factory(module)]),
   ) as PermissionMap;
 }
 
@@ -57,10 +66,13 @@ export function emptyPermissionMap(): PermissionMap {
 }
 
 export function fullPermissionMap(): PermissionMap {
-  return {
-    ...permissionMap(() => permissionActions.filter((a) => a !== 'asignar')),
-    activos: ['ver', 'crear', 'editar', 'asignar'],
-  };
+  return permissionMap(actionsFor);
+}
+
+export function actionsFor(module: PermissionModule): readonly PermissionAction[] {
+  if (module === 'misResponsivas') return ['ver'];
+  if (module === 'responsivas') return ['ver', 'generar', 'confirmarEntrega', 'anular'];
+  return module === 'activos' ? ['ver', 'crear', 'editar', 'asignar'] : catalogActions;
 }
 
 export function hasPermission(
@@ -69,12 +81,11 @@ export function hasPermission(
   module: PermissionModule,
   action: PermissionAction,
 ): boolean {
-  if (
-    (action === 'asignar' && module !== 'activos') ||
-    (module === 'activos' && !['ver', 'crear', 'editar', 'asignar'].includes(action))
-  )
-    return false;
+  if (!actionsFor(module).includes(action)) return false;
   return (
-    role === 'admin' || (role === 'usuario' && permissions?.[module]?.includes(action) === true)
+    role === 'admin' ||
+    (role === 'usuario' &&
+      permissions?.[module]?.includes('ver') === true &&
+      permissions[module].includes(action))
   );
 }

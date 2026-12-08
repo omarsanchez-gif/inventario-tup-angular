@@ -1,6 +1,6 @@
 # Responsivas
 
-**Estado al 8 de diciembre de 2026.** Etapa 1 de 10, implementada en [Categorías](../modulo-categorias/spec.md#etapa-1-de-responsivas). El alcance actual corresponde a RN-RESP-001. Las demás reglas describen el diseño general para las etapas siguientes, antes de Mantenimiento. SIGA TUP es una propuesta de identidad.
+**Estado al 8 de diciembre de 2026.** Etapa 2 de 10 en desarrollo. A RN-RESP-001 se suman los permisos y la navegación de RN-RESP-004 a 006. Las operaciones sobre documentos corresponden a las etapas siguientes, antes de Mantenimiento. SIGA TUP es una propuesta de identidad.
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas-propuesta) · [Seguridad](../seguridad.md#responsivas-propuesta) · [Contratos](../integraciones.md#responsivas-propuesta)
 
@@ -24,7 +24,7 @@ Sustituir la recaptura en Sheets y Autocrat. Una persona puede tener varios equi
 - **RN-RESP-005. Titular.** «Mis responsivas» muestra solo los documentos emitidos a la persona autenticada, incluidas sus entregas cerradas. No muestra pendientes sin emitir, notas internas, directorios ni documentos ajenos. El titular puede consultar y descargar, nunca confirmar. Incluso para un administrador, esta vista es personal. Un usuario activo sin áreas o sin UID aún puede recibir el bien. Para entrar necesita identidad vinculada y lectura propia. Recibir el bien no concede permisos.
 - **RN-RESP-006. Gestión.** «Ver responsivas» muestra expedientes de las áreas autorizadas. El administrador activo tiene cobertura institucional. Generar, Confirmar entrega y Anular son independientes entre sí y requieren Ver generales. Ninguna sustituye Asignar o Editar de Activos. La comprobación del alcance se repite en el servidor para cada operación, incluidos totales, vista previa y descarga. Véase la [política de traslados propuesta](#decisiones-de-implantación-por-confirmar).
 
-| Control en Usuarios → Asignar permisos | Capacidad técnica propuesta    | Alcance                                       |
+| Control en Usuarios → Asignar permisos | Capacidad técnica              | Alcance                                       |
 | -------------------------------------- | ------------------------------ | --------------------------------------------- |
 | Ver propias                            | `misResponsivas.ver`           | Documentos del titular, sin requisito de área |
 | Ver generales                          | `responsivas.ver`              | Expedientes por cobertura                     |
@@ -33,6 +33,12 @@ Sustituir la recaptura en Sheets y Autocrat. Una persona puede tener varios equi
 | Anular                                 | `responsivas.anular`           | Invalidar con motivo y conservar historial    |
 
 Los dos ámbitos técnicos permiten aplicar ADR-007 sin conceder lectura general por error. Se presentan juntos como Responsivas en Usuarios. Todo permiso ordinario ausente se deniega.
+
+### Etapa 2. Permisos y navegación
+
+Solo el administrador asigna permisos a cuentas de rol usuario desde una única sección «Responsivas». Seleccionar una acción de gestión marca Ver generales. Retirar Ver generales desmarca las tres acciones sin cambiar Ver propias. Las áreas se administran en la sección Activos sin exigir acceso al inventario. Sin áreas, el permiso general da visibilidad a la opción pero ninguna cobertura documental. El administrador activo tiene las cinco capacidades.
+
+El grupo desplegable muestra las opciones concedidas como controles deshabilitados con «Próximamente». No hay enlaces vacíos, rutas, configuración, consultas de documentos ni cambios en la custodia. Se habilitarán Ver responsivas en la etapa 4 y Mis responsivas en la 8. La actualización del perfil quita de inmediato las opciones revocadas y oculta el grupo al perder la última lectura.
 
 ## Pantallas
 

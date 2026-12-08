@@ -6,6 +6,7 @@ export type AppIconName =
   | 'dashboard'
   | 'deactivate'
   | 'delete'
+  | 'document'
   | 'edit'
   | 'logout'
   | 'menu'

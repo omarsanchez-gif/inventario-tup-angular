@@ -332,14 +332,7 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
         context.transaction.delete(reference(context, documentId));
       });
     },
-    async setPermissions(
-      requesterUid,
-      documentId,
-      permissions,
-      areaIds,
-      supportsAssetCreation,
-      supportsCustody,
-    ) {
+    async setPermissions(requesterUid, documentId, permissions, areaIds, version) {
       return transact(requesterUid, async (context) => {
         const previous = target(context.users, documentId);
         if (previous.uid === requesterUid) {
@@ -357,10 +350,13 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
           );
         }
         if (
-          (!supportsAssetCreation &&
+          ((version ?? 1) < 2 &&
             previous.permisos.activos.includes('crear') &&
             !permissions.activos.includes('crear')) ||
-          (!supportsCustody &&
+          ((version ?? 1) < 4 &&
+            (previous.permisos.misResponsivas.length > 0 ||
+              previous.permisos.responsivas.length > 0)) ||
+          ((version ?? 1) < 3 &&
             previous.permisos.activos.includes('asignar') !==
               permissions.activos.includes('asignar'))
         )

@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   HostListener,
+  effect,
   inject,
   OnDestroy,
   signal,
@@ -15,6 +16,7 @@ import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
 import {
   permissionModuleDefinitions,
+  responsivaModuleDefinitions,
   type PermissionModule,
 } from '../../shared/models/catalog-permissions';
 import { AppIcon } from '../../shared/ui/icon/app-icon';
@@ -35,6 +37,13 @@ export class AdminShell implements OnDestroy {
     typeof window === 'undefined' ? null : window.matchMedia('(min-width: 64rem)');
   protected readonly desktop = signal(this.desktopMedia?.matches ?? true);
   protected readonly navigationOpen = signal(this.desktopMedia?.matches ?? true);
+  protected readonly responsivaOptions = computed(() =>
+    responsivaModuleDefinitions.filter(({ id }) => this.auth.can(id, 'ver')),
+  );
+  protected readonly responsivasOpen = signal(false);
+  protected toggleResponsivas(): void {
+    this.responsivasOpen.update((open) => !open);
+  }
   protected readonly settingsOpen = signal(this.router.url.startsWith('/configuraciones/'));
   protected readonly settingsRouteActive = computed(() =>
     this.currentUrl().startsWith('/configuraciones/'),
@@ -72,6 +81,9 @@ export class AdminShell implements OnDestroy {
   };
 
   constructor() {
+    effect(() => {
+      if (!this.responsivaOptions().length) this.responsivasOpen.set(false);
+    });
     this.unregisterAdminAccessListener = this.sessionScope.registerAdminAccessListener(
       (allowed) => {
         if (!allowed && this.router.url.startsWith('/usuarios')) {

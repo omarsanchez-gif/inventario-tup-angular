@@ -136,7 +136,22 @@
   text-decoration: none;
 }
 
-.navigation__sublink:hover,
+.navigation__subnav[hidden] {
+  display: none;
+}
+
+.navigation__pending {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+  cursor: default;
+}
+
+.navigation__sublink:not(:disabled):hover,
 .navigation__sublink--active {
   color: var(--color-on-brand);
   background: rgb(255 255 255 / 12%);

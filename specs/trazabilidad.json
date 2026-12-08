@@ -806,6 +806,31 @@
   ],
   "entries": [
     {
+      "requirement": "RN-RESP-006",
+      "criterion": "RESP-007",
+      "verification": "emulator",
+      "tests": [
+        "functions/src/catalog-permissions.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "src/app/features/users/users-page/users-page.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-005",
+      "criterion": "RESP-008",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "src/app/layout/shell/admin-shell.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-004",
+      "criterion": "RESP-009",
+      "verification": "browser",
+      "tests": ["src/app/layout/shell/admin-shell.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-RESP-001",
       "criterion": "RESP-001",
       "verification": "browser",
