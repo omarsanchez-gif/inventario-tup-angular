@@ -891,7 +891,7 @@ test('RESP-003 ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 ACT-020 assigns an asset 
       .get();
     expect(pending.size).toBe(1);
     expect(pending.docs[0].data()).toMatchObject({
-      custodiaId,
+      custodiaId: custodyId,
       estado: 'pendiente',
       usuarioId: person.id,
       areaId: area.id,
