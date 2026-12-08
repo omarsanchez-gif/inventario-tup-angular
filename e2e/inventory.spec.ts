@@ -458,16 +458,14 @@ test('RESP-025 RESP-028 configures, reviews and restores a template without issu
     await button('Configurar plantilla').press('Enter');
     await dialog.getByLabel('Razón social').fill('Institución de prueba');
     await dialog.getByLabel('Dirección', { exact: true }).fill('Dirección de ejemplo');
-    await dialog
-      .locator('#r-logo')
-      .setInputFiles({
-        name: 'qa.png',
-        mimeType: 'image/png',
-        buffer: Buffer.from(
-          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-          'base64',
-        ),
-      });
+    await dialog.locator('#r-logo').setInputFiles({
+      name: 'qa.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        'base64',
+      ),
+    });
     await expect(preview.getByAltText('Logotipo institucional')).toBeVisible();
     await tab('Textos');
     await dialog.locator('#r-block').selectOption('pie');
