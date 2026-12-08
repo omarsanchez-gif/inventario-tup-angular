@@ -42,6 +42,13 @@ export const routes: Routes = [
         }),
       ),
       {
+        path: 'responsivas/generales',
+        canActivate: [capabilityGuard('responsivas')],
+        loadComponent: () =>
+          import('./features/responsivas/responsivas-page').then((m) => m.ResponsivasPage),
+        title: 'Ver responsivas | Sistema de Inventario TUP',
+      },
+      {
         path: 'usuarios',
         canActivate: [adminGuard],
         loadComponent: () =>

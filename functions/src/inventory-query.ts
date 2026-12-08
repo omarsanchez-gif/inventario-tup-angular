@@ -15,6 +15,7 @@ import {
   validDocumentId,
 } from './inventory-scope.js';
 
+import { documentLabels, type DeliveryScope } from './responsiva-scope.js';
 import { currentHolderNames, readLabels, searchInventory } from './inventory-search.js';
 import { inventoryImageKey } from './inventory-image-key.js';
 import {
@@ -74,6 +75,7 @@ async function present(
   tx: Transaction,
   docs: DocumentSnapshot[],
   detail: boolean,
+  deliveryScope: DeliveryScope | undefined,
   scope?: DocumentSnapshot[],
   observe?: ObserveDocuments,
 ) {
@@ -86,7 +88,7 @@ async function present(
         'areas',
         docs.map((d) => d.get('areaId')),
       );
-  const [models, campuses, holders] = await Promise.all([
+  const [models, campuses, holders, labels] = await Promise.all([
     names(
       db,
       tx,
@@ -102,6 +104,13 @@ async function present(
       observe,
     ),
     currentHolderNames(tx, docs, observe),
+    documentLabels(
+      db,
+      tx,
+      docs.map((d) => ({ id: d.id, custodiaId: d.get('custodiaId') })),
+      deliveryScope,
+      observe,
+    ),
   ]);
   const categories = detail
     ? await names(
@@ -128,6 +137,7 @@ async function present(
     const value = {
       id: doc.id,
       custodiaId: a['custodiaId'] ?? null,
+      ...(labels.has(doc.id) ? { responsiva: labels.get(doc.id) } : {}),
       responsableNombre: holders.get(doc.id) ?? null,
       version: a['versionEstado'] ?? 0,
       tipoEstado: a['tipoEstado'],
@@ -209,6 +219,12 @@ export async function consultInventory(
         throw new HttpsError('permission-denied', 'Acceso denegado.');
       const global = profile['rol'] === 'admin';
       const ids = assignedAreas(profile['areaIds']);
+      const deliveryScope =
+        view === 'activo' && canonicalPermissionFromData(profile, 'responsivas', 'ver')
+          ? global
+            ? 'all'
+            : ids
+          : undefined;
       const collection = db.collection('activos');
       if (operation === 'areas') {
         const areas = global
@@ -250,7 +266,7 @@ export async function consultInventory(
         );
         return {
           item: {
-            ...(await present(db, tx, [doc], true))[0],
+            ...(await present(db, tx, [doc], true, deliveryScope))[0],
             historial: history.docs.map((record) => ({
               id: record.id,
               nombre: record.get('nombre'),
@@ -296,7 +312,7 @@ export async function consultInventory(
       const { observe, save } = pages.collect(cacheKey);
       const finish = async (docs: DocumentSnapshot[], total: number, next: string[] | null) => {
         const page = {
-          items: await present(db, tx, docs, false, areas, observe),
+          items: await present(db, tx, docs, false, deliveryScope, areas, observe),
           total,
           next,
           sinAreas: !global && ids.length === 0,
@@ -314,6 +330,7 @@ export async function consultInventory(
           cursor,
           pageSize,
           observe,
+          deliveryScope,
         );
         return finish(found.docs, found.total, found.next);
       }

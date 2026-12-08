@@ -40,6 +40,9 @@ import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
 export class InventoryPage {
   protected readonly inventory = inject(InventoryFacade);
   protected readonly custody = inject(InventoryCustodyFacade);
+  protected readonly canReadDocuments = computed(
+    () => !this.historical && this.auth.can('responsivas', 'ver'),
+  );
   protected readonly canAssign = computed(() => this.auth.can('activos', 'asignar'));
   protected async saveCustody() {
     if (await this.custody.save()) {
@@ -98,6 +101,7 @@ export class InventoryPage {
       this.canCreate(),
       this.canEdit(),
       this.canAssign(),
+      this.canReadDocuments(),
     ]);
   });
   protected readonly search = signal('');

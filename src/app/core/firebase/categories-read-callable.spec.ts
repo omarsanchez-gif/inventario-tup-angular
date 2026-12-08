@@ -8,6 +8,7 @@ describe('CAT-029 ARE-061 ACT-022 Catalog callable origin', () => {
     vi.unstubAllGlobals();
   });
   it.each([
+    'listResponsivas',
     'listInventoryAssets',
     'manageInventoryCustody',
     'getInventoryAssetThumbnails',

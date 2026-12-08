@@ -1,3 +1,4 @@
+import { seedPending } from './responsivas-fixture';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getStorage } from 'firebase-admin/storage';
@@ -369,7 +370,7 @@ test('LAY-020 keeps mobile navigation and forms usable at 320 px', async ({ page
   expect(hasGlobalOverflow).toBe(false);
 });
 
-test('RESP-009 RESP-008 shows only permitted future options and reacts to revocation at 320px', async ({
+test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at 320px', async ({
   page,
 }) => {
   await setSyntheticAccess('usuario', {
@@ -386,12 +387,13 @@ test('RESP-009 RESP-008 shows only permitted future options and reacts to revoca
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const group = page.locator('#responsivas-navigation');
-  await expect(group.getByRole('button')).toHaveCount(2);
+  await expect(group.getByRole('button')).toHaveCount(1);
   await expect(group.getByRole('button').first()).toHaveAccessibleName(
     'Mis responsivas Próximamente',
   );
-  await expect(group.getByRole('button').last()).toHaveAccessibleName(
-    'Ver responsivas Próximamente',
+  await expect(group.getByRole('link', { name: 'Ver responsivas' })).toHaveAttribute(
+    'href',
+    '/responsivas/generales',
   );
   for (const option of await group.getByRole('button').all()) await expect(option).toBeDisabled();
   await expect(page.getByRole('link', { name: 'Activos' })).toHaveCount(0);
@@ -404,12 +406,98 @@ test('RESP-009 RESP-008 shows only permitted future options and reacts to revoca
   await ref.update({ 'permisos.responsivas': [] });
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(group.getByRole('button')).toHaveCount(1);
+  await expect(group.getByRole('link')).toHaveCount(0);
   await expect(group.getByRole('button')).toHaveAccessibleName('Mis responsivas Próximamente');
   await ref.update({ 'permisos.misResponsivas': [] });
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(toggle).toHaveCount(0);
   await page.goto('/responsivas/generales');
   await expect(page).toHaveURL(/\/dashboard$/u);
+});
+
+test('RESP-010 RESP-011 filters current responsivas, preserves the page and revokes the detail', async ({
+  page,
+}) => {
+  test.slow();
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  const { a, b, category, cleanup } = await seedPending(firestore);
+  try {
+    await setSyntheticAccess('usuario', { responsivas: ['ver'] });
+    await profile.update({ areaIds: [a] });
+    await login(page);
+    await page.getByRole('button', { name: 'Responsivas', exact: true }).click();
+    await page.getByRole('link', { name: 'Ver responsivas' }).click();
+    await expect(page.getByRole('heading', { name: 'Ver responsivas' })).toBeVisible();
+    await expect(page.getByText('11 pendientes de custodias vigentes')).toBeVisible();
+    await expect(page.getByText('Restringida')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Activos', exact: true })).toHaveCount(0);
+    const search = page.getByRole('searchbox', { name: 'Buscar' });
+    await search.fill('nandu ser-10');
+    const detail = page.getByRole('button', { name: 'Ver detalle de R4-10' });
+    await expect(detail).toBeVisible();
+    await page.getByLabel('Área de entrega', { exact: true }).selectOption(a);
+    await page.getByLabel('Categoría', { exact: true }).selectOption(category);
+    await page.getByLabel('Entrega desde').fill('2026-12-08');
+    await expect(page.getByText('No se encontraron responsivas')).toBeVisible();
+    await page.getByLabel('Entrega hasta').fill('2026-12-07');
+    await expect(page.getByRole('alert')).toBeVisible();
+    await page.getByLabel('Entrega desde').fill('2026-12-07');
+    await detail.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('SER-10')).toBeVisible();
+    await expect(dialog.getByText('Marca Ñandú')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(detail).toBeFocused();
+    await expect(search).toHaveValue('nandu ser-10');
+    await page.getByRole('button', { name: 'Limpiar filtros' }).click();
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    await expect(page.getByText('Página 2 de 2')).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.getByRole('button', { name: /Ver detalle de/ }).click();
+    await expect(dialog.getByText('Sin emitir')).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.getByText('Página 2 de 2')).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await profile.update({ areaIds: [] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByText('Todavía no tiene áreas asignadas')).toBeVisible();
+    await profile.update({ areaIds: [b] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await page.getByRole('button', { name: 'Ver detalle de R4-11' }).click();
+    await expect(dialog.getByText('Restringida')).toBeVisible();
+    await profile.update({ 'permisos.responsivas': [] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(dialog).toHaveCount(0);
+    await profile.update({
+      areaIds: [a],
+      'permisos.responsivas': ['ver'],
+      'permisos.activos': ['ver'],
+    });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/activos');
+    await page.getByRole('searchbox', { name: 'Buscar' }).fill('R4-00');
+    const row = page.getByRole('row').filter({ hasText: 'R4-00' });
+    await expect(row.getByText('Pendiente', { exact: true })).toBeVisible();
+    await row.getByRole('link', { name: 'R4-00' }).click();
+    await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
+    await profile.update({ 'permisos.responsivas': [] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByText('Responsiva', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Pendiente', { exact: true })).toHaveCount(0);
+  } finally {
+    await profile.update({ areaIds: [] });
+    await cleanup();
+  }
 });
 
 test('RESP-007 USR-022 USR-035 USR-036 ARE-044 assigns registered module permissions through the accessible module accordion', async ({

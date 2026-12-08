@@ -206,6 +206,12 @@ La callable existente updateInventoryAssetStatus admite prepareEdit y edit para 
 
 `setAuthorizedUserPermissions` v4 exige el mapa completo de ocho ámbitos. Las versiones anteriores (sin versión, 2 y 3) pueden guardar el mapa anterior si no introducen ni suprimen permisos de Responsivas. Ante incompatibilidad se rechaza con `user-permissions-contract-outdated` y se solicita recargar. La transacción comprueba el valor vigente. El listado, alta y cambio de rol de Usuarios, el perfil inicial y los listados con autorización integrada comparten el registro. Sin endpoints nuevos.
 
+## Responsivas · etapa 4
+
+`listResponsivas` (us-central1, mínimo cero) se expone también por `/api/listResponsivas` en Hosting. Admite `authorizeNavigation`, `list` con búsqueda de hasta 150 caracteres, área, categoría, fechas ISO de calendario y página positiva, y `detail` con ID. Cada página recalcula el alcance y total antes de recortar a diez, sin cursores reutilizables ni acceso por UID recibido. Devuelve opciones derivadas de las custodias autorizadas y el indicador sin áreas. Una sola función para lista y detalle general. El contrato personal se reserva para la etapa 8.
+
+`listInventoryAssets` agrega la etiqueta opcional `responsiva` en lista y detalle activos para usuarios autorizados. Las dos consultas usan lecturas agrupadas. El coste de lista general depende de expedientes y relaciones en alcance, incluso al filtrar. Aplicar espera breve al escribir. Sin suscripciones ni instancias mínimas de pago.
+
 ## Responsivas · etapa 3
 
 `manageInventoryCustody` mantiene el contrato de `assign` y responde solo con `{ id }`. Además de las lecturas de custodia, una entrega nueva consulta modelo, campus y categoría, reutiliza el área y añade como máximo una escritura de expediente. La decisión se resuelve al confirmar en servidor. Las referencias inválidas o la colisión con un expediente existente impiden la entrega con `failed-precondition`. El formulario existente permite cerrar y actualizar la ficha. Se conserva la idempotencia por solicitud. Sin llamadas desde el navegador a Responsivas, funciones nuevas ni cambios en `return`, `search` o `recipients`. Mínimo de instancias en cero.

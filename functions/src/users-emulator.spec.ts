@@ -1,3 +1,4 @@
+import { seedPending } from '../../e2e/responsivas-fixture.js';
 import { execFileSync } from 'node:child_process';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -1882,4 +1883,128 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await firestore.doc(seriesPath).delete();
     }
   }, 90_000);
+  it('RESP-010 RESP-011 scopes pending deliveries, filters, detail and inventory labels independently', async () => {
+    const user = await createIdentity('r4-usuario@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const admin = await createIdentity('r4-admin@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const profile = firestore.doc('usuarios/r4-usuario'),
+      global = firestore.doc('usuarios/r4-admin');
+    const { a, b, category, ids, cleanup } = await seedPending(firestore);
+    const list = { operation: 'list' };
+    const call = (data: object, token = user.idToken) =>
+      callFunction('listResponsivas', data, token);
+    const result = async (data: object, token = user.idToken) => {
+      const response = await call(data, token);
+      expect(response.status).toBe(200);
+      return (await response.json()).result;
+    };
+    const inventory = async (data: object) =>
+      (
+        await (
+          await callFunction('listInventoryAssets', { view: 'activo', ...data }, user.idToken)
+        ).json()
+      ).result;
+    const detail = (index: number) => ({ operation: 'detail', id: ids[index] });
+    try {
+      await global.set({ uid: admin.localId, rol: 'admin', activo: true });
+      await profile.set({
+        uid: user.localId,
+        rol: 'usuario',
+        activo: true,
+        areaIds: [a],
+        permisos: { misResponsivas: ['ver'], activos: ['ver'] },
+      });
+      expect((await callFunction('listResponsivas', list)).status).toBe(401);
+      expect((await call(list)).status).toBe(403);
+      expect((await call(detail(0))).status).toBe(403);
+      const inventoryRequest = { operation: 'list', areaId: a, search: 'R4-00' };
+      expect((await inventory(inventoryRequest)).items[0]).not.toHaveProperty('responsiva');
+      await profile.update({ permisos: { responsivas: ['ver'] } });
+      const first = await result(list);
+      expect(first).toMatchObject({
+        total: 11,
+        page: 1,
+        sinAreas: false,
+        areas: [{ id: a }],
+        categorias: [{ id: category }],
+      });
+      expect(first.items).toHaveLength(10);
+      expect(JSON.stringify(first)).not.toMatch(
+        /Restringida|Exclusiva|privadas|usuarioId|custodiaId/u,
+      );
+      const second = await result({ ...list, page: 2 });
+      expect(second.items).toHaveLength(1);
+      expect(new Set([...first.items, ...second.items].map((row) => row.id)).size).toBe(11);
+      expect((await result({ ...list, areaId: b })).total).toBe(0);
+      expect((await result({ ...list, search: 'Restringida' })).total).toBe(0);
+      expect(
+        (
+          await result({
+            ...list,
+            search: 'nandu computacion cuatro ser-10',
+            desde: '2026-12-07',
+            hasta: '2026-12-07',
+            areaId: a,
+            categoriaId: category,
+          })
+        ).total,
+      ).toBe(1);
+      expect((await result({ ...list, desde: '2026-12-08' })).total).toBe(0);
+      expect((await result(detail(10))).item).toMatchObject({
+        areaId: a,
+        placa: 'R4-10',
+        fecha: '2026-12-07',
+        marca: 'Marca Ñandú',
+      });
+      for (const i of [11, 12, 13, 14, 15]) expect((await call(detail(i))).status).toBe(404);
+      for (const input of [
+        { page: 0 },
+        { cursor: ['x'] },
+        { hasta: '2026-02-30' },
+        { usuarioId: 'r4-person' },
+        { desde: '2026-12-08', hasta: '2026-12-07' },
+      ])
+        expect((await call({ ...list, ...input })).status).toBe(400);
+      expect((await result({ ...list, search: 'R4-' }, admin.idToken)).total).toBe(12);
+      expect((await result(detail(11), admin.idToken)).item.areaId).toBe(b);
+      await profile.update({ areaIds: [a, b], 'permisos.activos': ['ver'] });
+      expect((await result(list)).total).toBe(12);
+      expect((await inventory(inventoryRequest)).items[0].responsiva).toBe('Pendiente');
+      expect((await inventory({ ...inventoryRequest, search: 'Pendiente' })).total).toBe(10);
+      const item = async (i: number) =>
+        (await inventory({ operation: 'detail', id: 'r4-asset-' + i })).item;
+      expect((await item(12)).responsiva).toBe('No requiere');
+      expect((await item(13)).responsiva).toBe('Por revisar');
+      expect(await item(14)).not.toHaveProperty('responsiva');
+      expect((await item(10)).responsiva).toBe('Pendiente');
+      const queryB = { operation: 'list', areaId: b, search: 'R4-10' };
+      expect((await inventory(queryB)).items[0].responsiva).toBe('Pendiente');
+      await profile.update({ areaIds: [b] });
+      expect((await inventory(queryB)).items[0]).not.toHaveProperty('responsiva');
+      expect(await item(10)).not.toHaveProperty('responsiva');
+      expect((await inventory({ ...queryB, search: 'pendiente' })).total).toBe(1);
+      expect((await call(detail(10))).status).toBe(404);
+      expect(await result({ ...list, page: 2 })).toMatchObject({ total: 1, page: 1 });
+      await profile.update({ areaIds: [] });
+      expect(await result(list)).toMatchObject({
+        items: [],
+        total: 0,
+        sinAreas: true,
+        areas: [],
+        categorias: [],
+      });
+      await profile.update({ areaIds: [a], 'permisos.responsivas': [] });
+      expect((await call(detail(0))).status).toBe(403);
+      expect((await inventory(inventoryRequest)).items[0]).not.toHaveProperty('responsiva');
+      await profile.update({ activo: false, 'permisos.responsivas': ['ver'] });
+      expect((await call(list)).status).toBe(403);
+    } finally {
+      await Promise.all([cleanup(), profile.delete(), global.delete()]);
+    }
+  }, 90000);
 });
