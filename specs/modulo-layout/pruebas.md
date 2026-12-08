@@ -2,6 +2,8 @@
 
 ## Responsivas · etapa 2
 
+Verificada en `inventario-stg` desde `808368a` el 8 de diciembre de 2026.
+
 Comprobar el desplegable por permiso, la retirada del último acceso y las opciones sin destino. [Criterios y seguimiento](../modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación).
 
 - LAY-001: Dashboard y Usuarios muestran su texto y un icono compartido único.

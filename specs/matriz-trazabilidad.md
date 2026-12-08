@@ -8,7 +8,7 @@
 | ----------- | --------------- | ---------------------------------------------------------- | ----------------- |
 | Responsivas | RN-RESP-001–017 | [Etapas 1 y 2 y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
 
-RN-RESP-004 a 006 se vinculan con [RESP-007 a 009](modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación) para Usuarios, contrato de permisos, perfil y sidebar. Las vistas y operaciones documentales se validarán en sus etapas.
+RN-RESP-004 a 006 se vinculan con [RESP-007 a 009](modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación) para Usuarios, contrato de permisos, perfil y sidebar. Los tres criterios se verificaron para la etapa 2 en `808368a` con Hosting `59e31d9eb00168e6`. Las vistas y operaciones documentales se validarán en sus etapas.
 
 RESP-001 se verificó en `inventario-stg` con el commit `2c6d20b`. La [evidencia de la etapa 1](modulo-responsivas/pruebas.md#etapa-1-categorías) incluye los resultados de los emuladores, Chromium, GitHub Actions y la comprobación de la publicación.
 

@@ -2,6 +2,8 @@
 
 ## Responsivas · etapa 2
 
+Verificada en `inventario-stg` desde `808368a` el 8 de diciembre de 2026.
+
 Verificar un único panel de cinco permisos, independencia de las lecturas y conservación del mapa al editar. [Criterios y seguimiento](../modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación).
 
 - [x] Definir modelo y seguridad.
