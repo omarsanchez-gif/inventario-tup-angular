@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "responsivas-consulta-1246b46",
+      "sha": "1246b46320e86df00434af94580577dd9241b87f",
+      "status": "passed",
+      "command": "Angular, Functions, Emulator Suite, Chromium, trazabilidad, GitHub Actions 48138021210, 48139509658, 48139632486 y 48141033668 (intento 2), consulta autenticada en inventario-stg.",
+      "result": "Angular 194/194, Functions 62/62, integración 69/69, contratos y trazabilidad 8/8 y Chromium 20/20. Cobertura por área de entrega y revocación. Hosting e144d0fad1d4a5ea, listResponsivas 00001-fim y listInventoryAssets 00014-kid con mínimo cero. Dos entregas y una devolución, 15 documentos retirados y cero residuos.",
+      "criteria": ["RESP-010", "RESP-011"]
+    },
+    {
       "id": "responsivas-custodia-91276e1",
       "sha": "91276e14ac6ad3a68770f5f09cddc3bcbe8002aa",
       "status": "passed",
@@ -826,14 +834,16 @@
       "criterion": "RESP-010",
       "verification": "browser",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-consulta-1246b46"
     },
     {
       "requirement": "RN-RESP-009",
       "criterion": "RESP-011",
       "verification": "browser",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-consulta-1246b46"
     },
     {
       "requirement": "RN-RESP-003",

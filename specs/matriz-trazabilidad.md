@@ -8,7 +8,7 @@
 | ----------- | --------------- | ---------------------------------------------------------- | ----------------- |
 | Responsivas | RN-RESP-001–017 | [Etapas 1 a 3 y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
 
-RN-RESP-007 y RN-RESP-009 corresponden a [RESP-010 y RESP-011](modulo-responsivas/pruebas.md#listas-y-elaboración--rn-resp-007012). Consulta general por área de entrega y proyección en Activos, pendientes de verificación.
+RN-RESP-007 y RN-RESP-009 corresponden a [RESP-010 y RESP-011](modulo-responsivas/pruebas.md#listas-y-elaboración--rn-resp-007012). Consulta general por área de entrega y proyección en Activos [verificadas en staging desde `1246b46`](modulo-responsivas/pruebas.md#verificación-de-la-etapa-4).
 
 RN-RESP-002 y RN-RESP-003 se verifican mediante [RESP-002 a RESP-004](modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia) en la transacción de custodia, emuladores y Chromium. Se cubren decisión, permisos, idempotencia y escrituras simultáneas. [Verificación en staging desde `91276e1`](modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia).
 

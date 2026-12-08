@@ -51,9 +51,11 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 
 ## Seguimiento de la etapa 4
 
+**Cerrada el 8 de diciembre de 2026.** [Pruebas, mediciones y publicación](pruebas.md#verificación-de-la-etapa-4).
+
 - [x] Precisar el alcance por área original, pendientes vigentes y estado en Activos.
-- [ ] Implementar y probar RESP-010 y RESP-011, incluida la revocación durante la consulta.
-- [ ] Integrar por desarrollo y main, publicar en staging y verificar la retirada del lote sintético.
+- [x] Implementar y probar RESP-010 y RESP-011, incluida la revocación durante la consulta.
+- [x] Integrar por desarrollo y main, publicar en staging y verificar la retirada del lote sintético.
 
 ## Seguimiento de la etapa 3
 

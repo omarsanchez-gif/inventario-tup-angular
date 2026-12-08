@@ -150,6 +150,44 @@ Se abrió el menú con Enter. En escritorio y a 320 px se comprobó el orden de 
 
 Los escenarios de usuario restringido se ejecutaron con identidades sintéticas en emuladores. No se incorporaron rutas documentales, cambios de custodia, pendientes, folios, PDF ni operaciones de entrega de documentos. Las vistas se evaluarán en sus propias etapas.
 
+## Verificación de la etapa 4
+
+El [PR #71](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/71) llevó `b822ff6` a `desarrollo` (`20e99ff`). El [PR #72](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/72) integró el mismo contenido en `main` (`1246b46`). Las comprobaciones de GitHub Actions pasaron en el [primer PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48138021210), [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48139509658), [segundo PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48139632486) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48141033668/attempts/2).
+
+### Pruebas de RESP-010 y RESP-011
+
+| Entorno        | Resultado                                                                                                                                                                                                                                                                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local          | Formato, lint, control visual, compilaciones y diferencias aprobados. 194/194 Angular, 62/62 Functions y 8/8 de contratos y trazabilidad. Se verificó el descarte de lista y detalle tardíos al cambiar de área.                                                                                                                                                  |
+| Emuladores     | 69/69. Con un área, 11 pendientes distribuidos en dos páginas sin duplicados. Con ambas áreas, 12. Sin áreas, cero registros, totales y opciones. El titular de la lectura propia no obtiene acceso general. Se rechazaron acceso anónimo, usuario inactivo, parámetros inválidos, manipulación de ID y revocación. Un ID de otra área se trató como inexistente. |
+| Traslado       | Una entrega del área A conservó su visibilidad en A después de mover el activo a B. Con cobertura exclusiva de B se pudo consultar el activo, pero su etiqueta quedó oculta incluso en la búsqueda y tras haber servido la misma página con ambas áreas. Se comprobaron también las custodias exenta, anterior sin decisión y cerrada y el bien disponible.       |
+| Filtros        | Se probaron búsqueda con varias palabras sin acentos, serie, marca, categoría, área, fechas inclusivas y rango invertido. Una entrega del 8 de diciembre a las 04:30 UTC pertenece al día 7 en Cancún.                                                                                                                                                            |
+| Chromium local | 3/3 recorridos seleccionados. Menú y revocación, consulta general sin permiso de Activos, detalle, retorno de foco con Escape, segunda página, 320 px sin desbordamiento de página, revocación con diálogo abierto, ficha y listado de Activos y regresión de asignación y devolución.                                                                            |
+| GitHub Actions | En el commit integrado pasaron Angular 194/194, Functions 62/62, integración 69/69, contratos y trazabilidad 8/8, Chromium 20/20 y la comprobación de vulnerabilidades altas o críticas de runtime.                                                                                                                                                               |
+
+En local se interrumpió un proceso de Vitest en la prueba de iconos. La ejecución con dos procesos completó las 194 pruebas de Angular. La primera integración obtuvo 67/69. El inicio de Usuarios excedió 15 segundos y la búsqueda de «Pendiente» en Activos comparaba el texto sin normalizar la etiqueta. Se corrigió la comparación y se repitieron los nueve archivos con ocho funciones inicializadas por OPTIONS en el emulador. No se ampliaron tiempos ni se omitieron casos.
+
+El [primer intento en main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48141033668/attempts/1) tuvo 68/69 en integración. MOD-036, que prueba el reemplazo simultáneo de imágenes de modelo, indicó que la limpieza requería reintento. Se repitió el trabajo completo sobre el mismo SHA y pasó sin cambios. Esta etapa no modificó el flujo de imágenes.
+
+### Publicación y aceptación técnica en inventario-stg
+
+Desde el árbol limpio de `1246b46`, el 8 de diciembre de 2026 se publicó `listResponsivas` (revisión `00001-fim`) y se actualizó `listInventoryAssets` de `00013-hiy` a `00014-kid`. Ambas funciones quedaron activas en us-central1 con Node.js 22 y mínimo cero. Se contrastaron las revisiones antes y después. Las demás funciones conservaron su versión. Los cuatro accesos anónimos por URL directa y Hosting dieron HTTP 401. Hosting cambió de `59e31d9eb00168e6` a `e144d0fad1d4a5ea` a las 14:32 de Cancún. Los 18 archivos cotejados (HTML, JS y CSS) coinciden byte a byte con la compilación local. Sin despliegue de reglas, índices, Storage o producción.
+
+Con sesión administrativa se entregaron dos bienes sintéticos al mismo destinatario sin áreas, permisos ni cuenta vinculada. La tabla pasó de guiones a «Pendiente» y «No requiere». Buscar la placa parcial y «pendiente» devolvió una fila y la ficha mostró el estado. En [Ver responsivas](https://inventario-stg.web.app/responsivas/generales) se comprobó la búsqueda automática por serie combinada con área, categoría y los dos límites de la misma fecha. Solo apareció el equipo obligado. El detalle mostró los datos de la entrega sin folio. Escape restauró el foco en Ver detalle y conservó los filtros. La búsqueda del exento tras limpiar los filtros dio cero. Al devolver el bien obligado, la ficha volvió a mostrar un guion y el lote desapareció del listado de vigentes. La lectura de Firestore confirmó que el expediente permanece sin folio y sin emisión. «Mis responsivas» siguió deshabilitada.
+
+Desde Dashboard con el menú abierto se cronometró del clic en «Ver responsivas» a la fila visible, incluyendo autorización y navegación. Cada columna corresponde a una observación, sin calcular una mediana.
+
+| Entorno                                                           | Primera apertura | Repetición desde Dashboard |
+| ----------------------------------------------------------------- | ---------------: | -------------------------: |
+| Chromium y emuladores recién iniciados, 11 pendientes autorizados |         2.470 ms |                     288 ms |
+| Staging, navegador integrado, dos filas en la vista inicial       |         2.199 ms |                     980 ms |
+
+En staging la instancia arrancó durante el despliegue a las 14:32:12 de Cancún y atendió ambas aperturas a las 14:34:12 y 14:34:20. Por ello la primera apertura no acredita arranque en frío de Cloud Run. Los dos POST de la primera apertura registraron 1.273 y 266 ms de servidor. En la segunda, 244 y 237 ms. El arranque en frío local se midió en un recorrido aislado de Chromium sin inicializar previamente la función. Los tiempos de ambos entornos no son directamente comparables. No se cargan fotos, vistas previas ni PDF en esta consulta.
+
+Se retiraron los 15 documentos sintéticos del lote y la comprobación posterior no encontró residuos. Las pruebas con usuarios de alcance restringido, revocación, traslados, paginación y ancho de 320 px se realizaron en emuladores. En staging se usó solo la cuenta administrativa disponible. Se comprobaron teclado y nombres accesibles, sin sesión de lector de pantalla.
+
+El alcance termina en la consulta general y la proyección autorizada. «Mis responsivas», la preparación del documento, la emisión, descarga, confirmación e historial siguen en sus etapas respectivas. La consulta de lista vuelve a leer los expedientes en alcance y agrupa sus relaciones en cada petición. Los tiempos con datos sintéticos no son una estimación de carga con todo el inventario.
+
 ## Listas y elaboración · RN-RESP-007–012
 
 - RESP-010: validar búsqueda dinámica por placa, receptor, fecha, serie, categoría, modelo, marca y valores visibles. Combinar área, categoría y fechas. Verificar detalle, paginación, totales, cierre de diálogo, teclado, 320 px, cero resultados, traslados, permisos revocados y aislamiento entre áreas. <!-- trace:required -->
