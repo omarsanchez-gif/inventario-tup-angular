@@ -365,6 +365,12 @@ El registro de cada entrega se guarda en `activos/{id}/custodias/{solicitudId}`.
 
 La operación actualizará en una transacción la referencia vigente, el indicador `asignado`, la versión compartida con Editar y el historial. Un identificador de solicitud distinguirá la repetición de la misma operación de otra solicitud sobre una versión vencida. La validación de la actividad del destinatario al entregar y la protección frente a eliminar un usuario referenciado deben ser consistentes con escrituras concurrentes. La placa, su reserva y los contadores de Campus y Categoría se conservan en cada entrega o devolución. [Reglas de Activos](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
 
+## Responsivas · etapa 5
+
+`responsivas_configuracion/plantilla` guarda revisión de concurrencia, número de versión activa, borrador opcional y auditoría (fecha del servidor, ID y nombre del administrador). `responsivas_plantillas/{version}` conserva una copia inmutable de la plantilla publicada, versión y auditoría. La configuración agrupa identidad, textos y alineaciones, firmantes con ID, nombre, cargo y etiqueta, diseño y propuesta de serie. El logotipo opcional es un PNG normalizado de hasta 160 KiB incluido en la configuración. El historial lista solo metadatos y carga una versión bajo demanda.
+
+`responsivas_configuracion/serie` registra prefijo, dígitos, corte, último reservado y auditoría. Sin documento equivale a serie no iniciada. Leer la posible colisión de `responsivas_folios/{folio}` antes de cambiar la serie. Nunca crear una reserva en esta etapa.
+
 ## Responsivas · etapa 4
 
 Consulta sin escrituras ni índices compuestos nuevos. Cruzar `responsivas.areaId` con `areaEntrega`, el par activo y custodia, titular y fecha. Usar los nombres de la entrega y la placa, nombre y serie disponibles del bien. Resolver la marca a partir del modelo de entrega. No copiar campos privados ni inferir la obligación desde la categoría actual.

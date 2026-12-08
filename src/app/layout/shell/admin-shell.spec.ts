@@ -177,9 +177,10 @@ describe('AdminShell', () => {
       [...element.querySelectorAll('#settings-navigation .navigation__sublink')].map((link) =>
         link.textContent?.trim(),
       ),
-    ).toEqual(
-      permissionModuleDefinitions.filter(({ id }) => id !== 'activos').map(({ label }) => label),
-    );
+    ).toEqual([
+      ...permissionModuleDefinitions.filter(({ id }) => id !== 'activos').map(({ label }) => label),
+      'Responsivas',
+    ]);
     expect(element.querySelector('a[href="/activos"]')?.textContent?.trim()).toBe('Activos');
 
     await TestBed.inject(Router).navigateByUrl('/configuraciones/categorias');

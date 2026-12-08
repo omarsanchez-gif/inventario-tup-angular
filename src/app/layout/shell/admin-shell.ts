@@ -89,7 +89,11 @@ export class AdminShell implements OnDestroy {
     });
     this.unregisterAdminAccessListener = this.sessionScope.registerAdminAccessListener(
       (allowed) => {
-        if (!allowed && this.router.url.startsWith('/usuarios')) {
+        if (
+          !allowed &&
+          (this.router.url.startsWith('/usuarios') ||
+            this.router.url.startsWith('/configuraciones/responsivas'))
+        ) {
           void this.router.navigateByUrl('/dashboard', { replaceUrl: true });
         }
       },

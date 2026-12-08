@@ -1,0 +1,678 @@
+@let state = view.state();
+<section aria-labelledby="template-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Configuraciones</p>
+      <h1 class="page-title" id="template-title">Plantilla de responsivas</h1>
+    </div>
+    @if (state) {
+      <button
+        class="button button--primary"
+        type="button"
+        [disabled]="view.busy()"
+        (click)="open()"
+      >
+        {{
+          state.borrador
+            ? 'Continuar borrador'
+            : state.publicada
+              ? 'Editar plantilla'
+              : 'Configurar plantilla'
+        }}
+      </button>
+    }
+  </header>
+  @if (view.message()) {
+    <p class="alert alert--success" role="status">{{ view.message() }}</p>
+  }
+  @if (!view.editing() && view.error()) {
+    <p class="alert alert--error" role="alert">{{ view.error() }}</p>
+    <button type="button" class="button button--secondary" (click)="view.load()">
+      Volver a cargar
+    </button>
+  }
+  @if (view.busy() && !view.editing()) {
+    <p role="status">Consultando configuración…</p>
+  }
+  @if (state) {
+    <div class="overview">
+      <article class="card summary">
+        <p class="eyebrow">Plantilla vigente</p>
+        <h2 class="section-title">
+          {{ state.version ? 'Versión ' + state.version : 'Sin publicar' }}
+        </h2>
+        <p>
+          {{
+            state.publicada?.identidad?.institucion ||
+              'Configure la identidad y los textos institucionales.'
+          }}
+        </p>
+      </article>
+      <article class="card summary">
+        <p class="eyebrow">Borrador</p>
+        <h2 class="section-title">{{ state.borrador ? 'Guardado' : 'Sin cambios pendientes' }}</h2>
+        @if (state.borrador) {
+          <p>{{ state.autor }} · {{ state.fecha | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</p>
+        } @else {
+          <p>Puede revisar los cambios antes de publicarlos.</p>
+        }
+      </article>
+      <article class="card summary">
+        <p class="eyebrow">Siguiente folio</p>
+        <h2 class="section-title">{{ state.serie ? next(state.serie) : 'Sin conciliar' }}</h2>
+        <p>La vista previa no reserva números.</p>
+      </article>
+    </div>
+    @if (state.publicada; as published) {
+      <div class="card signers">
+        <h2 class="section-title">Firmantes predeterminados</h2>
+        @for (key of signerKeys; track key) {
+          <div>
+            <strong>{{ published[key].etiqueta }}</strong>
+            <p>{{ published[key].nombre }} · {{ published[key].cargo }}</p>
+          </div>
+        }
+      </div>
+    }
+    <h2 class="section-title history">Historial de versiones</h2>
+    @if (state.historial.length) {
+      <div class="card data-table-region">
+        <table class="data-table">
+          <caption class="sr-only">
+            Versiones publicadas
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Versión</th>
+              <th scope="col">Publicación (Cancún)</th>
+              <th scope="col">Administrador</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of state.historial; track v.version) {
+              <tr>
+                <td>
+                  {{ v.version }}
+                  @if (v.version === state.version) {
+                    <span class="badge badge--active">Vigente</span>
+                  }
+                </td>
+                <td>{{ v.fecha | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</td>
+                <td>{{ v.autor }}</td>
+                <td>
+                  <button
+                    class="button button--secondary"
+                    type="button"
+                    [disabled]="view.busy()"
+                    [attr.aria-label]="'Recuperar versión ' + v.version + ' como borrador'"
+                    (click)="restore(v.version)"
+                  >
+                    Recuperar como borrador
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [page]="state.pagina"
+        [pageSize]="10"
+        [totalItems]="state.version"
+        (pageChange)="view.load($event)"
+      />
+      <p class="dialog__help">
+        Recuperar abre una copia con la serie vigente. Al guardarla sustituirá el borrador anterior.
+      </p>
+    } @else {
+      <div class="card empty-state">
+        Las versiones aparecerán aquí cuando publique su primera plantilla.
+      </div>
+    }
+  }
+</section>
+@if (view.editing(); as t) {
+  @let exampleData = example();
+  <app-dialog
+    [wide]="true"
+    [title]="view.review() ? 'Revisar publicación' : 'Configurar plantilla'"
+    [dismissible]="!view.busy()"
+    (dismissed)="close()"
+  >
+    <div class="workspace">
+      <div class="controls">
+        @if (!view.review()) {
+          <nav class="steps" aria-label="Secciones de la plantilla">
+            @for (tab of tabs; track tab; let i = $index) {
+              <button
+                class="button"
+                type="button"
+                [class.button--primary]="panel() === i"
+                [class.button--secondary]="panel() !== i"
+                [attr.aria-pressed]="panel() === i"
+                (click)="panel.set(i)"
+              >
+                {{ tab }}
+              </button>
+            }
+          </nav>
+          <fieldset class="editor" [disabled]="view.busy()">
+            <legend class="sr-only">{{ tabs[panel()] }}</legend>
+            @switch (panel()) {
+              @case (0) {
+                <p class="dialog__help">Revise los datos y textos de ejemplo antes de publicar.</p>
+                <div class="field">
+                  <label for="r-logo">Logotipo institucional</label
+                  ><input
+                    type="file"
+                    id="r-logo"
+                    #logo
+                    accept="image/png,image/jpeg,image/webp"
+                    (change)="readLogo(logo)"
+                  />
+                </div>
+                <p class="hint">PNG, JPEG o WebP estático de hasta 1 MiB.</p>
+                @if (t.logo) {
+                  <button
+                    class="button button--secondary"
+                    type="button"
+                    (click)="view.update({ logo: '' })"
+                  >
+                    Retirar logotipo
+                  </button>
+                }
+                @for (field of identity; track field[0]) {
+                  <div class="field">
+                    <label [for]="'r-' + field[0]">{{ field[1] }}</label
+                    ><input
+                      #input
+                      [id]="'r-' + field[0]"
+                      maxlength="200"
+                      [value]="t.identidad[field[0]]"
+                      (input)="change('identidad', field[0], input.value)"
+                    />
+                  </div>
+                }
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="r-currency">Moneda</label
+                    ><select
+                      id="r-currency"
+                      #currency
+                      (change)="change('identidad', 'moneda', currency.value)"
+                    >
+                      @for (c of currencies; track c) {
+                        <option [selected]="t.identidad.moneda === c">{{ c }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="r-date">Formato de fecha</label
+                    ><select id="r-date" #date (change)="change('identidad', 'fecha', date.value)">
+                      @for (f of dates; track f) {
+                        <option [value]="f" [selected]="t.identidad.fecha === f">
+                          {{ f === 'largo' ? 'Fecha larga' : f }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                </div>
+              }
+              @case (1) {
+                <div class="field">
+                  <label for="r-block">Bloque del documento</label
+                  ><select #blockSelect id="r-block" (change)="chooseBlock(blockSelect.value)">
+                    @for (k of blocks; track k) {
+                      <option [value]="k" [selected]="block() === k">{{ labels[k] }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="steps" role="group" aria-label="Formato del texto">
+                  <button
+                    class="button button--secondary"
+                    type="button"
+                    (click)="insert(editor, '**')"
+                  >
+                    <strong>Negrita</strong>
+                  </button>
+                  <button
+                    class="button button--secondary"
+                    type="button"
+                    (click)="insert(editor, '_')"
+                  >
+                    <em>Cursiva</em>
+                  </button>
+                  <button
+                    class="button button--secondary"
+                    type="button"
+                    (click)="insert(editor, '- ')"
+                  >
+                    Viñetas
+                  </button>
+                </div>
+                <div class="field">
+                  <label for="r-text">{{ labels[block()] }}</label>
+                  <textarea
+                    #editor
+                    id="r-text"
+                    rows="8"
+                    maxlength="2000"
+                    [value]="t.textos[block()].texto"
+                    (input)="editText('texto', editor.value)"
+                  ></textarea>
+                </div>
+                <p class="hint">
+                  Seleccione texto para darle formato. Inserte una variable en la posición del
+                  cursor.
+                </p>
+                <div class="field">
+                  <label for="r-variable">Insertar variable</label
+                  ><select
+                    #variable
+                    id="r-variable"
+                    (change)="
+                      insert(editor, '{' + '{' + variable.value + '}' + '}'); variable.value = ''
+                    "
+                  >
+                    <option value="" disabled selected>Seleccione un dato</option>
+                    @for (v of variables; track v) {
+                      <option [value]="v">
+                        {{ v === 'fechaEntrega' ? 'Fecha de entrega' : v === 'area' ? 'Área' : v }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="r-align">Alineación del texto</label
+                  ><select #align id="r-align" (change)="editText('alineacion', align.value)">
+                    @for (a of alignments; track a; let j = $index) {
+                      <option [value]="a" [selected]="t.textos[block()].alineacion === a">
+                        {{ alignNames[j] }}
+                      </option>
+                    }
+                  </select>
+                </div>
+              }
+              @case (2) {
+                <p class="dialog__help">
+                  El receptor se obtiene de la entrega. Los cargos y las etiquetas solo se aplican a
+                  las responsivas.
+                </p>
+                <div class="field">
+                  <label for="r-holder">Etiqueta del receptor</label
+                  ><input
+                    id="r-holder"
+                    #holder
+                    maxlength="60"
+                    [value]="t.receptor"
+                    (input)="view.update({ receptor: holder.value })"
+                  />
+                </div>
+                @for (key of signerKeys; track key) {
+                  @let label = key === 'otorgante' ? 'Otorgante' : 'Vo. Bo.';
+                  <div class="field">
+                    <label [for]="'r-' + key">{{ label }}</label
+                    ><select [id]="'r-' + key" #signer (change)="setSigner(key, signer.value)">
+                      <option value="">Seleccione un usuario activo</option>
+                      @for (u of state?.usuarios; track u.id) {
+                        <option
+                          [value]="u.id"
+                          [selected]="u.id === t[key].id && u.nombre === t[key].nombre"
+                        >
+                          {{ u.nombre }} · {{ u.correo }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label [for]="'r-cargo-' + key">Cargo de {{ label }}</label
+                      ><input
+                        [id]="'r-cargo-' + key"
+                        #job
+                        maxlength="120"
+                        [value]="t[key].cargo"
+                        (input)="change(key, 'cargo', job.value)"
+                      />
+                    </div>
+                    <div class="field">
+                      <label [for]="'r-label-' + key">Etiqueta de {{ label }}</label
+                      ><input
+                        [id]="'r-label-' + key"
+                        #title
+                        maxlength="60"
+                        [value]="t[key].etiqueta"
+                        (input)="change(key, 'etiqueta', title.value)"
+                      />
+                    </div>
+                  </div>
+                }
+              }
+              @case (3) {
+                <div class="field">
+                  <label for="r-font">Tipografía</label
+                  ><select #font id="r-font" (change)="change('diseno', 'fuente', font.value)">
+                    @for (f of fonts; track f) {
+                      <option [selected]="t.diseno.fuente === f">{{ f }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="form-grid">
+                  @for (size of sizes; track size[0]) {
+                    <div class="field">
+                      <label [for]="'r-' + size[0]">{{ size[1] }}</label
+                      ><input
+                        type="number"
+                        #amount
+                        [id]="'r-' + size[0]"
+                        [min]="size[2]"
+                        [max]="size[3]"
+                        [value]="t.diseno[size[0]]"
+                        (input)="change('diseno', size[0], amount.valueAsNumber)"
+                      /><span class="hint">{{ size[2] }}–{{ size[3] }}</span>
+                    </div>
+                  }
+                  <div class="field">
+                    <label for="r-position">Alineación del logotipo</label
+                    ><select
+                      id="r-position"
+                      #position
+                      (change)="change('diseno', 'alineacionLogo', position.value)"
+                    >
+                      @for (a of alignments.slice(0, 3); track a; let j = $index) {
+                        <option [value]="a" [selected]="t.diseno.alineacionLogo === a">
+                          {{ alignNames[j] }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="r-sign">Distribución de firmas</label
+                  ><select id="r-sign" #layout (change)="change('diseno', 'firmas', layout.value)">
+                    <option value="columnas" [selected]="t.diseno.firmas === 'columnas'">
+                      Columnas
+                    </option>
+                    <option value="filas" [selected]="t.diseno.firmas === 'filas'">Filas</option>
+                  </select>
+                </div>
+                <fieldset class="visible-fields">
+                  <legend>Campos visibles</legend>
+                  @for (k of fields; track k) {
+                    <label class="checkbox-field"
+                      ><input
+                        type="checkbox"
+                        #visible
+                        [checked]="t.mostrar[k]"
+                        (change)="change('mostrar', k, visible.checked)"
+                      />{{ options[k] }}</label
+                    >
+                  }
+                </fieldset>
+              }
+              @case (4) {
+                <p class="dialog__help">
+                  Verifique el último número utilizado en el registro institucional. Use cero solo
+                  para una serie nueva.
+                </p>
+                <div class="field">
+                  <label for="r-prefix">Prefijo</label
+                  ><input
+                    #prefix
+                    id="r-prefix"
+                    maxlength="20"
+                    [value]="t.serie.prefijo"
+                    (input)="change('serie', 'prefijo', prefix.value.toUpperCase())"
+                  />
+                </div>
+                <div class="field">
+                  <label for="r-digits">Dígitos mínimos</label
+                  ><input
+                    id="r-digits"
+                    #digits
+                    type="number"
+                    min="1"
+                    max="12"
+                    [value]="t.serie.digitos"
+                    (input)="change('serie', 'digitos', digits.valueAsNumber)"
+                  />
+                </div>
+                <div class="field">
+                  <label for="r-cut">Último número conciliado</label
+                  ><input
+                    id="r-cut"
+                    #cut
+                    type="number"
+                    [min]="state?.serie?.corte ?? 0"
+                    max="999999999998"
+                    [value]="t.serie.corte ?? ''"
+                    placeholder="Sin conciliar"
+                    (input)="change('serie', 'corte', cut.value === '' ? null : cut.valueAsNumber)"
+                  />
+                </div>
+                <p>
+                  Próximo folio <strong>{{ next(t.serie) || 'Sin conciliar' }}</strong>
+                </p>
+                <p class="hint">
+                  No se reserva ni consume un folio al guardar o publicar la plantilla.
+                </p>
+              }
+            }
+          </fieldset>
+        } @else {
+          <h3 class="section-title">Confirmar versión {{ (state?.version ?? 0) + 1 }}</h3>
+          <p>{{ t.identidad.institucion }} · {{ t.identidad.moneda }}</p>
+          @for (k of signerKeys; track k) {
+            <p>
+              <strong>{{ t[k].etiqueta }}</strong> · {{ t[k].nombre }} · {{ t[k].cargo }}
+            </p>
+          }
+          <p>
+            Próximo folio <strong>{{ next(t.serie) }}</strong>
+          </p>
+          <p>
+            La publicación sustituirá la plantilla vigente y el borrador. Las versiones anteriores
+            quedarán en el historial.
+          </p>
+          @if (view.changedSeries()) {
+            <label class="checkbox-field"
+              ><input
+                type="checkbox"
+                #checked
+                [checked]="view.confirm()"
+                [disabled]="view.busy()"
+                (change)="view.confirm.set(checked.checked)"
+              />Confirmo el prefijo, los dígitos y el último número conciliado ({{
+                t.serie.corte
+              }}).</label
+            >
+          }
+        }
+      </div>
+      <section class="preview" aria-label="Vista previa con datos de ejemplo">
+        <header class="preview-top">
+          <div>
+            <h3 class="section-title">Vista previa</h3>
+            <span class="hint">Carta · Datos de ejemplo</span>
+          </div>
+          <button
+            type="button"
+            class="button button--secondary"
+            [attr.aria-pressed]="zoom()"
+            (click)="zoom.set(!zoom())"
+          >
+            {{ zoom() ? 'Ajustar' : 'Ampliar' }}
+          </button>
+        </header>
+        <div class="viewport" tabindex="0" role="region" aria-label="Documento de ejemplo">
+          <div class="sizing" [class.expanded]="zoom()">
+            <div
+              class="paper"
+              [style.font-family]="t.diseno.fuente"
+              [style.font-size]="(t.diseno.puntos * 100) / 612 + 'cqw'"
+              [style.padding]="(t.diseno.margen * 100) / 215.9 + '%'"
+              [style.gap]="(t.diseno.espaciado * 100) / 612 + 'cqw'"
+            >
+              @if (t.logo) {
+                <div [style.text-align]="t.diseno.alineacionLogo">
+                  <img
+                    [src]="t.logo"
+                    alt="Logotipo institucional"
+                    [style.width.%]="t.diseno.anchoLogo"
+                  />
+                </div>
+              }
+              <div class="place">
+                <strong>Folio {{ next(t.serie) || 'por conciliar' }}</strong
+                ><br />{{ t.identidad.ciudad }}, {{ t.identidad.estado }}<br />{{
+                  exampleData.fechaEntrega
+                }}
+              </div>
+              <div>
+                <strong>{{ t.identidad.institucion }}</strong
+                ><br />{{ t.identidad.razonSocial }}<br />{{ t.identidad.direccion }}
+              </div>
+              @for (b of exampleData.blocks; track b.key) {
+                @if (b.show) {
+                  <div [style.text-align]="b.align">
+                    @for (line of b.lines; track $index) {
+                      <div class="line">
+                        @if (line.bullet) {
+                          <span>• </span>
+                        }
+                        @for (part of line.parts; track $index) {
+                          <span [class.bold]="part.bold" [class.italic]="part.italic">{{
+                            part.text
+                          }}</span>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+                @if (b.key === 'descripcion') {
+                  <div class="facts">
+                    <div>Equipo / Herramienta <strong>Equipo</strong></div>
+                    <div>Tipo <strong>Cómputo</strong></div>
+                    <div>Marca <strong>Ejemplo</strong></div>
+                    <div>Estado <strong>Usado</strong></div>
+                    <div>
+                      Modelo <strong>{{ exampleData.modelo }}</strong>
+                    </div>
+                    @if (t.mostrar.valor) {
+                      <div>
+                        Valor <strong>{{ exampleData.valor }}</strong>
+                      </div>
+                    }
+                    @if (t.mostrar.serie) {
+                      <div>Serie <strong>DEMO-ABC</strong></div>
+                    }
+                    @if (t.mostrar.accesorios) {
+                      <div>Accesorios <strong>Cargador</strong></div>
+                    }
+                    <div>
+                      Placa <strong>{{ exampleData.placa }}</strong>
+                    </div>
+                    <div>
+                      Área <strong>{{ exampleData.area }}</strong>
+                    </div>
+                  </div>
+                  @if (t.mostrar.imagen) {
+                    <svg
+                      viewBox="0 0 180 112"
+                      class="illustration"
+                      [style.width.%]="t.diseno.anchoImagen"
+                      role="img"
+                      aria-label="Equipo de ejemplo"
+                    >
+                      <rect x="17" y="4" width="146" height="93" rx="7" fill="currentColor" />
+                      <rect
+                        x="23"
+                        y="10"
+                        width="134"
+                        height="80"
+                        fill="var(--color-surface-subtle)"
+                      />
+                      <path
+                        d="M23 72 73 35 100 57 119 44 157 69V90H23Z"
+                        fill="var(--color-action)"
+                      />
+                      <path d="M2 99H178L167 108H13Z" fill="currentColor" />
+                    </svg>
+                  }
+                }
+                @if (b.key === 'despedida') {
+                  <div class="signature-grid" [class.stacked]="t.diseno.firmas === 'filas'">
+                    <div>
+                      <strong>{{ exampleData.receptor }}</strong
+                      ><br />{{ t.receptor }}
+                    </div>
+                    @for (k of signerKeys; track k) {
+                      <div>
+                        <strong>{{ t[k].nombre || 'Por seleccionar' }}</strong
+                        ><br />{{ t[k].cargo }}<br />{{ t[k].etiqueta }}
+                      </div>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="editor-actions">
+      @if (view.error()) {
+        <p class="alert alert--error" role="alert">{{ view.error() }}</p>
+      }
+      @if (view.busy() || reading()) {
+        <p role="status">Procesando…</p>
+      }
+      <div class="dialog__actions">
+        @if (view.review()) {
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="view.busy()"
+            (click)="cancelReview()"
+          >
+            Volver a editar
+          </button>
+          <button
+            type="button"
+            class="button button--primary"
+            [disabled]="view.busy() || (view.changedSeries() && !view.confirm())"
+            (click)="view.save(true)"
+          >
+            Confirmar publicación
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="view.busy()"
+            (click)="close()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="view.busy() || reading()"
+            (click)="view.save(false)"
+          >
+            Guardar borrador
+          </button>
+          <button
+            type="button"
+            class="button button--primary"
+            [disabled]="view.busy() || reading()"
+            (click)="goReview()"
+          >
+            Publicar plantilla
+          </button>
+        }
+      </div>
+    </footer>
+  </app-dialog>
+}

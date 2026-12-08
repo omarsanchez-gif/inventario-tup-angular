@@ -106,6 +106,10 @@ Cada búsqueda de destinatarios y cada entrega o devolución se autoriza en el s
 
 La cobertura exigida es la del operador. El vínculo de custodia conserva los derechos previos de la persona que recibe el equipo. La autorización para una futura responsiva propia deberá comprobar en el servidor que el documento pertenece al usuario autenticado. [Criterios de aceptación](modulo-activos/pruebas.md#asignación-y-devolución-de-activos)
 
+## Responsivas · etapa 5
+
+Solo un perfil único de administrador activo, coherente con la sesión, consulta o cambia configuración. Revalidar en la transacción y al abrir una versión. Ver generales o Generar no conceden este acceso. Limpiar datos, editor y respuestas tardías al revocar el rol. Revalidar ID, nombre y actividad de firmantes antes de publicar. Rechazar campos extra, versiones obsoletas y series en conflicto. Sin HTML arbitrario, enlaces externos ni acceso directo a Firestore o Storage. Decodificar imágenes con límites de formato, tamaño y píxeles y descartar metadatos. No registrar contenido en logs.
+
 ## Responsivas · etapa 4
 
 Revalidar UID único, actividad, rol, permiso general y cobertura en una transacción de lectura por operación. Limitar la consulta por área de entrega antes de obtener filas, opciones o totales. Ocultar tanto el expediente inexistente como el ajeno con el mismo error. Comprobar también la custodia abierta, su área, titular y vínculo con el activo. No exponer permisos, correos, notas ni UID. Descartar resultados tardíos, filtros y detalle al cambiar la cobertura. Sin acceso directo a Firestore ni concesiones nuevas.

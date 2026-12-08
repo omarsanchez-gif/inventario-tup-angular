@@ -6,7 +6,9 @@
 
 | Alcance     | Reglas          | Implementación o propuesta                                 | Pruebas           |
 | ----------- | --------------- | ---------------------------------------------------------- | ----------------- |
-| Responsivas | RN-RESP-001–017 | [Etapas 1 a 3 y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
+| Responsivas | RN-RESP-001–017 | [Etapas 1 a 5 y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-028 |
+
+RN-RESP-011 se comprueba mediante [RESP-025 a RESP-028](modulo-responsivas/pruebas.md#configuración-de-plantilla-y-serie). Configuración administrativa pendiente de verificación.
 
 RN-RESP-007 y RN-RESP-009 corresponden a [RESP-010 y RESP-011](modulo-responsivas/pruebas.md#listas-y-elaboración--rn-resp-007012). Consulta general por área de entrega y proyección en Activos [verificadas en staging desde `1246b46`](modulo-responsivas/pruebas.md#verificación-de-la-etapa-4).
 

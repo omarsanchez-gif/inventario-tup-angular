@@ -218,7 +218,9 @@ Editar permite modificar la ficha del bien y trasladarlo a otra área autorizada
 
 Asignar y registrar devoluciones requieren el permiso Asignar, Ver y cobertura del área vigente del bien para un operador ordinario. El administrador activo tiene alcance institucional. Todo usuario activo puede ser destinatario independientemente de sus propias áreas, rol o permisos. Cada bien admite una sola custodia abierta y cada persona puede recibir varios bienes. La entrega, la devolución y la compatibilidad siguen [RN-ACT-012 a RN-ACT-015](modulo-activos/spec.md#asignación-de-activos-a-usuarios).
 
-## Responsivas · etapas 1 a 4 y diseño futuro
+## Responsivas · etapas 1 a 5 y diseño futuro
+
+La [etapa 5](modulo-responsivas/spec.md#etapa-5-configuración-de-responsivas) reserva la configuración al administrador. Solo publicar afecta a la plantilla vigente y a la serie conciliada. Las versiones son inmutables. Recuperar una anterior conserva la numeración vigente. La muestra no emite, no modifica inventario y no consume folio.
 
 En la [etapa 4](modulo-responsivas/spec.md#etapa-4-ver-responsivas) la cobertura documental corresponde al área de la entrega. Solo se cuentan y presentan pendientes de custodias vigentes. Los permisos de consulta de Activos y de Responsivas son independientes.
 
