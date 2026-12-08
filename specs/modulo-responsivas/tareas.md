@@ -41,10 +41,12 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 
 ## Seguimiento de la etapa 2
 
+**Cerrada el 8 de diciembre de 2026.** [Evidencia y publicación de Usuarios y navegación](pruebas.md#etapa-2-usuarios-y-navegación).
+
 - [x] Especificar los dos ámbitos de acceso y el submenú sin rutas en [RN-RESP-004 a 006](spec.md#acceso-y-navegación).
 - [x] Implementar los permisos de Usuarios, el perfil efectivo y la navegación.
-- [ ] Probar RESP-007 a RESP-009 y los controles aplicables de RESP-023.
-- [ ] Integrar por desarrollo y main, comprobar Actions y publicar en staging.
-- [ ] Registrar las comprobaciones y cerrar la etapa.
+- [x] Probar RESP-007 a RESP-009 y los controles aplicables de RESP-023.
+- [x] Integrar por desarrollo y main, comprobar Actions y publicar en staging.
+- [x] Registrar las comprobaciones y cerrar la etapa.
 
 La generación de pendientes corresponde a la etapa 3 y se aplica desde su activación a las nuevas entregas. Las custodias anteriores pasan a revisión por separado.

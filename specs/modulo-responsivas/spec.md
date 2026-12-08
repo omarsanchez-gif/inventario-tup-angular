@@ -1,6 +1,6 @@
 # Responsivas
 
-**Estado al 8 de diciembre de 2026.** Etapa 2 de 10 en desarrollo. A RN-RESP-001 se suman los permisos y la navegación de RN-RESP-004 a 006. Las operaciones sobre documentos corresponden a las etapas siguientes, antes de Mantenimiento. SIGA TUP es una propuesta de identidad.
+**Estado al 8 de diciembre de 2026.** Etapa 2 de 10 [verificada en staging](pruebas.md#etapa-2-usuarios-y-navegación) desde `808368a`. A RN-RESP-001 se suman los permisos y la navegación de RN-RESP-004 a 006. Las operaciones sobre documentos corresponden a las etapas siguientes, antes de Mantenimiento. SIGA TUP es una propuesta de identidad.
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas-propuesta) · [Seguridad](../seguridad.md#responsivas-propuesta) · [Contratos](../integraciones.md#responsivas-propuesta)
 

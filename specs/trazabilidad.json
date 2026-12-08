@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "responsivas-permisos-808368a",
+      "sha": "808368a0250931d8acd081c0d74f1aed3a279766",
+      "status": "passed",
+      "command": "Angular, Functions, Emulator Suite, Chromium, trazabilidad, GitHub Actions 48103030114, 48105137039, 48105255688 (intento 2) y 48110846279, comprobación autenticada en inventario-stg.",
+      "result": "190 pruebas Angular, 62 unitarias de Functions, 67 integraciones, 5 recorridos locales de Chromium y 8 pruebas de contrato y trazabilidad. Hosting 59e31d9eb00168e6 y once funciones con mínimo cero y rechazo anónimo. Guardado y revocación en perfil temporal retirado. Menú por lectura a 320 px y escritorio.",
+      "criteria": ["RESP-007", "RESP-008", "RESP-009"]
+    },
+    {
       "id": "responsiva-categoria-2c6d20b",
       "sha": "2c6d20be9005f208256907289132d36c9bf7835e",
       "status": "passed",
@@ -814,21 +822,24 @@
         "functions/src/users-emulator.spec.ts",
         "src/app/features/users/users-page/users-page.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-permisos-808368a"
     },
     {
       "requirement": "RN-RESP-005",
       "criterion": "RESP-008",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "src/app/layout/shell/admin-shell.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-permisos-808368a"
     },
     {
       "requirement": "RN-RESP-004",
       "criterion": "RESP-009",
       "verification": "browser",
       "tests": ["src/app/layout/shell/admin-shell.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-permisos-808368a"
     },
     {
       "requirement": "RN-RESP-001",

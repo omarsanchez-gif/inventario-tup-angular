@@ -2,7 +2,7 @@
 
 ## Responsivas · etapa 2 de 10 · 8 de diciembre de 2026
 
-En desarrollo. [Permisos y submenú](modulo-responsivas/spec.md#acceso-y-navegación), sin rutas documentales ni cambios en asignaciones.
+**Etapa 2 cerrada.** [Permisos y submenú](modulo-responsivas/spec.md#acceso-y-navegación), sin rutas documentales ni cambios en asignaciones. [Resultados verificados](modulo-responsivas/pruebas.md#etapa-2-usuarios-y-navegación) en `inventario-stg` desde `808368a`, Hosting `59e31d9eb00168e6` y once funciones con mínimo cero.
 
 ## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026
 

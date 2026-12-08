@@ -78,6 +78,43 @@ También se obtuvo HTTP 401 desde `/api/listCategories`. Los permisos granulares
 
 En las etapas de cada vista, ampliar la matriz a las operaciones reales por área, la navegación directa y el regreso a Dashboard por revocación. Probar la cancelación de resultados tardíos en listas, diálogos, vistas previas y descargas, cambio de sesión y configuración exclusiva del administrador.
 
+#### Resultados del 8 de diciembre de 2026
+
+El [PR #65](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/65) llevó `a0881e0` a `desarrollo` en `325c58a`. El [PR #66](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/66) integró el mismo árbol en `main` en `808368a`. Pasaron las comprobaciones de [la rama](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48103030114), [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48105137039), [PR a main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48105255688) y [main integrado](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48110846279).
+
+| Control             | Evidencia                                                                                                                                                                                                                                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Calidad             | Formato, lint, primitivas visuales, compilación de Functions y build de staging aprobados. Contrato y trazabilidad 8/8.                                                                                                                                                                                                               |
+| Angular y Functions | 190/190 y 62/62. Los dos ámbitos cuentan como un módulo. Las acciones generales requieren lectura general y son independientes entre sí. Ningún permiso ordinario se concede al recibir un activo.                                                                                                                                    |
+| Emuladores          | 67/67 en nueve archivos de `demo-inventario-tup`. Se concedió lectura personal sin áreas y sin Activos. Se comprobó la gestión con cero, una y dos áreas, la revocación, el rechazo de mapas incompletos y la protección frente a clientes antiguos. Se rechazó el acceso administrativo de un usuario ordinario y el acceso anónimo. |
+| Chromium local      | 5/5. Se comprobó el acordeón, el guardado de las dos lecturas, teclado, opciones deshabilitadas, retirada selectiva y total al recuperar el foco y acceso directo a una ruta futura. A 320 px no hubo desbordamiento horizontal.                                                                                                      |
+
+La primera compilación identificó que el guard solo debía admitir módulos con ruta. La primera ejecución de Angular señaló una comprobación ambigua de Configuraciones y el estado de expansión tras recuperar el acceso. Se acotó la prueba al grupo correspondiente y se cerró el submenú al perder la última lectura. En la primera integración pasaron 66 de 67 casos. Las áreas de prueba interferían con una consulta posterior. Se añadió limpieza por caso antes de repetir. Las dos ejecuciones locales de integración usaron siete funciones iniciadas con OPTIONS. CI ejecutó el flujo estándar. El primer intento del PR #66 alcanzó el límite de 20 minutos durante la instalación de Chromium. El [segundo intento](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48105255688/attempts/2) pasó sin cambios de código, tiempos ni configuración.
+
+#### Publicación de la etapa 2 en inventario-stg
+
+A las 12:00 de Cancún, Hosting pasó de `86ff2a9716d8d70a` a `59e31d9eb00168e6`. Se compararon 16 archivos de HTML, JS y CSS con el build de `808368a`, todos idénticos. Solo cambiaron las siguientes funciones, activas en Node.js 22, `us-central1`, con mínimo cero. Las once y `/api/listCategories` rechazaron las peticiones anónimas con HTTP 401. Los seis listados devuelven también el perfil al navegar. No se cambiaron reglas, índices, Storage, IAM ni producción.
+
+| Función                        | Revisión previa | Revisión publicada |
+| ------------------------------ | --------------- | ------------------ |
+| `bootstrapAuthorization`       | `00010-yeb`     | `00011-wiz`        |
+| `createAuthorizedUser`         | `00006-hos`     | `00007-tih`        |
+| `listAreas`                    | `00006-xix`     | `00007-hat`        |
+| `listAssetModels`              | `00007-bad`     | `00008-huq`        |
+| `listAuthorizedUsers`          | `00008-jan`     | `00009-fur`        |
+| `listCampuses`                 | `00006-led`     | `00007-jix`        |
+| `listCategories`               | `00010-zin`     | `00011-bit`        |
+| `listInventoryAssets`          | `00012-wiz`     | `00013-hiy`        |
+| `listManufacturers`            | `00006-gah`     | `00007-qov`        |
+| `setAuthorizedUserPermissions` | `00006-tar`     | `00007-teq`        |
+| `updateAuthorizedUser`         | `00006-jok`     | `00007-wal`        |
+
+En [Usuarios de staging](https://inventario-stg.web.app/usuarios) se utilizó la sesión administrativa y una autorización temporal de rol usuario, inactiva, sin áreas ni acceso a Activos. Se comprobó la persistencia de Ver propias tras recargar. Al seleccionar Generar se marcó Ver generales. Se agregaron Confirmar entrega y Anular, se guardó y se comprobó que los cinco permisos persistían y contaban como un solo módulo. Al retirar Ver generales se limpiaron las tres acciones y se mantuvo Ver propias tras recargar. Se retiró la lectura restante y la fila mostró «Sin permisos». Se eliminó la autorización temporal. La búsqueda por su correo tras recargar devolvió cero coincidencias y el directorio recuperó sus tres registros iniciales.
+
+Se abrió el menú con Enter. En escritorio y a 320 px se comprobó el orden de «Mis responsivas» y «Ver responsivas» con «Próximamente». Ambas opciones estaban deshabilitadas. A 320 px el contenido y el ancho útil midieron 305 px, sin desbordamiento. Se usó teclado y se inspeccionaron los nombres accesibles, sin una sesión de lector de pantalla. No hay lista ni descarga de Responsivas que cronometrar en esta etapa.
+
+Los escenarios de usuario restringido se ejecutaron con identidades sintéticas en emuladores. No se incorporaron rutas documentales, cambios de custodia, pendientes, folios, PDF ni operaciones de entrega de documentos. Las vistas se evaluarán en sus propias etapas.
+
 ## Listas y elaboración · RN-RESP-007–012
 
 - RESP-010: buscar dinámicamente por folio, placa, receptor, serie, marca y valores visibles. Combinar área, categoría, fechas y estados. Comprobar paginación, indicadores, cero resultados y aislamiento de totales y cursores entre áreas.
