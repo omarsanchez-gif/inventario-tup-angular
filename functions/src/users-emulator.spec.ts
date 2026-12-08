@@ -5,7 +5,7 @@ import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { initializePlateSeries, seriesPath } from './inventory-series.js';
 import { emptyPermissionMap } from './catalog-permissions.js';
 import { createAdminUsersRepository } from './firestore-repositories.js';
@@ -1153,7 +1153,88 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
   }, 90_000);
 
-  it('ACT-012 ACT-013 ACT-014 ACT-015 ACT-016 ACT-017 ACT-018 ACT-019 ACT-020 USR-043 USR-044 delivers and returns to an area-less user with canonical access and atomic history', async () => {
+  it('RESP-003 RESP-004 rejects malformed references and rolls back every custody write on a pending record conflict', async ({
+    onTestFinished,
+  }) => {
+    const key = 'resp3-conflict';
+    const operator = await createIdentity(key + '@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const asset = firestore.doc('activos/' + key),
+      person = firestore.doc('usuarios/' + key),
+      area = firestore.doc('areas/' + key),
+      model = firestore.doc('modelos_activos/' + key),
+      category = firestore.doc('categorias/' + key),
+      campus = firestore.doc('campus/' + key),
+      profile = firestore.doc('usuarios/' + key + '-op');
+    const request = {
+      operation: 'assign',
+      id: key,
+      solicitudId: randomUUID(),
+      recipientId: key,
+      expectedVersion: 0,
+      confirmarDisponibilidad: false,
+    };
+    const pending = firestore.doc(
+      'responsivas/' +
+        createHash('sha256')
+          .update(JSON.stringify([key, request.solicitudId]))
+          .digest('hex'),
+    );
+    const event = asset.collection('custodias').doc(request.solicitudId);
+    onTestFinished(async () => {
+      const cleanup = firestore.batch();
+      for (const ref of [pending, event, asset, person, area, model, category, campus, profile])
+        cleanup.delete(ref);
+      await cleanup.commit();
+      await auth.deleteUser(operator.localId);
+    });
+    const seed = firestore.batch();
+    seed.set(profile, {
+      uid: operator.localId,
+      rol: 'usuario',
+      activo: true,
+      areaIds: [key],
+      permisos: { activos: ['ver', 'asignar'] },
+    });
+    seed.set(person, { nombre: 'Prueba', activo: true, areaIds: [], rol: 'usuario' });
+    seed.set(area, { nombre: 'Prueba', campusId: key });
+    seed.set(asset, { modeloId: key, areaId: key, tipoEstado: 'deployable', asignado: false });
+    await seed.commit();
+    const assign = (data: object = request) =>
+      callFunction('manageInventoryCustody', data, operator.idToken);
+    const unchanged = async () =>
+      (await firestore.getAll(asset, area, person, event)).map((doc) => doc.updateTime);
+    const before = await unchanged();
+    expect((await assign({ ...request, requiereResponsiva: false })).status).toBe(400);
+    expect((await assign()).status).toBe(400);
+    await model.set({ nombre: 'Prueba', categoriaId: key });
+    expect((await assign()).status).toBe(400);
+    await campus.set({ nombre: 'Centro', codigo: 'QA' });
+    expect((await assign()).status).toBe(400);
+    for (const value of ['true', null, 0]) {
+      await category.set({ nombre: 'Prueba', requiereResponsiva: value });
+      expect((await assign()).status).toBe(400);
+    }
+    expect(await unchanged()).toEqual(before);
+    expect((await pending.get()).exists).toBe(false);
+    await category.update({ requiereResponsiva: true });
+    await pending.create({ original: true });
+    const collision = await assign();
+    expect(collision.status).toBe(400);
+    expect((await collision.json()).error.status).toBe('FAILED_PRECONDITION');
+    expect((await pending.get()).data()).toEqual({ original: true });
+    expect(await unchanged()).toEqual(before);
+    await pending.delete();
+    const double = await Promise.all([assign(), assign()]);
+    expect(double.map((r) => r.status)).toEqual([200, 200]);
+    expect((await pending.get()).get('custodiaId')).toBe(event.id);
+    expect((await asset.get()).get('versionEstado')).toBe(1);
+    expect((await asset.collection('custodias').get()).size).toBe(1);
+  }, 60000);
+
+  it('RESP-002 RESP-003 RESP-004 ACT-012 ACT-013 ACT-014 ACT-015 ACT-016 ACT-017 ACT-018 ACT-019 ACT-020 USR-043 USR-044 delivers and returns to an area-less user with canonical access and atomic history', async () => {
     const operator = await createIdentity('custodia-op@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -1178,6 +1259,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       permisos: emptyPermissionMap(),
     };
     const item = {
+      modeloId: 'custodia-original',
       placa: 'QA-PC',
       placaClave: 'qa-pc',
       estado: 'Utilizable',
@@ -1213,8 +1295,19 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
     batch.set(asset, item);
     batch.set(second, { ...item, placa: 'QA-MONITOR' });
-    batch.set(firestore.doc('areas/' + a), { nombre: a });
-    batch.set(firestore.doc('areas/' + b), { nombre: b });
+    batch.set(firestore.doc('campus/custodia-c'), { nombre: 'Centro', codigo: 'QA', activo: true });
+    batch.set(firestore.doc('categorias/custodia-original'), { nombre: 'Legado', activo: true });
+    batch.set(firestore.doc('modelos_activos/custodia-original'), {
+      nombre: 'Anterior',
+      categoriaId: 'custodia-original',
+      activo: true,
+    });
+    for (const area of [a, b])
+      batch.set(firestore.doc('areas/' + area), {
+        nombre: area,
+        campusId: 'custodia-c',
+        activo: true,
+      });
     await batch.commit();
     const op = (data: object, token = operator.idToken) =>
       callFunction('manageInventoryCustody', data, token);
@@ -1300,6 +1393,19 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       custodiaId: winner.solicitudId,
       responsableNombre: data.nombre,
     });
+    const firstEvent = asset.collection('custodias').doc(winner.solicitudId);
+    const firstSnapshot = await firstEvent.get();
+    expect(firstSnapshot.data()).toMatchObject({
+      requiereResponsiva: false,
+      responsivaId: null,
+      modeloNombre: 'Anterior',
+      categoriaNombre: 'Legado',
+      areaEntrega: a,
+      campusNombre: 'Centro',
+    });
+    expect(
+      (await firestore.collection('responsivas').where('activoId', '==', asset.id).get()).empty,
+    ).toBe(true);
     await asset.update({ responsableNombre: FieldValue.delete() });
     await profile.update({ 'permisos.activos': ['ver'] });
     expect(await findHolder('rosario qa')).toEqual([
@@ -1363,7 +1469,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       cat = firestore.doc('categorias/' + documentId),
       model = firestore.doc('modelos_activos/custodia-mod');
     const parents = firestore.batch();
-    parents.set(campus, { activo: true, cantidadActivos: 2, codigo: 'QA' });
+    parents.set(campus, { activo: true, cantidadActivos: 2, codigo: 'QA', nombre: 'Centro' });
     parents.update(cat, { cantidadActivos: 2 });
     parents.set(firestore.doc('fabricantes/custodia-f'), { activo: true, nombre: 'QA' });
     parents.set(model, {
@@ -1410,6 +1516,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     );
     expect(change.status).toBe(200);
     expect((await asset.get()).updateTime).toEqual(beforeDecision.updateTime);
+    expect((await firstEvent.get()).updateTime).toEqual(firstSnapshot.updateTime);
     const back = {
       operation: 'return',
       id: asset.id,
@@ -1433,15 +1540,81 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expectedVersion: 3,
       solicitudId: randomUUID(),
     };
-    expect((await op(renewed)).status).toBe(200);
-    for (const collection of ['responsivas', 'responsivas_folios', 'responsivas_configuracion']) {
+    const competing = { ...renewed, solicitudId: randomUUID() };
+    const attempts = await Promise.all([op(renewed), op(competing)]);
+    expect(attempts.map((r) => r.status).sort()).toEqual([200, 400]);
+    const deliveredRequest = attempts[0].ok ? renewed : competing;
+    const delivery = await asset.collection('custodias').doc(deliveredRequest.solicitudId).get();
+    const pendingId = createHash('sha256')
+      .update(JSON.stringify([asset.id, delivery.id]))
+      .digest('hex');
+    expect(delivery.data()).toMatchObject({
+      requiereResponsiva: true,
+      responsivaId: pendingId,
+      categoriaId: cat.id,
+      categoriaNombre: categoryDraft.nombre,
+      modeloId: model.id,
+      modeloNombre: 'PC',
+      areaNombre: b,
+      campusCodigo: 'QA',
+    });
+    const pending = firestore.doc('responsivas/' + pendingId);
+    const snapshot = await pending.get();
+    expect(snapshot.data()).toEqual({
+      activoId: asset.id,
+      custodiaId: delivery.id,
+      usuarioId: other.id,
+      areaId: b,
+      fechaEntrega: delivery.get('fechaEntrega'),
+      requiereResponsiva: true,
+      estado: 'pendiente',
+      version: 1,
+      emisionVigenteId: null,
+    });
+    const forAsset = () =>
+      firestore.collection('responsivas').where('activoId', '==', asset.id).get();
+    expect((await forAsset()).size).toBe(1);
+    for (const token of [operator.idToken, admin.idToken]) {
+      const url = `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents/${pending.path}`;
+      for (const method of ['GET', 'DELETE'])
+        expect(
+          (await fetch(url, { method, headers: { Authorization: 'Bearer ' + token } })).status,
+        ).toBe(403);
+    }
+    await cat.update({ requiereResponsiva: false });
+    expect(await (await op(deliveredRequest)).json()).toEqual({ result: { id: asset.id } });
+    expect((await op({ ...deliveredRequest, recipientId: person.id })).status).toBe(400);
+    expect((await pending.get()).updateTime).toEqual(snapshot.updateTime);
+    expect((await delivery.ref.get()).updateTime).toEqual(delivery.updateTime);
+    for (const collection of ['responsivas_folios', 'responsivas_configuracion']) {
       expect((await firestore.collection(collection).limit(1).get()).empty).toBe(true);
     }
     expect((await op(back)).status).toBe(200);
-    expect((await asset.get()).get('custodiaId')).toBe(renewed.solicitudId);
+    expect((await asset.get()).get('custodiaId')).toBe(delivery.id);
     const history = (await (await detail()).json()).result.item.historial;
     expect(history).toHaveLength(2);
+    expect(JSON.stringify(history)).not.toMatch(/responsiva/i);
     expect(history[1].devolucion).toBeTruthy();
+    const giveBack = async (custodyId: string, expectedVersion: number) => {
+      expect(
+        (await op({ ...back, custodyId, expectedVersion, solicitudId: randomUUID() })).status,
+      ).toBe(200);
+    };
+    await giveBack(delivery.id, 4);
+    const exempt = { ...renewed, solicitudId: randomUUID(), expectedVersion: 5 };
+    expect((await op(exempt)).status).toBe(200);
+    expect(
+      (await asset.collection('custodias').doc(exempt.solicitudId).get()).get('requiereResponsiva'),
+    ).toBe(false);
+    expect((await forAsset()).size).toBe(1);
+    await giveBack(exempt.solicitudId, 6);
+    await cat.update({ requiereResponsiva: true });
+    const repeat = { ...renewed, solicitudId: randomUUID(), expectedVersion: 7 };
+    expect((await op(repeat)).status).toBe(200);
+    expect((await forAsset()).docs.map((doc) => doc.get('custodiaId')).sort()).toEqual(
+      [delivery.id, repeat.solicitudId].sort(),
+    );
+    expect((await pending.get()).updateTime).toEqual(snapshot.updateTime);
     expect(
       (await asset.collection('custodias').doc(winner.solicitudId).get()).data(),
     ).toMatchObject({

@@ -1,4 +1,5 @@
-import { FieldValue } from 'firebase-admin/firestore';
+import { createHash } from 'node:crypto';
+import { FieldValue, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { adminIdentity, firestore as db } from './authorization-runtime.js';
 import { MAX_SUPPORTED_USERS } from './admin-users.js';
@@ -17,6 +18,54 @@ function denied(): never {
 const uuid = (v: unknown): v is string =>
   typeof v === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(v);
+
+function requiredName(record: DocumentSnapshot, field = 'nombre'): string {
+  const value = record.get(field);
+  if (typeof value !== 'string' || !value.trim())
+    conflict('Revise los datos de los catálogos del activo.');
+  return value;
+}
+
+// Resolve the policy from the same snapshot as the custody, never from the form or list cache.
+async function deliveryDecision(
+  tx: Transaction,
+  area: DocumentSnapshot,
+  modelId: unknown,
+  assetId: string,
+  custodyId: string,
+) {
+  const campusId = area.get('campusId');
+  if (!validDocumentId(modelId) || !validDocumentId(campusId))
+    conflict('Revise el modelo y el campus del activo.');
+  const [model, campus] = await tx.getAll(
+    db.collection('modelos_activos').doc(modelId),
+    db.collection('campus').doc(campusId),
+  );
+  if (!model?.exists || !campus?.exists) conflict('Revise el modelo y el campus del activo.');
+  const categoryId = model.get('categoriaId');
+  if (!validDocumentId(categoryId)) conflict('Revise el modelo y su categoría.');
+  const category = await tx.get(db.collection('categorias').doc(categoryId));
+  const required: unknown = category.get('requiereResponsiva');
+  if (!category.exists || (required !== undefined && typeof required !== 'boolean'))
+    conflict('Revise la configuración de la categoría del activo.');
+  return {
+    requiereResponsiva: required === true,
+    responsivaId:
+      required === true
+        ? createHash('sha256')
+            .update(JSON.stringify([assetId, custodyId]))
+            .digest('hex')
+        : null,
+    modeloId: modelId,
+    modeloNombre: requiredName(model),
+    categoriaId: categoryId,
+    categoriaNombre: requiredName(category),
+    areaNombre: requiredName(area),
+    campusId,
+    campusNombre: requiredName(campus),
+    campusCodigo: requiredName(campus, 'codigo'),
+  };
+}
 
 export const manageInventoryCustody = onCall(
   { region: 'us-central1', invoker: 'public', minInstances: 0, maxInstances: 20 },
@@ -68,7 +117,7 @@ export const manageInventoryCustody = onCall(
           invalid();
       } else if (operation !== 'return' || keys !== 5 || !uuid(custodyId)) invalid();
     }
-    return db.runTransaction(async (tx) => {
+    const result = db.runTransaction(async (tx) => {
       const profiles = await tx.get(
         db.collection('usuarios').where('uid', '==', operator.uid).limit(2),
       );
@@ -85,10 +134,11 @@ export const manageInventoryCustody = onCall(
       if (
         !asset ||
         !validDocumentId(area) ||
-        (profile['rol'] !== 'admin' && !assignedAreas(profile['areaIds']).includes(area)) ||
-        !(await tx.get(db.collection('areas').doc(area))).exists
+        (profile['rol'] !== 'admin' && !assignedAreas(profile['areaIds']).includes(area))
       )
         throw new HttpsError('not-found', 'Bien no disponible.');
+      const areaRecord = await tx.get(db.collection('areas').doc(area));
+      if (!areaRecord.exists) throw new HttpsError('not-found', 'Bien no disponible.');
       if (operation === 'recipients' || operation === 'search') {
         const users = await tx.get(
           db
@@ -177,13 +227,29 @@ export const manageInventoryCustody = onCall(
         const recipient = await tx.get(person);
         if (recipient.get('activo') !== true) conflict('El destinatario ya no está activo.');
         holderName = recipient.get('nombre') ?? '';
+        const decision = await deliveryDecision(tx, areaRecord, asset['modeloId'], id, eventRef.id);
+        const fechaEntrega = FieldValue.serverTimestamp();
+        if (decision.responsivaId) {
+          tx.create(db.collection('responsivas').doc(decision.responsivaId), {
+            activoId: id,
+            custodiaId: eventRef.id,
+            usuarioId: person.id,
+            areaId: area,
+            fechaEntrega,
+            requiereResponsiva: true,
+            estado: 'pendiente',
+            version: 1,
+            emisionVigenteId: null,
+          });
+        }
         tx.create(eventRef, {
+          ...decision,
           usuarioId: person.id,
           nombre: holderName,
           areaEntrega: area,
           uidEntrega: operator.uid,
           operadorEntrega: profile['nombre'] ?? null,
-          fechaEntrega: FieldValue.serverTimestamp(),
+          fechaEntrega,
           versionEntrega: version + 1,
           confirmarDisponibilidad,
         });
@@ -211,6 +277,12 @@ export const manageInventoryCustody = onCall(
         revisionBusquedaActivos: FieldValue.serverTimestamp(),
       });
       return { id };
+    });
+    return result.catch((error: unknown) => {
+      // Firestore ALREADY_EXISTS on a create must not replace the original record.
+      if (error instanceof Error && 'code' in error && error.code === 6)
+        conflict('La entrega ya tiene un registro. Actualice la ficha.');
+      throw error;
     });
   },
 );

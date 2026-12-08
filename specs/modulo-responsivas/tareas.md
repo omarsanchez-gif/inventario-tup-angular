@@ -1,6 +1,6 @@
 # Responsivas · Plan de implementación
 
-**8 de diciembre de 2026 · Etapa 1 de 10.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
+**8 de diciembre de 2026 · Etapa 3 de 10.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
 
 ## Orden de desarrollo
 
@@ -49,4 +49,11 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 - [x] Integrar por desarrollo y main, comprobar Actions y publicar en staging.
 - [x] Registrar las comprobaciones y cerrar la etapa.
 
-La generación de pendientes corresponde a la etapa 3 y se aplica desde su activación a las nuevas entregas. Las custodias anteriores pasan a revisión por separado.
+## Seguimiento de la etapa 3
+
+- [x] Especificar la decisión por entrega y la creación atómica del pendiente.
+- [ ] Integrar la asignación y comprobar RESP-002 a RESP-004 con datos sintéticos.
+- [ ] Validar en GitHub por desarrollo y main, publicar solo la función de custodia y comprobar staging.
+- [ ] Documentar resultados y retirada de los datos de prueba.
+
+La regularización de custodias anteriores queda fuera de esta etapa.

@@ -1,5 +1,9 @@
 # Consulta territorial de Activos
 
+## Etapa 3 de Responsivas
+
+[RESP-002 a RESP-004](../modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia) cubren el registro de la decisión, la única creación de un expediente cuando se exige y la conservación del formulario y las garantías de custodia.
+
 - [x] Separar consulta y edición e incluir las áreas en la asignación de permisos desde Usuarios.
 - [x] Validar en el servidor la cobertura actual y proteger las referencias de áreas y modelos.
 - [x] Publicar listado, búsqueda por placa o nombre, paginación y ficha en Activos e Histórico.
