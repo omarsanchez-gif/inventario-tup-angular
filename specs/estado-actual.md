@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Responsivas · etapa 4 de 10 · 8 de diciembre de 2026
+
+En desarrollo. [Consulta general por área de entrega y estado en Activos](modulo-responsivas/spec.md#etapa-4-ver-responsivas).
+
 ## Responsivas · etapa 3 de 10 · 8 de diciembre de 2026
 
 **Etapa 3 cerrada.** [Decisión por entrega y pendiente sin folio](modulo-responsivas/spec.md#etapa-3-decisión-al-confirmar-la-entrega). Se publicó únicamente `manageInventoryCustody` desde `main` (`91276e1`) en `inventario-stg`, revisión `00004-xiw` con mínimo cero. Se comprobaron tres entregas y una devolución y se retiraron los datos sintéticos. Sin migración ni vistas nuevas. [Resultados](modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia).

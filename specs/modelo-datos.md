@@ -365,6 +365,10 @@ El registro de cada entrega se guarda en `activos/{id}/custodias/{solicitudId}`.
 
 La operación actualizará en una transacción la referencia vigente, el indicador `asignado`, la versión compartida con Editar y el historial. Un identificador de solicitud distinguirá la repetición de la misma operación de otra solicitud sobre una versión vencida. La validación de la actividad del destinatario al entregar y la protección frente a eliminar un usuario referenciado deben ser consistentes con escrituras concurrentes. La placa, su reserva y los contadores de Campus y Categoría se conservan en cada entrega o devolución. [Reglas de Activos](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
 
+## Responsivas · etapa 4
+
+Consulta sin escrituras ni índices compuestos nuevos. Cruzar `responsivas.areaId` con `areaEntrega`, el par activo y custodia, titular y fecha. Usar los nombres de la entrega y la placa, nombre y serie disponibles del bien. Resolver la marca a partir del modelo de entrega. No copiar campos privados ni inferir la obligación desde la categoría actual.
+
 ## Responsivas (propuesta)
 
 ### Etapa 3. Datos al asignar

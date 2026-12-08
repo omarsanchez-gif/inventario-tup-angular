@@ -822,6 +822,20 @@
   ],
   "entries": [
     {
+      "requirement": "RN-RESP-007",
+      "criterion": "RESP-010",
+      "verification": "browser",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-009",
+      "criterion": "RESP-011",
+      "verification": "browser",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-RESP-003",
       "criterion": "RESP-002",
       "verification": "emulator",

@@ -54,6 +54,10 @@
         "function": { "functionId": "getInventoryAssetThumbnails", "region": "us-central1" }
       },
       {
+        "source": "/api/listResponsivas",
+        "function": { "functionId": "listResponsivas", "region": "us-central1" }
+      },
+      {
         "source": "/api/listInventoryAssets",
         "function": { "functionId": "listInventoryAssets", "region": "us-central1" }
       },

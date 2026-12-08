@@ -57,6 +57,7 @@
           <button
             class="navigation__link navigation__group-toggle"
             type="button"
+            [class.navigation__link--parent-active]="responsivasActive()"
             aria-controls="responsivas-navigation"
             [attr.aria-expanded]="responsivasOpen()"
             (click)="toggleResponsivas()"
@@ -71,9 +72,20 @@
           </button>
           <div class="navigation__subnav" id="responsivas-navigation" [hidden]="!responsivasOpen()">
             @for (option of responsivaOptions(); track option.id) {
-              <button type="button" class="navigation__sublink navigation__pending" disabled>
-                {{ option.label }} <small>Próximamente</small>
-              </button>
+              @if (option.id === 'responsivas') {
+                <a
+                  class="navigation__sublink"
+                  routerLink="/responsivas/generales"
+                  routerLinkActive="navigation__sublink--active"
+                  ariaCurrentWhenActive="page"
+                  (click)="closeNavigationOnMobile()"
+                  >{{ option.label }}</a
+                >
+              } @else {
+                <button type="button" class="navigation__sublink navigation__pending" disabled>
+                  {{ option.label }} <small>Próximamente</small>
+                </button>
+              }
             }
           </div>
         </div>

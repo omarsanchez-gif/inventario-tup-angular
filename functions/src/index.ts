@@ -189,6 +189,7 @@ export {
   createInventoryAsset,
   getInventoryAssetCreateCatalogs,
 } from './inventory-create.callable.js';
+export { listResponsivas } from './list-responsivas.callable.js';
 export { listInventoryAssets } from './list-inventory.callable.js';
 export { listAreas } from './list-areas.callable.js';
 
