@@ -2,6 +2,8 @@
 
 ## Etapa 1 de Responsivas
 
+Verificada el 8 de diciembre en `inventario-stg`, Hosting `86ff2a9716d8d70a`. [Ejecuciones y resultados](../modulo-responsivas/pruebas.md#etapa-1-categorías).
+
 [RESP-001](../modulo-responsivas/pruebas.md#etapa-1-categorías) cubre permisos, compatibilidad, edición, búsqueda, teclado, vista móvil y aislamiento de la custodia.
 
 ## Backend y seguridad

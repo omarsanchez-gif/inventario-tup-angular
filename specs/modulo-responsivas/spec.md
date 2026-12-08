@@ -4,6 +4,8 @@
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas-propuesta) · [Seguridad](../seguridad.md#responsivas-propuesta) · [Contratos](../integraciones.md#responsivas-propuesta)
 
+La [etapa 1](pruebas.md#etapa-1-categorías) quedó verificada en `inventario-stg` desde `main` en `2c6d20b`. El recorrido siguiente describe el objetivo del módulo completo.
+
 ## Objetivo y recorrido
 
 Sustituir la recaptura en Sheets y Autocrat. Una persona puede tener varios equipos, cada uno con su propia responsiva por entrega. El sistema conserva el PDF original. La institución conserva el ejemplar firmado en papel.

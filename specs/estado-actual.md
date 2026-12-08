@@ -2,7 +2,7 @@
 
 ## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026
 
-Implementada la [opción «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas). Consultar los [resultados](modulo-responsivas/pruebas.md#etapa-1-categorías) y el [seguimiento de publicación](modulo-responsivas/tareas.md#seguimiento-de-la-etapa-1). El efecto sobre las asignaciones está previsto para la etapa 3.
+**Etapa 1 cerrada.** La [opción «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se publicó en `inventario-stg` desde `main` en `2c6d20b`. Hosting `86ff2a9716d8d70a` y tres funciones con mínimo cero. Se verificaron alta, edición, búsqueda y recarga y se retiraron los datos sintéticos. El efecto sobre las asignaciones está previsto para la etapa 3. [Pruebas y publicación](modulo-responsivas/pruebas.md#etapa-1-categorías).
 
 ## Autorización inicial de Activos · 7 de diciembre de 2026
 

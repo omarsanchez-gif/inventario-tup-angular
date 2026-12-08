@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "responsiva-categoria-2c6d20b",
+      "sha": "2c6d20be9005f208256907289132d36c9bf7835e",
+      "status": "passed",
+      "command": "Angular, Functions, Emulator Suite, Chromium, trazabilidad, GitHub Actions 48088312077, 48090540996, 48090661410 y 48091907649, comprobación autenticada en inventario-stg.",
+      "result": "188 pruebas Angular, 61 unitarias de Functions, 66 en emuladores y 18 de navegador en CI. Hosting 86ff2a9716d8d70a, tres funciones con mínimo cero, HTTP 401 anónimo, alta y edición, filtro, recarga y retiro del registro sintético y su reserva.",
+      "criteria": ["RESP-001"]
+    },
+    {
       "id": "autorizacion-activos-a158b0a",
       "sha": "a158b0a0107a67e3b06a2ab7d42d6a315db72e96",
       "status": "passed",
@@ -808,7 +816,8 @@
         "src/app/features/categories/categories-page/categories-page.spec.ts",
         "e2e/inventory.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsiva-categoria-2c6d20b"
     },
     {
       "requirement": "RN-ACT-012",

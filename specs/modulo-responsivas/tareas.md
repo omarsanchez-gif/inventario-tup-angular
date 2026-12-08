@@ -30,11 +30,13 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 
 ## Seguimiento de la etapa 1
 
+**Cerrada el 8 de diciembre de 2026.** [Resultados de las pruebas, integración y publicación](pruebas.md#etapa-1-categorías).
+
 - [x] Redactar la [especificación de Categorías](../modulo-categorias/spec.md#etapa-1-de-responsivas) y sus [casos de aceptación](pruebas.md#etapa-1-categorías).
 - [x] Implementar el campo, la casilla, la columna y la búsqueda en Categorías.
-- [ ] Ejecutar las pruebas locales de la etapa y registrar resultados.
-- [ ] Integrar en GitHub por `desarrollo` y `main` con Actions en verde.
-- [ ] Publicar y comprobar el incremento en staging.
-- [ ] Documentar la evidencia y cerrar la etapa 1.
+- [x] Ejecutar las pruebas locales de la etapa y registrar resultados.
+- [x] Integrar en GitHub por `desarrollo` y `main` con Actions en verde.
+- [x] Publicar y comprobar el incremento en staging.
+- [x] Documentar la evidencia y cerrar la etapa 1.
 
 La etapa 2 empieza tras ese cierre. La generación de pendientes corresponde a la etapa 3 y se aplica desde su activación a las nuevas entregas. Las custodias anteriores pasan a revisión por separado.

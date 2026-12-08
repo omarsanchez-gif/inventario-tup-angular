@@ -197,6 +197,8 @@ La pantalla no importa ni sincroniza Snipe-IT. Una herramienta backend futura mi
 
 ## Etapa 1 de Responsivas
 
+Publicada y verificada en `inventario-stg` desde `main` en `2c6d20b`. [Evidencia](../modulo-responsivas/pruebas.md#etapa-1-categorías).
+
 **Implementación · 8 de diciembre de 2026.** La persona que administra Categorías puede indicar qué tipos de bienes requieren responsiva. Esta ampliación de [RN-RESP-001](../modulo-responsivas/spec.md#entrega-y-obligación-documental) se limita a configurar y consultar la opción. Su aplicación a las asignaciones comienza en la [etapa 3](../modulo-responsivas/tareas.md#orden-de-desarrollo).
 
 ### Interfaz y permisos
