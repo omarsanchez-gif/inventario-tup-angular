@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "responsivas-plantilla-66349e5",
+      "sha": "66349e51e4d64260e68dd8a0a669c3ceb6bcb5a9",
+      "status": "passed",
+      "command": "GitHub Actions 48159469378/attempts/2, 48161437324, 48161558486, 48162864467 y verificación de manageResponsivaSettings y Hosting en inventario-stg",
+      "result": "Angular 197, Functions 62, emuladores 70, trazabilidad 8 y Chromium 21. Hosting 4cb1da52e9d410fd, 20 archivos idénticos, manageresponsivasettings-00001-dij con mínimo 0. HTTP 401 sin sesión, retroceso rechazado, dos versiones y recuperación sin reservar ni retroceder. Seis registros de prueba retirados y cero residuos.",
+      "criteria": ["RESP-025", "RESP-026", "RESP-027", "RESP-028"]
+    },
+    {
       "id": "responsivas-consulta-1246b46",
       "sha": "1246b46320e86df00434af94580577dd9241b87f",
       "status": "passed",
@@ -834,28 +842,32 @@
       "criterion": "RESP-025",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-plantilla-66349e5"
     },
     {
       "requirement": "RN-RESP-011",
       "criterion": "RESP-026",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-plantilla-66349e5"
     },
     {
       "requirement": "RN-RESP-011",
       "criterion": "RESP-027",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-plantilla-66349e5"
     },
     {
       "requirement": "RN-RESP-011",
       "criterion": "RESP-028",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-plantilla-66349e5"
     },
     {
       "requirement": "RN-RESP-007",

@@ -157,6 +157,40 @@ Los escenarios de usuario restringido se ejecutaron con identidades sintéticas 
 - RESP-027: con el último número sintético 232 mostrar 233 sin reservarlo. Exigir confirmación, rechazar retroceso y colisión y comprobar que solo una de dos publicaciones con la misma revisión se confirma. Conservar originales y serie al recuperar versiones. <!-- trace:required -->
 - RESP-028: publicar con usuarios sintéticos, cambiar un texto, recuperar como borrador sin retroceder la numeración, probar revocación en sesión y comprobar ausencia de emisiones y reservas. <!-- trace:required -->
 
+## Verificación de la etapa 5
+
+El [PR #74](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/74) integró `b2e944f` en `desarrollo` (`4810f70`). El [PR #75](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/75) llevó el mismo contenido a `main` (`66349e5`). Se comprobó la igualdad de los archivos tras cada integración.
+
+Pasaron [el PR de la funcionalidad](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48159469378/attempts/2), [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48161437324), [el PR de integración](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48161558486) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48162864467). En el PR inicial se corrigió el formato de la prueba de logotipo. Después se repitió el mismo commit por un tiempo agotado en Fabricantes. En main pasaron formato, lint, compilación y las siguientes pruebas.
+
+| Suite               | Aprobadas | Comprobaciones de la etapa                                                                                                                        |
+| ------------------- | --------: | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Angular             |       197 | Variables, formato, folio, navegación y descarte de lecturas tardías                                                                              |
+| Functions unitarias |        62 | Regresión del servidor                                                                                                                            |
+| Emuladores          |        70 | Acceso anónimo y no administrativo, logotipo, validación de firmantes, dos publicaciones concurrentes con una sola ganadora, retroceso y colisión |
+| Trazabilidad        |         8 | Referencias del código y las pruebas de los cuatro criterios                                                                                      |
+| Chromium            |        21 | Teclado, 320 px, logo, formato, vista previa, borrador tras recargar, publicación, recuperación y revocación                                      |
+
+La suite local completa de emuladores se interrumpió tras un fallo de arranque de Modelos y presión de memoria. El caso específico de servidor superó inicialmente los 10 s de preparación y Chromium superó los 20 s de espera del login. En la repetición local pasaron RESP-026 y RESP-027 con hasta 90 s para inicializar el emulador, y RESP-025 y RESP-028 en Chromium (44,9 s de prueba) con más margen para el arranque y acceso. Esos límites se aplicaron fuera del repositorio. Las ejecuciones completas de GitHub usaron los límites del proyecto.
+
+### Publicación y seguridad
+
+El 8 de diciembre de 2026 a las 16:27 de Cancún se verificó [Hosting de inventario-stg](https://inventario-stg.web.app/configuraciones/responsivas). La versión pasó de `e144d0fad1d4a5ea` a `4cb1da52e9d410fd` y los 20 archivos de la comprobación (HTML, JS y CSS) coincidieron byte a byte con el build de main. La única función nueva fue `manageResponsivaSettings`, revisión `manageresponsivasettings-00001-dij`, Node 22 y mínimo de instancias 0. No cambiaron las revisiones de otras funciones. La llamada sin sesión devolvió HTTP 401 y `UNAUTHENTICATED`. Los rechazos por rol y la revocación de acceso se comprobaron con identidades de emulador. No se tocaron permisos reales ni producción.
+
+### Recorrido administrativo en staging
+
+- Antes de iniciar se comprobó que no había configuración, serie ni versiones. Se crearon dos usuarios ficticios activos sin áreas ni identidad vinculada. Desde el Dashboard, la primera apertura de la configuración tardó 2,83 s y la repetición 0,64 s desde el clic hasta ver «Configurar plantilla». Son observaciones puntuales con automatización, sin inferir un arranque en frío del servidor.
+- Se abrió con Enter. Se cambiaron identidad, descripción con negrita y variable de placa, cargos y firmantes, tamaño de letra y visibilidad del valor. La vista previa resolvió la placa de ejemplo. La carga y normalización de imágenes se probaron en Chromium local y emuladores.
+- El borrador sobrevivió a la recarga sin activar la serie. La confirmación quedó deshabilitada hasta aceptar el corte de prueba 232. La versión 1 proyectó 233. Se intentó guardar 231 y se rechazó con HTTP 400.
+- Tras cambiar la razón social y confirmar 300, la versión 2 proyectó 301. Recuperar la versión 1 como borrador restituyó su razón social y mantuvo el próximo 301 y la versión 2 vigente.
+- Firestore confirmó revisión 4, dos versiones, borrador recuperado y corte 300. Ni el 233 ni el 301 de la serie de prueba se reservaron. Se retiraron seis registros propios con precondición de versión (dos usuarios, dos versiones, configuración y serie). Se verificaron **cero residuos** en esas seis rutas.
+
+### Uso después de la prueba
+
+Entre como administrador en [Configuraciones → Responsivas](https://inventario-stg.web.app/configuraciones/responsivas). Revise los datos, el logotipo, los textos y el diseño con la vista previa. Seleccione usuarios activos para el otorgante y el Vo. Bo. y complete cargos y etiquetas. Puede guardar el borrador antes de tener el último número confirmado. Para publicar, compruebe el registro institucional, indique el último número utilizado y revise la serie en la confirmación. El siguiente número mostrado es una proyección.
+
+El valor 232 es un ejemplo de prueba. No se adoptó un corte real ni se reservaron folios. Quedan pendientes la aprobación institucional de textos, firmantes, logotipo y último número, y la generación del PDF en la etapa 6.
+
 ## Verificación de la etapa 4
 
 El [PR #71](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/71) llevó `b822ff6` a `desarrollo` (`20e99ff`). El [PR #72](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/72) integró el mismo contenido en `main` (`1246b46`). Las comprobaciones de GitHub Actions pasaron en el [primer PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48138021210), [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48139509658), [segundo PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48139632486) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48141033668/attempts/2).

@@ -2,7 +2,7 @@
 
 ## Responsivas · etapa 5 de 10 · 8 de diciembre de 2026
 
-En desarrollo. [Plantilla, firmantes y serie](modulo-responsivas/spec.md#etapa-5-configuración-de-responsivas).
+[Plantilla, firmantes y serie](modulo-responsivas/spec.md#etapa-5-configuración-de-responsivas) [verificados en staging](modulo-responsivas/pruebas.md#verificación-de-la-etapa-5) desde `66349e5`. Configuración exclusiva de administradores. La numeración real queda pendiente de conciliación.
 
 ## Responsivas · etapa 4 de 10 · 8 de diciembre de 2026
 
