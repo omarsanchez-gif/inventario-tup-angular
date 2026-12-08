@@ -2,7 +2,7 @@
 
 ## Responsivas · etapa 4 de 10 · 8 de diciembre de 2026
 
-En desarrollo. [Consulta general por área de entrega y estado en Activos](modulo-responsivas/spec.md#etapa-4-ver-responsivas).
+**Etapa 4 cerrada.** [Consulta general por área de entrega y estado en Activos](modulo-responsivas/spec.md#etapa-4-ver-responsivas). Se publicaron desde `main` en `1246b46` las funciones `listResponsivas` y `listInventoryAssets` con mínimo cero y Hosting `e144d0fad1d4a5ea` en `inventario-stg`. Se verificó el detalle, la exclusión tras devolución y la retirada de los 15 documentos sintéticos. [Resultados y tiempos](modulo-responsivas/pruebas.md#verificación-de-la-etapa-4).
 
 ## Responsivas · etapa 3 de 10 · 8 de diciembre de 2026
 

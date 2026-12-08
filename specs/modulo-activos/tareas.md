@@ -2,6 +2,8 @@
 
 ## Etapa 4 de Responsivas
 
+- [x] Verificar la etiqueta de responsiva en la consulta, búsqueda y ficha. [Resultados en staging desde `1246b46`](../modulo-responsivas/pruebas.md#verificación-de-la-etapa-4).
+
 [RESP-011](../modulo-responsivas/spec.md#etapa-4-ver-responsivas) incorpora el estado de la custodia vigente en tabla y ficha, con verificación por área de entrega y permiso general independiente.
 
 ## Etapa 3 de Responsivas
