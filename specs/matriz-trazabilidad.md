@@ -8,7 +8,7 @@
 | ----------- | --------------- | ------------------------------------------------------------------ | ----------------- |
 | Responsivas | RN-RESP-001–017 | [Etapa 1 implementada y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
 
-RESP-001 es obligatorio. Los demás [criterios de aceptación](modulo-responsivas/pruebas.md) se incorporarán según el alcance de cada etapa.
+RESP-001 se verificó en `inventario-stg` con el commit `2c6d20b`. La [evidencia de la etapa 1](modulo-responsivas/pruebas.md#etapa-1-categorías) incluye los resultados de los emuladores, Chromium, GitHub Actions y la comprobación de la publicación.
 
 ## Piloto de apertura de Categorías — 2 de diciembre de 2026
 

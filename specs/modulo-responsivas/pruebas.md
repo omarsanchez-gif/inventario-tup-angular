@@ -20,6 +20,45 @@ RESP-001 es obligatorio en la etapa 1. Los demás criterios orientan las siguien
 
 Aplicar también RESP-023 al formulario y al listado. Los casos siguientes se validarán según el [orden de desarrollo](tareas.md#orden-de-desarrollo).
 
+### Resultados de RESP-001 · 8 de diciembre de 2026
+
+#### Pruebas locales y en GitHub
+
+El cambio funcional está en `fa1708d`. El [PR #62](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/62) lo integró en `desarrollo` como `bd4a421`. El [PR #63](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/63) llevó ese mismo árbol a `main` en `2c6d20b`.
+
+| Comprobación                               | Resultado                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Formato, lint, guardia visual, compilación | Aprobados en Windows y en Actions.                                                                                                                                                                                                                                                                                                                                                                                |
+| Angular y Functions                        | 188 pruebas de Angular y 61 unitarias de Functions aprobadas.                                                                                                                                                                                                                                                                                                                                                     |
+| Trazabilidad                               | 8 pruebas de contratos y trazabilidad aprobadas. RESP-001 es obligatorio.                                                                                                                                                                                                                                                                                                                                         |
+| Firestore y clientes anteriores            | El alta sin el campo guarda falso. Un documento sin campo se lee como «No» sin escribir. La edición antigua de notas y la desactivación conservan «Sí». El valor explícito falso lo desmarca.                                                                                                                                                                                                                     |
+| Validación                                 | El servidor rechaza `null`, `1` y `"false"` en alta y edición antes de llamar al repositorio.                                                                                                                                                                                                                                                                                                                     |
+| Permisos                                   | En emuladores se probaron Ver, Ver con Crear, Ver con Editar y la pérdida de Ver. El servidor denegó las acciones fuera de cada permiso. Angular comprobó la visibilidad de las acciones y el cierre al revocar Editar.                                                                                                                                                                                           |
+| Custodia                                   | Se activó la opción con un bien asignado. Se conservó la fecha de actualización del bien. Tras devolverlo y entregarlo de nuevo, las colecciones de expedientes, folios y configuración seguían vacías.                                                                                                                                                                                                           |
+| Chromium                                   | Dos casos locales aprobados, CAT-029 y RESP-001. Se verificaron el diálogo a 320 px, foco por Tab, selección con Espacio, ayuda accesible, guardado, recarga, búsqueda y retiro. En el emulador, del clic a la primera fila se midieron 4.126 ms y 227 ms en la repetición. El [PR #62](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48088312077) pasó los 18 casos de navegador en CI. |
+
+En la laptop el entorno aislado impidió iniciar el puerto local 4400 y un proceso de Angular terminó antes de completar la primera ejecución. Angular pasó al limitar el paralelismo. Dos corridas en frío de Emulator Suite pasaron 64 de 66 pruebas cada una. Se excedieron tiempos en preparación de datos y autenticación en la primera, y en autenticación y custodia en la segunda. Con el perfil local de emuladores y seis funciones iniciadas mediante OPTIONS en `demo-inventario-tup`, la repetición pasó las 66 pruebas de los nueve archivos con los límites originales. GitHub ejecutó el flujo estándar con sus propios emuladores.
+
+Validaciones de integración aprobadas en [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48090540996), [PR #63](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48090661410) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48091907649).
+
+#### Comprobación en inventario-stg
+
+El 8 de diciembre de 2026 a las 10:27 de Cancún se publicó Hosting `86ff2a9716d8d70a` desde `2c6d20b`. Los 16 archivos comprobados (HTML, CSS y JavaScript) coincidieron byte a byte con la compilación de staging. Solo cambiaron las revisiones de estas funciones de Node.js 22 en `us-central1`.
+
+| Función          | Revisión anterior | Revisión activa | Instancias mínimas | Sin sesión |
+| ---------------- | ----------------- | --------------- | ------------------ | ---------- |
+| `createCategory` | `00004-kil`       | `00005-cof`     | 0                  | HTTP 401   |
+| `listCategories` | `00009-nuq`       | `00010-zin`     | 0                  | HTTP 401   |
+| `updateCategory` | `00004-heb`       | `00005-kup`     | 0                  | HTTP 401   |
+
+También se obtuvo HTTP 401 desde `/api/listCategories`. Los permisos granulares de usuario y su revocación se verificaron con perfiles sintéticos en emuladores. Para la [prueba de staging](https://inventario-stg.web.app/configuraciones/categorias) se utilizó la sesión administrativa y una categoría temporal.
+
+- **Lectura y alta.** Las dos categorías anteriores mostraron «No». El alta abrió con la casilla desmarcada y la ayuda debajo de Notas. Guardar con la casilla marcada mostró «Sí» y la recarga conservó el valor.
+- **Búsqueda.** Al escribir «si» o «SÍ» apareció solo la categoría marcada. Al escribir «no» quedaron las dos anteriores. Se comprobó también la búsqueda por nombre y por una nota acentuada usando «movil».
+- **Edición.** Desmarcar y cancelar conservó «Sí». Guardar el cambio a «No» se mantuvo tras recargar y la búsqueda cambió de resultado. Se volvió a marcar y se comprobó «Sí» tras desactivar y reactivar. Firestore confirmó el booleano verdadero y el contador en cero.
+- **Retiro.** Se eliminó la categoría de prueba desde la interfaz. Se recuperaron las dos filas iniciales y se comprobó la ausencia del documento y su reserva de nombre en Firestore.
+- **Tiempos observados.** Desde el inicio de una recarga completa de la ruta hasta detectar la primera celda visible, el navegador de prueba midió 4.190 ms y 2.256 ms en la repetición. Son dos mediciones con sesión iniciada e incluyen la recarga y la automatización. La verificación previa de HTTP 401 ya había invocado el servicio. El estado térmico de la instancia al recargar es indeterminado.
+
 ## Etapa 3. Categorías y custodia
 
 - RESP-002: activar o desactivar la exigencia y cambiar el modelo tras una entrega. La entrega anterior conserva su decisión y la siguiente utiliza la configuración vigente.
