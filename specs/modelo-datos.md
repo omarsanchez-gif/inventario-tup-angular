@@ -63,6 +63,7 @@ permisos:
 categorias/{categoriaId}
   nombre: string
   nombreNormalizado: string
+  requiereResponsiva: boolean (opcional en documentos anteriores)
   notas: string | null
   activo: boolean
   cantidadActivos: number
@@ -73,6 +74,7 @@ categorias/{categoriaId}
 Restricciones:
 
 - `categoriaId` es estable, generado por backend y no depende del nombre ni del identificador de Snipe-IT.
+- `requiereResponsiva` inicia en falso por defecto. Una lectura antigua sin campo devuelve falso. Una edición que omite el campo conserva la decisión en la transacción.
 - `nombre` se recorta, colapsa espacios internos y conserva su presentación legible; máximo 120 caracteres.
 - `nombreNormalizado` se deriva en backend mediante Unicode NFKD, eliminación de diacríticos, conversión a minúsculas, colapso de espacios y recorte.
 - `notas` se recorta; una cadena vacía se guarda como `null` y su longitud máxima es 1,000 caracteres.

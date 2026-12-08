@@ -798,6 +798,19 @@
   ],
   "entries": [
     {
+      "requirement": "RN-RESP-001",
+      "criterion": "RESP-001",
+      "verification": "browser",
+      "tests": [
+        "functions/src/admin-categories.spec.ts",
+        "functions/src/categories-firestore.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "src/app/features/categories/categories-page/categories-page.spec.ts",
+        "e2e/inventory.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-ACT-012",
       "criterion": "ACT-012",
       "verification": "emulator",

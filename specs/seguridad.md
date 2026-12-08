@@ -108,6 +108,8 @@ La cobertura exigida es la del operador. El vínculo de custodia conserva los de
 
 ## Responsivas (propuesta)
 
+La [etapa 1 en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) aplica los permisos canónicos del catálogo a `requiereResponsiva`. Los cambios verifican de nuevo el permiso en la transacción. El campo carece de efectos sobre el acceso a Activos y la custodia. Las reglas siguientes corresponden a las etapas posteriores.
+
 Aplicar [RN-RESP-004 a RN-RESP-006](modulo-responsivas/spec.md#acceso-y-navegación) y ADR-007. En cada lectura, acción y descarga, el servidor revalida la sesión, perfil canónico único, actividad, rol, permiso y alcance. Las claims no contienen áreas ni sustituyen la comprobación. La vista personal resuelve el ID de Usuarios desde el UID autenticado y comprueba la titularidad de la entrega, sin aceptar otro destinatario desde el cliente. Los nombres y correos no sirven como clave de autorización.
 
 Ver generales exige cobertura vigente del área documental o administrador activo. Cero áreas da cero expedientes generales para un usuario común. Si cambia de área el bien, aplicar solo la política que se apruebe en la spec. Ningún operador hereda acceso histórico por poder devolver el activo. Filtrar también indicadores, búsquedas, cursores, proyecciones de Activos y metadatos. Ver propias no concede ninguna mutación.

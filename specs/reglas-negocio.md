@@ -92,7 +92,7 @@ RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricant
 ## Categorías
 
 - RN-CAT-001: Un `admin` o un `usuario` con la acción canónica correspondiente puede operar Categorías; cada callable exige su permiso específico.
-- RN-CAT-002: Los únicos campos capturados son `nombre` y `notas`; no existen tipo, acuerdo de uso, imagen ni opciones de notificación en este módulo.
+- RN-CAT-002: El formulario captura `nombre`, `notas` y `requiereResponsiva`. RN-RESP-001 habilita la decisión por categoría. Su efecto en entregas corresponde a la etapa 3.
 - RN-CAT-003: El nombre es obligatorio, tiene máximo 120 caracteres y es único después de normalizar mayúsculas, diacríticos y espacios.
 - RN-CAT-004: Las notas son opcionales, se recortan y admiten máximo 1,000 caracteres.
 - RN-CAT-005: Toda categoría se crea activa; el estado se administra mediante una acción separada y no forma parte del formulario de alta o edición.

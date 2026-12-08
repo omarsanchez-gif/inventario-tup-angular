@@ -2,11 +2,11 @@
 
 [Especificación](spec.md) · [Plan](tareas.md)
 
-Todos los casos son futuros. No constituyen resultados ejecutados. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
+RESP-001 es obligatorio en la etapa 1. Los demás criterios orientan las siguientes etapas. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
 
 ## Etapa 1. Categorías
 
-- RESP-001: verificar [RN-RESP-001](../modulo-categorias/spec.md#etapa-1-de-responsivas) en el formulario, listado y servidor. Registrar cada caso por separado al implementar.
+- RESP-001: verificar [RN-RESP-001](../modulo-categorias/spec.md#etapa-1-de-responsivas) en el formulario, listado y servidor. Registrar cada caso por separado al implementar. <!-- trace:required -->
 
 | Caso                  | Resultado esperado                                                                                                                                                                                  |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

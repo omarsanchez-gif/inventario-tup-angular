@@ -2,7 +2,7 @@
 
 ## Estado
 
-Especificación base y autorización granular aprobadas, implementadas y desplegadas exclusivamente a `inventario-stg`. Producción y migración permanecen fuera de alcance. Modelos de activos ya consume este catálogo; Activos continúa fuera de alcance.
+El catálogo base y sus permisos granulares están publicados en `inventario-stg`. La [etapa 1 de Responsivas](#etapa-1-de-responsivas) amplía el formulario y el listado. [Estado de publicación](../modulo-responsivas/tareas.md#seguimiento-de-la-etapa-1).
 
 ## Objetivo
 
@@ -10,9 +10,9 @@ Permitir que un `admin` gestione el catálogo de categorías que clasifica los M
 
 ## Alcance
 
-- Ruta privada `/configuraciones/categorias`, visible a `admin` o a `usuario` con `categorias.ver` cuando el incremento granular sea implementado.
+- Ruta privada `/configuraciones/categorias`, visible a `admin` o a `usuario` con `categorias.ver`.
 - Listado administrativo completo, ordenado por nombre y limitado inicialmente a 500 registros.
-- Búsqueda automática local por nombre o notas.
+- Búsqueda automática local por nombre, notas o «Sí» y «No» de la columna Requiere responsiva.
 - Alta, edición, activación, desactivación y eliminación condicionada.
 - Reserva transaccional del nombre normalizado.
 - Estados de carga, vacío, error y éxito.
@@ -73,7 +73,7 @@ No se implementan `tipo`, acuerdo de uso, confirmaciones de aceptación, notific
 - El guard y la visibilidad del menú son defensa de presentación, no autorización efectiva.
 - El permiso es global para el catálogo; no contiene Campus, Coordinación o Área.
 
-## Contratos callable planificados
+## Contratos callable
 
 ### `listCategories`
 
@@ -86,6 +86,7 @@ items[]
   documentId: string
   nombre: string
   notas: string | null
+  requiereResponsiva: boolean
   activo: boolean
   cantidadActivos: number
   fechaCreacion: string ISO-8601
@@ -99,7 +100,7 @@ items[]
 
 ### `createCategory`
 
-Entrada: `nombre`, `notas`.
+La entrada incluye `nombre`, `notas` y `requiereResponsiva` opcional.
 
 - Normaliza y valida los campos.
 - Reserva el nombre y crea la categoría activa en una transacción.
@@ -107,7 +108,7 @@ Entrada: `nombre`, `notas`.
 
 ### `updateCategory`
 
-Entrada: `documentId`, `nombre`, `notas`.
+La entrada incluye `documentId`, `nombre`, `notas` y `requiereResponsiva` opcional.
 
 - No permite modificar `activo`, identificador ni fechas administradas.
 - Si cambia el nombre normalizado, libera la reserva anterior y crea la nueva en la misma transacción.
@@ -156,12 +157,12 @@ La interfaz traduce estos códigos a mensajes institucionales y no expone stack 
 ### Página
 
 - Encabezado institucional: etiqueta `Configuraciones`, título `Categorías`, descripción y botón textual `Nueva categoría`.
-- Búsqueda automática a todo el ancho por nombre y notas.
+- Búsqueda automática a todo el ancho por nombre, notas y la decisión de responsiva.
 - Paginación compartida de 10 registros por página.
-- Tabla con columnas `Nombre`, `Notas`, `Cantidad de activos`, `Estado` y `Acciones`.
+- Tabla con columnas `Nombre`, `Notas`, `Requiere responsiva`, `Cantidad de activos`, `Estado` y `Acciones`.
 - `Cantidad de activos` muestra el número derivado como texto; no es editable ni funciona como enlace hasta que exista una ruta de Activos con filtro canónico.
 - Las acciones Editar, Activar/Desactivar y Eliminar utilizan iconos compartidos, tooltip y nombre accesible.
-- Alta y edición usan `AppDialog` con los campos Nombre de la categoría y Notas.
+- Alta y edición usan `AppDialog` con Nombre de la categoría, Notas y Requiere responsiva.
 - Eliminar usa un diálogo de confirmación que identifica la categoría y explica que la acción no procede si está en uso.
 - Guardado y acciones concurrentes permanecen deshabilitados mientras exista una operación en curso.
 - El diseño funciona desde 320 px; la tabla permite desplazamiento horizontal sin recortar acciones.
@@ -196,7 +197,7 @@ La pantalla no importa ni sincroniza Snipe-IT. Una herramienta backend futura mi
 
 ## Etapa 1 de Responsivas
 
-**Especificación en revisión · 8 de diciembre de 2026.** La persona que administra Categorías podrá indicar qué tipos de bienes requieren responsiva. Esta ampliación de [RN-RESP-001](../modulo-responsivas/spec.md#entrega-y-obligación-documental) se limita a configurar y consultar la opción. Su aplicación a las asignaciones comienza en la [etapa 3](../modulo-responsivas/tareas.md#orden-de-desarrollo).
+**Implementación · 8 de diciembre de 2026.** La persona que administra Categorías puede indicar qué tipos de bienes requieren responsiva. Esta ampliación de [RN-RESP-001](../modulo-responsivas/spec.md#entrega-y-obligación-documental) se limita a configurar y consultar la opción. Su aplicación a las asignaciones comienza en la [etapa 3](../modulo-responsivas/tareas.md#orden-de-desarrollo).
 
 ### Interfaz y permisos
 
@@ -205,7 +206,7 @@ La pantalla no importa ni sincroniza Snipe-IT. Una herramienta backend futura mi
 - Entre Notas y Cantidad de activos agregar la columna «Requiere responsiva» con el texto «Sí» o «No». La búsqueda automática existente incluye ese texto, ignora mayúsculas y acentos y conserva las coincidencias por nombre y notas.
 - El administrador activo gestiona el campo. Para el perfil `usuario`, consultar requiere `categorias.ver`. Crear o editar exige además `categorias.crear` o `categorias.editar`, respectivamente. Validar los permisos tanto en la interfaz como en el servidor.
 
-### Contrato previsto
+### Contrato de la etapa 1
 
 - `listCategories` devuelve `requiereResponsiva` como booleano en cada fila. Si el campo falta en una categoría antigua, devolver `false` al leerla. La lectura evita cualquier escritura masiva.
 - `createCategory` acepta el booleano y usa `false` cuando se omite. `updateCategory` acepta ambos valores explícitos. Si un cliente anterior omite el campo, la transacción conserva el valor almacenado.

@@ -10,6 +10,7 @@ export interface ManagedCategory {
   readonly nombre: string;
   readonly nombreNormalizado: string;
   readonly notas: string | null;
+  readonly requiereResponsiva: boolean;
   readonly activo: boolean;
   readonly cantidadActivos: number;
   readonly fechaCreacion: string;
@@ -20,6 +21,7 @@ export interface CategoryDraft {
   readonly nombre: string;
   readonly nombreNormalizado: string;
   readonly notas: string | null;
+  readonly requiereResponsiva?: boolean;
 }
 
 export interface CategoryUpdate extends CategoryDraft {
@@ -140,9 +142,9 @@ function categoryDocumentId(data: Readonly<Record<string, unknown>>): string {
   return value.trim();
 }
 
-function booleanField(value: unknown): boolean {
+function booleanField(value: unknown, message = 'Estado inválido.'): boolean {
   if (typeof value !== 'boolean') {
-    throw new AdminCategoriesError('invalid-argument', 'invalid-argument', 'Estado inválido.');
+    throw new AdminCategoriesError('invalid-argument', 'invalid-argument', message);
   }
   return value;
 }
@@ -151,6 +153,14 @@ function draft(request: Readonly<Record<string, unknown>>): CategoryDraft {
   return {
     ...categoryName(request['nombre']),
     notas: categoryNotes(request['notas']),
+    ...('requiereResponsiva' in request
+      ? {
+          requiereResponsiva: booleanField(
+            request['requiereResponsiva'],
+            'Opción de responsiva inválida.',
+          ),
+        }
+      : {}),
   };
 }
 
@@ -177,6 +187,7 @@ export async function listCategories(
       documentId: category.documentId,
       nombre: category.nombre,
       notas: category.notas,
+      requiereResponsiva: category.requiereResponsiva,
       activo: category.activo,
       cantidadActivos: category.cantidadActivos,
       fechaCreacion: category.fechaCreacion,
@@ -192,7 +203,7 @@ export async function createCategory(
 ) {
   const requester = await requirePermission(identity, dependencies, 'crear');
   const request = requestObject(data);
-  allowedFields(request, ['nombre', 'notas']);
+  allowedFields(request, ['nombre', 'notas', 'requiereResponsiva']);
   const documentId = await dependencies.repository.create(requester.uid, draft(request));
   return { documentId, status: 'completed' as const };
 }
@@ -204,7 +215,7 @@ export async function updateCategory(
 ) {
   const requester = await requirePermission(identity, dependencies, 'editar');
   const request = requestObject(data);
-  allowedFields(request, ['documentId', 'nombre', 'notas']);
+  allowedFields(request, ['documentId', 'nombre', 'notas', 'requiereResponsiva']);
   const documentId = categoryDocumentId(request);
   await dependencies.repository.update(requester.uid, {
     documentId,

@@ -1,5 +1,5 @@
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { normalizeCategoryName } from './admin-categories.js';
@@ -101,6 +101,29 @@ emulatorSuite('categories firestore repository', () => {
     expect(concurrent.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected']);
     expect((await firestore.collection('categorias').get()).size).toBe(1);
     expect((await firestore.collection('categorias_nombres').get()).size).toBe(1);
+  }, 15_000);
+
+  it('RESP-001 preserves older documents and the decision across legacy edits', async () => {
+    const draft = { nombre: 'Tablet', nombreNormalizado: 'tablet', notas: null };
+    const documentId = await repository.create(adminUid, draft);
+    const ref = firestore.doc('categorias/' + documentId);
+    expect((await ref.get()).get('requiereResponsiva')).toBe(false);
+    await ref.update({ requiereResponsiva: FieldValue.delete() });
+    const legacy = (await repository.list(10)).find((item) => item.documentId === documentId);
+    expect(legacy?.requiereResponsiva).toBe(false);
+    expect((await ref.get()).get('requiereResponsiva')).toBeUndefined();
+    const edit = { ...draft, documentId };
+    await repository.update(adminUid, { ...edit, requiereResponsiva: true });
+    await repository.update(adminUid, { ...edit, notas: 'Cliente anterior' });
+    await repository.setStatus(adminUid, documentId, false);
+    expect((await ref.get()).data()).toMatchObject({
+      requiereResponsiva: true,
+      activo: false,
+      notas: 'Cliente anterior',
+    });
+    await repository.update(adminUid, { ...edit, requiereResponsiva: false });
+    expect((await ref.get()).get('requiereResponsiva')).toBe(false);
+    await repository.delete(adminUid, documentId);
   }, 15_000);
 
   it('denies direct client access through Firestore Rules', async () => {

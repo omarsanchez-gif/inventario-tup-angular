@@ -22,6 +22,7 @@ describe('CategoriesFacade granular authorization', () => {
       documentId: 'category-1',
       nombre: 'Laptops',
       notas: null,
+      requiereResponsiva: false,
       activo: true,
       cantidadActivos: 0,
       fechaCreacion: '2026-11-11T12:00:00.000Z',
@@ -62,6 +63,7 @@ describe('CategoriesFacade granular authorization', () => {
       documentId: category.documentId,
       nombre: 'Portátiles',
       notas: null,
+      requiereResponsiva: true,
     });
     await Promise.resolve();
     const previous = { ...emptyPermissionMap(), categorias: ['ver', 'editar'] as const };
@@ -103,7 +105,12 @@ describe('CategoriesFacade granular authorization', () => {
     });
     const facade = TestBed.inject(CategoriesFacade);
     const scope = TestBed.inject(SessionScope);
-    const mutation = facade.update({ documentId: 'category', nombre: 'Nombre', notas: null });
+    const mutation = facade.update({
+      documentId: 'category',
+      nombre: 'Nombre',
+      notas: null,
+      requiereResponsiva: true,
+    });
     await Promise.resolve();
     allowed.delete('eliminar');
     scope.reconcileCapabilities(

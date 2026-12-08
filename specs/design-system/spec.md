@@ -104,6 +104,7 @@
 
 ## Diálogos y formularios administrativos
 
+- La clase global `checkbox-field` comparte el estilo de casilla entre Usuarios y Categorías. La etiqueta permite activar la opción en toda su altura de 44 px. La ayuda de Requiere responsiva se vincula mediante `aria-describedby`.
 - Altas y ediciones se muestran mediante `AppDialog`; el formulario no desplaza ni se inserta dentro del contenido del módulo.
 - Las eliminaciones requieren un diálogo de confirmación explícito con acción secundaria `Cancelar` y acción destructiva `Eliminar`.
 - No se utiliza `window.alert`, `window.confirm` ni `window.prompt` para flujos administrativos.

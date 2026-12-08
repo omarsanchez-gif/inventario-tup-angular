@@ -2,13 +2,13 @@
 
 ## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026
 
-En especificación, [RN-RESP-001 de Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se verificará con [RESP-001](modulo-responsivas/pruebas.md#etapa-1-categorías) y la parte aplicable de RESP-023. El [seguimiento por etapa](modulo-responsivas/tareas.md) identifica el trabajo pendiente. La tabla recoge el diseño completo.
+[RN-RESP-001 de Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se implementó en el formulario, la tabla y las tres callables. Su validación incluye [RESP-001](modulo-responsivas/pruebas.md#etapa-1-categorías) y la parte aplicable de RESP-023. El [seguimiento por etapa](modulo-responsivas/tareas.md) identifica el trabajo pendiente. La tabla recoge el diseño completo.
 
-| Alcance     | Reglas          | Implementación o propuesta                                       | Pruebas           |
-| ----------- | --------------- | ---------------------------------------------------------------- | ----------------- |
-| Responsivas | RN-RESP-001–017 | [Diseño inicial, sin implementación](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
+| Alcance     | Reglas          | Implementación o propuesta                                         | Pruebas           |
+| ----------- | --------------- | ------------------------------------------------------------------ | ----------------- |
+| Responsivas | RN-RESP-001–017 | [Etapa 1 implementada y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
 
-Los [criterios de aceptación](modulo-responsivas/pruebas.md) quedan registrados para implementación futura. RESP-001–004 cubren Categorías y custodia, RESP-005–009 acceso y menú, RESP-010–014 consulta y elaboración, RESP-015–017 emisión y archivo, RESP-018–022 confirmación y cierre, y RESP-023–024 validación transversal. Cada incremento incorporará sus pruebas obligatorias y evidencia al implementarse.
+RESP-001 es obligatorio. Los demás [criterios de aceptación](modulo-responsivas/pruebas.md) se incorporarán según el alcance de cada etapa.
 
 ## Piloto de apertura de Categorías — 2 de diciembre de 2026
 

@@ -1,6 +1,6 @@
 # Responsivas
 
-**Estado al 8 de diciembre de 2026.** Etapa 1 de 10, en revisión de la [especificación de Categorías](../modulo-categorias/spec.md#etapa-1-de-responsivas). El alcance actual corresponde a RN-RESP-001. Las demás reglas describen el diseño general para las etapas siguientes, antes de Mantenimiento. SIGA TUP es una propuesta de identidad.
+**Estado al 8 de diciembre de 2026.** Etapa 1 de 10, implementada en [Categorías](../modulo-categorias/spec.md#etapa-1-de-responsivas). El alcance actual corresponde a RN-RESP-001. Las demás reglas describen el diseño general para las etapas siguientes, antes de Mantenimiento. SIGA TUP es una propuesta de identidad.
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas-propuesta) · [Seguridad](../seguridad.md#responsivas-propuesta) · [Contratos](../integraciones.md#responsivas-propuesta)
 

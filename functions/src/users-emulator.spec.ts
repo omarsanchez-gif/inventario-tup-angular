@@ -478,6 +478,48 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       activos: [],
     });
   }, 20_000);
+  it('RESP-001 enforces category permissions and revocation for the new flag', async () => {
+    const email = 'responsiva-test@tecplayacar.edu.mx';
+    const user = await createIdentity(email, { authorized: true, role: 'usuario' });
+    const profile = firestore.doc('usuarios/responsiva-test');
+    await profile.set({
+      uid: user.localId,
+      correo: email,
+      rol: 'usuario',
+      activo: true,
+      nombre: 'Prueba',
+      permisos: { categorias: ['ver'] },
+    });
+    const draft = { nombre: 'Tablet QA', requiereResponsiva: true };
+    const create = () => callFunction('createCategory', draft, user.idToken);
+    expect((await create()).status).toBe(403);
+    await profile.update({ 'permisos.categorias': ['ver', 'crear'] });
+    const created = await create();
+    expect(created.status).toBe(200);
+    const { documentId } = (await created.json()).result;
+    const edit = () =>
+      callFunction(
+        'updateCategory',
+        { ...draft, documentId, requiereResponsiva: false },
+        user.idToken,
+      );
+    expect((await edit()).status).toBe(403);
+    const list = async () =>
+      (await (await callFunction('listCategories', {}, user.idToken)).json()).result.items;
+    expect(await list()).toContainEqual(
+      expect.objectContaining({ documentId, requiereResponsiva: true }),
+    );
+    await profile.update({ 'permisos.categorias': ['ver', 'editar'] });
+    expect((await create()).status).toBe(403);
+    expect((await edit()).status).toBe(200);
+    expect(await list()).toContainEqual(
+      expect.objectContaining({ documentId, requiereResponsiva: false }),
+    );
+    await profile.update({ 'permisos.categorias': ['editar'] });
+    expect((await edit()).status).toBe(403);
+    expect((await callFunction('listCategories', {}, user.idToken)).status).toBe(403);
+  }, 30_000);
+
   it('ACT-025 authorizes a fresh inventory bundle and rechecks coverage on the same instance', async () => {
     const email = 'arranque-activos@tecplayacar.edu.mx';
     const user = await createIdentity(email, { authorized: true, role: 'usuario' });
@@ -1226,12 +1268,16 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       ).json()
     ).result;
     // Use valid parents for the normal edit that moves an open custody.
+    const categoryDraft = { nombre: 'PC custodia QA', requiereResponsiva: false };
+    const createdCategory = await callFunction('createCategory', categoryDraft, admin.idToken);
+    expect(createdCategory.status).toBe(200);
+    const { documentId } = (await createdCategory.json()).result;
     const campus = firestore.doc('campus/custodia-c'),
-      cat = firestore.doc('categorias/custodia-cat'),
+      cat = firestore.doc('categorias/' + documentId),
       model = firestore.doc('modelos_activos/custodia-mod');
     const parents = firestore.batch();
     parents.set(campus, { activo: true, cantidadActivos: 2, codigo: 'QA' });
-    parents.set(cat, { activo: true, cantidadActivos: 2 });
+    parents.update(cat, { cantidadActivos: 2 });
     parents.set(firestore.doc('fabricantes/custodia-f'), { activo: true, nombre: 'QA' });
     parents.set(model, {
       activo: true,
@@ -1268,6 +1314,15 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await edit({ estado: 'Archivado' })).status).toBe(400);
     expect((await edit({ asignado: false })).status).toBe(400);
     expect((await edit({})).status).toBe(200);
+    // RESP-001: configuring the category during a custody leaves the assigned asset intact.
+    const beforeDecision = await asset.get();
+    const change = await callFunction(
+      'updateCategory',
+      { ...categoryDraft, documentId, requiereResponsiva: true },
+      admin.idToken,
+    );
+    expect(change.status).toBe(200);
+    expect((await asset.get()).updateTime).toEqual(beforeDecision.updateTime);
     const back = {
       operation: 'return',
       id: asset.id,
@@ -1292,6 +1347,9 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       solicitudId: randomUUID(),
     };
     expect((await op(renewed)).status).toBe(200);
+    for (const collection of ['responsivas', 'responsivas_folios', 'responsivas_configuracion']) {
+      expect((await firestore.collection(collection).limit(1).get()).empty).toBe(true);
+    }
     expect((await op(back)).status).toBe(200);
     expect((await asset.get()).get('custodiaId')).toBe(renewed.solicitudId);
     const history = (await (await detail()).json()).result.item.historial;

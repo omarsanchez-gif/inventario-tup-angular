@@ -35,11 +35,13 @@ function categoryFromData(documentId: string, data: DocumentData): ManagedCatego
   const nombre = data['nombre'];
   const nombreNormalizado = data['nombreNormalizado'];
   const cantidadActivos = data['cantidadActivos'];
+  const { requiereResponsiva = false } = data;
   if (
     typeof nombre !== 'string' ||
     !nombre ||
     typeof nombreNormalizado !== 'string' ||
     !nombreNormalizado ||
+    typeof requiereResponsiva !== 'boolean' ||
     !Number.isSafeInteger(cantidadActivos) ||
     cantidadActivos < 0
   ) {
@@ -62,6 +64,7 @@ function categoryFromData(documentId: string, data: DocumentData): ManagedCatego
     nombre,
     nombreNormalizado,
     notas,
+    requiereResponsiva,
     activo: data['activo'] === true,
     cantidadActivos,
     fechaCreacion: timestamp(data['fechaCreacion']),
@@ -150,6 +153,7 @@ export function createAdminCategoriesRepository(firestore: Firestore): AdminCate
           nombre: input.nombre,
           nombreNormalizado: input.nombreNormalizado,
           notas: input.notas,
+          requiereResponsiva: input.requiereResponsiva ?? false,
           activo: true,
           cantidadActivos: 0,
           fechaCreacion: FieldValue.serverTimestamp(),
@@ -199,6 +203,7 @@ export function createAdminCategoriesRepository(firestore: Firestore): AdminCate
           nombre: input.nombre,
           nombreNormalizado: input.nombreNormalizado,
           notas: input.notas,
+          requiereResponsiva: input.requiereResponsiva ?? previous.requiereResponsiva,
           fechaActualizacion: FieldValue.serverTimestamp(),
         });
       });

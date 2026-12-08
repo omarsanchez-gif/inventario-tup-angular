@@ -2,7 +2,7 @@
 
 ## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026
 
-En revisión la [especificación de «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) y sus [casos de aceptación](modulo-responsivas/pruebas.md#etapa-1-categorías). Quedan pendientes la implementación, las pruebas funcionales, la integración en GitHub y la publicación y validación en staging. El [plan de diez etapas](modulo-responsivas/tareas.md) sitúa los permisos y el submenú en la etapa 2, después del cierre de Categorías.
+Implementada la [opción «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas). Consultar los [resultados](modulo-responsivas/pruebas.md#etapa-1-categorías) y el [seguimiento de publicación](modulo-responsivas/tareas.md#seguimiento-de-la-etapa-1). El efecto sobre las asignaciones está previsto para la etapa 3.
 
 ## Autorización inicial de Activos · 7 de diciembre de 2026
 

@@ -48,6 +48,19 @@
               <small role="alert">Las notas admiten máximo 1,000 caracteres.</small>
             }
           </div>
+          <div>
+            <label class="checkbox-field">
+              <input
+                type="checkbox"
+                formControlName="requiereResponsiva"
+                aria-describedby="category-responsiva-help"
+              />
+              Requiere responsiva
+            </label>
+            <p class="dialog__help" id="category-responsiva-help">
+              Esta opción se aplicará a nuevas entregas cuando se active la integración con Activos.
+            </p>
+          </div>
         </div>
         <div class="dialog__actions">
           <button
@@ -103,7 +116,7 @@
 
   <div class="table-toolbar">
     <div class="field table-search">
-      <label for="category-search">Buscar por nombre o notas</label>
+      <label for="category-search">Buscar por nombre, notas o responsiva</label>
       <input
         id="category-search"
         type="search"
@@ -133,6 +146,7 @@
           <tr>
             <th scope="col">Nombre</th>
             <th scope="col">Notas</th>
+            <th scope="col">Requiere responsiva</th>
             <th scope="col">Cantidad de activos</th>
             <th scope="col">Estado</th>
             <th scope="col">Acciones</th>
@@ -143,6 +157,7 @@
             <tr>
               <td>{{ category.nombre }}</td>
               <td>{{ category.notas || '—' }}</td>
+              <td>{{ category.requiereResponsiva ? 'Sí' : 'No' }}</td>
               <td>{{ category.cantidadActivos }}</td>
               <td>
                 <span

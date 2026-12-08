@@ -146,6 +146,58 @@ for (const [criterion, label, target, seed] of [
   });
 }
 
+test('RESP-001 saves and filters the category decision with keyboard and mobile layout', async ({
+  page,
+}) => {
+  test.slow();
+  await login(page);
+  await page.getByRole('button', { name: 'Configuraciones' }).click();
+  await page.getByRole('link', { name: 'Categorías' }).click();
+  const name = 'Tablet QA ' + Date.now();
+  const row = page.getByRole('row').filter({ hasText: name });
+  const dialog = page.getByRole('dialog');
+  const checkbox = dialog.getByRole('checkbox', { name: 'Requiere responsiva' });
+  const save = dialog.getByRole('button', { name: 'Guardar categoría' });
+  const search = page.getByRole('searchbox');
+  await page.getByRole('button', { name: 'Nueva categoría' }).click();
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(checkbox).not.toBeChecked();
+  await expect(checkbox).toHaveAccessibleDescription(/nuevas entregas/u);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await dialog.getByLabel('Nombre de la categoría').fill(name);
+  await dialog.getByLabel('Notas').fill('Prueba móvil');
+  await page.keyboard.press('Tab');
+  await expect(checkbox).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(checkbox).toBeChecked();
+  await save.click();
+  await expect(row.getByRole('cell', { name: 'Sí', exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.reload();
+  await expect(row).toBeVisible();
+  for (const query of ['si', 'SÍ', 'movil', name]) {
+    await search.fill(query);
+    await expect(row).toBeVisible();
+  }
+  await search.fill('no');
+  await expect(row).toHaveCount(0);
+  await search.clear();
+  await row.getByRole('button', { name: 'Editar ' + name }).click();
+  await expect(checkbox).toBeChecked();
+  await checkbox.uncheck();
+  await save.click();
+  await expect(row.getByRole('cell', { name: 'No', exact: true })).toBeVisible();
+  await page.reload();
+  await search.fill('no');
+  await expect(row).toBeVisible();
+  await search.fill('si');
+  await expect(row).toHaveCount(0);
+  await search.clear();
+  await row.getByRole('button', { name: 'Eliminar ' + name }).click();
+  await dialog.getByRole('button', { name: 'Eliminar categoría' }).click();
+  await expect(row).toHaveCount(0);
+});
+
 test('ARE-026 ARE-027 ARE-028 ARE-029 ARE-043 ARE-060 completes the administrative Areas cycle', async ({
   page,
 }) => {

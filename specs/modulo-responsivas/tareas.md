@@ -1,6 +1,6 @@
 # Responsivas · Plan de implementación
 
-**8 de diciembre de 2026 · Etapa 1 de 10 · Especificación en revisión.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
+**8 de diciembre de 2026 · Etapa 1 de 10.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
 
 ## Orden de desarrollo
 
@@ -31,7 +31,7 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 ## Seguimiento de la etapa 1
 
 - [x] Redactar la [especificación de Categorías](../modulo-categorias/spec.md#etapa-1-de-responsivas) y sus [casos de aceptación](pruebas.md#etapa-1-categorías).
-- [ ] Implementar el campo, la casilla, la columna y la búsqueda en Categorías.
+- [x] Implementar el campo, la casilla, la columna y la búsqueda en Categorías.
 - [ ] Ejecutar las pruebas locales de la etapa y registrar resultados.
 - [ ] Integrar en GitHub por `desarrollo` y `main` con Actions en verde.
 - [ ] Publicar y comprobar el incremento en staging.

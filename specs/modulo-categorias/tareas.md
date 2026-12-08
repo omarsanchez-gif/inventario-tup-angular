@@ -1,8 +1,8 @@
 # Tareas: Categorías
 
-## Ampliación en especificación
+## Etapa 1 de Responsivas
 
-La [etapa 1 de Responsivas](../modulo-responsivas/tareas.md#seguimiento-de-la-etapa-1) concentra el seguimiento de «Requiere responsiva», desde la especificación hasta la verificación en staging.
+- [x] Incorporar «Requiere responsiva» en el diálogo, la tabla, la búsqueda y las operaciones de consulta, alta y edición. [Seguimiento de pruebas y publicación](../modulo-responsivas/tareas.md#seguimiento-de-la-etapa-1).
 
 ## Especificación
 
