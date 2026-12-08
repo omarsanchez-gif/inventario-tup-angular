@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Responsivas · especificación inicial del 7 de diciembre de 2026
+
+Se preparó el [diseño para revisión](modulo-responsivas/spec.md) antes de Mantenimiento. Incluye decisión por categoría, lectura propia y general, PDF original, confirmación manual sin escaneos y cierre por devolución. Los [24 criterios](modulo-responsivas/pruebas.md) son futuros. No hay implementación ni despliegue de Responsivas.
+
 ## Autorización inicial de Activos · 7 de diciembre de 2026
 
 En `inventario-stg` se actualizó únicamente `listInventoryAssets` desde main `a158b0a`. La revisión `listinventoryassets-00012-wiz` mantiene el mínimo cero y la autorización canónica por área. Frente a la medición inmediatamente anterior, el POST en frío pasó de 2.641 a 2.089 ms y la fila de 4.797 a 4.076 ms. En cinco recargas con instancia disponible, la mediana hasta la fila aumentó de 1.249 a 1.355 ms. [Comparación, variabilidad y comprobaciones de permisos](modulo-activos/pruebas.md#act-025--autorización-inicial-en-frío).

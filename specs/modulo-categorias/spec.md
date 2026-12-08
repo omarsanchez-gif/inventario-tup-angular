@@ -193,3 +193,7 @@ La pantalla no importa ni sincroniza Snipe-IT. Una herramienta backend futura mi
 - Importación, sincronización o almacenamiento de identificadores de Snipe-IT.
 - Imágenes, acuerdos de uso y tipos de categoría.
 - Ordenamiento manual, jerarquías, subcategorías o eliminación masiva.
+
+## Ampliación prevista para Responsivas
+
+[RN-RESP-001](../modulo-responsivas/spec.md#entrega-y-obligación-documental) añade «Requiere responsiva» al alta y edición mediante una casilla con ayuda, y al listado como columna Sí/No incluida en la búsqueda. Se usará el valor vigente al asignar un bien de esa categoría a través de su modelo. Un registro anterior sin el campo se interpreta como No. No se alteran custodias previas ni se guarda un acuerdo de uso en el catálogo. Este cambio aún no forma parte del formulario publicado.

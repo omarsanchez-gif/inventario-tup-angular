@@ -1,0 +1,87 @@
+# Responsivas
+
+**Estado al 7 de diciembre de 2026.** Especificación inicial para revisión. Se prioriza antes de Mantenimiento. El módulo todavía no está implementado. El nombre SIGA TUP es una propuesta de identidad y no modifica el nombre de la institución, la aplicación ni los documentos.
+
+[Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas-propuesta) · [Seguridad](../seguridad.md#responsivas-propuesta) · [Contratos](../integraciones.md#responsivas-propuesta)
+
+## Objetivo y recorrido
+
+Sustituir la recaptura en Sheets y Autocrat. Una persona puede tener varios equipos, cada uno con su propia responsiva por entrega. El sistema conserva el PDF original. La institución conserva el ejemplar firmado en papel.
+
+**Ejemplo sintético.** Una operadora entrega una laptop a una persona sin áreas. La categoría exige responsiva. Al confirmar la asignación aparece un pendiente sin folio. La operadora revisa el estado físico, los accesorios, el valor y los firmantes, imprime el PDF y recaba las firmas. Tras confirmar firma y entrega, el receptor puede seguir consultando el mismo PDF. Si se devuelve la laptop y se entrega a otra persona, la primera conserva su documento en Histórico y la segunda obtiene un expediente distinto.
+
+## Entrega y obligación documental
+
+- **RN-RESP-001. Categoría.** En alta y edición de Categorías se agrega «Requiere responsiva», con ayuda y columna Sí/No. Se mantienen los permisos de Crear y Editar del catálogo. Las categorías nuevas inician desmarcadas. Un campo ausente en una categoría anterior equivale a falso. Editar otros campos desde un cliente anterior nunca desmarca una opción existente.
+- **RN-RESP-002. Asignación.** Se mantiene «Destinatario» como único campo de selección en Asignar. El servidor usa el modelo y la categoría de la entrega. Si corresponde, crea exactamente un pendiente en la transacción de custodia aunque quien asigna no pueda gestionar documentos. Si no corresponde, registra la decisión sin crear pendiente ni reservar folio. Se conserva el resultado ante reintentos. Una referencia inválida no equivale a una exención.
+- **RN-RESP-003. Identidad y continuidad.** La clave de negocio combina activo y custodia. Cambiar categoría, modelo, receptor en el directorio o configuración jamás reescribe entregas previas. Una reasignación exige devolución y nueva entrega, incluso al mismo titular. La regularización de custodias preexistentes se revisa por separado. «Asignado» sin titular conciliado no genera expediente.
+
+## Acceso y navegación
+
+- **RN-RESP-004. Menú.** «Responsivas» es un grupo desplegable del sidebar, con «Mis responsivas» y «Ver responsivas», en ese orden. Solo aparecen las rutas concedidas. Si el grupo queda vacío se oculta. «Configuraciones → Responsivas» queda reservado al administrador. Ninguna pantalla requiere un rol nuevo.
+- **RN-RESP-005. Titular.** «Mis responsivas» muestra solo los documentos emitidos a la persona autenticada, incluidas sus entregas cerradas. No muestra pendientes sin emitir, notas internas, directorios ni documentos ajenos. El titular puede consultar y descargar, nunca confirmar. Incluso para un administrador, esta vista es personal. Un usuario activo sin áreas o sin UID aún puede recibir el bien. Para entrar necesita identidad vinculada y lectura propia. Recibir el bien no concede permisos.
+- **RN-RESP-006. Gestión.** «Ver responsivas» muestra expedientes de las áreas autorizadas. El administrador activo tiene cobertura institucional. Generar, Confirmar entrega y Anular son independientes entre sí y requieren Ver generales. Ninguna sustituye Asignar o Editar de Activos. La comprobación del alcance se repite en el servidor para cada operación, incluidos totales, vista previa y descarga. Véase la [política de traslados propuesta](#decisiones-de-implantación-por-confirmar).
+
+| Control en Usuarios → Asignar permisos | Capacidad técnica propuesta    | Alcance                                       |
+| -------------------------------------- | ------------------------------ | --------------------------------------------- |
+| Ver propias                            | `misResponsivas.ver`           | Documentos del titular, sin requisito de área |
+| Ver generales                          | `responsivas.ver`              | Expedientes por cobertura                     |
+| Generar                                | `responsivas.generar`          | Preparar, previsualizar, emitir y reintentar  |
+| Confirmar entrega                      | `responsivas.confirmarEntrega` | Registrar firma y entrega manuales            |
+| Anular                                 | `responsivas.anular`           | Invalidar con motivo y conservar historial    |
+
+Los dos ámbitos técnicos permiten aplicar ADR-007 sin conceder lectura general por error. Se presentan juntos como Responsivas en Usuarios. Todo permiso ordinario ausente se deniega.
+
+## Pantallas
+
+- **RN-RESP-007. Ver responsivas.** Mostrar indicadores autorizados de pendientes, por firmar y entregar, firmadas vigentes y cerradas. Ofrecer búsqueda dinámica única, filtros por área, categoría, situación, estado documental y fechas de entrega. Tabla con folio o guion, fecha de entrega, placa, activo, receptor, área, estado y acciones. Buscar por valores visibles, además de serie, modelo y marca. Paginación, totales e indicadores respetan el alcance y los filtros. Conservar página y filtros al cerrar un diálogo. Las anuladas se consultan por filtro específico.
+- **RN-RESP-008. Mis responsivas.** Vistas Vigentes e Histórico, con imagen disponible en el documento, activo, placa, fecha de entrega, folio, estado y descarga del PDF original. Un documento por firmar ya emitido es visible. Una anulación se identifica claramente en el historial y no se ofrece como documento vigente. Se propone restringir la descarga de anulados a la gestión autorizada.
+- **RN-RESP-009. Activos.** La tabla y ficha muestran el estado documental cuando el operador puede consultarlo. Distinguir «No requiere», «Pendiente», «Por firmar y entregar» y «Firmada y entregada». Sin custodia se muestra un guion. Una custodia anterior sin decisión se identifica como «Por revisar». Los accesos a Generar, Consultar o al historial siguen los permisos de Responsivas. Ocultar datos y acciones documentales a quien solo tiene acceso al inventario. No añadir una solicitud por fila ni esperar al PDF para mostrar los bienes.
+
+Usar el [sistema de diseño](../design-system/spec.md), búsqueda sin botón, etiquetas además del color, estados de carga, vacío y error, teclado, foco restaurado, WCAG 2.2 AA y ancho de 320 px. Formularios y confirmaciones en `AppDialog`.
+
+## Elaboración y documento
+
+**RN-RESP-010. Datos.** El receptor procede de la custodia y nunca se vuelve a elegir al generar. Se presenta una vista previa con los siguientes datos.
+
+| Dato                         | Origen y tratamiento                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Folio                        | Serie institucional independiente de las placas. Solo definitivo al emitir                                                      |
+| Fecha de entrega y receptor  | Fecha registrada y nombre de la entrega. Guardar por separado la emisión y la confirmación                                      |
+| Placa, nombre y serie        | Activo. Si falta la serie, indicar «Sin registrar» sin inventarla                                                               |
+| Equipo / Herramienta         | Clasificación documental por confirmar. El operador la selecciona en el formulario propuesto                                    |
+| Tipo, marca, modelo e imagen | Categoría, fabricante y modelo. Usar imagen institucional disponible, sin URL externa de Sheets. Si falta, mostrar «Sin imagen» |
+| Área y campus                | Contexto de entrega. Conservar la denominación histórica                                                                        |
+| Estado físico                | Selección obligatoria entre Nuevo, Seminuevo, Usado y Con detalles. Independiente del estado operativo y la asignación          |
+| Valor y moneda               | Sugerir precio de compra, editable solo en el documento. Confirmar importe y moneda. Distinguir cero documentado de desconocido |
+| Accesorios                   | Texto libre o indicación expresa «Sin accesorios»                                                                               |
+| Observaciones de entrega     | Opcionales y visibles en el PDF. Separar las observaciones internas de la confirmación                                          |
+| Otorgante y Vo. Bo.          | Usuarios configurados como predeterminados, seleccionables entre usuarios activos autorizados. Guardar nombre y cargo impresos  |
+
+- **RN-RESP-011. Configuración.** El administrador gestiona logotipo, nombre institucional, razón social, dirección, ciudad, estado, textos de recepción y responsabilidades, moneda, prefijo, firmantes y cargos. Cada publicación crea una versión. Revisar el texto institucional antes de habilitar la emisión. Los cambios solo afectan a nuevas emisiones.
+- **RN-RESP-012. Vista previa.** Mostrar encabezado y logotipo, folio provisional, localidad y fecha, institución y dirección, declaración de recepción, datos en dos columnas, imagen centrada, observaciones, texto de responsabilidades y líneas de firma para receptor, otorgante y Vo. Bo. Usar tamaño carta, preferentemente una página. Si el contenido excede el espacio, paginar sin recortar y mantener juntas las firmas. Cancelar o previsualizar no consume folio. Al cambiar datos relevantes, exigir otra revisión.
+- **RN-RESP-013. Emisión.** Una serie institucional `TUP-SIS-` continúa el último consecutivo conciliado. Si el último confirmado fuera 232, seguiría 233. No fijar el corte con la captura. Reservar el número de manera única, recuperable e idempotente. Si falla la generación, mostrar el fallo a gestión y reintentar el mismo folio. No publicar documentos incompletos ni reutilizar números.
+- **RN-RESP-014. Original.** Conservar solo el PDF original privado generado por emisión y los datos históricos. La descarga recupera ese mismo archivo. Cambios de plantilla, foto, precio, nombres o área no alteran el documento. Sin carga de escaneos, firmas electrónicas, imágenes de firmas ni copias del PDF por descarga.
+
+## Firma, devolución y correcciones
+
+| Estado documental     | Cómo se obtiene                | Acción disponible si la custodia está vigente         |
+| --------------------- | ------------------------------ | ----------------------------------------------------- |
+| Pendiente             | Entrega que exige documento    | Generar                                               |
+| Por firmar y entregar | PDF original emitido           | Descargar y confirmar                                 |
+| Firmada y entregada   | Confirmación manual registrada | Consultar el original                                 |
+| Anulada               | Invalidación con motivo        | Consultar historial y preparar sustitución si procede |
+
+- **RN-RESP-015. Confirmación manual.** Mostrar folio, placa, equipo y receptor. Exigir las dos casillas inicialmente vacías «Se recabaron las firmas correspondientes» y «Se entregaron el equipo y los accesorios». Pedir fecha efectiva, sin futuro ni anterior a la entrega, y permitir observaciones internas opcionales. Registrar operador, fecha y hora del servidor, fecha efectiva, versión y folio en una sola operación. Avisar que el PDF descargable es el original sin firmas y que el ejemplar firmado se conserva físicamente. Confirmar no vuelve a asignar el bien.
+- **RN-RESP-016. Devolución.** La situación de la custodia (vigente o cerrada) es independiente del estado documental. La devolución ya existente cierra el expediente aunque no esté firmado. Conservar el último estado y señalar «Cerrada sin emisión» o «Cerrada sin confirmación» cuando corresponda. No simular una firma ni impedir la devolución. Una custodia cerrada no permite emisión ni confirmación ordinarias.
+- **RN-RESP-017. Corrección.** Anular exige motivo, identidad y fecha. Conservar PDF y eventos, incluida una confirmación anterior. No devuelve ni reasigna el activo. Si la obligación y la entrega siguen vigentes, reaparece un pendiente de sustitución vinculado al documento anterior. Cada sustitución recibe folio nuevo y requiere su propia confirmación. Solo una versión puede estar vigente. Una simple reimpresión usa el mismo original.
+
+## Decisiones de implantación por confirmar
+
+- **Traslados.** Se propone controlar la gestión por área de la entrega y conservar esa área tras un traslado. El operador del área actual podrá devolver el activo según RN-ACT-014, sin recibir por ello acceso a documentos de otra área. El titular conserva su lectura personal. Confirmar esta política antes de habilitar gestión entre áreas.
+- **Plantilla.** Confirmar si «Equipo / Herramienta» se seleccionará por documento o se heredará de Categorías. Se propone imprimir «Valor no informado» cuando no se conozca el importe. Validar la moneda, nombres, cargos, logotipo y texto oficiales antes de emitir.
+- **Corte.** Conciliar último folio, huecos y documentos anteriores con el responsable de la hoja. Resolver los expedientes sin fecha o titular identificable antes de regularizarlos.
+
+## Fuera del primer alcance
+
+Migración automática desde Sheets, Autocrat o Snipe-IT, emisión retroactiva masiva, préstamos entre áreas, firma electrónica, captura de escaneos, comprobante adicional de devolución, Mantenimiento y cambio global de identidad. La futura conciliación priorizará placa y referencias verificables. Una serie ausente o repetida, un nombre coincidente o el estado «Asignado» no prueban identidad ni firma.

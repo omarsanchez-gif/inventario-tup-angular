@@ -12,6 +12,10 @@
   },
   "matrixScopes": [
     {
+      "prefix": "RESP",
+      "label": "Responsivas"
+    },
+    {
       "prefix": "ACT",
       "label": "Activos"
     },

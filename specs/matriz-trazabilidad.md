@@ -1,5 +1,13 @@
 # Matriz de trazabilidad
 
+## Responsivas · propuesta del 7 de diciembre de 2026
+
+| Alcance     | Reglas          | Implementación o propuesta                                       | Pruebas           |
+| ----------- | --------------- | ---------------------------------------------------------------- | ----------------- |
+| Responsivas | RN-RESP-001–017 | [Diseño inicial, sin implementación](modulo-responsivas/spec.md) | RESP-001–RESP-024 |
+
+Los [criterios de aceptación](modulo-responsivas/pruebas.md) quedan registrados para implementación futura. RESP-001–004 cubren Categorías y custodia, RESP-005–009 acceso y menú, RESP-010–014 consulta y elaboración, RESP-015–017 emisión y archivo, RESP-018–022 confirmación y cierre, y RESP-023–024 validación transversal. Cada incremento incorporará sus pruebas obligatorias y evidencia al implementarse.
+
 ## Piloto de apertura de Categorías — 2 de diciembre de 2026
 
 CAT-030 incluye la carga del artefacto empaquetado en un proceso nuevo y su acceso a Auth y Firestore en emuladores. [Comparación con la referencia en frío](modulo-categorias/pruebas.md#paquete-de-arranque-de-categorías).

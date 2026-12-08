@@ -213,3 +213,7 @@ Al guardar se comprueban en una transacción el permiso Editar, ambas áreas, la
 | Archivado                                                       | Se conserva en Histórico. Podrá consultarse la custodia documentada en su área.                                   |
 
 La futura migración podrá vincular las asignaciones vigentes de Snipe-IT a estos mismos IDs una vez conciliados el tipo de destino y la identidad. Una fecha de entrega desconocida se conserva como tal. La custodia servirá de referencia para Responsivas y Mantenimiento. En el futuro, una responsiva emitida se asociará a la entrega correspondiente y el historial de mantenimiento seguirá al activo aunque cambie de responsable. Los documentos, firmas, órdenes de servicio y la futura lectura de responsivas propias tienen su propio alcance. Esta entrega describe custodia de personas y conserva la administración territorial vigente.
+
+## Integración futura con Responsivas
+
+[RN-RESP-001 a RN-RESP-003](../modulo-responsivas/spec.md#entrega-y-obligación-documental) amplían la entrega existente con la decisión de categoría y la creación transaccional del pendiente. El formulario de Asignar conserva solo Destinatario. El operador no necesita permiso de emisión para entregar. La devolución conserva sus permisos actuales y cierra el expediente sin exigir firma previa. Se prevé el [indicador en tabla y ficha](../modulo-responsivas/spec.md#pantallas) sujeto a lectura documental, con invalidación en cada transición. La situación física, la asignación y el estado documental siguen separados.
