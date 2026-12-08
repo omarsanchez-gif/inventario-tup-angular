@@ -123,6 +123,16 @@
                   </a>
                 }
               }
+              @if (auth.role() === 'admin') {
+                <a
+                  class="navigation__sublink"
+                  routerLink="/configuraciones/responsivas"
+                  routerLinkActive="navigation__sublink--active"
+                  ariaCurrentWhenActive="page"
+                  (click)="closeNavigationOnMobile()"
+                  >Responsivas</a
+                >
+              }
             </div>
           }
         </div>

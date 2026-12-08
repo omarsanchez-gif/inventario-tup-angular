@@ -28,6 +28,7 @@ export class AppDialog implements AfterViewInit, OnDestroy {
   private dismissalRequested = false;
 
   readonly title = input.required<string>();
+  readonly wide = input(false);
   readonly dismissible = input(true);
   readonly dismissed = output<void>();
   protected readonly titleId = `app-dialog-title-${++dialogSequence}`;

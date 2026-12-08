@@ -1,3 +1,5 @@
+import sharp from 'sharp';
+import { newTemplate } from './responsiva-template.js';
 import { seedPending } from '../../e2e/responsivas-fixture.js';
 import { execFileSync } from 'node:child_process';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
@@ -2005,6 +2007,134 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect((await call(list)).status).toBe(403);
     } finally {
       await Promise.all([cleanup(), profile.delete(), global.delete()]);
+    }
+  }, 90000);
+  it('RESP-026 RESP-027 protects template settings, keeps immutable signer snapshots and prevents series rollback', async () => {
+    const admin = await createIdentity('r5-admin@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const user = await createIdentity('r5-user@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const manager = firestore.doc('usuarios/r5-admin'),
+      person = firestore.doc('usuarios/r5-user');
+    const state = firestore.doc('responsivas_configuracion/plantilla'),
+      series = firestore.doc('responsivas_configuracion/serie');
+    const version = firestore.doc('responsivas_plantillas/1'),
+      version2 = firestore.doc('responsivas_plantillas/2');
+    const taken = firestore.doc('responsivas_folios/QA-0233');
+    const call = (data: object, token = admin.idToken) =>
+      callFunction('manageResponsivaSettings', data, token);
+    const read = { operation: 'read', page: 1 };
+    const noSeries = async () => {
+      expect((await series.get()).exists).toBe(false);
+      expect((await version.get()).exists).toBe(false);
+    };
+    const template = newTemplate();
+    const draft = { operation: 'draft', revision: 0, plantilla: template };
+    const publish = { ...draft, operation: 'publish', confirmarSerie: true, revision: 1 };
+    const history = { operation: 'version', version: 1 };
+    try {
+      await manager.set({ activo: true, nombre: 'Admin R5', rol: 'admin', uid: admin.localId });
+      await person.set({
+        activo: true,
+        nombre: 'Persona R5',
+        rol: 'usuario',
+        uid: user.localId,
+        permisos: { responsivas: ['ver', 'generar'] },
+      });
+      expect((await callFunction('manageResponsivaSettings', read)).status).toBe(401);
+      for (const data of [read, draft, publish, history])
+        expect((await call(data, user.idToken)).status).toBe(403);
+      expect((await (await call(read)).json()).result).toMatchObject({
+        version: 0,
+        revision: 0,
+        serie: null,
+        borrador: null,
+        historial: [],
+      });
+      expect((await call({ ...read, uid: admin.localId })).status).toBe(400);
+      expect(
+        (await call({ ...draft, plantilla: { ...template, administrador: true } })).status,
+      ).toBe(400);
+      template.diseno.puntos = 42;
+      expect((await call(draft)).status).toBe(400);
+      template.diseno.puntos = 11;
+      template.textos.pie.texto = '{{secreto}}';
+      expect((await call(draft)).status).toBe(400);
+      template.textos.pie.texto = '{{placa}}';
+      for (const logo of [
+        'https://example.org/logo',
+        'data:image/svg+xml;base64,PHN2Zz4=',
+        'data:image/png;base64,ZmFrZQ==',
+      ]) {
+        expect((await call({ ...draft, plantilla: { ...template, logo } })).status).toBe(400);
+      }
+      template.logo =
+        'data:image/png;base64,' +
+        (
+          await sharp({ create: { width: 720, height: 300, channels: 3, background: 'blue' } })
+            .png()
+            .toBuffer()
+        ).toString('base64');
+      expect((await call(draft)).status).toBe(200);
+      await noSeries();
+      const stored = (await state.get()).get('borrador.logo');
+      expect((await sharp(Buffer.from(stored.split(',')[1], 'base64')).metadata()).width).toBe(640);
+      expect((await call(publish)).status).toBe(400);
+      Object.assign(template.identidad, { razonSocial: 'QA', direccion: 'Dirección QA' });
+      Object.assign(template.otorgante, { id: manager.id, nombre: 'Admin R5', cargo: 'Dirección' });
+      Object.assign(template.vistoBueno, {
+        id: person.id,
+        nombre: 'Persona R5',
+        cargo: 'Coordinación',
+      });
+      template.serie = { prefijo: 'QA-', digitos: 4, corte: 232 };
+      expect((await call({ ...publish, confirmarSerie: false })).status).toBe(400);
+      await person.update({ activo: false });
+      expect((await call(publish)).status).toBe(400);
+      await person.update({ activo: true, nombre: 'Nuevo nombre' });
+      expect((await call(publish)).status).toBe(400);
+      await person.update({ nombre: 'Persona R5' });
+      await taken.set({ test: true });
+      expect((await call(publish)).status).toBe(400);
+      await noSeries();
+      await taken.delete();
+      const responses = await Promise.all([call(publish), call(publish)]);
+      expect(responses.map((r) => r.status).sort()).toEqual([200, 409]);
+      expect((await series.get()).get('ultimoReservado')).toBe(232);
+      expect((await taken.get()).exists).toBe(false);
+      const first = (await (await call(history)).json()).result.plantilla;
+      expect(first.otorgante.nombre).toBe('Admin R5');
+      template.serie.corte = 231;
+      expect((await call({ ...publish, revision: 2 })).status).toBe(400);
+      template.serie.corte = 300;
+      template.textos.pie.texto = 'Versión nueva';
+      expect((await call({ ...publish, revision: 2 })).status).toBe(200);
+      expect((await call({ ...draft, revision: 3, plantilla: first })).status).toBe(400);
+      first.serie.corte = 300;
+      expect((await call({ ...draft, revision: 3, plantilla: first })).status).toBe(200);
+      const final = (await (await call(read)).json()).result;
+      expect(final).toMatchObject({
+        version: 2,
+        revision: 4,
+        serie: { corte: 300 },
+        borrador: { textos: { pie: { texto: '{{placa}}' } } },
+        publicada: { textos: { pie: { texto: 'Versión nueva' } } },
+      });
+      expect(final.historial.map((v: { version: number }) => v.version)).toEqual([2, 1]);
+      expect((await version.get()).get('plantilla.serie.corte')).toBe(232);
+      expect((await firestore.collection('responsivas_folios').get()).empty).toBe(true);
+      await manager.update({ rol: 'usuario' });
+      expect((await call(read)).status).toBe(403);
+      await manager.update({ rol: 'admin', activo: false });
+      expect((await call({ ...publish, revision: 4 })).status).toBe(403);
+    } finally {
+      await Promise.all(
+        [manager, person, state, series, version, version2, taken].map((ref) => ref.delete()),
+      );
     }
   }, 90000);
 });
