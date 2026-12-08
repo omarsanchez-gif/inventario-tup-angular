@@ -2,6 +2,8 @@
 
 ## Etapa 3 de Responsivas
 
+[Comprobado en staging desde `91276e1`](../modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia).
+
 [RESP-002 a RESP-004](../modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia) cubren el registro de la decisión, la única creación de un expediente cuando se exige y la conservación del formulario y las garantías de custodia.
 
 Casos de aceptación del [módulo de Activos](spec.md). Las entregas de consulta, alta y edición de estado tienen criterios independientes. La migración tiene sus propios casos de aceptación. Los ejemplos y el volumen de prueba son sintéticos.

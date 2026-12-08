@@ -2,6 +2,8 @@
 
 ## Etapa 3 de Responsivas
 
+- [x] Integrar la creación de pendientes por entrega. [Comprobado en staging desde `91276e1`](../modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia).
+
 [RESP-002 a RESP-004](../modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia) cubren el registro de la decisión, la única creación de un expediente cuando se exige y la conservación del formulario y las garantías de custodia.
 
 - [x] Separar consulta y edición e incluir las áreas en la asignación de permisos desde Usuarios.
