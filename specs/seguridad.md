@@ -106,9 +106,13 @@ Cada búsqueda de destinatarios y cada entrega o devolución se autoriza en el s
 
 La cobertura exigida es la del operador. El vínculo de custodia conserva los derechos previos de la persona que recibe el equipo. La autorización para una futura responsiva propia deberá comprobar en el servidor que el documento pertenece al usuario autenticado. [Criterios de aceptación](modulo-activos/pruebas.md#asignación-y-devolución-de-activos)
 
+## Responsivas · etapa 3
+
+Solo el servidor crea el pendiente en la misma transacción de la asignación. Se mantienen el perfil canónico activo, la cobertura y los permisos de RN-ACT-012. El operador no necesita permisos de Responsivas. El cliente no elige la categoría, la decisión, la fecha, el titular documental ni la clave de expediente. Se conserva la denegación global de Firestore para lectura y escritura directa, incluso con sesión administrativa. La respuesta y el historial de Activos no exponen campos documentales. Sin cambios de claims, reglas ni IAM.
+
 ## Responsivas (propuesta)
 
-La [etapa 1 en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) aplica los permisos canónicos del catálogo a `requiereResponsiva`. Los cambios verifican de nuevo el permiso en la transacción. El campo carece de efectos sobre el acceso a Activos y la custodia. La etapa 2 aplica la [matriz de capacidades](modulo-responsivas/spec.md#acceso-y-navegación) con perfil canónico activo en servidor y revocación por ámbito en sesión. No se almacenan permisos en claims ni se habilita acceso directo a documentos. Las operaciones documentales siguientes son futuras.
+La [etapa 1 en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) aplica los permisos canónicos del catálogo a `requiereResponsiva`. Los cambios verifican de nuevo el permiso en la transacción. El campo no concede acceso a Activos. Cambiarlo nunca modifica una custodia existente. La etapa 2 aplica la [matriz de capacidades](modulo-responsivas/spec.md#acceso-y-navegación) con perfil canónico activo en servidor y revocación por ámbito en sesión. No se almacenan permisos en claims ni se habilita acceso directo a documentos. Las operaciones documentales siguientes son futuras.
 
 Aplicar [RN-RESP-004 a RN-RESP-006](modulo-responsivas/spec.md#acceso-y-navegación) y ADR-007. En cada lectura, acción y descarga, el servidor revalida la sesión, perfil canónico único, actividad, rol, permiso y alcance. Las claims no contienen áreas ni sustituyen la comprobación. La vista personal resuelve el ID de Usuarios desde el UID autenticado y comprueba la titularidad de la entrega, sin aceptar otro destinatario desde el cliente. Los nombres y correos no sirven como clave de autorización.
 
