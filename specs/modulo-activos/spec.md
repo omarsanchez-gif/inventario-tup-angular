@@ -1,5 +1,9 @@
 # Activos individuales
 
+## Etapa 4 de Responsivas
+
+[RESP-011](../modulo-responsivas/spec.md#etapa-4-ver-responsivas) incorpora el estado de la custodia vigente en tabla y ficha, con verificación por área de entrega y permiso general independiente.
+
 Consulta por área aprobada el 4 de diciembre de 2026. El alcance confirmado incluye la administración del inventario por área, la conservación de los estados de Snipe-IT y la consulta separada de los archivados como histórico. Cada usuario consulta los bienes de una o varias áreas autorizadas. El diseño de la migración y las equivalencias concretas quedan pendientes de validación.
 
 ## Qué representa un activo

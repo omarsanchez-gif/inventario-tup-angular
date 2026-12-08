@@ -2,7 +2,7 @@
 
 [Especificación](spec.md) · [Plan](tareas.md)
 
-RESP-001 es obligatorio en la etapa 1. RESP-007 a RESP-009 son obligatorios para los permisos y el menú de la etapa 2. RESP-002 a RESP-004 son obligatorios para la etapa 3. Los demás criterios orientan las siguientes etapas. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
+RESP-001 es obligatorio en la etapa 1. RESP-007 a RESP-009 son obligatorios para los permisos y el menú de la etapa 2. RESP-002 a RESP-004 son obligatorios para la etapa 3. RESP-010 y RESP-011 son obligatorios para la etapa 4. Los demás criterios orientan las siguientes etapas. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
 
 ## Etapa 1. Categorías
 
@@ -109,7 +109,7 @@ Se verificaron las claves derivadas de activo y custodia, las referencias y nomb
 
 - RESP-007: comprobar las cinco capacidades, sus dependencias, denegación por defecto y separación de Activos y Usuarios. Verificar titular sin áreas, coberturas vacía, simple y múltiple, administrador, inactivo y anónimo. <!-- trace:required -->
 - RESP-008: comprobar guardado, relectura y revocación en el perfil y la sesión, incluidas áreas y compatibilidad con mapas anteriores sin pérdida de permisos. <!-- trace:required -->
-- RESP-009: verificar cada combinación de lecturas, orden, grupo vacío, teclado, móvil, opciones deshabilitadas y ausencia de rutas futuras. <!-- trace:required -->
+- RESP-009: verificar cada combinación de lecturas, orden, grupo vacío, teclado, móvil, enlace general habilitado en la etapa 4, opción personal deshabilitada y ausencia de rutas futuras. <!-- trace:required -->
 
 En las etapas de cada vista, ampliar la matriz a las operaciones reales por área, la navegación directa y el regreso a Dashboard por revocación. Probar la cancelación de resultados tardíos en listas, diálogos, vistas previas y descargas, cambio de sesión y configuración exclusiva del administrador.
 
@@ -152,8 +152,11 @@ Los escenarios de usuario restringido se ejecutaron con identidades sintéticas 
 
 ## Listas y elaboración · RN-RESP-007–012
 
-- RESP-010: buscar dinámicamente por folio, placa, receptor, serie, marca y valores visibles. Combinar área, categoría, fechas y estados. Comprobar paginación, indicadores, cero resultados y aislamiento de totales y cursores entre áreas.
-- RESP-011: comprobar la columna y ficha de Activos con y sin lectura general, bien disponible, exento, pendiente, por firmar, confirmado y custodia antigua sin decisión. No hacer una consulta documental por fila. Confirmar o anular actualiza la proyección aun con caché vigente.
+- RESP-010: validar búsqueda dinámica por placa, receptor, fecha, serie, categoría, modelo, marca y valores visibles. Combinar área, categoría y fechas. Verificar detalle, paginación, totales, cierre de diálogo, teclado, 320 px, cero resultados, traslados, permisos revocados y aislamiento entre áreas. <!-- trace:required -->
+- RESP-011: comprobar columna y ficha de Activos con y sin lectura general, bien disponible, exento, pendiente, traslado y custodia antigua. Usar lecturas por lote, sin solicitud por fila. Comprobar que una devolución retira el pendiente y que el caché no revela decisiones ajenas. <!-- trace:required -->
+
+Las pruebas de folio, estados emitidos y cierres se incorporarán al habilitar esos flujos.
+
 - RESP-012: emitir con serie e imagen ausentes, precio desconocido, importe cero y valor distinto del precio de compra. Verificar estado físico, accesorios, observaciones y firmantes. No modificar datos del activo ni inventar importes o fechas.
 - RESP-013: revisar una vista previa en carta con acentos, nombres largos, accesorios extensos y salto de página. Contrastar logotipo, lugar, fecha, datos en dos columnas, imagen, texto aprobado y tres firmas con la referencia institucional. Cancelar no consume folio ni conserva PDF.
 - RESP-014: cambiar plantilla, imagen, firmantes o versión del activo entre vista previa y emisión. Exigir revisión al detectar discrepancia. Tras emitir, modificar esos datos y verificar que la descarga conserva los mismos bytes y datos originales.

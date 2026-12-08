@@ -1,0 +1,203 @@
+@let filters = view.filters();
+@let result = view.results();
+<section aria-labelledby="responsivas-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Responsivas</p>
+      <h1 class="page-title" id="responsivas-title">Ver responsivas</h1>
+    </div>
+    @if (result && !view.loading() && !view.error()) {
+      <p class="card summary" role="status">
+        <strong>{{ result.total }}</strong> {{ result.total === 1 ? 'pendiente' : 'pendientes' }} de
+        custodias vigentes
+      </p>
+    }
+  </header>
+  @if (!result?.sinAreas) {
+    <div class="table-toolbar filters">
+      <div class="field table-search">
+        <label for="resp-search">Buscar</label
+        ><input
+          id="resp-search"
+          #search
+          type="search"
+          autocomplete="off"
+          maxlength="150"
+          placeholder="Placa, activo, receptor, serie, modelo o marca"
+          [value]="filters.search"
+          (input)="view.change({ search: search.value }, true)"
+        />
+      </div>
+      <div class="field">
+        <label for="resp-area">Área de entrega</label
+        ><select
+          #area
+          id="resp-area"
+          [value]="filters.areaId"
+          (change)="view.change({ areaId: area.value })"
+        >
+          <option value="">Todas mis áreas</option>
+          @for (a of result?.areas; track a.id) {
+            <option [value]="a.id" [selected]="filters.areaId === a.id">{{ a.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="resp-category">Categoría</label
+        ><select
+          #category
+          id="resp-category"
+          [value]="filters.categoriaId"
+          (change)="view.change({ categoriaId: category.value })"
+        >
+          <option value="">Todas las categorías</option>
+          @for (c of result?.categorias; track c.id) {
+            <option [value]="c.id" [selected]="filters.categoriaId === c.id">{{ c.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="resp-start">Entrega desde</label
+        ><input
+          id="resp-start"
+          #start
+          type="date"
+          [value]="filters.desde"
+          (change)="view.change({ desde: start.value })"
+        />
+      </div>
+      <div class="field">
+        <label for="resp-end">Entrega hasta</label
+        ><input
+          id="resp-end"
+          #end
+          type="date"
+          [value]="filters.hasta"
+          (change)="view.change({ hasta: end.value })"
+        />
+      </div>
+      <button
+        type="button"
+        class="button button--secondary"
+        [disabled]="!view.filtered()"
+        (click)="view.reset()"
+      >
+        Limpiar filtros
+      </button>
+    </div>
+  }
+  @if (view.loading()) {
+    <p role="status">Consultando responsivas…</p>
+  } @else if (view.error()) {
+    <p class="alert alert--error" role="alert">{{ view.error() }}</p>
+    @if (!result) {
+      <button type="button" class="button button--secondary" (click)="view.list()">
+        Reintentar
+      </button>
+    }
+  } @else if (result) {
+    @if (result.items.length) {
+      <div class="card data-table-region">
+        <table class="data-table">
+          <caption class="sr-only">
+            Responsivas pendientes de custodias vigentes
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Folio</th>
+              <th scope="col">Entrega</th>
+              <th scope="col">Placa</th>
+              <th scope="col">Activo</th>
+              <th scope="col">Receptor</th>
+              <th scope="col">Área</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of result.items; track row.id) {
+              <tr>
+                <td>—</td>
+                <td>{{ row.fecha | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ row.placa || '—' }}</td>
+                <td>{{ row.activo || '—' }}</td>
+                <td>{{ row.receptor }}</td>
+                <td>{{ row.campus }} · {{ row.area }}</td>
+                <td><span class="badge pending">Pendiente</span></td>
+                <td>
+                  <button
+                    class="button button--secondary"
+                    type="button"
+                    (click)="view.open(row.id)"
+                    [attr.aria-label]="'Ver detalle de ' + (row.placa || row.activo)"
+                  >
+                    Ver detalle
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [totalItems]="result.total"
+        [page]="result.page"
+        [pageSize]="10"
+        (pageChange)="view.list($event)"
+      />
+    } @else {
+      <div class="card empty-state" role="status">
+        <h2 class="section-title">
+          {{
+            result.sinAreas
+              ? 'Todavía no tiene áreas asignadas'
+              : view.filtered()
+                ? 'No se encontraron responsivas'
+                : 'No hay responsivas pendientes'
+          }}
+        </h2>
+        @if (result.sinAreas) {
+          <p>Solicite al administrador el acceso a las áreas de entrega que necesita consultar.</p>
+        }
+      </div>
+    }
+  }
+</section>
+@if (view.selected()) {
+  <app-dialog title="Detalle de responsiva" (dismissed)="view.close()">
+    @if (view.detail(); as d) {
+      <p class="eyebrow">Custodia vigente · Pendiente</p>
+      <h3 class="section-title">{{ d.placa }} · {{ d.activo }}</h3>
+      <dl class="delivery">
+        <dt>Folio</dt>
+        <dd>Sin emitir</dd>
+        <dt>Entrega</dt>
+        <dd>{{ d.entrega | date: 'dd/MM/yyyy HH:mm' : '-0500' }} (Cancún)</dd>
+        <dt>Receptor</dt>
+        <dd>{{ d.receptor }}</dd>
+        <dt>Área de entrega</dt>
+        <dd>{{ d.campus }} · {{ d.area }}</dd>
+        <dt>Categoría</dt>
+        <dd>{{ d.categoria }}</dd>
+        <dt>Marca</dt>
+        <dd>{{ d.marca || 'Sin registrar' }}</dd>
+        <dt>Modelo</dt>
+        <dd>{{ d.modelo }}</dd>
+        <dt>Número de serie</dt>
+        <dd>{{ d.serie || 'Sin registrar' }}</dd>
+      </dl>
+    } @else if (view.detailError()) {
+      <p role="alert" class="alert alert--error">
+        La responsiva ya no está disponible o no se pudo consultar.
+      </p>
+      <button class="button button--secondary" type="button" (click)="view.list(result?.page)">
+        Actualizar lista
+      </button>
+    } @else {
+      <p role="status">Consultando detalle…</p>
+    }
+    <div class="dialog__actions">
+      <button type="button" class="button button--secondary" (click)="view.close()">Cerrar</button>
+    </div>
+  </app-dialog>
+}

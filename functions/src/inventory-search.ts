@@ -1,12 +1,20 @@
 import { type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { validDocumentId } from './inventory-scope.js';
+import { documentLabels, type DeliveryScope } from './responsiva-scope.js';
 import type { ObserveDocuments } from './inventory-page-cache.js';
 
 const maxCachedRows = 8000;
 const maxCachedSlices = 128;
 const cacheDurationMs = 60_000;
 
-type Row = { id: string; areaId: string; modeloId: string; placaClave: string; text: string };
+type Row = {
+  id: string;
+  custodiaId: unknown;
+  areaId: string;
+  modeloId: string;
+  placaClave: string;
+  text: string;
+};
 type Slice = { revision: string; expires: number; rows: Row[] };
 const slices = new Map<string, Slice>();
 let cachedRows = 0;
@@ -88,6 +96,7 @@ async function areaRows(db: Firestore, tx: Transaction, area: DocumentSnapshot, 
   const rows = snap.docs.map((doc) => ({
     id: doc.id,
     areaId: area.id,
+    custodiaId: doc.get('custodiaId'),
     modeloId: doc.get('modeloId'),
     placaClave: doc.get('placaClave') ?? '',
     text: [
@@ -142,6 +151,7 @@ export async function searchInventory(
   cursor: unknown,
   pageSize: number,
   observe?: ObserveDocuments,
+  deliveryScope?: DeliveryScope,
 ) {
   const rows = (await Promise.all(areas.map((a) => areaRows(db, tx, a, types)))).flat();
   const [models, campuses] = await Promise.all([
@@ -176,10 +186,15 @@ export async function searchInventory(
     ]),
   );
   const words = normalized(search).split(/\s+/u);
+  const labels =
+    deliveryScope && words.some((w) => 'pendiente no requiere por revisar'.includes(w))
+      ? await documentLabels(db, tx, rows, deliveryScope, observe)
+      : undefined;
   const matches = rows
     .filter((row) => {
       const text = [
         row.text,
+        normalized(labels?.get(row.id)),
         modelNames.get(row.modeloId) ?? 'sin imagen',
         areaNames.get(row.areaId),
       ].join(' ');

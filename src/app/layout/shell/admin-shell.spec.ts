@@ -235,12 +235,14 @@ describe('AdminShell', () => {
     toggle()!.click();
     fixture.detectChanges();
     const options = () =>
-      [...root.querySelectorAll<HTMLButtonElement>('#responsivas-navigation button:disabled')].map(
-        (b) => b.textContent?.trim(),
-      );
-    expect(options()).toEqual(['Mis responsivas Próximamente', 'Ver responsivas Próximamente']);
+      [
+        ...root.querySelectorAll<HTMLButtonElement>(
+          '#responsivas-navigation button:disabled, #responsivas-navigation a',
+        ),
+      ].map((b) => b.textContent?.trim());
+    expect(options()).toEqual(['Mis responsivas Próximamente', 'Ver responsivas']);
     expect(
-      root.querySelector('#responsivas-navigation a, [href^="/responsivas"], [href="/usuarios"]'),
+      root.querySelector('[href="/responsivas/mis-responsivas"], [href="/usuarios"]'),
     ).toBeNull();
     for (const [id, name] of [
       ['responsivas', 'Ver responsivas'],
@@ -249,7 +251,7 @@ describe('AdminShell', () => {
       grants.set([id]);
       fixture.detectChanges();
       expect(toggle()?.getAttribute('aria-expanded')).toBe('true');
-      expect(options()).toEqual([name + ' Próximamente']);
+      expect(options()).toEqual([id === 'responsivas' ? name : name + ' Próximamente']);
     }
     grants.set([]);
     fixture.detectChanges();

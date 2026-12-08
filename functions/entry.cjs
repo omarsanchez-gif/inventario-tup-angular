@@ -17,6 +17,9 @@ switch (process.env.FUNCTION_TARGET) {
       ],
     };
     break;
+  case 'listResponsivas':
+    module.exports = require('./lib/list-responsivas.callable.js');
+    break;
   case 'listInventoryAssets':
     module.exports = require('./lib/list-inventory.bundle.mjs');
     break;

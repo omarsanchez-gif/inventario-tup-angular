@@ -1,0 +1,256 @@
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import type { DocumentSnapshot, Transaction } from 'firebase-admin/firestore';
+import { adminIdentity, authorizeRequest, firestore as db } from './authorization-runtime.js';
+import { canonicalPermissionFromData } from './catalog-permissions.js';
+import { assignedAreas, validDocumentId } from './inventory-scope.js';
+import { readLabels } from './inventory-search.js';
+import { batchRead, covers, pendingMatches, type DeliveryScope } from './responsiva-scope.js';
+
+function invalid(): never {
+  throw new HttpsError('invalid-argument', 'Revise los filtros de responsivas.');
+}
+function denied(): never {
+  throw new HttpsError('permission-denied', 'Acceso denegado.');
+}
+function unavailable(): never {
+  throw new HttpsError('not-found', 'La responsiva no está disponible.');
+}
+function date(value: unknown) {
+  if (value === undefined || value === '') return '';
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d{2}-\d{2}$/u.test(value) ||
+    !Number.isFinite(Date.parse(value)) ||
+    new Date(value).toISOString().slice(0, 10) !== value
+  )
+    invalid();
+  return value;
+}
+function parse(data: unknown) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) invalid();
+  const {
+    operation,
+    id,
+    page = 1,
+    search = '',
+    areaId = '',
+    categoriaId = '',
+    desde,
+    hasta,
+  } = data as Record<string, unknown>;
+  if (operation === 'detail') {
+    if (Object.keys(data).length !== 2 || typeof id !== 'string' || !/^[0-9a-f]{64}$/u.test(id))
+      invalid();
+    return { operation, id } as const;
+  }
+  if (
+    operation !== 'list' ||
+    Object.keys(data).some(
+      (k) =>
+        !['operation', 'page', 'search', 'areaId', 'categoriaId', 'desde', 'hasta'].includes(k),
+    ) ||
+    typeof page !== 'number' ||
+    !Number.isSafeInteger(page) ||
+    page < 1 ||
+    typeof search !== 'string' ||
+    search.length > 150 ||
+    (areaId !== '' && !validDocumentId(areaId)) ||
+    (categoriaId !== '' && !validDocumentId(categoriaId))
+  )
+    invalid();
+  const start = date(desde),
+    end = date(hasta);
+  if (start && end && start > end) invalid();
+  return { operation, page, search, areaId, categoriaId, start, end } as const;
+}
+const localDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Cancun',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+function normalize(text: string) {
+  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}
+function label(doc: DocumentSnapshot | undefined, field: string) {
+  const value = doc?.get(field);
+  return typeof value === 'string' ? value : '';
+}
+async function candidates(tx: Transaction, scope: DeliveryScope, id?: string) {
+  const records = db.collection('responsivas');
+  if (id) {
+    const record = await tx.get(records.doc(id));
+    if (!record.exists || !covers(scope, record.get('areaId'))) unavailable();
+    return [record];
+  }
+  if (scope === 'all') return (await tx.get(records.where('estado', '==', 'pendiente'))).docs;
+  const documents: DocumentSnapshot[] = [];
+  for (let i = 0; i < scope.length; i += 30) {
+    const query = records.where('areaId', 'in', scope.slice(i, i + 30));
+    documents.push(...(await tx.get(query)).docs);
+  }
+  return documents;
+}
+async function rows(tx: Transaction, scope: DeliveryScope, id?: string) {
+  const pending = (await candidates(tx, scope, id)).filter(
+    (d) =>
+      covers(scope, d.get('areaId')) &&
+      d.get('estado') === 'pendiente' &&
+      validDocumentId(d.get('activoId')) &&
+      validDocumentId(d.get('custodiaId')),
+  );
+  const assets = db.collection('activos');
+  const custodias = await batchRead(
+    tx,
+    pending.map((d) =>
+      assets.doc(d.get('activoId')).collection('custodias').doc(d.get('custodiaId')),
+    ),
+  );
+  const byId = new Map(pending.map((d) => [d.id, d]));
+  const open = custodias.filter((c) => {
+    const d = byId.get(c.get('responsivaId'));
+    return (
+      c.exists &&
+      d &&
+      validDocumentId(c.get('categoriaId')) &&
+      pendingMatches(d, c, c.ref.parent.parent!.id)
+    );
+  });
+  const [goods, models] = await Promise.all([
+    batchRead(
+      tx,
+      open.map((c) => c.ref.parent.parent!),
+      ['custodiaId', 'asignado', 'placa', 'nombre', 'numeroSerie'],
+    ),
+    readLabels(
+      db,
+      tx,
+      'modelos_activos',
+      open.map((c) => c.get('modeloId')),
+      ['fabricanteId'],
+    ),
+  ]);
+  const brands = await readLabels(
+    db,
+    tx,
+    'fabricantes',
+    models.map((m) => m.get('fabricanteId')),
+    ['nombre'],
+  );
+  const brandNames = new Map(brands.map((b) => [b.id, label(b, 'nombre')]));
+  const modelBrands = new Map(
+    models.map((m) => [m.id, brandNames.get(m.get('fabricanteId')) ?? '']),
+  );
+  const byAsset = new Map(goods.map((g) => [g.id, g]));
+  return open.flatMap((c) => {
+    const asset = byAsset.get(c.ref.parent.parent!.id);
+    if (!asset?.exists || asset.get('asignado') !== true || asset.get('custodiaId') !== c.id)
+      return [];
+    const entrega: Date = c.get('fechaEntrega').toDate();
+    return [
+      {
+        id: label(c, 'responsivaId'),
+        fecha: localDay.format(entrega),
+        entrega: entrega.toISOString(),
+        placa: label(asset, 'placa'),
+        activo: label(asset, 'nombre'),
+        serie: label(asset, 'numeroSerie'),
+        receptor: label(c, 'nombre'),
+        areaId: label(c, 'areaEntrega'),
+        area: label(c, 'areaNombre'),
+        campus: label(c, 'campusCodigo'),
+        categoriaId: label(c, 'categoriaId'),
+        categoria: label(c, 'categoriaNombre'),
+        modelo: label(c, 'modeloNombre'),
+        marca: modelBrands.get(c.get('modeloId')) ?? '',
+      },
+    ];
+  });
+}
+type Row = Awaited<ReturnType<typeof rows>>[number];
+function options(items: Row[], key: 'areaId' | 'categoriaId', name: (r: Row) => string) {
+  return Array.from(new Map(items.map((r) => [r[key], name(r)])), ([id, nombre]) => ({
+    id,
+    nombre,
+  })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+}
+export const listResponsivas = onCall(
+  { region: 'us-central1', invoker: 'public', minInstances: 0, maxInstances: 20 },
+  async (request) => {
+    if (request.data?.operation === 'authorizeNavigation' && Object.keys(request.data).length === 1)
+      return authorizeRequest({ ...request, data: {} });
+    const identity = adminIdentity(request.auth);
+    if (!identity) throw new HttpsError('unauthenticated', 'Se requiere una sesión.');
+    if (!identity.authorized) denied();
+    const input = parse(request.data);
+    return db.runTransaction(
+      async (tx) => {
+        const profiles = await tx.get(
+          db.collection('usuarios').where('uid', '==', identity.uid).limit(2),
+        );
+        const profile = profiles.size === 1 ? profiles.docs[0]?.data() : undefined;
+        if (
+          !profile ||
+          profile['rol'] !== identity.role ||
+          !canonicalPermissionFromData(profile, 'responsivas', 'ver')
+        )
+          denied();
+        const scope = profile['rol'] === 'admin' ? 'all' : assignedAreas(profile['areaIds']);
+        const items = await rows(tx, scope, input.id);
+        if (input.operation === 'detail') {
+          if (!items[0]) unavailable();
+          return { item: items[0] };
+        }
+        items.sort((a, b) => b.entrega.localeCompare(a.entrega) || a.id.localeCompare(b.id));
+        const words = normalize(input.search).split(/\s+/u);
+        const filtered = items.filter((r) => {
+          if (
+            (input.areaId && input.areaId !== r.areaId) ||
+            (input.categoriaId && input.categoriaId !== r.categoriaId) ||
+            (input.start && r.fecha < input.start) ||
+            (input.end && r.fecha > input.end)
+          )
+            return false;
+          const haystack = normalize(
+            [
+              r.placa,
+              r.activo,
+              r.receptor,
+              r.campus,
+              '·',
+              r.area,
+              r.serie,
+              r.modelo,
+              r.categoria,
+              r.marca,
+              r.fecha,
+              r.fecha.split('-').reverse().join('/'),
+              'Pendiente vigente —',
+            ].join(' '),
+          );
+          return words.every((w) => haystack.includes(w));
+        });
+        const page = Math.min(input.page, Math.max(1, Math.ceil(filtered.length / 10)));
+        return {
+          items: filtered
+            .slice((page - 1) * 10, page * 10)
+            .map(({ id, fecha, placa, activo, receptor, campus, area }) => ({
+              id,
+              fecha,
+              placa,
+              activo,
+              receptor,
+              campus,
+              area,
+            })),
+          page,
+          total: filtered.length,
+          sinAreas: scope !== 'all' && !scope.length,
+          areas: options(items, 'areaId', (r) => r.campus + ' · ' + r.area),
+          categorias: options(items, 'categoriaId', (r) => r.categoria),
+        };
+      },
+      { readOnly: true },
+    );
+  },
+);

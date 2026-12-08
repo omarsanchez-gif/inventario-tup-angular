@@ -25,6 +25,7 @@ const catalogTargets = {
   assetModels: 'listAssetModels',
   campuses: 'listCampuses',
   areas: 'listAreas',
+  responsivas: 'listResponsivas',
   inventory: 'listInventoryAssets',
 } as const;
 type CatalogRound = keyof typeof catalogTargets;

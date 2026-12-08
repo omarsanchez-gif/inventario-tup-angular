@@ -106,6 +106,10 @@ Cada búsqueda de destinatarios y cada entrega o devolución se autoriza en el s
 
 La cobertura exigida es la del operador. El vínculo de custodia conserva los derechos previos de la persona que recibe el equipo. La autorización para una futura responsiva propia deberá comprobar en el servidor que el documento pertenece al usuario autenticado. [Criterios de aceptación](modulo-activos/pruebas.md#asignación-y-devolución-de-activos)
 
+## Responsivas · etapa 4
+
+Revalidar UID único, actividad, rol, permiso general y cobertura en una transacción de lectura por operación. Limitar la consulta por área de entrega antes de obtener filas, opciones o totales. Ocultar tanto el expediente inexistente como el ajeno con el mismo error. Comprobar también la custodia abierta, su área, titular y vínculo con el activo. No exponer permisos, correos, notas ni UID. Descartar resultados tardíos, filtros y detalle al cambiar la cobertura. Sin acceso directo a Firestore ni concesiones nuevas.
+
 ## Responsivas · etapa 3
 
 Solo el servidor crea el pendiente en la misma transacción de la asignación. Se mantienen el perfil canónico activo, la cobertura y los permisos de RN-ACT-012. El operador no necesita permisos de Responsivas. El cliente no elige la categoría, la decisión, la fecha, el titular documental ni la clave de expediente. Se conserva la denegación global de Firestore para lectura y escritura directa, incluso con sesión administrativa. La respuesta y el historial de Activos no exponen campos documentales. Sin cambios de claims, reglas ni IAM.
@@ -116,6 +120,6 @@ La [etapa 1 en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) ap
 
 Aplicar [RN-RESP-004 a RN-RESP-006](modulo-responsivas/spec.md#acceso-y-navegación) y ADR-007. En cada lectura, acción y descarga, el servidor revalida la sesión, perfil canónico único, actividad, rol, permiso y alcance. Las claims no contienen áreas ni sustituyen la comprobación. La vista personal resuelve el ID de Usuarios desde el UID autenticado y comprueba la titularidad de la entrega, sin aceptar otro destinatario desde el cliente. Los nombres y correos no sirven como clave de autorización.
 
-Ver generales exige cobertura vigente del área documental o administrador activo. Cero áreas da cero expedientes generales para un usuario común. Si cambia de área el bien, aplicar solo la política que se apruebe en la spec. Ningún operador hereda acceso histórico por poder devolver el activo. Filtrar también indicadores, búsquedas, cursores, proyecciones de Activos y metadatos. Ver propias no concede ninguna mutación.
+Ver generales exige cobertura vigente del área documental o administrador activo. Cero áreas da cero expedientes generales para un usuario común. Un traslado preserva el área de la entrega para la consulta. Ningún operador hereda acceso histórico por poder devolver el activo. Filtrar también indicadores, búsquedas, cursores, proyecciones de Activos y metadatos. Ver propias no concede ninguna mutación.
 
 Denegar acceso directo del cliente a documentos de Firestore y objetos de Storage. Servir el original privado por backend tras cada autorización, sin URL pública permanente, caché compartida ni registro de datos personales en logs. No admitir cargas de escaneos. Descartar datos y vistas previas obsoletos ante cambio de usuario o alcance. Revalidar antes de finalizar una emisión y rechazar versiones sustituidas o custodias cerradas. Separar el registro manual de cualquier firma electrónica.

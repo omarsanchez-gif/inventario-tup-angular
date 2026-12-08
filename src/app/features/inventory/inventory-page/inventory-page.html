@@ -209,6 +209,10 @@
             · {{ current.nombre }} · {{ current.entrega | date: 'dd/MM/yyyy HH:mm' }}
           }
         </dd>
+        @if (canReadDocuments()) {
+          <dt>Responsiva</dt>
+          <dd>{{ item.responsiva ?? '—' }}</dd>
+        }
         <dt>Área</dt>
         <dd>{{ item.campus }} · {{ item.area }}</dd>
         <dt>Notas</dt>
@@ -272,6 +276,9 @@
               <th scope="col">Área</th>
               @if (!historical) {
                 <th scope="col">Asignado a</th>
+                @if (canReadDocuments()) {
+                  <th scope="col">Responsiva</th>
+                }
               }
               @if (!historical && canAssign()) {
                 <th scope="col">Asignar</th>
@@ -313,6 +320,9 @@
                         (item.asignado === true || item.custodiaId ? 'Por identificar' : '—')
                     }}
                   </td>
+                }
+                @if (canReadDocuments()) {
+                  <td>{{ item.responsiva ?? '—' }}</td>
                 }
                 @if (!historical && canAssign()) {
                   <td>

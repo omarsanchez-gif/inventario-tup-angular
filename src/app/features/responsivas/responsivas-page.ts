@@ -1,0 +1,18 @@
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { AppPagination } from '../../shared/ui/pagination/app-pagination';
+import { AppDialog } from '../../shared/ui/dialog/app-dialog';
+import { ResponsivasFacade } from './responsivas.facade';
+
+@Component({
+  imports: [DatePipe, AppPagination, AppDialog],
+  providers: [ResponsivasFacade],
+  selector: 'app-responsivas-page',
+  styleUrl: './responsivas-page.scss',
+  templateUrl: './responsivas-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(window:focus)': 'view.refresh()' },
+})
+export class ResponsivasPage {
+  protected readonly view = inject(ResponsivasFacade);
+}

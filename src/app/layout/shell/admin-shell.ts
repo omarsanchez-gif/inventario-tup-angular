@@ -40,7 +40,10 @@ export class AdminShell implements OnDestroy {
   protected readonly responsivaOptions = computed(() =>
     responsivaModuleDefinitions.filter(({ id }) => this.auth.can(id, 'ver')),
   );
-  protected readonly responsivasOpen = signal(false);
+  protected readonly responsivasOpen = signal(this.router.url.startsWith('/responsivas/'));
+  protected readonly responsivasActive = computed(() =>
+    this.currentUrl().startsWith('/responsivas/'),
+  );
   protected toggleResponsivas(): void {
     this.responsivasOpen.update((open) => !open);
   }
@@ -99,9 +102,10 @@ export class AdminShell implements OnDestroy {
       )
       .subscribe((event) => {
         this.currentUrl.set(event.urlAfterRedirects);
+        if (this.responsivasActive()) this.responsivasOpen.set(true);
         if (event.urlAfterRedirects.startsWith('/configuraciones/')) this.settingsOpen.set(true);
       });
-    for (const { id: module } of permissionModuleDefinitions) {
+    for (const { id: module } of [...permissionModuleDefinitions, ...responsivaModuleDefinitions]) {
       this.unregisterCapabilityListeners.push(
         this.sessionScope.registerCapabilityListener(module, (change) => {
           if (change.action === 'ver' && !change.allowed && this.routeUsesModule(module)) {
@@ -146,6 +150,7 @@ export class AdminShell implements OnDestroy {
   }
 
   private routeUsesModule(module: PermissionModule): boolean {
+    if (module === 'responsivas') return this.router.url.startsWith('/responsivas/generales');
     const definition = permissionModuleDefinitions.find(({ id }) => id === module);
     return definition ? this.router.url.startsWith(definition.route) : false;
   }

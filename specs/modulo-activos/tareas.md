@@ -1,5 +1,9 @@
 # Consulta territorial de Activos
 
+## Etapa 4 de Responsivas
+
+[RESP-011](../modulo-responsivas/spec.md#etapa-4-ver-responsivas) incorpora el estado de la custodia vigente en tabla y ficha, con verificación por área de entrega y permiso general independiente.
+
 ## Etapa 3 de Responsivas
 
 - [x] Integrar la creación de pendientes por entrega. [Comprobado en staging desde `91276e1`](../modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia).

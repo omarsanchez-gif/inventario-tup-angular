@@ -1,8 +1,8 @@
 # Responsivas
 
-**Estado al 8 de diciembre de 2026.** Etapa 3 de 10 [verificada en staging](pruebas.md#etapa-3-categorías-y-custodia) desde `91276e1`. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. Este incremento aplica RN-RESP-002 y RN-RESP-003 únicamente a las nuevas asignaciones de Activos.
+**Estado al 8 de diciembre de 2026.** Etapa 4 de 10 en desarrollo. Etapa 3 [verificada en staging](pruebas.md#etapa-3-categorías-y-custodia) desde `91276e1`. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. La consulta general cubre RN-RESP-006, RN-RESP-007 y RN-RESP-009.
 
-[Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#etapa-3-datos-al-asignar) · [Seguridad](../seguridad.md#responsivas--etapa-3) · [Contratos](../integraciones.md#responsivas--etapa-3)
+[Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas--etapa-4) · [Seguridad](../seguridad.md#responsivas--etapa-4) · [Contratos](../integraciones.md#responsivas--etapa-4)
 
 La [etapa 1](pruebas.md#etapa-1-categorías) quedó verificada en `inventario-stg` desde `main` en `2c6d20b`. El recorrido siguiente describe el objetivo del módulo completo.
 
@@ -30,7 +30,7 @@ Sustituir la recaptura en Sheets y Autocrat. Una persona puede tener varios equi
 
 - **RN-RESP-004. Menú.** «Responsivas» es un grupo desplegable del sidebar, con «Mis responsivas» y «Ver responsivas», en ese orden. Solo aparecen las rutas concedidas. Si el grupo queda vacío se oculta. «Configuraciones → Responsivas» queda reservado al administrador. Ninguna pantalla requiere un rol nuevo.
 - **RN-RESP-005. Titular.** «Mis responsivas» muestra solo los documentos emitidos a la persona autenticada, incluidas sus entregas cerradas. No muestra pendientes sin emitir, notas internas, directorios ni documentos ajenos. El titular puede consultar y descargar, nunca confirmar. Incluso para un administrador, esta vista es personal. Un usuario activo sin áreas o sin UID aún puede recibir el bien. Para entrar necesita identidad vinculada y lectura propia. Recibir el bien no concede permisos.
-- **RN-RESP-006. Gestión.** «Ver responsivas» muestra expedientes de las áreas autorizadas. El administrador activo tiene cobertura institucional. Generar, Confirmar entrega y Anular son independientes entre sí y requieren Ver generales. Ninguna sustituye Asignar o Editar de Activos. La comprobación del alcance se repite en el servidor para cada operación, incluidos totales, vista previa y descarga. Véase la [política de traslados propuesta](#decisiones-de-implantación-por-confirmar).
+- **RN-RESP-006. Gestión.** «Ver responsivas» muestra expedientes de las áreas autorizadas. El administrador activo tiene cobertura institucional. Generar, Confirmar entrega y Anular son independientes entre sí y requieren Ver generales. Ninguna sustituye Asignar o Editar de Activos. La comprobación del alcance se repite en el servidor para cada operación, incluidos totales, vista previa y descarga. Véase la [política de traslados](#decisiones-de-implantación-por-confirmar).
 
 | Control en Usuarios → Asignar permisos | Capacidad técnica              | Alcance                                       |
 | -------------------------------------- | ------------------------------ | --------------------------------------------- |
@@ -47,6 +47,14 @@ Los dos ámbitos técnicos permiten aplicar ADR-007 sin conceder lectura general
 Solo el administrador asigna permisos a cuentas de rol usuario desde una única sección «Responsivas». Seleccionar una acción de gestión marca Ver generales. Retirar Ver generales desmarca las tres acciones sin cambiar Ver propias. Las áreas se administran en la sección Activos sin exigir acceso al inventario. Sin áreas, el permiso general da visibilidad a la opción pero ninguna cobertura documental. El administrador activo tiene las cinco capacidades.
 
 El grupo desplegable muestra las opciones concedidas como controles deshabilitados con «Próximamente». No hay enlaces vacíos, rutas, configuración, consultas de documentos ni cambios en la custodia. Se habilitarán Ver responsivas en la etapa 4 y Mis responsivas en la 8. La actualización del perfil quita de inmediato las opciones revocadas y oculta el grupo al perder la última lectura.
+
+## Etapa 4. Ver responsivas
+
+- Habilitar solo «Ver responsivas» en `/responsivas/generales` con `responsivas.ver`, incluso sin permiso de Activos. «Mis responsivas» permanece deshabilitada hasta la etapa 8. Un usuario sin áreas ve una explicación y ningún registro. El administrador activo tiene cobertura institucional.
+- Consultar exclusivamente expedientes pendientes sin emitir, con custodia vigente, decisión positiva y vínculo comprobado. Rige el área de entrega aunque el bien se traslade. Un cambio posterior de categoría o de nombre del destinatario no modifica la entrega. Una devolución retira la fila y una nueva entrega tiene otro ID.
+- Mostrar el número de pendientes filtrados, folio como guion, fecha local de entrega, placa, activo, receptor, campus y área, estado y detalle de solo lectura en AppDialog. Incluir serie, categoría, modelo y marca en el detalle. Ordenar por fecha descendente e ID para desempatar. Diez por página.
+- Buscar al escribir, sin distinguir acentos o mayúsculas, por los datos visibles y los del detalle. Combinar área, categoría y fechas inclusivas de Cancún. La única situación es vigente y el único estado es pendiente. Mostrarlos explícitamente, sin controles para valores que aún no existen. Conservar filtros y página al cerrar. Incluir carga, error recuperable, vacío y limpieza de filtros.
+- En tabla y ficha del inventario activo mostrar «Responsiva» solo con lectura general. Usar «Pendiente», «No requiere», «Por revisar» para custodias anteriores y un guion sin custodia o sin alcance documental. Resolver en lotes y verificar las dependencias de caché. Sin enlaces de emisión, historial documental, archivos, folios, cambios de custodia ni nuevas escrituras.
 
 ## Pantallas
 
@@ -94,7 +102,7 @@ Usar el [sistema de diseño](../design-system/spec.md), búsqueda sin botón, et
 
 ## Decisiones de implantación por confirmar
 
-- **Traslados.** Se propone controlar la gestión por área de la entrega y conservar esa área tras un traslado. El operador del área actual podrá devolver el activo según RN-ACT-014, sin recibir por ello acceso a documentos de otra área. El titular conserva su lectura personal. Confirmar esta política antes de habilitar gestión entre áreas.
+- **Traslados.** Se confirma el área de entrega para la lectura general, incluso tras un traslado. El operador del área actual podrá devolver el activo según RN-ACT-014, sin recibir por ello acceso a documentos de otra área. El titular conserva su lectura personal. Las acciones futuras requerirán autorización propia.
 - **Plantilla.** Confirmar si «Equipo / Herramienta» se seleccionará por documento o se heredará de Categorías. Se propone imprimir «Valor no informado» cuando no se conozca el importe. Validar la moneda, nombres, cargos, logotipo y texto oficiales antes de emitir.
 - **Corte.** Conciliar último folio, huecos y documentos anteriores con el responsable de la hoja. Resolver los expedientes sin fecha o titular identificable antes de regularizarlos.
 
