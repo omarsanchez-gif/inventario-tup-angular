@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "responsivas-custodia-91276e1",
+      "sha": "91276e14ac6ad3a68770f5f09cddc3bcbe8002aa",
+      "status": "passed",
+      "command": "Angular, Functions, Emulator Suite, Chromium, trazabilidad, GitHub Actions 48121511661, 48122653390, 48122752466 y 48124157213 y prueba autenticada en inventario-stg.",
+      "result": "Angular 190/190, Functions 62/62, integración 68/68, contrato y trazabilidad 8/8 y Chromium 19/19. manageInventoryCustody 00004-xiw, mínimo cero. Tres entregas a un usuario sin áreas y una devolución. Dos pendientes distintos sin folio para la categoría marcada y ninguno para la otra. Se retiraron 17 documentos y quedaron cero residuos.",
+      "criteria": ["RESP-002", "RESP-003", "RESP-004"]
+    },
+    {
       "id": "responsivas-permisos-808368a",
       "sha": "808368a0250931d8acd081c0d74f1aed3a279766",
       "status": "passed",
@@ -818,21 +826,24 @@
       "criterion": "RESP-002",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-custodia-91276e1"
     },
     {
       "requirement": "RN-RESP-002",
       "criterion": "RESP-003",
       "verification": "browser",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-custodia-91276e1"
     },
     {
       "requirement": "RN-RESP-003",
       "criterion": "RESP-004",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-custodia-91276e1"
     },
     {
       "requirement": "RN-RESP-006",

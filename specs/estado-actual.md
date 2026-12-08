@@ -2,7 +2,7 @@
 
 ## Responsivas · etapa 3 de 10 · 8 de diciembre de 2026
 
-En desarrollo. [Decisión por entrega y pendiente sin folio](modulo-responsivas/spec.md#etapa-3-decisión-al-confirmar-la-entrega). Sin migración ni vistas nuevas.
+**Etapa 3 cerrada.** [Decisión por entrega y pendiente sin folio](modulo-responsivas/spec.md#etapa-3-decisión-al-confirmar-la-entrega). Se publicó únicamente `manageInventoryCustody` desde `main` (`91276e1`) en `inventario-stg`, revisión `00004-xiw` con mínimo cero. Se comprobaron tres entregas y una devolución y se retiraron los datos sintéticos. Sin migración ni vistas nuevas. [Resultados](modulo-responsivas/pruebas.md#etapa-3-categorías-y-custodia).
 
 ## Responsivas · etapa 2 de 10 · 8 de diciembre de 2026
 
@@ -10,7 +10,7 @@ En desarrollo. [Decisión por entrega y pendiente sin folio](modulo-responsivas/
 
 ## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026
 
-**Etapa 1 cerrada.** La [opción «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se publicó en `inventario-stg` desde `main` en `2c6d20b`. Hosting `86ff2a9716d8d70a` y tres funciones con mínimo cero. Se verificaron alta, edición, búsqueda y recarga y se retiraron los datos sintéticos. El efecto sobre las asignaciones está previsto para la etapa 3. [Pruebas y publicación](modulo-responsivas/pruebas.md#etapa-1-categorías).
+**Etapa 1 cerrada.** La [opción «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se publicó en `inventario-stg` desde `main` en `2c6d20b`. Hosting `86ff2a9716d8d70a` y tres funciones con mínimo cero. Se verificaron alta, edición, búsqueda y recarga y se retiraron los datos sintéticos. El efecto sobre las asignaciones se incorporó en la etapa 3. [Pruebas y publicación](modulo-responsivas/pruebas.md#etapa-1-categorías).
 
 ## Autorización inicial de Activos · 7 de diciembre de 2026
 

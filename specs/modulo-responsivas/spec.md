@@ -1,6 +1,6 @@
 # Responsivas
 
-**Estado al 8 de diciembre de 2026.** Etapa 3 de 10 en desarrollo. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. Este incremento aplica RN-RESP-002 y RN-RESP-003 únicamente a las nuevas asignaciones de Activos.
+**Estado al 8 de diciembre de 2026.** Etapa 3 de 10 [verificada en staging](pruebas.md#etapa-3-categorías-y-custodia) desde `91276e1`. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. Este incremento aplica RN-RESP-002 y RN-RESP-003 únicamente a las nuevas asignaciones de Activos.
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#etapa-3-datos-al-asignar) · [Seguridad](../seguridad.md#responsivas--etapa-3) · [Contratos](../integraciones.md#responsivas--etapa-3)
 

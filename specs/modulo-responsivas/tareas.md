@@ -51,9 +51,11 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 
 ## Seguimiento de la etapa 3
 
+**Cerrada el 8 de diciembre de 2026.** [Resultados de las pruebas y la publicación](pruebas.md#etapa-3-categorías-y-custodia).
+
 - [x] Especificar la decisión por entrega y la creación atómica del pendiente.
-- [ ] Integrar la asignación y comprobar RESP-002 a RESP-004 con datos sintéticos.
-- [ ] Validar en GitHub por desarrollo y main, publicar solo la función de custodia y comprobar staging.
-- [ ] Documentar resultados y retirada de los datos de prueba.
+- [x] Integrar la asignación y comprobar RESP-002 a RESP-004 con datos sintéticos.
+- [x] Validar en GitHub por desarrollo y main, publicar solo la función de custodia y comprobar staging.
+- [x] Documentar resultados y retirada de los datos de prueba.
 
 La regularización de custodias anteriores queda fuera de esta etapa.

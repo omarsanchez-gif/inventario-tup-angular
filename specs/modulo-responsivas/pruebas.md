@@ -67,6 +67,39 @@ También se obtuvo HTTP 401 desde `/api/listCategories`. Los permisos granulares
 
 Comprobar también la ausencia del campo en categorías anteriores, el rechazo de valores inválidos y datos documentales enviados por el cliente, y la denegación directa en Firestore. Conservar el contrato de respuesta de Activos. Verificar en staging con datos sintéticos y retirar las custodias y pendientes de prueba.
 
+### Resultados de la etapa 3 · 8 de diciembre de 2026
+
+La implementación `8cfd0ae` y la corrección de la prueba `bfcca98` se integraron mediante el [PR #68](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/68) en `desarrollo` (`ba79360`). El [PR #69](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/69) llevó el mismo contenido a `main` (`91276e1`).
+
+#### Pruebas y controles
+
+| Prueba         | Resultado                                                                                                                                                                                                                                                                                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Calidad        | Compilaciones de Functions y staging, formato, lint, primitivas visuales y comprobación de diferencias aprobados. Angular 190/190, Functions 62/62 y contrato y trazabilidad 8/8.                                                                                                                                                                                     |
+| RESP-002       | La entrega de una categoría antigua sin el campo registró falso. Cambiar modelo, área y exigencia de categoría conservó la decisión anterior. Las siguientes entregas usaron el valor vigente, también al desmarcarlo y volver a activarlo.                                                                                                                           |
+| RESP-003       | Un operador con Ver y Asignar, sin permisos documentales, entregó a un usuario activo sin áreas. Se comprobó la respuesta mínima, la ausencia de datos documentales en el historial y el rechazo directo de lectura y eliminación en Firestore. Las referencias rotas, el indicador no booleano y la decisión enviada por el cliente no produjeron cambios parciales. |
+| RESP-004       | Dos solicitudes distintas para la misma versión produjeron una entrega y un rechazo. Dos envíos de la misma solicitud dieron dos respuestas de éxito y una sola escritura de custodia. Un expediente preexistente provocó el rechazo sin sobrescribirlo ni modificar el resto de documentos. Una nueva entrega al mismo destinatario tuvo otra clave.                 |
+| Chromium local | 3/3 recorridos de Categorías, submenú y asignación desde Activos. Se comprobó el selector de destinatario, la pérdida de permiso, la entrega sin permiso documental, la vinculación al pendiente sin folio y la devolución. El formulario no cambió.                                                                                                                  |
+
+En la primera integración local pasaron 67 de 68 casos. La prueba de desactivación de Usuarios excedió 15 segundos. Se ejecutó de nuevo la suite con ocho funciones inicializadas mediante OPTIONS en `demo-inventario-tup`, sin cambiar los tiempos. Pasaron 68/68 en nueve archivos. El primer recorrido local de Chromium detectó una referencia incorrecta al comparar el identificador de custodia en la propia prueba. La corrección y la repetición completa de los tres casos quedaron verificadas.
+
+GitHub Actions aprobó el [PR #68](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48121511661), [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48122653390), el [PR #69](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48122752466) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48124157213). En main pasaron Angular 190/190, Functions 62/62, integración con Firebase 68/68, contrato y trazabilidad 8/8 y la suite completa de Chromium 19/19.
+
+#### Comprobación en inventario-stg
+
+Desde el árbol limpio de `91276e1` se publicó únicamente `manageInventoryCustody` en `us-central1` con Node.js 22. El primer intento se interrumpió durante la detección local de funciones, antes de subir código. Se repitió con el manifiesto temporal de la CLI. La revisión pasó de `00003-jez` a `00004-xiw`, activa con mínimo de cero instancias. Tanto la URL directa como la ruta de Hosting `/api/manageInventoryCustody` rechazaron solicitudes sin sesión con HTTP 401. La comparación antes y después confirmó que las demás funciones y Hosting (`59e31d9eb00168e6`) conservaron sus versiones. No se publicaron reglas, índices ni cambios de almacenamiento.
+
+Desde Activos, con sesión administrativa y datos sintéticos, se seleccionó un destinatario activo sin áreas, permisos ni cuenta de acceso vinculada. Se contrastaron la tabla y los registros guardados en Firestore. Los permisos del operador restringido se probaron en emuladores.
+
+| Categoría              | Operaciones en staging                               | Resultado en Firestore                                                                                                                |
+| ---------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Requiere responsiva    | Entrega, devolución y nueva entrega al mismo usuario | Dos custodias distintas, una vigente. Dos expedientes pendientes con claves distintas, uno por entrega, sin folio ni emisión vigente. |
+| No requiere responsiva | Una entrega al mismo usuario                         | Una custodia con decisión negativa y ningún expediente.                                                                               |
+
+Se verificaron las claves derivadas de activo y custodia, las referencias y nombres de los catálogos y la coincidencia de las fechas de entrega. Se retiraron los 17 documentos del lote y la lectura posterior confirmó cero residuos.
+
+**Límite de la etapa.** La devolución cierra la custodia. El expediente conserva la decisión de esa entrega, aunque ya no esté vigente. Las vistas, el cierre documental, la generación de folios y PDF y la revisión de custodias anteriores siguen fuera de este incremento.
+
 ## Autorización y navegación · RN-RESP-004–006
 
 - RESP-005: dar Ver propias a una persona activa sin áreas ni permisos de Activos. Tras vincular su UID solo puede consultar sus documentos, sin directorio, notas internas, pendientes sin emitir ni acceso a inventario. La entrega previa al primer inicio de sesión conserva su titular.
