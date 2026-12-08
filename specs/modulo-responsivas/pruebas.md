@@ -4,10 +4,25 @@
 
 Todos los casos son futuros. No constituyen resultados ejecutados. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
 
-## Categorías y custodia · RN-RESP-001–003
+## Etapa 1. Categorías
 
-- RESP-001: crear y editar con la casilla, verificar ayuda, columna, filtro dinámico y permisos. Una categoría anterior sin el campo se lee como No. Un cambio de notas desde un cliente anterior conserva el valor real.
-- RESP-002: activar o desactivar la exigencia y cambiar el modelo tras una entrega. La entrega anterior conserva su decisión y la siguiente utiliza la configuración vigente. Un valor de tipo incorrecto se rechaza.
+- RESP-001: verificar [RN-RESP-001](../modulo-categorias/spec.md#etapa-1-de-responsivas) en el formulario, listado y servidor. Registrar cada caso por separado al implementar.
+
+| Caso                  | Resultado esperado                                                                                                                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Alta con y sin marca  | La casilla inicia desmarcada y tiene ayuda accesible. Guardar en ambos estados y recargar muestra «Sí» o «No» según la elección.                                                                    |
+| Edición y cancelación | Cambiar de «No» a «Sí» y viceversa persiste tras recargar. Cancelar y cambiar el estado de la categoría conservan el último valor guardado.                                                         |
+| Búsqueda              | Con nombres y notas neutros, escribir «si», «SÍ» o «no» filtra de inmediato por la columna. Limpiar recupera la lista. Nombre y notas siguen siendo buscables.                                      |
+| Compatibilidad        | Leer una categoría antigua devuelve falso sin escribir. Crear omitiendo el campo guarda falso. Editar solo notas desde un cliente anterior conserva un verdadero ya guardado.                       |
+| Validación            | Enviar `null`, `1` o `"false"` en alta y edición produce un rechazo sin cambios en la categoría ni en la reserva del nombre.                                                                        |
+| Permisos              | Probar administrador, solo Ver, Ver con Crear, Ver con Editar y sesión sin Ver. Comprobar cada acción en pantalla y por solicitud directa, incluida la denegación por revocación.                   |
+| Aislamiento           | Con un activo ya asignado, cambiar la opción y realizar otra entrega durante la etapa 1. El cambio solo afecta a la categoría y la entrega sigue el flujo vigente sin generar pendientes ni folios. |
+
+Aplicar también RESP-023 al formulario y al listado. Los casos siguientes se validarán según el [orden de desarrollo](tareas.md#orden-de-desarrollo).
+
+## Etapa 3. Categorías y custodia
+
+- RESP-002: activar o desactivar la exigencia y cambiar el modelo tras una entrega. La entrega anterior conserva su decisión y la siguiente utiliza la configuración vigente.
 - RESP-003: asignar en ambas categorías con Ver y Asignar de Activos y sin permisos documentales. Solo la categoría marcada genera un pendiente sin folio. Asignar sigue pidiendo únicamente destinatario. Una referencia rota produce un error recuperable sin escritura parcial.
 - RESP-004: repetir una solicitud de entrega, simular escrituras simultáneas y fallo al crear el pendiente. Debe haber una sola custodia y obligación coherentes o ninguna. Una segunda entrega tras devolución usa una clave distinta, incluso para el mismo titular.
 

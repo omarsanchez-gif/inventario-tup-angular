@@ -194,6 +194,22 @@ La pantalla no importa ni sincroniza Snipe-IT. Una herramienta backend futura mi
 - Imágenes, acuerdos de uso y tipos de categoría.
 - Ordenamiento manual, jerarquías, subcategorías o eliminación masiva.
 
-## Ampliación prevista para Responsivas
+## Etapa 1 de Responsivas
 
-[RN-RESP-001](../modulo-responsivas/spec.md#entrega-y-obligación-documental) añade «Requiere responsiva» al alta y edición mediante una casilla con ayuda, y al listado como columna Sí/No incluida en la búsqueda. Se usará el valor vigente al asignar un bien de esa categoría a través de su modelo. Un registro anterior sin el campo se interpreta como No. No se alteran custodias previas ni se guarda un acuerdo de uso en el catálogo. Este cambio aún no forma parte del formulario publicado.
+**Especificación en revisión · 8 de diciembre de 2026.** La persona que administra Categorías podrá indicar qué tipos de bienes requieren responsiva. Esta ampliación de [RN-RESP-001](../modulo-responsivas/spec.md#entrega-y-obligación-documental) se limita a configurar y consultar la opción. Su aplicación a las asignaciones comienza en la [etapa 3](../modulo-responsivas/tareas.md#orden-de-desarrollo).
+
+### Interfaz y permisos
+
+- En el `AppDialog` de alta y edición, debajo de Notas, mostrar una casilla «Requiere responsiva» con la ayuda «Esta opción se aplicará a nuevas entregas cuando se active la integración con Activos».
+- En alta empieza desmarcada. Al editar refleja el valor guardado. Cancelar descarta los cambios. Guardar actualiza la fila y al volver a abrir se recupera la decisión.
+- Entre Notas y Cantidad de activos agregar la columna «Requiere responsiva» con el texto «Sí» o «No». La búsqueda automática existente incluye ese texto, ignora mayúsculas y acentos y conserva las coincidencias por nombre y notas.
+- El administrador activo gestiona el campo. Para el perfil `usuario`, consultar requiere `categorias.ver`. Crear o editar exige además `categorias.crear` o `categorias.editar`, respectivamente. Validar los permisos tanto en la interfaz como en el servidor.
+
+### Contrato previsto
+
+- `listCategories` devuelve `requiereResponsiva` como booleano en cada fila. Si el campo falta en una categoría antigua, devolver `false` al leerla. La lectura evita cualquier escritura masiva.
+- `createCategory` acepta el booleano y usa `false` cuando se omite. `updateCategory` acepta ambos valores explícitos. Si un cliente anterior omite el campo, la transacción conserva el valor almacenado.
+- Rechazar valores explícitos de otro tipo, incluidos `null`, números y cadenas, antes de modificar la categoría o la reserva del nombre. Cambiar el estado de la categoría conserva la opción.
+- Guardar la decisión únicamente en `categorias/{id}.requiereResponsiva`. La comprobación de esta etapa incluye verificar que cambiarla genera cero escrituras en custodias, expedientes y folios.
+
+[Casos de aceptación de la etapa 1](../modulo-responsivas/pruebas.md#etapa-1-categorías)

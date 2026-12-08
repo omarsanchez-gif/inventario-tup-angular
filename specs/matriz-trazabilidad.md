@@ -1,6 +1,8 @@
 # Matriz de trazabilidad
 
-## Responsivas · propuesta del 7 de diciembre de 2026
+## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026
+
+En especificación, [RN-RESP-001 de Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se verificará con [RESP-001](modulo-responsivas/pruebas.md#etapa-1-categorías) y la parte aplicable de RESP-023. El [seguimiento por etapa](modulo-responsivas/tareas.md) identifica el trabajo pendiente. La tabla recoge el diseño completo.
 
 | Alcance     | Reglas          | Implementación o propuesta                                       | Pruebas           |
 | ----------- | --------------- | ---------------------------------------------------------------- | ----------------- |

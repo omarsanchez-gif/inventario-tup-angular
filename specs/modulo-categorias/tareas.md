@@ -1,5 +1,9 @@
 # Tareas: Categorías
 
+## Ampliación en especificación
+
+La [etapa 1 de Responsivas](../modulo-responsivas/tareas.md#seguimiento-de-la-etapa-1) concentra el seguimiento de «Requiere responsiva», desde la especificación hasta la verificación en staging.
+
 ## Especificación
 
 - [x] Aprobar el alcance reducido frente a Snipe-IT.

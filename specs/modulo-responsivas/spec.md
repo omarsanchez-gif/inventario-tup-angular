@@ -1,6 +1,6 @@
 # Responsivas
 
-**Estado al 7 de diciembre de 2026.** Especificación inicial para revisión. Se prioriza antes de Mantenimiento. El módulo todavía no está implementado. El nombre SIGA TUP es una propuesta de identidad y no modifica el nombre de la institución, la aplicación ni los documentos.
+**Estado al 8 de diciembre de 2026.** Etapa 1 de 10, en revisión de la [especificación de Categorías](../modulo-categorias/spec.md#etapa-1-de-responsivas). El alcance actual corresponde a RN-RESP-001. Las demás reglas describen el diseño general para las etapas siguientes, antes de Mantenimiento. SIGA TUP es una propuesta de identidad.
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas-propuesta) · [Seguridad](../seguridad.md#responsivas-propuesta) · [Contratos](../integraciones.md#responsivas-propuesta)
 

@@ -1,8 +1,8 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Responsivas · especificación inicial del 7 de diciembre de 2026
+## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026
 
-Se preparó el [diseño para revisión](modulo-responsivas/spec.md) antes de Mantenimiento. Incluye decisión por categoría, lectura propia y general, PDF original, confirmación manual sin escaneos y cierre por devolución. Los [24 criterios](modulo-responsivas/pruebas.md) son futuros. No hay implementación ni despliegue de Responsivas.
+En revisión la [especificación de «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) y sus [casos de aceptación](modulo-responsivas/pruebas.md#etapa-1-categorías). Quedan pendientes la implementación, las pruebas funcionales, la integración en GitHub y la publicación y validación en staging. El [plan de diez etapas](modulo-responsivas/tareas.md) sitúa los permisos y el submenú en la etapa 2, después del cierre de Categorías.
 
 ## Autorización inicial de Activos · 7 de diciembre de 2026
 

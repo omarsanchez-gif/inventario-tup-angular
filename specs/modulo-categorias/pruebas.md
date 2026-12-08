@@ -1,5 +1,9 @@
 # Pruebas: Categorías
 
+## Ampliación en especificación
+
+Los casos previstos para «Requiere responsiva» se detallan en [RESP-001](../modulo-responsivas/pruebas.md#etapa-1-categorías). Su ejecución corresponde a la implementación de la etapa 1.
+
 ## Backend y seguridad
 
 - CAT-001: `admin` activo puede listar; `usuario`, anónimo y perfil inactivo son rechazados.

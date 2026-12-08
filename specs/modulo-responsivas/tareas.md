@@ -1,36 +1,40 @@
 # Responsivas · Plan de implementación
 
-[Especificación](spec.md) · [Pruebas propuestas](pruebas.md)
+**8 de diciembre de 2026 · Etapa 1 de 10 · Especificación en revisión.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
 
-Solo existe el diseño inicial. Las casillas representan trabajo futuro. Los cortes se ordenan para que nunca se muestre un botón sin protección de servidor ni se pierdan obligaciones al activar la función.
+## Orden de desarrollo
 
-## 1. Preparar Categorías y permisos
+| Etapa | Desarrollo                                                | Resultado esperado para el cierre                                                                                                                             |
+| ----- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Incorporar «Requiere responsiva» en Categorías.           | Guardar, consultar y buscar la decisión por categoría. RESP-001.                                                                                              |
+| 2     | Incorporar permisos en Usuarios y submenú en el sidebar.  | Validar permisos efectivos, revocación y visibilidad del grupo. Habilitar los enlaces al disponer de cada vista. RESP-007 a RESP-009.                         |
+| 3     | Integrar las asignaciones con las responsivas pendientes. | Registrar una sola decisión por entrega nueva y, cuando corresponda, un pendiente sin folio. Verificar reintentos y concurrencia. RESP-002 a RESP-004.        |
+| 4     | Desarrollar Ver responsivas.                              | Consultar pendientes de custodias vigentes, detalle, filtros, totales y paginación por área. Verificar también la proyección en Activos. RESP-010 y RESP-011. |
+| 5     | Configurar plantilla institucional, firmantes y folios.   | Aprobar datos, moneda y textos, versionar la configuración y conciliar la serie con la institución. Preparar RESP-012 a RESP-015.                             |
+| 6     | Generar y descargar documentos PDF.                       | Validar vista previa, reserva única, original privado, descarga autorizada y recuperación de fallos. RESP-012 a RESP-016.                                     |
+| 7     | Confirmar manualmente firma y entrega.                    | Registrar las dos confirmaciones, fecha efectiva y responsable. Conservar el ejemplar firmado en papel. RESP-018.                                             |
+| 8     | Desarrollar Mis responsivas.                              | Probar consulta y descarga propias, incluso para un titular sin áreas. RESP-005, RESP-006 y RESP-017.                                                         |
+| 9     | Integrar devoluciones, anulaciones e historial.           | Conservar originales y eventos, resolver sustituciones y probar operaciones simultáneas y traslados. RESP-019 a RESP-022.                                     |
+| 10    | Preparar la migración de Google Sheets.                   | Simular la conciliación de folios, activos y titulares. Entregar un informe de excepciones previo a cualquier importación. RESP-024.                          |
 
-- [ ] Incorporar el booleano de Categorías en contrato, validación, persistencia, alta, edición, columna y búsqueda. Probar documentos y clientes anteriores (RESP-001–002).
-- [ ] Registrar lectura personal y gestión general en frontend y backend. Actualizar Usuarios, mapa completo, perfiles, validaciones, permisos efectivos, guards y revocación. Ensayar los casos de cero áreas, titular aún sin UID y administrador (RESP-005–008).
-- [ ] Preparar navegación y diálogos con el sistema de diseño. Mostrar cada ruta únicamente al disponer de su flujo autorizado completo (RESP-009, RESP-023).
+## Ciclo obligatorio por etapa
 
-## 2. Crear pendientes desde Activos y consultar por área
+Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la versión probada y enlazar su evidencia.
 
-- [ ] Acordar el alcance después de un traslado. Incorporar decisión de categoría, vínculo único con la custodia y cierre en las transacciones de entrega y devolución. Verificar reintentos, concurrencia y compatibilidad con clientes anteriores (RESP-003–004, RESP-019–020).
-- [ ] Implementar consulta general, detalle, indicadores, filtros, búsqueda, paginación y proyección autorizada en Activos. Revisar índices, lecturas y cachés para evitar datos obsoletos (RESP-010–011).
-- [ ] Habilitar la opción de Categorías junto con el registro fiable de pendientes. Separar la revisión de custodias anteriores de las altas nuevas (RESP-024).
+1. **Especificar.** Delimitar las reglas, permisos, datos, interfaz, contratos y criterios de aceptación del incremento. Revisar las decisiones que le afectan.
+2. **Implementar.** Desarrollar el alcance acordado y vincular los criterios aplicables a pruebas obligatorias en la matriz y el manifiesto.
+3. **Probar localmente.** Verificar formato, lint, trazabilidad, pruebas y compilación. Usar datos sintéticos en `demo-inventario-tup` para los contratos, reglas y operaciones afectados. Comprobar teclado, móvil y rendimiento según RESP-023.
+4. **Integrar en GitHub.** Publicar la rama, integrar por PR a `desarrollo` y después de `desarrollo` a `main`. Verificar GitHub Actions en los PR y los commits integrados.
+5. **Publicar y comprobar en staging.** Desplegar desde el commit integrado en `main` solo los servicios afectados a `inventario-stg`, con mínimo de instancias en cero. Repetir los casos de aceptación aplicables, incluidos los rechazos por permisos.
+6. **Documentar el cierre.** Registrar PR, SHA, ejecuciones, versión desplegada, resultados, incidencias y pruebas pendientes. Actualizar el estado, la matriz y las pruebas. Si falla un criterio de aceptación, corregirlo y volver a verificar la etapa.
 
-## 3. Configurar y emitir
+## Seguimiento de la etapa 1
 
-- [ ] Aprobar datos institucionales, clasificación, tratamiento del valor desconocido, moneda, plantilla y firmantes. Versionar la configuración y validar el corte de folios sin alterar placas (RESP-012–014).
-- [ ] Implementar vista previa, reserva transaccional, generación privada del PDF, recuperación de fallos y descarga autorizada. Verificar compatibilidad de la biblioteca elegida con Node 22 y licencias antes de incorporarla (RESP-013–016).
-- [ ] Publicar Mis responsivas con lectura personal, Vigentes e Histórico. Comprobar que las descargas siempre corresponden al titular autenticado (RESP-005–006, RESP-016–017).
+- [x] Redactar la [especificación de Categorías](../modulo-categorias/spec.md#etapa-1-de-responsivas) y sus [casos de aceptación](pruebas.md#etapa-1-categorías).
+- [ ] Implementar el campo, la casilla, la columna y la búsqueda en Categorías.
+- [ ] Ejecutar las pruebas locales de la etapa y registrar resultados.
+- [ ] Integrar en GitHub por `desarrollo` y `main` con Actions en verde.
+- [ ] Publicar y comprobar el incremento en staging.
+- [ ] Documentar la evidencia y cerrar la etapa 1.
 
-## 4. Confirmación manual y cierre
-
-- [ ] Implementar la confirmación en un diálogo con dos casillas, fecha efectiva, observaciones y registro auditable. Excluir controles de carga y rutas de escritura de escaneos (RESP-018).
-- [ ] Completar devolución con incidencias, anulación y sustitución con historial sin sobrescritura. Ensayar conflictos entre emitir, confirmar, anular y devolver (RESP-019–022).
-
-## 5. Validar cada incremento
-
-- [ ] Convertir los criterios del incremento en obligatorios al implementarlos. Vincular archivos de prueba, ejecución, SHA y evidencia real en la matriz y el manifiesto. Mantener separados los criterios futuros.
-- [ ] Probar contratos, reglas, transacciones, Storage y permisos con datos sintéticos en `demo-inventario-tup`. Validar visualmente en Chromium, teclado y móvil. Ejecutar formato, lint, trazabilidad, pruebas y compilaciones del alcance.
-- [ ] Al autorizarse la publicación, integrar por desarrollo y main con CI. Limitar staging a los servicios afectados con mínimo cero. Verificar accesos propios y por área, PDF impreso, rechazos y tiempos de primera apertura y repetición antes de aceptar el incremento (RESP-023–024).
-
-La carga histórica y Mantenimiento se planifican aparte. La puesta en marcha no convierte automáticamente custodias anteriores en obligaciones documentales.
+La etapa 2 empieza tras ese cierre. La generación de pendientes corresponde a la etapa 3 y se aplica desde su activación a las nuevas entregas. Las custodias anteriores pasan a revisión por separado.

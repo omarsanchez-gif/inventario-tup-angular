@@ -78,7 +78,7 @@ El incremento de custodia utiliza el directorio de Usuarios y la ficha de Activo
 
 ### 5.1. Responsivas antes de Mantenimiento
 
-El [borrador de Responsivas](modulo-responsivas/spec.md) parte de la custodia existente. Primero se prepara la decisión en Categorías y la lectura personal separada de la gestión por área. Siguen los pendientes, el PDF original, la confirmación manual sin escaneos y el historial de cada entrega. [Etapas](modulo-responsivas/tareas.md) y [criterios futuros](modulo-responsivas/pruebas.md).
+El [plan de diez etapas](modulo-responsivas/tareas.md) empieza con la [especificación de «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas). Cada etapa incluye especificación, implementación, pruebas, integración por desarrollo y main, publicación en staging y evidencia de aceptación antes de iniciar la siguiente.
 
 Mantenimiento podrá consultar el equipo por su identidad estable y mostrar el custodio vigente en el momento correspondiente. Su desarrollo y la carga real desde Snipe-IT y Sheets quedan fuera de esta especificación.
 
