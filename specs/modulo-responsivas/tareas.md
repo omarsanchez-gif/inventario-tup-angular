@@ -51,9 +51,11 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 
 ## Seguimiento de la etapa 5
 
+**Cerrada el 8 de diciembre de 2026.** [Resultados y operación](pruebas.md#verificación-de-la-etapa-5).
+
 - [x] Delimitar el editor y la serie sin emisión ni cambio en custodias.
-- [ ] Implementar y validar RESP-025 a RESP-028.
-- [ ] Integrar por desarrollo y main, comprobar staging y documentar la retirada de datos de prueba.
+- [x] Implementar y validar RESP-025 a RESP-028.
+- [x] Integrar por desarrollo y main, comprobar staging y documentar la retirada de datos de prueba.
 
 ## Seguimiento de la etapa 4
 

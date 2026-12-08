@@ -1,6 +1,6 @@
 # Responsivas
 
-**Estado al 8 de diciembre de 2026.** Etapa 5 de 10 en desarrollo. Etapa 4 [verificada en staging](pruebas.md#verificación-de-la-etapa-4) desde `1246b46`. Etapa 3 [verificada en staging](pruebas.md#etapa-3-categorías-y-custodia) desde `91276e1`. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. La consulta general cubre RN-RESP-006, RN-RESP-007 y RN-RESP-009.
+**Estado al 8 de diciembre de 2026.** Etapa 5 de 10 [verificada en staging](pruebas.md#verificación-de-la-etapa-5) desde `66349e5`. Etapa 4 [verificada en staging](pruebas.md#verificación-de-la-etapa-4) desde `1246b46`. Etapa 3 [verificada en staging](pruebas.md#etapa-3-categorías-y-custodia) desde `91276e1`. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. La consulta general cubre RN-RESP-006, RN-RESP-007 y RN-RESP-009.
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas--etapa-4) · [Seguridad](../seguridad.md#responsivas--etapa-4) · [Contratos](../integraciones.md#responsivas--etapa-4)
 
