@@ -49,7 +49,7 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 ## Autorización inicial en frío
 
 - [x] Aislar el empaquetado de Activos, verificar el perfil canónico, cambio de cobertura y revocación en un proceso nuevo y comparar la carga local.
-- [ ] Publicar solo la función de consulta en staging y documentar arranque desde cero, autorización, fila, foto y repeticiones de ACT-025.
+- [x] Publicar solo la función de consulta en staging y documentar arranque desde cero, autorización, fila, foto y [repeticiones de ACT-025](pruebas.md#act-025--autorización-inicial-en-frío).
 
 ## Primera miniatura de Activos
 
