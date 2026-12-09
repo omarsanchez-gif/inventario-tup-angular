@@ -13,7 +13,7 @@ export function covers(scope: DeliveryScope, id: unknown): id is string {
   return validDocumentId(id) && (scope === 'all' || scope.includes(id));
 }
 
-export function pendingMatches(doc: DocumentSnapshot, custody: DocumentSnapshot, assetId: string) {
+export function matchesDelivery(doc: DocumentSnapshot, custody: DocumentSnapshot, assetId: string) {
   const delivered = custody.get('fechaEntrega');
   return (
     !!doc.exists &&
@@ -29,9 +29,11 @@ export function pendingMatches(doc: DocumentSnapshot, custody: DocumentSnapshot,
     validDocumentId(doc.get('usuarioId')) &&
     doc.get('usuarioId') === custody.get('usuarioId') &&
     doc.get('areaId') === custody.get('areaEntrega') &&
-    doc.get('estado') === 'pendiente' &&
+    ((doc.get('estado') === 'pendiente' && doc.get('emisionVigenteId') === null) ||
+      (doc.get('estado') === 'por_firmar' &&
+        doc.get('emisionVigenteId') === 'inicial' &&
+        typeof doc.get('folio') === 'string')) &&
     doc.get('requiereResponsiva') === true &&
-    doc.get('emisionVigenteId') === null &&
     typeof delivered?.isEqual === 'function' &&
     delivered.isEqual(doc.get('fechaEntrega'))
   );
@@ -49,7 +51,7 @@ export async function batchRead(tx: Transaction, refs: DocumentReference[], fiel
   return result;
 }
 
-export type Label = 'No requiere' | 'Por revisar' | 'Pendiente';
+export type Label = 'No requiere' | 'Por revisar' | 'Pendiente' | 'Por firmar y entregar';
 export async function documentLabels(
   db: Firestore,
   tx: Transaction,
@@ -99,7 +101,8 @@ export async function documentLabels(
   for (const record of required) {
     const id = record.ref.parent.parent!.id;
     const doc = byId.get(record.get('responsivaId'));
-    if (doc && pendingMatches(doc, record, id)) labels.set(id, 'Pendiente');
+    if (doc && matchesDelivery(doc, record, id))
+      labels.set(id, doc.get('estado') === 'por_firmar' ? 'Por firmar y entregar' : 'Pendiente');
   }
   return labels;
 }

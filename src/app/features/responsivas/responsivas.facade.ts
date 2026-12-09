@@ -1,7 +1,19 @@
+import { DOCUMENT } from '@angular/common';
+import type {
+  DocumentForm,
+  PdfBytes,
+  Preparation,
+} from '../../../../functions/src/responsiva-document';
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
-import { ResponsivasGateway, type Detail, type Filters, type Results } from './responsivas.gateway';
+import {
+  ResponsivasGateway,
+  type Detail,
+  type Filters,
+  type Results,
+  type Pending,
+} from './responsivas.gateway';
 
 const empty: Filters = { search: '', areaId: '', categoriaId: '', desde: '', hasta: '' };
 
@@ -13,9 +25,19 @@ export class ResponsivasFacade {
   private readonly scope = computed(() => {
     const user = this.auth.user();
     return user && this.auth.can('responsivas', 'ver')
-      ? JSON.stringify([user.uid, user.rol, user.areaIds])
+      ? JSON.stringify([user.uid, user.rol, user.areaIds, this.auth.can('responsivas', 'generar')])
       : '';
   });
+  private readonly document = inject(DOCUMENT);
+  readonly canGenerate = computed(() => this.auth.can('responsivas', 'generar'));
+  readonly activePdf = signal<Pending | null>(null);
+  readonly preparation = signal<Preparation | null>(null);
+  readonly form = signal<DocumentForm | null>(null);
+  readonly previewUrl = signal('');
+  private revision = '';
+  readonly processing = signal(false);
+  readonly pdfError = signal('');
+  readonly notice = signal('');
   private sequence = 0;
   private timer?: ReturnType<typeof setTimeout>;
   readonly filters = signal(empty);
@@ -32,7 +54,8 @@ export class ResponsivasFacade {
     destroy.onDestroy(this.session.registerInvalidationListener(() => this.clear()));
     destroy.onDestroy(
       this.session.registerCapabilityListener('responsivas', (change) => {
-        if (change.action === 'ver' && !change.allowed) this.clear();
+        if ((change.action === 'ver' || change.action === 'generar') && !change.allowed)
+          this.clear();
       }),
     );
     destroy.onDestroy(() => this.clear());
@@ -46,6 +69,7 @@ export class ResponsivasFacade {
   }
   private clear() {
     this.close();
+    this.notice.set('');
     this.filters.set(empty);
     this.loading.set(false);
     this.error.set('');
@@ -57,6 +81,12 @@ export class ResponsivasFacade {
     this.selected.set('');
     this.detail.set(null);
     this.detailError.set(false);
+    this.discardPreview();
+    this.activePdf.set(null);
+    this.preparation.set(null);
+    this.form.set(null);
+    this.pdfError.set('');
+    this.processing.set(false);
   }
   private currentRequest() {
     const id = ++this.sequence;
@@ -81,7 +111,7 @@ export class ResponsivasFacade {
     this.change(empty);
   }
   refresh() {
-    if (!this.scope()) return;
+    if (!this.scope() || this.activePdf() || this.processing()) return;
     if (this.selected()) void this.open(this.selected());
     else void this.list(this.results()?.page ?? 1);
   }
@@ -109,6 +139,100 @@ export class ResponsivasFacade {
     } finally {
       if (current()) this.loading.set(false);
     }
+  }
+  private discardPreview() {
+    const url = this.previewUrl();
+    if (url) URL.revokeObjectURL(url);
+    this.previewUrl.set('');
+    this.revision = '';
+  }
+  private pdfUrl(file: PdfBytes) {
+    const data = Uint8Array.from(atob(file.pdf), (c) => c.charCodeAt(0));
+    return URL.createObjectURL(new Blob([data], { type: 'application/pdf' }));
+  }
+  private async work(task: (current: () => boolean) => Promise<void>) {
+    if (this.processing() || !this.scope()) return;
+    const current = this.currentRequest();
+    this.processing.set(true);
+    this.pdfError.set('');
+    try {
+      await task(current);
+    } catch (err) {
+      if (current()) {
+        const e = err as { code?: string; message?: string };
+        this.pdfError.set(
+          e.code?.startsWith('functions/') && e.code !== 'functions/internal'
+            ? (e.message ?? 'Error de emisión.')
+            : 'No se pudo completar la operación. Actualice la lista y vuelva a intentar.',
+        );
+        await this.auth.revalidatePermissionDenial(err);
+      }
+    } finally {
+      if (current()) this.processing.set(false);
+    }
+  }
+  async start(row: Pending) {
+    this.close();
+    this.notice.set('');
+    this.activePdf.set(row);
+    if (row.folio) return;
+    await this.work(async (current) => {
+      const result = await this.gateway.prepare(row.id);
+      if (current()) {
+        this.preparation.set(result);
+        this.form.set(result.formulario);
+      }
+    });
+  }
+  patch(values: Partial<DocumentForm>) {
+    if (this.processing()) return;
+    this.discardPreview();
+    this.pdfError.set('');
+    this.form.update((f) => (f ? { ...f, ...values } : null));
+  }
+  async preview() {
+    const form = this.form(),
+      row = this.activePdf();
+    if (!form || !row || !this.canGenerate()) return;
+    this.discardPreview();
+    await this.work(async (current) => {
+      const result = await this.gateway.preview(row.id, form);
+      if (current()) {
+        this.revision = result.revisionPrevia;
+        this.previewUrl.set(this.pdfUrl(result));
+      }
+    });
+  }
+  async issue() {
+    const row = this.activePdf(),
+      form = this.form();
+    if (!row || !this.canGenerate() || (!row.folio && (!form || !this.revision))) return;
+    await this.work(async (current) => {
+      const result = row.folio
+        ? await this.gateway.recover(row.id)
+        : await this.gateway.issue(row.id, form!, this.revision);
+      if (current()) {
+        this.notice.set(
+          'Responsiva ' + result.folio + ' generada. Puede descargar el PDF original.',
+        );
+        await this.list(this.results()?.page);
+      }
+    });
+  }
+  async download(row: Pending) {
+    this.close();
+    this.notice.set('');
+    await this.work(async (current) => {
+      const file = await this.gateway.download(row.id);
+      if (!current()) return;
+      const url = this.pdfUrl(file),
+        anchor = this.document.createElement('a');
+      anchor.href = url;
+      anchor.download = file.nombre;
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      this.notice.set('Descarga iniciada para ' + row.folio + '.');
+    });
   }
   async open(id: string) {
     if (!this.scope()) return;

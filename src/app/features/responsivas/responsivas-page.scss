@@ -46,6 +46,27 @@
     gap: var(--space-3);
   }
 }
+.pdf-fields {
+  min-width: 0;
+  margin: var(--space-3) 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.pdf-fields .form-grid > * {
+  min-width: 0;
+}
+.pdf-preview {
+  width: 100%;
+  min-height: 52dvh;
+  border: 1px solid var(--color-border);
+}
+@media (max-width: 36rem) {
+  .pdf-fields .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (min-width: 72rem) {
   .filters {
     grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));

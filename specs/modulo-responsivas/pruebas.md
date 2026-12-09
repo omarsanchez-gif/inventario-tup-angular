@@ -236,14 +236,14 @@ El alcance termina en la consulta general y la proyección autorizada. «Mis res
 
 Las pruebas de folio, estados emitidos y cierres se incorporarán al habilitar esos flujos.
 
-- RESP-012: emitir con serie e imagen ausentes, precio desconocido, importe cero y valor distinto del precio de compra. Verificar estado físico, accesorios, observaciones y firmantes. No modificar datos del activo ni inventar importes o fechas.
-- RESP-013: revisar una vista previa en carta con acentos, nombres largos, accesorios extensos y salto de página. Contrastar logotipo, lugar, fecha, datos en dos columnas, imagen, texto aprobado y tres firmas con la referencia institucional. Cancelar no consume folio ni conserva PDF.
-- RESP-014: cambiar plantilla, imagen, firmantes o versión del activo entre vista previa y emisión. Exigir revisión al detectar discrepancia. Tras emitir, modificar esos datos y verificar que la descarga conserva los mismos bytes y datos originales.
+- RESP-012: emitir con serie e imagen ausentes, precio desconocido, importe cero y valor distinto del precio de compra. Verificar estado físico, accesorios, observaciones y firmantes. No modificar datos del activo ni inventar importes o fechas. <!-- trace:required -->
+- RESP-013: revisar una vista previa en carta con acentos, nombres largos, accesorios extensos y salto de página. Contrastar logotipo, lugar, fecha, datos en dos columnas, imagen, texto aprobado y tres firmas con la referencia institucional. Cancelar no consume folio ni conserva PDF. <!-- trace:required -->
+- RESP-014: cambiar plantilla, imagen, firmantes o versión del activo entre vista previa y emisión. Exigir revisión al detectar discrepancia. Tras emitir, modificar esos datos y verificar que la descarga conserva los mismos bytes y datos originales. <!-- trace:required -->
 
 ## Folios, archivo y vista personal · RN-RESP-008 y RN-RESP-013–014
 
-- RESP-015: con corte sintético 232, emitir dos custodias concurrentes y reintentar la misma solicitud. Comprobar 233 y 234 una vez cada uno, sin afectar la serie de placas. Bloquear la emisión ordinaria sin corte válido.
-- RESP-016: interrumpir la generación después de reservar y después de escribir el archivo privado. El reintento recupera el mismo número y original. Probar acceso anónimo, URL manipulada, lectura directa, objeto no finalizado y tentativa de subir un escaneo. Ninguna concede acceso.
+- RESP-015: con corte sintético 232, emitir dos custodias concurrentes y reintentar la misma solicitud. Comprobar 233 y 234 una vez cada uno, sin afectar la serie de placas. Bloquear la emisión ordinaria sin corte válido. <!-- trace:required -->
+- RESP-016: interrumpir la generación después de reservar y después de escribir el archivo privado. El reintento recupera el mismo número y original. Probar acceso anónimo, URL manipulada, lectura directa, objeto no finalizado y tentativa de subir un escaneo. Ninguna concede acceso. <!-- trace:required -->
 - RESP-017: verificar Vigentes e Histórico con varios bienes de la misma persona, cambio de nombre y reasignación del mismo bien a otro titular. Comprobar que cada persona conserva solo sus emisiones y se distingue el original sin firmas de la confirmación administrativa.
 
 ## Confirmación, cierre y corrección · RN-RESP-015–017
@@ -258,3 +258,7 @@ Las pruebas de folio, estados emitidos y cierres se incorporarán al habilitar e
 
 - RESP-023: revisar diálogos, teclado, foco, etiquetas, contraste, lector de pantalla y 320 px. Medir primera fila, foto, vista previa y descarga por separado, en frío y repetición con mínimo cero. La lista no debe cargar el generador PDF.
 - RESP-024: simular activación con custodias previas, folios repetidos, series ausentes, titular ambiguo y hoja marcada «Asignado». Separar los casos para conciliación sin generar documentos, confirmar firmas ni realizar una migración real.
+
+## Aceptación de la etapa 6
+
+Probar servidor y navegador con custodias sintéticas, vista previa sin reserva, reintento del mismo folio, original inmutable y revocación por área. Revisar visualmente el PDF carta, los saltos de página y las firmas. En staging comprobar la plantilla publicada y la igualdad de la serie antes y después del recorrido.
