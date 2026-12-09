@@ -87,4 +87,4 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 
 - [x] Precisar los iconos y el origen de los datos de compra y de plantilla.
 - [x] Validar RESP-029–031 en navegador y emuladores.
-- [ ] Publicar por desarrollo y main y comprobar la vista previa en staging con la serie oficial intacta.
+- [x] Publicar por desarrollo y main y comprobar la [vista previa en staging con la serie oficial intacta](pruebas.md#verificación-en-staging-de-los-ajustes).
