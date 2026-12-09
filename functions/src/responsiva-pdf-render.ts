@@ -85,28 +85,53 @@ export async function renderResponsiva(
           text: raw.replace(/\{\{(\w+)\}\}/gu, (_, k: keyof typeof vars) => vars[k] ?? ''),
         };
       });
-      const size = parts.reduce((n, p) => n + font(p.bold, p.italic).widthOfString(p.text), 0);
-      // Center/right alignment is applied once to the complete line, including styled fragments.
-      if (parts.length > 1 && (align === 'center' || align === 'right') && size > width) {
-        paragraph(parts.map((p) => p.text).join(''), align);
-        continue;
+      if (parts.length > 1 && (align === 'center' || align === 'right')) {
+        // Measure the styled words together so mixed bold/italic lines align as a unit.
+        let lineWidth = 0;
+        const chunks: typeof parts = [];
+        const flush = () => {
+          while (chunks.length && !chunks.at(-1)!.text.trim()) {
+            const tail = chunks.pop()!;
+            lineWidth -= font(tail.bold, tail.italic).widthOfString(tail.text);
+          }
+          if (!chunks.length) return;
+          ensure(design.puntos * 1.4);
+          let x = margin + (align === 'right' ? width - lineWidth : (width - lineWidth) / 2);
+          const y = doc.y;
+          for (const chunk of chunks) {
+            font(chunk.bold, chunk.italic).text(chunk.text, x, y, { lineBreak: false });
+            x += doc.widthOfString(chunk.text);
+          }
+          doc.y = y + doc.currentLineHeight(true);
+          doc.x = margin;
+          chunks.length = 0;
+          lineWidth = 0;
+        };
+        for (const part of parts) {
+          for (const word of part.text.match(/\s+|\S+/gu) ?? []) {
+            let measured = font(part.bold, part.italic).widthOfString(word);
+            if (chunks.length && lineWidth + measured > width) flush();
+            if (!chunks.length && !word.trim()) continue;
+            if (measured > width) {
+              for (const letter of word) {
+                measured = font(part.bold, part.italic).widthOfString(letter);
+                if (lineWidth + measured > width) flush();
+                chunks.push({ ...part, text: letter });
+                lineWidth += measured;
+              }
+            } else {
+              chunks.push({ ...part, text: word });
+              lineWidth += measured;
+            }
+          }
+        }
+        flush();
+      } else {
+        doc.x = margin;
+        parts.forEach((p, i) =>
+          font(p.bold, p.italic).text(p.text, { width, align, continued: i < parts.length - 1 }),
+        );
       }
-      const indent =
-        parts.length > 1 && size < width
-          ? align === 'center'
-            ? (width - size) / 2
-            : align === 'right'
-              ? width - size
-              : 0
-          : 0;
-      doc.x = margin + indent;
-      parts.forEach((p, i) =>
-        font(p.bold, p.italic).text(p.text, {
-          width: width - indent + 0.01,
-          align: parts.length === 1 ? align : align === 'justify' ? 'justify' : 'left',
-          continued: i < parts.length - 1,
-        }),
-      );
       doc.x = margin;
     }
   }

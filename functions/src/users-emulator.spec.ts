@@ -2064,6 +2064,31 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect((await original(ids[0]!).exists())[0]).toBe(false);
       await asset.update({ precioCompra: 125 });
       expect((await save(ids[0]!, previous.revisionPrevia)).status).toBe(400);
+      const config = firestore.doc('responsivas_configuracion/plantilla'),
+        v2 = firestore.doc('responsivas_plantillas/2');
+      const stamp = async () => (await preview(ids[0]!)).revisionPrevia;
+      const beforePublish = await stamp();
+      await v2.set({ version: 2, plantilla: setup.template });
+      await config.update({ version: 2 });
+      expect((await save(ids[0]!, beforePublish)).status).toBe(400);
+      const beforeRename = await stamp();
+      await firestore.doc('usuarios/r6-giver').update({ nombre: 'Otorgante actualizado' });
+      expect((await save(ids[0]!, beforeRename)).status).toBe(400);
+      const beforeImage = await stamp(),
+        model = firestore.doc('modelos_activos/r4-model');
+      const image = bucket.file('modelos-activos/r4-model/versiones/r6/thumbnail.webp');
+      const bytes = await sharp({
+        create: { width: 50, height: 38, channels: 3, background: 'blue' },
+      })
+        .webp()
+        .toBuffer();
+      await image.save(bytes, { resumable: false });
+      await model.update({ imagen: { version: 'r6', storageLayout: 'versioned-v2' } });
+      expect((await save(ids[0]!, beforeImage)).status).toBe(400);
+      await image.delete();
+      await model.update({ imagen: FieldValue.delete() });
+      await config.update({ version: 1 });
+      await v2.delete();
       const p = (await preview(ids[0]!)).revisionPrevia;
       const otherForm = { ...form, valorCentavos: 0 },
         q = (await ok(pdf('preview', ids[1], { formulario: otherForm }))).revisionPrevia;
@@ -2120,6 +2145,22 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect([401, 403]).toContain(
         (await fetch(url + '?alt=media', { headers: { Authorization: 'Bearer ' + user.idToken } }))
           .status,
+      );
+      const uploadUrl =
+        'http://' +
+        host +
+        '/v0/b/' +
+        bucket.name +
+        '/o?uploadType=media&name=' +
+        encodeURIComponent('responsivas/' + id + '/inicial/firmado.pdf');
+      expect([401, 403]).toContain(
+        (
+          await fetch(uploadUrl, {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + user.idToken, 'content-type': 'application/pdf' },
+            body: 'QA',
+          })
+        ).status,
       );
       await profile.update({ areaIds: [fixture.b] });
       expect((await pdf('download')).status).toBe(404);

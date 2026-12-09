@@ -120,7 +120,7 @@ export async function access(
   if (
     !asset?.exists ||
     asset.get('custodiaId') !== custody?.id ||
-    !asset.get('asignado') ||
+    asset.get('asignado') !== true ||
     !custody?.exists ||
     !matchesDelivery(record, custody, asset.id)
   )
@@ -207,8 +207,8 @@ export async function reviewData(tx: Transaction, context: Context, form: Docume
     db.collection('modelos_activos').doc(modelId),
   );
   if (
-    !giver?.get('activo') ||
-    !approver?.get('activo') ||
+    giver?.get('activo') !== true ||
+    approver?.get('activo') !== true ||
     !stringField(giver, 'nombre') ||
     !stringField(approver, 'nombre')
   )

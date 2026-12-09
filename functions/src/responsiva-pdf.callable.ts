@@ -51,6 +51,7 @@ async function picture(review: Review) {
   const sharp = (await import('sharp')).default;
   return (
     await sharp(bytes, { limitInputPixels: 4000000 })
+      .flatten({ background: '#ffffff' })
       .resize({ width: 500, height: 350, fit: 'inside', withoutEnlargement: true })
       .jpeg({ quality: 78 })
       .toBuffer()
