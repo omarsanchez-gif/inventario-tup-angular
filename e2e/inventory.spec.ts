@@ -1,3 +1,4 @@
+import { seedPdfTemplate } from './responsiva-pdf-fixture';
 import { seedPending } from './responsivas-fixture';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { getApps, initializeApp } from 'firebase-admin/app';
@@ -415,6 +416,57 @@ test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at
   await expect(page).toHaveURL(/\/dashboard$/u);
 });
 
+test('RESP-013 reviews the official PDF, issues and downloads it from the table', async ({
+  page,
+}) => {
+  test.slow();
+  const fixtures = await seedPending(firestore),
+    setup = await seedPdfTemplate(firestore),
+    id = fixtures.ids[0]!;
+  try {
+    await login(page);
+    await page.goto('/responsivas/generales');
+    await page.getByLabel('Buscar', { exact: true }).fill('R4-00');
+    const row = page.getByRole('row').filter({ hasText: 'R4-00' });
+    await row.getByRole('button', { name: 'Generar PDF' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Estado físico').selectOption('Usado');
+    await dialog.getByLabel('Accesorios entregados').fill('Cargador y ratón');
+    const preview = dialog.getByRole('button', { name: 'Vista previa', exact: true });
+    await preview.click();
+    await expect(dialog.getByTitle('Vista previa de la responsiva')).toBeVisible();
+    const confirm = dialog.getByRole('button', { name: 'Confirmar y emitir PDF' });
+    await expect(confirm).toBeVisible();
+    expect(
+      (await firestore.doc('responsivas_configuracion/serie').get()).get('ultimoReservado'),
+    ).toBe(232);
+    await dialog.getByLabel('Observaciones de entrega (opcional)').fill('Revisión física');
+    await expect(confirm).toHaveCount(0);
+    await preview.click();
+    await confirm.click();
+    await expect(row).toContainText('QA-233');
+    await expect(row).toContainText('Por firmar y entregar');
+    const started = page.waitForEvent('download');
+    await row.getByRole('button', { name: 'Descargar PDF' }).click();
+    const download = await started;
+    expect(download.suggestedFilename()).toBe('QA-233.pdf');
+    const stream = await download.createReadStream(),
+      parts: Buffer[] = [];
+    for await (const p of stream!) parts.push(Buffer.from(p));
+    expect(Buffer.concat(parts).subarray(0, 5).toString()).toBe('%PDF-');
+    await page.getByLabel('Estado documental').selectOption('pendiente');
+    await expect(row).toHaveCount(0);
+  } finally {
+    await getStorage(adminApp)
+      .bucket('demo-inventario-tup.appspot.com')
+      .file('responsivas/' + id + '/inicial/original.pdf')
+      .delete({ ignoreNotFound: true });
+    await firestore.doc('responsivas/' + id + '/emisiones/inicial').delete();
+    await firestore.doc('responsivas_folios/QA-233').delete();
+    await setup.cleanup();
+    await fixtures.cleanup();
+  }
+});
 test('RESP-025 RESP-028 configures, reviews and restores a template without issuing a folio', async ({
   page,
 }) => {

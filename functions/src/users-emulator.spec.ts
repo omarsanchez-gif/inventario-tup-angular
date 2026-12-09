@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { newTemplate } from './responsiva-template.js';
+import { seedPdfTemplate } from '../../e2e/responsiva-pdf-fixture.js';
 import { seedPending } from '../../e2e/responsivas-fixture.js';
 import { execFileSync } from 'node:child_process';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
@@ -2009,6 +2010,132 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await Promise.all([cleanup(), profile.delete(), global.delete()]);
     }
   }, 90000);
+  it('RESP-012 RESP-014 RESP-015 RESP-016 emits one private original, recovers reserved work and enforces delivery scope', async () => {
+    const user = await createIdentity('r6-operador@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/r6-operator');
+    const fixture = await seedPending(firestore),
+      setup = await seedPdfTemplate(firestore);
+    const ids = [fixture.ids[0]!, fixture.ids[1]!],
+      bucket = getStorage(app).bucket(projectId + '.appspot.com');
+    const original = (id: string) => bucket.file('responsivas/' + id + '/inicial/original.pdf');
+    const pdf = (operation: string, id = ids[0]!, more: object = {}) =>
+      callFunction('manageResponsivaPdf', { operation, id, ...more }, user.idToken);
+    const ok = async (resp: Promise<Response>) => {
+      const response = await resp;
+      const body = await response.json();
+      expect(response.status, JSON.stringify(body.error)).toBe(200);
+      return body.result;
+    };
+    const series = firestore.doc('responsivas_configuracion/serie'),
+      asset = firestore.doc('activos/r4-asset-0');
+    try {
+      await profile.set({
+        uid: user.localId,
+        activo: true,
+        rol: 'usuario',
+        areaIds: [fixture.a],
+        permisos: { responsivas: ['ver', 'generar'] },
+      });
+      expect(
+        (await callFunction('manageResponsivaPdf', { operation: 'prepare', id: ids[0] })).status,
+      ).toBe(401);
+      expect((await pdf('prepare', fixture.ids[11])).status).toBe(404);
+      await asset.update({ numeroSerie: null, precioCompra: null });
+      const defaults = await ok(pdf('prepare'));
+      expect(defaults.formulario.valorCentavos).toBeNull();
+      const form = {
+        ...defaults.formulario,
+        estadoFisico: 'Usado',
+        accesorios: 'Sin accesorios',
+        observaciones: 'Observación con acentos.',
+      };
+      const preview = (id: string) => ok(pdf('preview', id, { formulario: form }));
+      const save = (id: string, review: string) =>
+        pdf('issue', id, { formulario: form, revisionPrevia: review });
+      expect(
+        (await pdf('preview', ids[0], { formulario: { ...form, estadoFisico: '' } })).status,
+      ).toBe(400);
+      const previous = await preview(ids[0]!);
+      expect(Buffer.from(previous.pdf, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
+      expect((await series.get()).get('ultimoReservado')).toBe(232);
+      expect((await original(ids[0]!).exists())[0]).toBe(false);
+      await asset.update({ precioCompra: 125 });
+      expect((await save(ids[0]!, previous.revisionPrevia)).status).toBe(400);
+      const p = (await preview(ids[0]!)).revisionPrevia;
+      const otherForm = { ...form, valorCentavos: 0 },
+        q = (await ok(pdf('preview', ids[1], { formulario: otherForm }))).revisionPrevia;
+      const [first, second, retry] = await Promise.all([
+        ok(save(ids[0]!, p)),
+        ok(pdf('issue', ids[1], { formulario: otherForm, revisionPrevia: q })),
+        ok(save(ids[0]!, p)),
+      ]);
+      expect(first.folio).toBe(retry.folio);
+      expect([first.folio, second.folio].sort()).toEqual(['QA-233', 'QA-234']);
+      const id = ids[0]!,
+        doc = firestore.doc('responsivas/' + id),
+        emission = doc.collection('emisiones').doc('inicial');
+      const stored = (await emission.get()).data()!;
+      expect(stored['datos'].formulario.valorCentavos).toBeNull();
+      expect((await asset.get()).get('precioCompra')).toBe(125);
+      expect((await doc.get()).get('estado')).toBe('por_firmar');
+      const file = await ok(pdf('download'));
+      expect(createHash('sha256').update(Buffer.from(file.pdf, 'base64')).digest('hex')).toBe(
+        stored['sha256'],
+      );
+      // Reconstruct each interruption boundary using the frozen reservation and private object.
+      await doc.update({ estado: 'pendiente', emisionVigenteId: null });
+      await emission.update({
+        fase: 'reservada',
+        imagen: '',
+        generation: FieldValue.delete(),
+        sha256: FieldValue.delete(),
+      });
+      expect((await pdf('download')).status).toBe(400);
+      expect((await ok(pdf('recover'))).folio).toBe(first.folio);
+      expect((await ok(pdf('download'))).pdf).toBe(file.pdf);
+      const other = firestore.doc('responsivas/' + ids[1]),
+        secondEmission = other.collection('emisiones').doc('inicial');
+      await other.update({ estado: 'pendiente', emisionVigenteId: null });
+      await secondEmission.update({
+        fase: 'reservada',
+        imagen: '',
+        generation: FieldValue.delete(),
+        sha256: FieldValue.delete(),
+      });
+      await original(ids[1]!).delete();
+      expect((await ok(pdf('recover', ids[1]))).folio).toBe(second.folio);
+      expect((await series.get()).get('ultimoReservado')).toBe(234);
+      await firestore.doc('usuarios/r6-giver').update({ activo: false });
+      await asset.update({ nombre: 'Cambio posterior' });
+      await profile.update({ permisos: { responsivas: ['ver'] } });
+      expect((await ok(pdf('download'))).pdf).toBe(file.pdf);
+      expect((await pdf('prepare')).status).toBe(403);
+      expect((await pdf('download', id, { path: 'otro.pdf' })).status).toBe(400);
+      const host = process.env['FIREBASE_STORAGE_EMULATOR_HOST'];
+      const url =
+        'http://' + host + '/v0/b/' + bucket.name + '/o/' + encodeURIComponent(original(id).name);
+      expect([401, 403]).toContain(
+        (await fetch(url + '?alt=media', { headers: { Authorization: 'Bearer ' + user.idToken } }))
+          .status,
+      );
+      await profile.update({ areaIds: [fixture.b] });
+      expect((await pdf('download')).status).toBe(404);
+    } finally {
+      for (const id of ids) {
+        await original(id).delete({ ignoreNotFound: true });
+        await firestore.doc('responsivas/' + id + '/emisiones/inicial').delete();
+      }
+      await Promise.all(
+        ['QA-233', 'QA-234'].map((n) => firestore.doc('responsivas_folios/' + n).delete()),
+      );
+      await profile.delete();
+      await setup.cleanup();
+      await fixture.cleanup();
+    }
+  }, 180000);
   it('RESP-026 RESP-027 protects template settings, keeps immutable signer snapshots and prevents series rollback', async () => {
     const admin = await createIdentity('r5-admin@tecplayacar.edu.mx', {
       authorized: true,

@@ -8,11 +8,20 @@
     </div>
     @if (result && !view.loading() && !view.error()) {
       <p class="card summary" role="status">
-        <strong>{{ result.total }}</strong> {{ result.total === 1 ? 'pendiente' : 'pendientes' }} de
-        custodias vigentes
+        <strong>{{ result.pendientes }}</strong>
+        {{ result.pendientes === 1 ? 'pendiente' : 'pendientes' }} de custodias vigentes
+        @if (result.porFirmar) {
+          · {{ result.porFirmar }} por firmar y entregar
+        }
       </p>
     }
   </header>
+  @if (view.notice()) {
+    <p role="status" class="alert alert--success">{{ view.notice() }}</p>
+  }
+  @if (view.pdfError() && !view.activePdf()) {
+    <p role="alert" class="alert alert--error">{{ view.pdfError() }}</p>
+  }
   @if (!result?.sinAreas) {
     <div class="table-toolbar filters">
       <div class="field table-search">
@@ -54,6 +63,19 @@
           @for (c of result?.categorias; track c.id) {
             <option [value]="c.id" [selected]="filters.categoriaId === c.id">{{ c.nombre }}</option>
           }
+        </select>
+      </div>
+      <div class="field">
+        <label for="resp-state">Estado documental</label
+        ><select
+          id="resp-state"
+          #state
+          [value]="filters.estado ?? ''"
+          (change)="view.change({ estado: state.value })"
+        >
+          <option value="">Todos</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="por_firmar">Por firmar y entregar</option>
         </select>
       </div>
       <div class="field">
@@ -100,7 +122,7 @@
       <div class="card data-table-region">
         <table class="data-table">
           <caption class="sr-only">
-            Responsivas pendientes de custodias vigentes
+            Responsivas de custodias vigentes
           </caption>
           <thead>
             <tr>
@@ -117,13 +139,17 @@
           <tbody>
             @for (row of result.items; track row.id) {
               <tr>
-                <td>—</td>
+                <td>{{ row.folio || '—' }}</td>
                 <td>{{ row.fecha | date: 'dd/MM/yyyy' }}</td>
                 <td>{{ row.placa || '—' }}</td>
                 <td>{{ row.activo || '—' }}</td>
                 <td>{{ row.receptor }}</td>
                 <td>{{ row.campus }} · {{ row.area }}</td>
-                <td><span class="badge pending">Pendiente</span></td>
+                <td>
+                  <span class="badge pending">{{
+                    row.estado === 'por_firmar' ? 'Por firmar y entregar' : 'Pendiente'
+                  }}</span>
+                </td>
                 <td>
                   <button
                     class="button button--secondary"
@@ -133,6 +159,20 @@
                   >
                     Ver detalle
                   </button>
+                  @if (row.estado === 'por_firmar') {
+                    <button
+                      type="button"
+                      class="button button--secondary"
+                      [disabled]="view.processing()"
+                      (click)="view.download(row)"
+                    >
+                      Descargar PDF
+                    </button>
+                  } @else if (view.canGenerate()) {
+                    <button type="button" class="button button--primary" (click)="view.start(row)">
+                      {{ row.folio ? 'Reintentar emisión' : 'Generar PDF' }}
+                    </button>
+                  }
                 </td>
               </tr>
             }
@@ -153,7 +193,7 @@
               ? 'Todavía no tiene áreas asignadas'
               : view.filtered()
                 ? 'No se encontraron responsivas'
-                : 'No hay responsivas pendientes'
+                : 'No hay responsivas vigentes'
           }}
         </h2>
         @if (result.sinAreas) {
@@ -166,11 +206,13 @@
 @if (view.selected()) {
   <app-dialog title="Detalle de responsiva" (dismissed)="view.close()">
     @if (view.detail(); as d) {
-      <p class="eyebrow">Custodia vigente · Pendiente</p>
+      <p class="eyebrow">
+        Custodia vigente · {{ d.estado === 'por_firmar' ? 'Por firmar y entregar' : 'Pendiente' }}
+      </p>
       <h3 class="section-title">{{ d.placa }} · {{ d.activo }}</h3>
       <dl class="delivery">
         <dt>Folio</dt>
-        <dd>Sin emitir</dd>
+        <dd>{{ d.folio || 'Sin emitir' }}</dd>
         <dt>Entrega</dt>
         <dd>{{ d.entrega | date: 'dd/MM/yyyy HH:mm' : '-0500' }} (Cancún)</dd>
         <dt>Receptor</dt>
@@ -198,6 +240,186 @@
     }
     <div class="dialog__actions">
       <button type="button" class="button button--secondary" (click)="view.close()">Cerrar</button>
+    </div>
+  </app-dialog>
+}
+@if (view.activePdf(); as row) {
+  <app-dialog
+    title="Generar responsiva"
+    [wide]="true"
+    [dismissible]="!view.processing()"
+    (dismissed)="view.close()"
+  >
+    <p>
+      <strong>{{ row.placa }} · {{ row.activo }}</strong
+      ><br />{{ row.receptor }} · {{ row.area }}
+    </p>
+    @if (row.folio) {
+      <p>
+        La emisión tiene reservado el folio {{ row.folio }}. Puede completar la generación con los
+        datos revisados.
+      </p>
+    }
+    @if (view.form(); as f) {
+      <p>Plantilla oficial · Versión {{ view.preparation()?.plantillaVersion }}</p>
+      <fieldset class="pdf-fields" [disabled]="view.processing()">
+        <legend class="sr-only">Datos de entrega</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label for="doc-clase">Clasificación</label
+            ><select
+              id="doc-clase"
+              #clase
+              [value]="f.clase"
+              (change)="view.patch({ clase: clase.value })"
+            >
+              <option>Equipo</option>
+              <option>Herramienta</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="doc-estado">Estado físico</label
+            ><select
+              id="doc-estado"
+              #physical
+              (change)="view.patch({ estadoFisico: physical.value })"
+            >
+              <option value="">Seleccione el estado</option>
+              @for (v of conditions; track v) {
+                <option [value]="v">{{ v }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="doc-valor">Valor documental</label
+            ><input
+              id="doc-valor"
+              type="number"
+              min="0"
+              step="0.01"
+              #amount
+              [value]="f.valorCentavos === null ? '' : f.valorCentavos / 100"
+              placeholder="Valor no informado"
+              (input)="
+                view.patch({
+                  valorCentavos: amount.value === '' ? null : cents(amount.valueAsNumber),
+                })
+              "
+            />
+          </div>
+          <div class="field">
+            <label for="doc-moneda">Moneda</label
+            ><select id="doc-moneda" #currency (change)="view.patch({ moneda: currency.value })">
+              @for (c of currencies; track c) {
+                <option [selected]="c === f.moneda">{{ c }}</option>
+              }
+            </select>
+          </div>
+          @for (key of ['otorgante', 'vistoBueno']; track key) {
+            @let giver = key === 'otorgante';@let label = giver ? 'Otorgante' : 'Vo. Bo.';
+            <div class="field">
+              <label [for]="'doc-' + key">{{ label }}</label
+              ><select
+                [id]="'doc-' + key"
+                #user
+                (change)="
+                  view.patch(giver ? { otorganteId: user.value } : { vistoBuenoId: user.value })
+                "
+              >
+                <option value="">Seleccione un firmante</option>
+                @for (u of view.preparation()?.usuarios; track u.id) {
+                  <option
+                    [value]="u.id"
+                    [selected]="u.id === (giver ? f.otorganteId : f.vistoBuenoId)"
+                  >
+                    {{ u.nombre }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="field">
+              <label [for]="'doc-cargo-' + key">Cargo de {{ label }}</label
+              ><input
+                [id]="'doc-cargo-' + key"
+                #position
+                maxlength="120"
+                [value]="giver ? f.cargoOtorgante : f.cargoVistoBueno"
+                (input)="
+                  view.patch(
+                    giver ? { cargoOtorgante: position.value } : { cargoVistoBueno: position.value }
+                  )
+                "
+              />
+            </div>
+          }
+        </div>
+        <div class="field">
+          <label for="doc-acc">Accesorios entregados</label
+          ><textarea
+            id="doc-acc"
+            #acc
+            maxlength="1500"
+            placeholder="Describa los accesorios o escriba Sin accesorios"
+            (input)="view.patch({ accesorios: acc.value })"
+          ></textarea>
+        </div>
+        <div class="field">
+          <label for="doc-obs">Observaciones de entrega (opcional)</label
+          ><textarea
+            id="doc-obs"
+            #obs
+            maxlength="1500"
+            (input)="view.patch({ observaciones: obs.value })"
+          ></textarea>
+        </div>
+      </fieldset>
+      @if (pdfSource(); as source) {
+        <section>
+          <h3 class="section-title">Vista previa</h3>
+          <p>
+            <a [href]="view.previewUrl()" target="_blank" rel="noopener"
+              >Abrir vista previa en otra pestaña</a
+            >
+          </p>
+          <iframe class="pdf-preview" title="Vista previa de la responsiva" [src]="source"></iframe>
+        </section>
+      }
+    }
+    @if (view.pdfError()) {
+      <p class="alert alert--error" role="alert">{{ view.pdfError() }}</p>
+    }
+    @if (view.processing()) {
+      <p role="status">Procesando el documento…</p>
+    }
+    <div class="dialog__actions">
+      <button
+        class="button button--secondary"
+        type="button"
+        [disabled]="view.processing()"
+        (click)="view.close()"
+      >
+        Cerrar
+      </button>
+      @if (view.form()) {
+        <button
+          type="button"
+          class="button button--secondary"
+          [disabled]="view.processing()"
+          (click)="view.preview()"
+        >
+          Vista previa
+        </button>
+      }
+      @if (row.folio || view.previewUrl()) {
+        <button
+          type="button"
+          class="button button--primary"
+          [disabled]="view.processing()"
+          (click)="view.issue()"
+        >
+          {{ row.folio ? 'Completar emisión' : 'Confirmar y emitir PDF' }}
+        </button>
+      }
     </div>
   </app-dialog>
 }

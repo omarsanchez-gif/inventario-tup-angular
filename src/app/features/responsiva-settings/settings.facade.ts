@@ -91,9 +91,9 @@ export class SettingsFacade {
     this.error.set('');
     this.confirm.set(false);
     this.review.set(false);
-    this.editing.set(
-      structuredClone(template ?? state.borrador ?? state.publicada ?? newTemplate()),
-    );
+    const draft = structuredClone(template ?? state.borrador ?? state.publicada ?? newTemplate());
+    if (state.serie && !template && !state.borrador) draft.serie = structuredClone(state.serie);
+    this.editing.set(draft);
   }
   restore(version: number) {
     return this.run(async (current) => {
