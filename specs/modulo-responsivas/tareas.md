@@ -97,4 +97,5 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 
 ## Etapa 7 · Confirmar firma y entrega
 
-Implementar RN-RESP-015 y verificar RESP-018 en emuladores, navegador y staging con una emisión sintética independiente de la serie institucional.
+- [x] Implementar RN-RESP-015 y verificar RESP-018 en emuladores y Chromium.
+- [x] Integrar por desarrollo y main y [confirmar una entrega sintética en staging](pruebas.md#verificación-de-la-etapa-7).

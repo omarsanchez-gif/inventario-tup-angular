@@ -2,7 +2,7 @@
 
 ## Responsivas · etapa 7
 
-La [confirmación manual de firma y entrega](modulo-responsivas/spec.md#etapa-7-confirmación-manual-de-firma-y-entrega) está en validación. [Seguimiento de las pruebas](modulo-responsivas/pruebas.md#verificación-de-la-etapa-7).
+La [confirmación manual de firma y entrega](modulo-responsivas/spec.md#etapa-7-confirmación-manual-de-firma-y-entrega) se verificó en staging desde `e0e86b2`. [Pruebas y publicación](modulo-responsivas/pruebas.md#verificación-de-la-etapa-7).
 
 ## Espaciado de la responsiva · etapa 6
 

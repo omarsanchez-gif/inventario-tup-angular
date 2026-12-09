@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "firma-entrega-e0e86b2",
+      "sha": "e0e86b21e9834733f00f19f03bff82b95a2daacc",
+      "status": "passed",
+      "command": "GitHub Actions 48430215649 y 48431341712, Vitest RESP-018, Playwright y recorrido autenticado en inventario-stg",
+      "result": "Confirmación única y autorizada, acceso al original, fechas, cancelación y revocación probadas. Cero folios oficiales consumidos y lote sintético retirado.",
+      "criteria": ["RESP-018"]
+    },
+    {
       "id": "espaciado-responsiva-0db323c",
       "sha": "0db323cec7b40d08a7f2b20cba8f47372ff943c8",
       "status": "passed",
@@ -898,7 +906,8 @@
       "criterion": "RESP-018",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "firma-entrega-e0e86b2"
     },
     {
       "requirement": "RN-RESP-012",
