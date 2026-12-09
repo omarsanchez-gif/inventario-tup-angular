@@ -2,7 +2,7 @@
 
 ## Espaciado de la responsiva · etapa 6
 
-[Ajuste del título y las tres firmas](modulo-responsivas/spec.md#espaciado-del-documento-de-responsiva) en PDF y en la muestra del editor. Pendiente de comprobación en staging.
+[Ajuste del título y las tres firmas](modulo-responsivas/spec.md#espaciado-del-documento-de-responsiva) en PDF y en la muestra del editor. [Verificación en staging](modulo-responsivas/pruebas.md#verificación-del-espaciado-en-staging) desde `0db323c`.
 
 ## Ajustes de Ver responsivas · etapa 6
 

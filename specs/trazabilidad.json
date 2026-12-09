@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "espaciado-responsiva-0db323c",
+      "sha": "0db323cec7b40d08a7f2b20cba8f47372ff943c8",
+      "status": "passed",
+      "command": "GitHub Actions 48416824681, 48418199195, 48418242425, 48419443287, comprobación geométrica, Chromium y staging",
+      "result": "PDF carta de una y dos páginas, cierre conjunto, nombres y cargos largos y muestra en filas y columnas. Pruebas de vista previa y serie sin consumo en inventario-stg.",
+      "criteria": ["RESP-032"]
+    },
+    {
       "id": "responsivas-ajustes-5f76337",
       "sha": "5f76337bfb0f593e5f31ccf34853dfac340a01bc",
       "status": "passed",
@@ -890,7 +898,8 @@
       "criterion": "RESP-032",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "espaciado-responsiva-0db323c"
     },
     {
       "requirement": "RN-RESP-007",
