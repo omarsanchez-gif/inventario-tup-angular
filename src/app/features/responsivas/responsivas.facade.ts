@@ -15,6 +15,18 @@ import {
   type Pending,
 } from './responsivas.gateway';
 
+import {
+  deliveryDay,
+  validConfirmation,
+  type DeliveryConfirmation,
+} from '../../../../functions/src/responsiva-confirmation';
+
+const emptyConfirmation = (): DeliveryConfirmation => ({
+  firmas: false,
+  entrega: false,
+  fechaEfectiva: '',
+  observaciones: '',
+});
 const empty: Filters = { search: '', areaId: '', categoriaId: '', desde: '', hasta: '' };
 
 @Injectable()
@@ -25,11 +37,27 @@ export class ResponsivasFacade {
   private readonly scope = computed(() => {
     const user = this.auth.user();
     return user && this.auth.can('responsivas', 'ver')
-      ? JSON.stringify([user.uid, user.rol, user.areaIds, this.auth.can('responsivas', 'generar')])
+      ? JSON.stringify([
+          user.uid,
+          user.rol,
+          user.areaIds,
+          this.auth.can('responsivas', 'generar'),
+          this.canConfirm(),
+        ])
       : '';
   });
   private readonly document = inject(DOCUMENT);
   readonly canGenerate = computed(() => this.auth.can('responsivas', 'generar'));
+  readonly canConfirm = computed(() => this.auth.can('responsivas', 'confirmarEntrega'));
+  readonly confirming = signal<Pending | null>(null);
+  readonly confirmation = signal(emptyConfirmation());
+  readonly today = () => deliveryDay(new Date());
+  readonly ready = computed(() => {
+    const row = this.confirming();
+    return (
+      !!row && this.canConfirm() && validConfirmation(this.confirmation(), row.fecha, this.today())
+    );
+  });
   readonly activePdf = signal<Pending | null>(null);
   readonly preparation = signal<Preparation | null>(null);
   readonly form = signal<DeliveryInput | null>(null);
@@ -54,7 +82,12 @@ export class ResponsivasFacade {
     destroy.onDestroy(this.session.registerInvalidationListener(() => this.clear()));
     destroy.onDestroy(
       this.session.registerCapabilityListener('responsivas', (change) => {
-        if ((change.action === 'ver' || change.action === 'generar') && !change.allowed)
+        if (
+          (change.action === 'ver' ||
+            change.action === 'generar' ||
+            change.action === 'confirmarEntrega') &&
+          !change.allowed
+        )
           this.clear();
       }),
     );
@@ -83,6 +116,8 @@ export class ResponsivasFacade {
     this.detailError.set(false);
     this.discardPreview();
     this.activePdf.set(null);
+    this.confirming.set(null);
+    this.confirmation.set(emptyConfirmation());
     this.preparation.set(null);
     this.form.set(null);
     this.pdfError.set('');
@@ -111,7 +146,7 @@ export class ResponsivasFacade {
     this.change(empty);
   }
   refresh() {
-    if (!this.scope() || this.activePdf() || this.processing()) return;
+    if (!this.scope() || this.activePdf() || this.confirming() || this.processing()) return;
     if (this.selected()) void this.open(this.selected());
     else void this.list(this.results()?.page ?? 1);
   }
@@ -217,6 +252,27 @@ export class ResponsivasFacade {
         this.notice.set(
           'Responsiva ' + result.folio + ' generada. Puede descargar el PDF original.',
         );
+        await this.list(this.results()?.page);
+      }
+    });
+  }
+  startConfirmation(row: Pending) {
+    if (!this.canConfirm() || row.estado !== 'por_firmar') return;
+    this.close();
+    this.notice.set('');
+    this.confirming.set(row);
+  }
+  patchConfirmation(values: Partial<DeliveryConfirmation>) {
+    if (!this.processing()) this.confirmation.update((form) => ({ ...form, ...values }));
+  }
+  async confirmDelivery() {
+    const row = this.confirming(),
+      form = this.confirmation();
+    if (!row || !this.ready()) return;
+    await this.work(async (current) => {
+      const result = await this.gateway.confirm(row, form);
+      if (current()) {
+        this.notice.set('Firma y entrega confirmadas para ' + result.folio + '.');
         await this.list(this.results()?.page);
       }
     });

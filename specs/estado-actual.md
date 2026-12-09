@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Responsivas · etapa 7
+
+La [confirmación manual de firma y entrega](modulo-responsivas/spec.md#etapa-7-confirmación-manual-de-firma-y-entrega) está en validación. [Seguimiento de las pruebas](modulo-responsivas/pruebas.md#verificación-de-la-etapa-7).
+
 ## Espaciado de la responsiva · etapa 6
 
 [Ajuste del título y las tres firmas](modulo-responsivas/spec.md#espaciado-del-documento-de-responsiva) en PDF y en la muestra del editor. [Verificación en staging](modulo-responsivas/pruebas.md#verificación-del-espaciado-en-staging) desde `0db323c`.

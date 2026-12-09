@@ -282,7 +282,7 @@ Las pruebas de folio, estados emitidos y cierres se incorporarán al habilitar e
 
 ## Confirmación, cierre y corrección · RN-RESP-015–017
 
-- RESP-018: probar casillas desmarcadas, una sola marcada, fecha futura y fecha previa a la entrega. Solo confirmar datos válidos con permiso. Verificar autor, hora del servidor, fecha efectiva, versión y observación interna, sin adjunto, nueva custodia ni duplicación por doble clic.
+- RESP-018: probar casillas desmarcadas, una sola marcada, fecha futura y fecha previa a la entrega. Solo confirmar datos válidos con permiso. Verificar autor, hora del servidor, fecha efectiva, versión y observación interna, sin adjunto, nueva custodia ni duplicación por doble clic. <!-- trace:required -->
 - RESP-019: devolver antes de emitir, antes de confirmar y después de confirmar. Conservar el último estado y la incidencia que corresponda. La devolución funciona aunque el titular esté inactivo o el operador carezca de permisos documentales.
 - RESP-020: trasladar el bien de A a B manteniendo la custodia y comprobar la política territorial acordada. El PDF conserva los datos originales y el titular conserva su acceso. La devolución usa el área actual del activo.
 - RESP-021: anular con y sin motivo. Conservar original, confirmaciones y folio. La custodia sigue vigente. Una sustitución autorizada enlaza ambas versiones con nuevo número y exige nueva confirmación. Reimprimir no consume folio.
@@ -332,3 +332,7 @@ Chromium verificó en la muestra las separaciones de 14, 8, 36, 6 y 5 pt a escal
 Se desplegó `0db323c` el 9 de diciembre de 2026 a las 17:31 (Cancún). Pasaron 360 pruebas en el commit integrado. En `inventario-stg`, Hosting quedó en `6bc95acb8eb7669c` y `manageResponsivaPdf` en `manageresponsivapdf-00003-nes` con mínimo cero. Los 20 archivos de Hosting comprobados coincidieron con la compilación y la función rechazó la solicitud anónima con HTTP 401.
 
 En el editor de staging se abrió la plantilla oficial v3 sin cambiarla. La muestra dio 14 pt entre dirección y título, 8 pt después del título, 36 pt para firmar, 6 pt bajo la línea y 5 pt entre nombre, cargo y función. La medición confirmó tres firmantes, peso 700 para el nombre y 400 para la función. En Ver responsivas se generó la vista previa provisional de una entrega sintética con la versión 3 y se cerró antes de emitir. El navegador de pruebas mostró el marco de vista previa en blanco, de modo que la inspección visual de las páginas PDF se realizó localmente con el código desplegado. La plantilla, la configuración y la serie conservaron sus marcas de actualización. La entrega quedó pendiente, sin folio ni emisión. Se retiraron los nueve registros sintéticos y se comprobó que quedaron cero residuos.
+
+## Verificación de la etapa 7
+
+Probar en staging con expediente y emisión sintéticos identificados como QA. Registrar el estado y la versión de la serie antes y después, consultar el detalle confirmado y retirar las referencias de prueba. En emuladores contrastar permisos, reintentos concurrentes y descarga del original.

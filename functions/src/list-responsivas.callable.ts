@@ -6,6 +6,8 @@ import { assignedAreas, validDocumentId } from './inventory-scope.js';
 import { readLabels } from './inventory-search.js';
 import { batchRead, covers, matchesDelivery, type DeliveryScope } from './responsiva-scope.js';
 
+import { documentStates, deliveryDay, type DocumentState } from './responsiva-confirmation.js';
+
 function invalid(): never {
   throw new HttpsError('invalid-argument', 'Revise los filtros de responsivas.');
 }
@@ -59,7 +61,7 @@ function parse(data: unknown) {
           'estado',
         ].includes(k),
     ) ||
-    !['', 'pendiente', 'por_firmar'].includes(String(estado)) ||
+    !['', ...Object.keys(documentStates)].includes(String(estado)) ||
     typeof page !== 'number' ||
     !Number.isSafeInteger(page) ||
     page < 1 ||
@@ -74,12 +76,6 @@ function parse(data: unknown) {
   if (start && end && start > end) invalid();
   return { operation, page, search, areaId, categoriaId, start, end, estado } as const;
 }
-const localDay = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/Cancun',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
 function normalize(text: string) {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
@@ -95,7 +91,7 @@ async function candidates(tx: Transaction, scope: DeliveryScope, id?: string) {
     return [record];
   }
   if (scope === 'all')
-    return (await tx.get(records.where('estado', 'in', ['pendiente', 'por_firmar']))).docs;
+    return (await tx.get(records.where('estado', 'in', Object.keys(documentStates)))).docs;
   const documents: DocumentSnapshot[] = [];
   for (let i = 0; i < scope.length; i += 30) {
     const query = records.where('areaId', 'in', scope.slice(i, i + 30));
@@ -107,7 +103,7 @@ async function rows(tx: Transaction, scope: DeliveryScope, id?: string) {
   const pending = (await candidates(tx, scope, id)).filter(
     (d) =>
       covers(scope, d.get('areaId')) &&
-      ['pendiente', 'por_firmar'].includes(d.get('estado')) &&
+      Object.keys(documentStates).includes(d.get('estado')) &&
       validDocumentId(d.get('activoId')) &&
       validDocumentId(d.get('custodiaId')),
   );
@@ -162,9 +158,10 @@ async function rows(tx: Transaction, scope: DeliveryScope, id?: string) {
     return [
       {
         id: label(c, 'responsivaId'),
-        estado: String(byId.get(c.get('responsivaId'))!.get('estado')),
+        estado: byId.get(c.get('responsivaId'))!.get('estado') as DocumentState,
+        version: byId.get(c.get('responsivaId'))!.get('version') as number,
         folio: label(byId.get(c.get('responsivaId')), 'folio'),
-        fecha: localDay.format(entrega),
+        fecha: deliveryDay(entrega),
         entrega: entrega.toISOString(),
         placa: label(asset, 'placa'),
         activo: label(asset, 'nombre'),
@@ -213,7 +210,23 @@ export const listResponsivas = onCall(
         const items = await rows(tx, scope, input.id);
         if (input.operation === 'detail') {
           if (!items[0]) unavailable();
-          return { item: items[0] };
+          const row = items[0];
+          if (row.estado !== 'firmada_entregada') return { item: row };
+          const evidence = await tx.get(
+            db.doc('responsivas/' + row.id + '/eventos/confirmar-inicial'),
+          );
+          if (!evidence.exists) unavailable();
+          return {
+            item: {
+              ...row,
+              confirmacion: {
+                fechaEfectiva: evidence.get('fechaEfectiva'),
+                operadorNombre: evidence.get('operadorNombre'),
+                fechaRegistro: evidence.get('fechaRegistro').toDate().toISOString(),
+                observaciones: evidence.get('observaciones'),
+              },
+            },
+          };
         }
         items.sort((a, b) => b.entrega.localeCompare(a.entrega) || a.id.localeCompare(b.id));
         const words = normalize(input.search).split(/\s+/u);
@@ -241,7 +254,7 @@ export const listResponsivas = onCall(
               r.fecha,
               r.fecha.split('-').reverse().join('/'),
               r.folio || '—',
-              r.estado === 'por_firmar' ? 'Por firmar y entregar vigente' : 'Pendiente vigente',
+              documentStates[r.estado] + ' vigente',
             ].join(' '),
           );
           return words.every((w) => haystack.includes(w));
@@ -250,21 +263,25 @@ export const listResponsivas = onCall(
         return {
           items: filtered
             .slice((page - 1) * 10, page * 10)
-            .map(({ id, fecha, placa, activo, receptor, campus, area, estado, folio }) => ({
-              id,
-              estado,
-              folio,
-              fecha,
-              placa,
-              activo,
-              receptor,
-              campus,
-              area,
-            })),
+            .map(
+              ({ id, fecha, placa, activo, receptor, campus, area, estado, folio, version }) => ({
+                id,
+                estado,
+                version,
+                folio,
+                fecha,
+                placa,
+                activo,
+                receptor,
+                campus,
+                area,
+              }),
+            ),
           page,
           total: filtered.length,
           pendientes: filtered.filter((r) => r.estado === 'pendiente').length,
           porFirmar: filtered.filter((r) => r.estado === 'por_firmar').length,
+          firmadas: filtered.filter((r) => r.estado === 'firmada_entregada').length,
           sinAreas: scope !== 'all' && !scope.length,
           areas: options(items, 'areaId', (r) => r.campus + ' · ' + r.area),
           categorias: options(items, 'categoriaId', (r) => r.categoria),

@@ -16,6 +16,7 @@ import {
   sha,
 } from './responsiva-emission-data.js';
 import { nextFolio, type Template } from './responsiva-template.js';
+import { confirmDelivery } from './confirm-responsiva.js';
 import { renderResponsiva } from './responsiva-pdf-render.js';
 import type { DocumentSnapshotData } from './responsiva-document.js';
 
@@ -71,7 +72,7 @@ async function fileContents(id: string, emission: Draft) {
 }
 async function finish(caller: AdminIdentity, id: string) {
   const { emission, template } = await read(async (tx) => {
-    const ctx = await access(tx, caller, id, true),
+    const ctx = await access(tx, caller, id, 'generar'),
       emission = await stored(tx, ctx.record.ref);
     if (!emission) return conflict('No hay una reserva para recuperar.');
     const template = (
@@ -123,7 +124,7 @@ async function finish(caller: AdminIdentity, id: string) {
   )
     throw new HttpsError('data-loss', 'El archivo no coincide con la reserva.');
   return db.runTransaction(async (tx) => {
-    const ctx = await access(tx, caller, id, true),
+    const ctx = await access(tx, caller, id, 'generar'),
       current = await stored(tx, ctx.record.ref);
     if (!current || current.folio !== emission.folio)
       return conflict('Revise la reserva de la emisión.');
@@ -161,6 +162,7 @@ export const manageResponsivaPdf = onCall(
     const input: unknown = request.data;
     if (!input || typeof input !== 'object') return invalid();
     const op = (input as Record<string, unknown>)['operation'];
+    if (op === 'confirmDelivery') return confirmDelivery(caller, input);
     if (!['prepare', 'preview', 'issue', 'recover', 'download'].includes(String(op)))
       return invalid();
     exact(input, [
@@ -172,11 +174,11 @@ export const manageResponsivaPdf = onCall(
     const id = input['id'];
     if (typeof id !== 'string' || !/^[a-f0-9]{64}$/u.test(id)) return invalid();
     if (op === 'prepare')
-      return read(async (tx) => prepare(tx, await access(tx, caller, id, true)));
+      return read(async (tx) => prepare(tx, await access(tx, caller, id, 'generar')));
     if (op === 'download') {
       const lookup = () =>
         read(async (tx) => {
-          const ctx = await access(tx, caller, id, false);
+          const ctx = await access(tx, caller, id, 'ver');
           const emission = await stored(tx, ctx.record.ref);
           if (ctx.record.get('emisionVigenteId') !== 'inicial' || emission?.fase !== 'emitida')
             return conflict('El original todavía no está disponible.');
@@ -194,7 +196,7 @@ export const manageResponsivaPdf = onCall(
       return invalid();
     const lookup = () =>
       read(async (tx) => {
-        const ctx = await access(tx, caller, id, true);
+        const ctx = await access(tx, caller, id, 'generar');
         if (ctx.record.get('folio')) {
           const existing = await stored(tx, ctx.record.ref);
           if (
@@ -231,7 +233,7 @@ export const manageResponsivaPdf = onCall(
         'Cambió la entrega, la plantilla, la imagen o un firmante. Revise una nueva vista previa.',
       );
     await db.runTransaction(async (tx) => {
-      const ctx = await access(tx, caller, id, true),
+      const ctx = await access(tx, caller, id, 'generar'),
         ref = docRef(ctx.record.ref),
         existing = await stored(tx, ctx.record.ref);
       if (existing) {

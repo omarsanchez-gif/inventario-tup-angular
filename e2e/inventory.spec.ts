@@ -4,7 +4,7 @@ import { expect, test, type Page, type Request } from '@playwright/test';
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getStorage } from 'firebase-admin/storage';
 import { getAuth } from 'firebase-admin/auth';
-import { FieldValue, getFirestore } from 'firebase-admin/firestore';
+import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
 
 process.env.FIREBASE_STORAGE_EMULATOR_HOST = '127.0.0.1:9199';
 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8085';
@@ -416,11 +416,11 @@ test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at
   await expect(page).toHaveURL(/\/dashboard$/u);
 });
 
-test('RESP-013 RESP-029 reviews the official PDF, issues and downloads it from the table', async ({
+test('RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and downloads it from the table', async ({
   page,
 }) => {
   test.slow();
-  const fixtures = await seedPending(firestore),
+  const fixtures = await seedPending(firestore, Timestamp.fromMillis(Date.now() - 86400000)),
     setup = await seedPdfTemplate(firestore),
     id = fixtures.ids[0]!;
   try {
@@ -482,6 +482,36 @@ test('RESP-013 RESP-029 reviews the official PDF, issues and downloads it from t
       parts: Buffer[] = [];
     for await (const p of stream!) parts.push(Buffer.from(p));
     expect(Buffer.concat(parts).subarray(0, 5).toString()).toBe('%PDF-');
+    const manual = row.getByRole('button', { name: 'Confirmar firma y entrega de R4-00' });
+    await manual.click();
+    const signed = dialog.getByLabel('Se recabaron las firmas correspondientes');
+    const received = dialog.getByLabel('Se entregaron el equipo y los accesorios');
+    const apply = dialog.getByRole('button', { name: 'Confirmar firma y entrega', exact: true });
+    await expect(signed).not.toBeChecked();
+    await expect(received).not.toBeChecked();
+    await expect(dialog.locator('input[type=file]')).toHaveCount(0);
+    await signed.check();
+    await dialog.getByRole('button', { name: 'Cancelar' }).click();
+    await manual.click();
+    await expect(signed).not.toBeChecked();
+    const dateField = dialog.getByLabel('Fecha efectiva de firma y entrega');
+    await dateField.fill((await dateField.getAttribute('min'))!);
+    await signed.check();
+    await expect(apply).toBeDisabled();
+    await received.check();
+    await dialog.getByLabel('Observaciones internas (opcional)').fill('Entrega física QA');
+    await apply.click();
+    await expect(row).toContainText('Firmada y entregada');
+    await expect(manual).toHaveCount(0);
+    const afterDownload = page.waitForEvent('download');
+    await downloadAction.click();
+    const twice = await (await afterDownload).createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of twice!) chunks.push(Buffer.from(chunk));
+    expect(Buffer.concat(chunks)).toEqual(Buffer.concat(parts));
+    await row.getByRole('button', { name: 'Ver detalle de R4-00' }).click();
+    await expect(dialog).toContainText('Entrega física QA');
+    await dialog.getByRole('button', { name: 'Cerrar' }).click();
     await page.getByLabel('Estado documental').selectOption('pendiente');
     await expect(row).toHaveCount(0);
     await firestore.doc('responsivas/' + fixtures.ids[1]).update({ folio: 'QA-RESERVA' });
@@ -495,6 +525,7 @@ test('RESP-013 RESP-029 reviews the official PDF, issues and downloads it from t
       .bucket('demo-inventario-tup.appspot.com')
       .file('responsivas/' + id + '/inicial/original.pdf')
       .delete({ ignoreNotFound: true });
+    await firestore.doc('responsivas/' + id + '/eventos/confirmar-inicial').delete();
     await firestore.doc('responsivas/' + id + '/emisiones/inicial').delete();
     await firestore.doc('responsivas_folios/QA-233').delete();
     await setup.cleanup();

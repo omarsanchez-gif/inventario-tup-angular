@@ -2215,6 +2215,131 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await fixture.cleanup();
     }
   }, 180000);
+  it('RESP-018 confirms one issued delivery with canonical area, permission and an immutable event', async () => {
+    const user = await createIdentity('r7-operador@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const fixture = await seedPending(firestore),
+      id = fixture.ids[10]!;
+    const profile = firestore.doc('usuarios/r7-operador'),
+      record = firestore.doc('responsivas/' + id);
+    const event = record.collection('eventos').doc('confirmar-inicial'),
+      emission = record.collection('emisiones').doc('inicial');
+    const before = (await record.get()).data()!;
+    const custody = firestore.doc(
+      'activos/' + before['activoId'] + '/custodias/' + before['custodiaId'],
+    );
+    const day = '2020-02-29',
+      date = Timestamp.fromDate(new Date('2020-03-01T04:59:00Z'));
+    const args = {
+      operation: 'confirmDelivery',
+      id,
+      folio: 'QA-R7',
+      version: 3,
+      firmas: true,
+      entrega: true,
+      fechaEfectiva: day,
+      observaciones: ' Anotación interna ',
+    };
+    const call = (override: object = {}) =>
+      callFunction('manageResponsivaPdf', { ...args, ...override }, user.idToken);
+    try {
+      await profile.set({
+        uid: user.localId,
+        nombre: 'Operador QA',
+        rol: 'usuario',
+        activo: true,
+        areaIds: [fixture.a],
+        permisos: { responsivas: ['ver', 'generar'] },
+      });
+      await custody.update({ fechaEntrega: date });
+      await record.update({ fechaEntrega: date });
+      expect((await callFunction('manageResponsivaPdf', args)).status).toBe(401);
+      expect((await call()).status).toBe(403);
+      await profile.update({ permisos: { responsivas: ['ver', 'confirmarEntrega'] } });
+      expect((await call()).status).toBe(400);
+      await record.update({
+        estado: 'por_firmar',
+        emisionVigenteId: 'inicial',
+        folio: args.folio,
+        version: 3,
+      });
+      await emission.set({ fase: 'reservada', folio: args.folio });
+      expect((await call()).status).toBe(400);
+      await emission.update({ fase: 'emitida', generation: '100', sha256: 'a'.repeat(64) });
+      await profile.update({ areaIds: [fixture.b] });
+      expect((await call()).status).toBe(404);
+      await profile.update({ areaIds: [fixture.a] });
+      for (const bad of [
+        { firmas: false },
+        { entrega: false },
+        { fechaEfectiva: '2020-02-28' },
+        { fechaEfectiva: '2020-02-30' },
+        { fechaEfectiva: '2999-12-31' },
+        { observaciones: 'x'.repeat(1501) },
+        { archivo: 'firmado.pdf' },
+        { version: 2 },
+        { folio: 'QA-OTRO' },
+      ])
+        expect((await call(bad)).status).toBe(400);
+      await custody.update({ fechaDevolucion: Timestamp.now() });
+      expect((await call()).status).toBe(404);
+      await custody.update({ fechaDevolucion: FieldValue.delete() });
+      expect((await event.get()).exists).toBe(false);
+      const custodyTime = (await custody.get()).updateTime;
+      const results = await Promise.all([call(), call()]);
+      expect(results.map((r) => r.status)).toEqual([200, 200]);
+      const audit = await event.get();
+      expect(audit.data()).toMatchObject({
+        folio: args.folio,
+        emisionId: 'inicial',
+        operadorId: profile.id,
+        operadorNombre: 'Operador QA',
+        firmas: true,
+        entrega: true,
+        fechaEfectiva: day,
+        observaciones: 'Anotación interna',
+        versionAnterior: 3,
+        version: 4,
+      });
+      expect(audit.get('fechaRegistro')).toBeInstanceOf(Timestamp);
+      expect((await call({ observaciones: 'Otro contenido' })).status).toBe(400);
+      expect((await event.get()).updateTime).toEqual(audit.updateTime);
+      expect((await record.get()).data()).toMatchObject({
+        estado: 'firmada_entregada',
+        version: 4,
+      });
+      expect((await custody.get()).updateTime).toEqual(custodyTime);
+      await profile.update({ permisos: { responsivas: ['ver'] } });
+      expect((await call()).status).toBe(403);
+      const result = await callFunction(
+        'listResponsivas',
+        { operation: 'list', estado: 'firmada_entregada' },
+        user.idToken,
+      );
+      const list = (await result.json()).result;
+      expect(list.firmadas).toBe(1);
+      expect(list.items[0]).not.toHaveProperty('confirmacion');
+      const detail = await callFunction(
+        'listResponsivas',
+        { operation: 'detail', id },
+        user.idToken,
+      );
+      expect((await detail.json()).result.item.confirmacion.observaciones).toBe(
+        'Anotación interna',
+      );
+      await profile.update({ areaIds: [fixture.b] });
+      expect(
+        (await callFunction('listResponsivas', { operation: 'detail', id }, user.idToken)).status,
+      ).toBe(404);
+    } finally {
+      await event.delete();
+      await emission.delete();
+      await profile.delete();
+      await fixture.cleanup();
+    }
+  });
   it('RESP-026 RESP-027 protects template settings, keeps immutable signer snapshots and prevents series rollback', async () => {
     const admin = await createIdentity('r5-admin@tecplayacar.edu.mx', {
       authorized: true,
