@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "responsivas-ajustes-5f76337",
+      "sha": "5f76337bfb0f593e5f31ccf34853dfac340a01bc",
+      "status": "passed",
+      "command": "GitHub Actions 48401170968, 48402264032, 48402345618 y 48403437671, Chromium, emuladores y vista previa en inventario-stg",
+      "result": "360 pruebas aprobadas en main. Cuatro acciones por estado y permiso, precio del activo y dos firmantes oficiales de solo lectura. Staging verificó la vista previa y la conservación de la serie. Emisión y descarga verificadas en emuladores.",
+      "criteria": ["RESP-029", "RESP-030", "RESP-031"]
+    },
+    {
       "id": "emision-pdf-71edd76",
       "sha": "71edd76fa52bcd2afc37e84f1630d7fb1f3c1be9",
       "status": "passed",
@@ -882,21 +890,24 @@
       "criterion": "RESP-029",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-ajustes-5f76337"
     },
     {
       "requirement": "RN-RESP-010",
       "criterion": "RESP-030",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-ajustes-5f76337"
     },
     {
       "requirement": "RN-RESP-011",
       "criterion": "RESP-031",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "responsivas-ajustes-5f76337"
     },
     {
       "requirement": "RN-RESP-010",

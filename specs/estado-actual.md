@@ -2,7 +2,7 @@
 
 ## Ajustes de Ver responsivas · etapa 6
 
-Iconos por estado, precio de compra procedente de Activos y firmantes oficiales de solo lectura. [Criterios de aceptación](modulo-responsivas/pruebas.md#ajustes-de-ver-responsivas-de-la-etapa-6). Pendiente de verificación en staging.
+Iconos por estado, precio de compra procedente de Activos y firmantes oficiales de solo lectura. [Criterios de aceptación](modulo-responsivas/pruebas.md#ajustes-de-ver-responsivas-de-la-etapa-6). [Verificación en staging](modulo-responsivas/pruebas.md#verificación-en-staging-de-los-ajustes) desde `5f76337`.
 
 ## Responsivas · etapa 6 · 9 de diciembre de 2026
 
