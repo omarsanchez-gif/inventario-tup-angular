@@ -511,7 +511,7 @@ test('RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and downloads 
     expect(Buffer.concat(chunks)).toEqual(Buffer.concat(parts));
     await row.getByRole('button', { name: 'Ver detalle de R4-00' }).click();
     await expect(dialog).toContainText('Entrega física QA');
-    await dialog.getByRole('button', { name: 'Cerrar' }).click();
+    await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
     await page.getByLabel('Estado documental').selectOption('pendiente');
     await expect(row).toHaveCount(0);
     await firestore.doc('responsivas/' + fixtures.ids[1]).update({ folio: 'QA-RESERVA' });
