@@ -88,3 +88,9 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 - [x] Precisar los iconos y el origen de los datos de compra y de plantilla.
 - [x] Validar RESP-029–031 en navegador y emuladores.
 - [x] Publicar por desarrollo y main y comprobar la [vista previa en staging con la serie oficial intacta](pruebas.md#verificación-en-staging-de-los-ajustes).
+
+## Espaciado del documento
+
+- [x] Especificar medidas de encabezado y firmas para la muestra y el PDF.
+- [ ] Comprobar el diseño a escala carta, el ajuste de nombres largos y la paginación.
+- [ ] Integrar por desarrollo y main y verificar en staging sin reservar números.

@@ -82,6 +82,7 @@
   min-width: 48rem;
 }
 .paper {
+  --pt: calc(100cqw / 612);
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -90,6 +91,15 @@
   color: var(--color-text);
   background: var(--color-surface);
   overflow-wrap: anywhere;
+}
+.paper > * + * {
+  margin-block-start: calc(var(--block-gap) * var(--pt));
+}
+.paper > .document-title {
+  margin-block-start: calc(max(var(--block-gap), var(--before-title)) * var(--pt));
+}
+.paper > .document-title + * {
+  margin-block-start: calc(max(var(--block-gap), var(--after-title)) * var(--pt));
 }
 .paper img {
   max-height: 26cqw;
@@ -116,17 +126,28 @@
   align-self: center;
   color: var(--color-brand);
 }
-.signature-grid {
+.paper > .signature-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1em;
+  column-gap: calc(12 * var(--pt));
+  row-gap: 0;
+  margin-block-start: 0;
   text-align: center;
 }
 .signature-grid > div {
-  margin-top: 3em;
-  border-top: 1px solid currentColor;
-  padding-top: 0.4em;
+  margin-block-start: calc(var(--handwriting) * var(--pt));
+  border-top: max(0.5px, calc(0.6 * var(--pt))) solid currentColor;
+  padding-block-start: calc(var(--after-rule) * var(--pt));
+  min-width: 0;
 }
-.stacked {
+.signature-grid strong,
+.signature-grid span {
+  display: block;
+}
+.signature-grid span {
+  margin-block-start: calc(var(--between-lines) * var(--pt));
+  font-weight: 400;
+}
+.paper > .signature-grid.stacked {
   grid-template-columns: 1fr;
 }
 .editor-actions {

@@ -213,7 +213,7 @@ export const manageResponsivaPdf = onCall(
     const reviewed = await lookup();
     if (!reviewed) return finish(caller, id);
     const image = await picture(reviewed),
-      revision = sha(reviewed.fingerprint + ':' + sha(image));
+      revision = sha('layout-2:' + reviewed.fingerprint + ':' + sha(image));
     if (op === 'preview') {
       const bytes = await renderResponsiva(reviewed.template, reviewed.data, 'PROVISIONAL', image);
       const latest = await lookup();
