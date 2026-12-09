@@ -270,7 +270,7 @@ El alcance termina en la consulta general y la proyección autorizada. «Mis res
 
 Las pruebas de folio, estados emitidos y cierres se incorporarán al habilitar esos flujos.
 
-- RESP-012: emitir con serie e imagen ausentes, precio desconocido, importe cero y valor distinto del precio de compra. Verificar estado físico, accesorios, observaciones y firmantes. No modificar datos del activo ni inventar importes o fechas. <!-- trace:required -->
+- RESP-012: emitir con serie e imagen ausentes, precio de compra desconocido, importe cero y precio de compra con centavos. Verificar estado físico, accesorios, observaciones y firmantes. No modificar datos del activo ni inventar importes o fechas. <!-- trace:required -->
 - RESP-013: revisar una vista previa en carta con acentos, nombres largos, accesorios extensos y salto de página. Contrastar logotipo, lugar, fecha, datos en dos columnas, imagen, texto aprobado y tres firmas con la referencia institucional. Cancelar no consume folio ni conserva PDF. <!-- trace:required -->
 - RESP-014: cambiar plantilla, imagen, firmantes o versión del activo entre vista previa y emisión. Exigir revisión al detectar discrepancia. Tras emitir, modificar esos datos y verificar que la descarga conserva los mismos bytes y datos originales. <!-- trace:required -->
 
@@ -296,3 +296,9 @@ Las pruebas de folio, estados emitidos y cierres se incorporarán al habilitar e
 ## Aceptación de la etapa 6
 
 Probar servidor y navegador con custodias sintéticas, vista previa sin reserva, reintento del mismo folio, original inmutable y revocación por área. Revisar visualmente el PDF carta, los saltos de página y las firmas. En staging comprobar la plantilla publicada y la igualdad de la serie antes y después del recorrido.
+
+## Ajustes de Ver responsivas de la etapa 6
+
+- RESP-029: comprobar los iconos de acciones por estado, nombre accesible, ayuda al enfocar y operación por teclado. Verificar que clasificación, estado físico, accesorios y observaciones siguen siendo editables. <!-- trace:required -->
+- RESP-030: comprobar precio de compra ausente, cero y con centavos. Cambiarlo en Activos entre revisión y confirmación exige otra vista previa. Comprobar el precio guardado en el original. <!-- trace:required -->
+- RESP-031: comprobar que el servidor toma los firmantes y la moneda de la plantilla, rechaza campos protegidos y bloquea una nueva emisión si un firmante pierde vigencia. La descarga del original conserva sus bytes. <!-- trace:required -->

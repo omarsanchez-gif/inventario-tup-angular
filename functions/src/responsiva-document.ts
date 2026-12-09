@@ -1,13 +1,15 @@
-import type { Template } from './responsiva-template.js';
+import type { Signer, Template } from './responsiva-template.js';
 
 export const conditions = ['Nuevo', 'Seminuevo', 'Usado', 'Con detalles'] as const;
-export interface DocumentForm {
+export interface DeliveryInput {
   clase: string;
   estadoFisico: string;
-  valorCentavos: number | null;
-  moneda: string;
   accesorios: string;
   observaciones: string;
+}
+export interface DocumentForm extends DeliveryInput {
+  valorCentavos: number | null;
+  moneda: string;
   otorganteId: string;
   vistoBuenoId: string;
   cargoOtorgante: string;
@@ -26,16 +28,22 @@ export interface PrintedDelivery {
   entrega: string;
 }
 export interface DocumentSnapshotData {
+  origenValor?: 'precioCompra';
   entrega: PrintedDelivery;
   formulario: DocumentForm;
   otorgante: string;
   vistoBueno: string;
   plantillaVersion: number;
 }
-export interface Preparation {
-  formulario: DocumentForm;
-  usuarios: { id: string; nombre: string }[];
+export interface OfficialDetails {
   plantillaVersion: number;
+  precioCompraCentavos: number | null;
+  moneda: string;
+  otorgante: Signer;
+  vistoBueno: Signer;
+}
+export interface Preparation extends OfficialDetails {
+  formulario: DeliveryInput;
 }
 export interface PdfBytes {
   pdf: string;
@@ -51,14 +59,14 @@ export function printedDate(iso: string, format: string) {
   }).format(new Date(iso));
   return format === 'dd-MM-yyyy' ? date.replaceAll('/', '-') : date;
 }
-export function printedValue(form: DocumentForm) {
-  return form.valorCentavos === null
-    ? 'Valor no informado'
+export function formatPrice(cents: number | null, currency: string, missing = 'Sin registrar') {
+  return cents === null
+    ? missing
     : new Intl.NumberFormat('es-MX', {
         style: 'currency',
-        currency: form.moneda,
+        currency,
         currencyDisplay: 'code',
-      }).format(form.valorCentavos / 100);
+      }).format(cents / 100);
 }
 export function documentVariables(data: DocumentSnapshotData, template: Template) {
   const { receptor, area, modelo, placa, entrega } = data.entrega;
@@ -68,6 +76,10 @@ export function documentVariables(data: DocumentSnapshotData, template: Template
     modelo,
     placa,
     fechaEntrega: printedDate(entrega, template.identidad.fecha),
-    valor: printedValue(data.formulario),
+    valor: formatPrice(
+      data.formulario.valorCentavos,
+      data.formulario.moneda,
+      data.origenValor ? 'Sin registrar' : 'Valor no informado',
+    ),
   };
 }

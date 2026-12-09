@@ -399,3 +399,5 @@ Prever consultas paginadas por titular o por área documental, situación y fech
 ## Persistencia de la etapa 6
 
 La primera emisión usa el ID estable `inicial` dentro de cada expediente. La reserva transaccional registra el folio en el expediente y en el registro institucional, actualiza `ultimoReservado` y crea la emisión en fase `reservada`, con datos documentales, referencia a la versión inmutable de plantilla y la miniatura normalizada transitoria. La finalización almacena generación y SHA-256 del PDF privado, elimina la miniatura transitoria y cambia el expediente a `por_firmar`.
+
+En nuevas emisiones de responsivas, `datos.origenValor = "precioCompra"` identifica el importe tomado de `activos.precioCompra`. La reserva conserva los centavos o `null`, la moneda, los nombres y cargos oficiales de su versión. Las reservas anteriores conservan la interpretación histórica de valor documental y cada descarga recupera el archivo original.
