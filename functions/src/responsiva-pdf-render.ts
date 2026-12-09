@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import PDFDocument from 'pdfkit';
-import { blockKeys, type Template } from './responsiva-template.js';
+import { blockKeys, paperSpacing, type Template } from './responsiva-template.js';
 import { documentVariables, type DocumentSnapshotData } from './responsiva-document.js';
 
 type Align = 'left' | 'center' | 'right' | 'justify';
@@ -48,7 +48,7 @@ export async function renderResponsiva(
             : 'Helvetica',
     );
   const ensure = (height: number) => {
-    if (doc.y + height > doc.page.height - margin && doc.y > margin) doc.addPage();
+    if (doc.y + height > doc.page.height - doc.page.margins.bottom && doc.y > margin) doc.addPage();
   };
   function paragraph(text: string, align: Align = 'left', bold = false) {
     font(bold).text(text, margin, doc.y, { width, align });
@@ -168,32 +168,66 @@ export async function renderResponsiva(
       else paragraph('Sin imagen', 'center');
     }
   }
-  function signatures() {
-    const names = [
+  function closing() {
+    const stacked = design.firmas === 'filas';
+    const col = stacked ? width : (width - 24) / 3;
+    const options = { width: col, align: 'center' as const };
+    const signatures = [
       [delivery.receptor, template.receptor],
       [data.otorgante, form.cargoOtorgante, template.otorgante.etiqueta],
       [data.vistoBueno, form.cargoVistoBueno, template.vistoBueno.etiqueta],
-    ].map((lines) => lines.join('\n'));
-    const stacked = design.firmas === 'filas',
-      col = stacked ? width : (width - 24) / 3;
-    font(true);
-    const heights = names.map(
-      (name) => 24 + doc.heightOfString(name, { width: col, align: 'center' }),
-    );
-    ensure(stacked ? heights.reduce((a, b) => a + b, 0) : Math.max(...heights));
-    let y = doc.y;
-    names.forEach((name, i) => {
+    ].map((fields) => {
+      const lines = fields.filter(Boolean).map((text, i) => ({
+        text,
+        bold: i === 0,
+        height: font(i === 0).heightOfString(text, options),
+      }));
+      const height =
+        paperSpacing.handwriting +
+        paperSpacing.afterRule +
+        lines.reduce((total, line) => total + line.height, 0) +
+        Math.max(0, lines.length - 1) * paperSpacing.betweenLines;
+      return { lines, height };
+    });
+    const heights = signatures.map((s) => s.height);
+    const total = stacked ? heights.reduce((a, b) => a + b, 0) : Math.max(...heights);
+    const farewell = template.textos.despedida;
+    const fitsPage = total + gap + design.puntos * 1.4 < doc.page.height - 2 * margin;
+    if (farewell.texto.trim()) {
+      // Let PDFKit wrap the farewell with space reserved for the signatures on its final page.
+      const reserve = () => {
+        doc.page.margins.bottom = margin + (fitsPage ? total : 0);
+      };
+      reserve();
+      doc.on('pageAdded', reserve);
+      try {
+        ensure(gap + design.puntos * 1.4);
+        doc.y += gap;
+        rich(farewell.texto, farewell.alineacion as Align);
+      } finally {
+        doc.off('pageAdded', reserve);
+        doc.page.margins.bottom = margin;
+      }
+    }
+    if (fitsPage || !stacked) ensure(total);
+    const top = doc.y;
+    signatures.forEach(({ lines, height }, i) => {
+      if (stacked) ensure(height);
       const x = margin + (stacked ? 0 : i * (col + 12));
+      const ruleY = (stacked ? doc.y : top) + paperSpacing.handwriting;
       doc
-        .moveTo(x + 3, y + 17)
-        .lineTo(x + col - 3, y + 17)
+        .moveTo(x + 3, ruleY)
+        .lineTo(x + col - 3, ruleY)
         .lineWidth(0.6)
         .stroke();
-      doc.text(name, x, y + 21, { width: col, align: 'center' });
-      if (stacked) y += heights[i]!;
+      let lineY = ruleY + paperSpacing.afterRule;
+      for (const line of lines) {
+        font(line.bold).text(line.text, x, lineY, options);
+        lineY += line.height + paperSpacing.betweenLines;
+      }
+      doc.y = lineY - paperSpacing.betweenLines;
     });
-    if (!stacked) y += Math.max(...heights);
-    doc.y = y;
+    if (!stacked) doc.y = top + total;
     doc.x = margin;
     font();
   }
@@ -205,19 +239,30 @@ export async function renderResponsiva(
   doc.y += gap;
   paragraph(identity.institucion, 'left', true);
   paragraph(identity.razonSocial + '\n' + identity.direccion);
+  let afterTitle = false;
   for (const key of blockKeys) {
     const block = template.textos[key];
     if (key === 'observaciones' && !template.mostrar.observaciones) continue;
+    if (key === 'despedida') {
+      closing();
+      continue;
+    }
     if (block.texto.trim()) {
-      ensure(gap + design.puntos * 1.3);
-      doc.y += gap;
+      const spacing =
+        key === 'encabezado'
+          ? Math.max(gap, paperSpacing.beforeTitle)
+          : afterTitle
+            ? Math.max(gap, paperSpacing.afterTitle)
+            : gap;
+      ensure(spacing + design.puntos * 1.3);
+      doc.y += spacing;
+      afterTitle = key === 'encabezado';
       doc.x = margin;
       rich(block.texto, block.alineacion as Align);
     }
     if (key === 'descripcion') await facts();
     if (key === 'observaciones' && form.observaciones)
       paragraph('Observaciones: ' + form.observaciones);
-    if (key === 'despedida') signatures();
   }
   doc.end();
   return result;

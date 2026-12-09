@@ -129,3 +129,9 @@ Al confirmar, el servidor comprueba que la vista previa sigue correspondiendo a 
 ## Fuera del primer alcance
 
 Migración automática desde Sheets, Autocrat o Snipe-IT, emisión retroactiva masiva, préstamos entre áreas, firma electrónica, captura de escaneos, comprobante adicional de devolución, Mantenimiento y cambio global de identidad. La futura conciliación priorizará placa y referencias verificables. Una serie ausente o repetida, un nombre coincidente o el estado «Asignado» no prueban identidad ni firma.
+
+## Espaciado del documento de responsiva
+
+La vista previa de Ver responsivas, las nuevas emisiones y la muestra escalable del editor comparten medidas en puntos de una hoja carta. Entre la última línea de dirección y el título se reservan al menos 14 pt, y después del título al menos 8 pt. Se respeta un espaciado general mayor y el margen configurado. Un título vacío omite sus separaciones especiales.
+
+Las tres firmas tienen 36 pt libres para firmar, 6 pt desde la línea hasta el nombre en negrita y 5 pt entre nombre, cargo y función. Cargo y función se imprimen en letra regular. El receptor pasa directamente del nombre a su función. En columnas se alinean las líneas de firma y se mide cada nombre tras ajustar su texto al ancho disponible. En filas cada firma ocupa su altura real. Una despedida breve y las tres firmas pasan juntas a otra página si el espacio restante es insuficiente. La descarga recupera el original previamente emitido y la emisión de una entrega pendiente requiere una revisión del diseño vigente.

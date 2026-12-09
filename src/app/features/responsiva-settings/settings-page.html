@@ -512,7 +512,12 @@
               [style.font-family]="t.diseno.fuente"
               [style.font-size]="(t.diseno.puntos * 100) / 612 + 'cqw'"
               [style.padding]="(t.diseno.margen * 100) / 215.9 + '%'"
-              [style.gap]="(t.diseno.espaciado * 100) / 612 + 'cqw'"
+              [style.--block-gap]="t.diseno.espaciado"
+              [style.--before-title]="paperSpacing.beforeTitle"
+              [style.--after-title]="paperSpacing.afterTitle"
+              [style.--handwriting]="paperSpacing.handwriting"
+              [style.--after-rule]="paperSpacing.afterRule"
+              [style.--between-lines]="paperSpacing.betweenLines"
             >
               @if (t.logo) {
                 <div [style.text-align]="t.diseno.alineacionLogo">
@@ -535,7 +540,7 @@
               </div>
               @for (b of exampleData.blocks; track b.key) {
                 @if (b.show) {
-                  <div [style.text-align]="b.align">
+                  <div [class.document-title]="b.key === 'encabezado'" [style.text-align]="b.align">
                     @for (line of b.lines; track $index) {
                       <div class="line">
                         @if (line.bullet) {
@@ -604,13 +609,16 @@
                 @if (b.key === 'despedida') {
                   <div class="signature-grid" [class.stacked]="t.diseno.firmas === 'filas'">
                     <div>
-                      <strong>{{ exampleData.receptor }}</strong
-                      ><br />{{ t.receptor }}
+                      <strong>{{ exampleData.receptor }}</strong>
+                      <span>{{ t.receptor }}</span>
                     </div>
                     @for (k of signerKeys; track k) {
                       <div>
-                        <strong>{{ t[k].nombre || 'Por seleccionar' }}</strong
-                        ><br />{{ t[k].cargo }}<br />{{ t[k].etiqueta }}
+                        <strong>{{ t[k].nombre || 'Por seleccionar' }}</strong>
+                        @if (t[k].cargo) {
+                          <span>{{ t[k].cargo }}</span>
+                        }
+                        <span>{{ t[k].etiqueta }}</span>
                       </div>
                     }
                   </div>
