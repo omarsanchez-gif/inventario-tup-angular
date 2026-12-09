@@ -2,7 +2,7 @@
 
 ## Responsivas · etapa 6 · 9 de diciembre de 2026
 
-En desarrollo. Emisión con la plantilla publicada y descarga del original privado desde Ver responsivas.
+Emisión con la plantilla publicada y descarga del original privado desde Ver responsivas. [Evidencias del cierre](modulo-responsivas/pruebas.md#verificación-de-la-etapa-6) desde `71edd76`.
 
 ## Responsivas · etapa 5 de 10 · 8 de diciembre de 2026
 

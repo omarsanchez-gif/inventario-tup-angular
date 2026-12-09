@@ -189,4 +189,4 @@ ARE-060 y ARE-061 cubren autorización canónica, transporte del listado, lectur
 
 ACT-001 y ACT-002 se verificaron en el árbol publicado de `main` en `a5c1ab9`. Las pruebas con bienes sintéticos comprobaron paginación, cobertura, revocación y asignación. La verificación administrativa en staging quedó vinculada a la versión de Hosting y a los índices disponibles. [Resultados de Activos](modulo-activos/pruebas.md#validación-de-la-primera-entrega).
 
-RN-RESP-010 a RN-RESP-014 se verifican en la etapa 6 mediante RESP-012 a RESP-016. Implementación y pruebas en curso.
+RN-RESP-010 a RN-RESP-014 se verifican en la etapa 6 mediante RESP-012 a RESP-016. [Verificación de la etapa 6](modulo-responsivas/pruebas.md#verificación-de-la-etapa-6) desde `71edd76`.

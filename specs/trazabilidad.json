@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "emision-pdf-71edd76",
+      "sha": "71edd76fa52bcd2afc37e84f1630d7fb1f3c1be9",
+      "status": "passed",
+      "command": "GitHub Actions 48375495552, 48376990273, 48377049078, 48378429846, verificación de artefactos, PDF renderizado y vista previa en inventario-stg",
+      "result": "360 pruebas aprobadas en main, incluidos 71 casos de integración y 22 de Chromium. PDF carta inspeccionado en 1 y 2 páginas. Hosting db7584cad62e7ffd, 21 archivos idénticos y mínimo 0 en las tres funciones. Staging verificó la vista previa oficial v1, serie intacta y retirada de 9 registros. Emisión y descarga completas en emuladores.",
+      "criteria": ["RESP-012", "RESP-013", "RESP-014", "RESP-015", "RESP-016"]
+    },
+    {
       "id": "responsivas-plantilla-66349e5",
       "sha": "66349e51e4d64260e68dd8a0a669c3ceb6bcb5a9",
       "status": "passed",
@@ -874,35 +882,40 @@
       "criterion": "RESP-012",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "emision-pdf-71edd76"
     },
     {
       "requirement": "RN-RESP-012",
       "criterion": "RESP-013",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "emision-pdf-71edd76"
     },
     {
       "requirement": "RN-RESP-014",
       "criterion": "RESP-014",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "emision-pdf-71edd76"
     },
     {
       "requirement": "RN-RESP-013",
       "criterion": "RESP-015",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "emision-pdf-71edd76"
     },
     {
       "requirement": "RN-RESP-014",
       "criterion": "RESP-016",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "emision-pdf-71edd76"
     },
     {
       "requirement": "RN-RESP-007",
