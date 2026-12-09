@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Espaciado de la responsiva · etapa 6
+
+[Ajuste del título y las tres firmas](modulo-responsivas/spec.md#espaciado-del-documento-de-responsiva) en PDF y en la muestra del editor. Pendiente de comprobación en staging.
+
 ## Ajustes de Ver responsivas · etapa 6
 
 Iconos por estado, precio de compra procedente de Activos y firmantes oficiales de solo lectura. [Criterios de aceptación](modulo-responsivas/pruebas.md#ajustes-de-ver-responsivas-de-la-etapa-6). [Verificación en staging](modulo-responsivas/pruebas.md#verificación-en-staging-de-los-ajustes) desde `5f76337`.

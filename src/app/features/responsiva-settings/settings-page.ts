@@ -13,6 +13,7 @@ import {
   newTemplate,
   nextFolio,
   optionalFields,
+  paperSpacing,
   sections,
   signerKeys,
   variables,
@@ -32,6 +33,7 @@ export class SettingsPage {
   protected readonly panel = signal(0);
   protected readonly block = signal<BlockKey>('recepcion');
   protected readonly labels = sections;
+  protected readonly paperSpacing = paperSpacing;
   protected readonly blocks = blockKeys;
   protected readonly variables = variables;
   protected readonly signerKeys = signerKeys;

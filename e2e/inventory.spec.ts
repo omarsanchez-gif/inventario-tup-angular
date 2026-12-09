@@ -501,7 +501,7 @@ test('RESP-013 RESP-029 reviews the official PDF, issues and downloads it from t
     await fixtures.cleanup();
   }
 });
-test('RESP-025 RESP-028 configures, reviews and restores a template without issuing a folio', async ({
+test('RESP-025 RESP-028 RESP-032 configures, reviews and restores a template without issuing a folio', async ({
   page,
 }) => {
   test.slow();
@@ -531,7 +531,7 @@ test('RESP-025 RESP-028 configures, reviews and restores a template without issu
           uid: null,
           rol: 'usuario',
           activo: true,
-          nombre: 'Firmante ' + i,
+          nombre: 'Firmante ' + i + ' de nombre compuesto para la muestra institucional',
           correo: 'r5-' + i + '@tecplayacar.edu.mx',
           permisos: {},
           areaIds: [],
@@ -566,6 +566,44 @@ test('RESP-025 RESP-028 configures, reviews and restores a template without issu
     }
     await tab('Diseño');
     await dialog.locator('#r-puntos').fill('12');
+    const geometry = () =>
+      preview.locator('.paper').evaluate((paper) => {
+        const pt = paper.getBoundingClientRect().width / 612;
+        const title = paper.querySelector('.document-title')!;
+        const signers = [...paper.querySelectorAll('.signature-grid > div')];
+        const rect = (el: Element) => el.getBoundingClientRect();
+        const gap = (a: Element, b: Element) => Math.round((rect(b).top - rect(a).bottom) / pt);
+        const firstSigner = signers[0]!;
+        const name = signers[1]!.querySelector('strong')!;
+        return {
+          beforeTitle: gap(title.previousElementSibling!, title),
+          afterTitle: gap(title, title.nextElementSibling!),
+          handwriting: gap(firstSigner.parentElement!.previousElementSibling!, firstSigner),
+          afterRule: Math.round(parseFloat(getComputedStyle(firstSigner).paddingTop) / pt),
+          between: gap(name, name.nextElementSibling!),
+          afterPosition: gap(
+            name.nextElementSibling!,
+            name.nextElementSibling!.nextElementSibling!,
+          ),
+          nameWeight: getComputedStyle(name).fontWeight,
+          roleWeight: getComputedStyle(name.nextElementSibling!).fontWeight,
+          rows: new Set(signers.map((el) => Math.round(rect(el).top))).size,
+        };
+      });
+    await expect.poll(geometry).toEqual({
+      beforeTitle: 14,
+      afterTitle: 8,
+      handwriting: 36,
+      afterRule: 6,
+      between: 5,
+      afterPosition: 5,
+      nameWeight: '700',
+      roleWeight: '400',
+      rows: 1,
+    });
+    await dialog.getByLabel('Distribución de firmas').selectOption('filas');
+    await expect.poll(async () => (await geometry()).rows).toBe(3);
+    await dialog.getByLabel('Distribución de firmas').selectOption('columnas');
     await dialog.getByRole('checkbox', { name: 'Precio de compra' }).uncheck();
     await expect(preview).not.toContainText('MXN');
     await tab('Folios');

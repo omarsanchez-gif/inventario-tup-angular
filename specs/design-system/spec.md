@@ -161,3 +161,5 @@ Inventario activo e Histórico usan las primitivas de tabla, filtros con etiquet
 Activos e Histórico usan la búsqueda de ancho completo al escribir, los estados vacíos del catálogo y `AppPagination` con diez resultados. El filtro por campo y área se aplica en el servidor.
 
 En Ver responsivas, las acciones de cada fila usan `icon-button` y `app-icon`. La ayuda aparece con puntero o foco de teclado y el nombre accesible incluye acción y placa. El diálogo presenta precio, moneda y firmantes en una lista de términos y valores. Los botones de vista previa y confirmación conservan sus rótulos.
+
+La muestra carta del editor de Responsivas escala la separación de título y firmas con el ancho de la hoja, también al ampliar y en móvil. El grupo de cada firmante tiene el nombre en negrita, seguido del cargo, cuando corresponda, y la función en peso normal. [Medidas del documento](../modulo-responsivas/spec.md#espaciado-del-documento-de-responsiva).

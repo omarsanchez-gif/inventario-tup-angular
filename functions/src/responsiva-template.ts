@@ -1,4 +1,12 @@
 // Contrato puro compartido por el editor Angular y la validación de la callable.
+// Puntos de una hoja carta, compartidos por el renderizador y la muestra escalable.
+export const paperSpacing = {
+  beforeTitle: 14,
+  afterTitle: 8,
+  handwriting: 36,
+  afterRule: 6,
+  betweenLines: 5,
+} as const;
 export const sections = {
   encabezado: 'Encabezado',
   recepcion: 'Declaración de recepción',
