@@ -46,6 +46,29 @@
     gap: var(--space-3);
   }
 }
+.action-icons {
+  display: inline-flex;
+  gap: var(--space-2);
+}
+.action-icons button {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+}
+.action-icons button:is(:hover, :focus-visible)::after {
+  content: attr(data-hint);
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 1;
+  width: max-content;
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
 .pdf-fields {
   min-width: 0;
   margin: var(--space-3) 0;

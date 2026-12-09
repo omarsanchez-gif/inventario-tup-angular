@@ -6,7 +6,7 @@
 
 | Alcance     | Reglas          | Implementación o propuesta                                 | Pruebas           |
 | ----------- | --------------- | ---------------------------------------------------------- | ----------------- |
-| Responsivas | RN-RESP-001–017 | [Etapas 1 a 5 y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-028 |
+| Responsivas | RN-RESP-001–017 | [Etapas 1 a 6 y diseño futuro](modulo-responsivas/spec.md) | RESP-001–RESP-031 |
 
 RN-RESP-011 se comprueba mediante [RESP-025 a RESP-028](modulo-responsivas/pruebas.md#configuración-de-plantilla-y-serie). [Verificación en staging de la configuración administrativa](modulo-responsivas/pruebas.md#verificación-de-la-etapa-5) desde `66349e5`.
 
@@ -190,3 +190,5 @@ ARE-060 y ARE-061 cubren autorización canónica, transporte del listado, lectur
 ACT-001 y ACT-002 se verificaron en el árbol publicado de `main` en `a5c1ab9`. Las pruebas con bienes sintéticos comprobaron paginación, cobertura, revocación y asignación. La verificación administrativa en staging quedó vinculada a la versión de Hosting y a los índices disponibles. [Resultados de Activos](modulo-activos/pruebas.md#validación-de-la-primera-entrega).
 
 RN-RESP-010 a RN-RESP-014 se verifican en la etapa 6 mediante RESP-012 a RESP-016. [Verificación de la etapa 6](modulo-responsivas/pruebas.md#verificación-de-la-etapa-6) desde `71edd76`.
+
+RN-RESP-007, RN-RESP-010 y RN-RESP-011 incluyen los [ajustes de Acciones, precio de compra y plantilla oficial](modulo-responsivas/pruebas.md#ajustes-de-ver-responsivas-de-la-etapa-6) mediante RESP-029 a RESP-031.

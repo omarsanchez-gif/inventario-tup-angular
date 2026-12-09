@@ -1,8 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { httpsCallable } from 'firebase/functions';
 import type {
-  DocumentForm,
+  DeliveryInput,
   PdfBytes,
+  OfficialDetails,
   Preparation,
 } from '../../../../functions/src/responsiva-document';
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
@@ -70,14 +71,14 @@ export class ResponsivasGateway {
   prepare(id: string) {
     return this.pdf<Preparation>({ operation: 'prepare', id });
   }
-  preview(id: string, formulario: DocumentForm) {
-    return this.pdf<PdfBytes & { revisionPrevia: string }>({
+  preview(id: string, formulario: DeliveryInput) {
+    return this.pdf<PdfBytes & { revisionPrevia: string; datosOficiales: OfficialDetails }>({
       operation: 'preview',
       id,
       formulario,
     });
   }
-  issue(id: string, formulario: DocumentForm, revisionPrevia: string) {
+  issue(id: string, formulario: DeliveryInput, revisionPrevia: string) {
     return this.pdf<{ folio: string }>({ operation: 'issue', id, formulario, revisionPrevia });
   }
   recover(id: string) {

@@ -416,7 +416,7 @@ test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at
   await expect(page).toHaveURL(/\/dashboard$/u);
 });
 
-test('RESP-013 reviews the official PDF, issues and downloads it from the table', async ({
+test('RESP-013 RESP-029 reviews the official PDF, issues and downloads it from the table', async ({
   page,
 }) => {
   test.slow();
@@ -428,8 +428,34 @@ test('RESP-013 reviews the official PDF, issues and downloads it from the table'
     await page.goto('/responsivas/generales');
     await page.getByLabel('Buscar', { exact: true }).fill('R4-00');
     const row = page.getByRole('row').filter({ hasText: 'R4-00' });
-    await row.getByRole('button', { name: 'Generar PDF' }).click();
+    await page.setViewportSize({ width: 320, height: 740 });
+    const generate = row.getByRole('button', { name: 'Generar PDF de R4-00' });
+    await generate.scrollIntoViewIfNeeded();
+    const target = await generate.boundingBox();
+    expect(target?.width).toBeGreaterThanOrEqual(44);
+    expect(target?.height).toBeGreaterThanOrEqual(44);
+    await expect(generate.locator('svg')).toHaveAttribute('data-icon', 'document-add');
+    await expect(generate).toHaveText('');
+    await expect(
+      row.getByRole('button', { name: 'Ver detalle de R4-00' }).locator('svg'),
+    ).toHaveAttribute('data-icon', 'view');
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+    await row.getByRole('button', { name: 'Ver detalle de R4-00' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(generate).toBeFocused();
+    expect(await generate.evaluate((el) => getComputedStyle(el, '::after').content)).toContain(
+      'Generar PDF',
+    );
+    await generate.press('Enter');
     const dialog = page.getByRole('dialog');
+    const info = dialog.locator('dl');
+    await expect(info).toContainText('Precio de compra');
+    await expect(info).toContainText('Sin registrar');
+    await expect(info).toContainText('María Otorgante · Coordinación');
+    await expect(info).toContainText('José Aprobador · Dirección');
+    await expect(info).toContainText('MXN');
+    await expect(dialog.getByRole('combobox')).toHaveCount(2);
+    await expect(info.locator('input, select, textarea')).toHaveCount(0);
     await dialog.getByLabel('Estado físico').selectOption('Usado');
     await dialog.getByLabel('Accesorios entregados').fill('Cargador y ratón');
     const preview = dialog.getByRole('button', { name: 'Vista previa', exact: true });
@@ -447,7 +473,9 @@ test('RESP-013 reviews the official PDF, issues and downloads it from the table'
     await expect(row).toContainText('QA-233');
     await expect(row).toContainText('Por firmar y entregar');
     const started = page.waitForEvent('download');
-    await row.getByRole('button', { name: 'Descargar PDF' }).click();
+    const downloadAction = row.getByRole('button', { name: 'Descargar PDF de R4-00' });
+    await expect(downloadAction.locator('svg')).toHaveAttribute('data-icon', 'download');
+    await downloadAction.click();
     const download = await started;
     expect(download.suggestedFilename()).toBe('QA-233.pdf');
     const stream = await download.createReadStream(),
@@ -456,6 +484,12 @@ test('RESP-013 reviews the official PDF, issues and downloads it from the table'
     expect(Buffer.concat(parts).subarray(0, 5).toString()).toBe('%PDF-');
     await page.getByLabel('Estado documental').selectOption('pendiente');
     await expect(row).toHaveCount(0);
+    await firestore.doc('responsivas/' + fixtures.ids[1]).update({ folio: 'QA-RESERVA' });
+    await page.getByLabel('Buscar', { exact: true }).fill('R4-01');
+    const retry = page.getByRole('button', { name: 'Reintentar emisión de R4-01' });
+    await expect(retry.locator('svg')).toHaveAttribute('data-icon', 'retry');
+    await retry.click();
+    await expect(page.getByRole('button', { name: 'Completar emisión' })).toBeVisible();
   } finally {
     await getStorage(adminApp)
       .bucket('demo-inventario-tup.appspot.com')
@@ -532,7 +566,7 @@ test('RESP-025 RESP-028 configures, reviews and restores a template without issu
     }
     await tab('Diseño');
     await dialog.locator('#r-puntos').fill('12');
-    await dialog.getByRole('checkbox', { name: 'Valor' }).uncheck();
+    await dialog.getByRole('checkbox', { name: 'Precio de compra' }).uncheck();
     await expect(preview).not.toContainText('MXN');
     await tab('Folios');
     await dialog.locator('#r-prefix').fill('QA-');

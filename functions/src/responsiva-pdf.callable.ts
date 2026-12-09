@@ -8,6 +8,7 @@ import {
   conflict,
   counter,
   exact,
+  deliveryFields,
   invalid,
   parseForm,
   prepare,
@@ -200,7 +201,7 @@ export const manageResponsivaPdf = onCall(
             op === 'issue' &&
             existing &&
             existing.revisionPrevia === expected &&
-            JSON.stringify(parseForm(existing.datos.formulario)) === JSON.stringify(form)
+            JSON.stringify(deliveryFields(existing.datos.formulario)) === JSON.stringify(form)
           )
             return null;
           return conflict(
@@ -221,6 +222,7 @@ export const manageResponsivaPdf = onCall(
       return {
         pdf: bytes.toString('base64'),
         nombre: 'Vista-previa.pdf',
+        datosOficiales: reviewed.details,
         revisionPrevia: revision,
       };
     }

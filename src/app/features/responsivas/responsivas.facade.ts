@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import type {
-  DocumentForm,
+  DeliveryInput,
   PdfBytes,
   Preparation,
 } from '../../../../functions/src/responsiva-document';
@@ -32,7 +32,7 @@ export class ResponsivasFacade {
   readonly canGenerate = computed(() => this.auth.can('responsivas', 'generar'));
   readonly activePdf = signal<Pending | null>(null);
   readonly preparation = signal<Preparation | null>(null);
-  readonly form = signal<DocumentForm | null>(null);
+  readonly form = signal<DeliveryInput | null>(null);
   readonly previewUrl = signal('');
   private revision = '';
   readonly processing = signal(false);
@@ -160,6 +160,7 @@ export class ResponsivasFacade {
     } catch (err) {
       if (current()) {
         const e = err as { code?: string; message?: string };
+        if (e.code === 'functions/failed-precondition') this.discardPreview();
         this.pdfError.set(
           e.code?.startsWith('functions/') && e.code !== 'functions/internal'
             ? (e.message ?? 'Error de emisión.')
@@ -184,7 +185,7 @@ export class ResponsivasFacade {
       }
     });
   }
-  patch(values: Partial<DocumentForm>) {
+  patch(values: Partial<DeliveryInput>) {
     if (this.processing()) return;
     this.discardPreview();
     this.pdfError.set('');
@@ -198,6 +199,7 @@ export class ResponsivasFacade {
     await this.work(async (current) => {
       const result = await this.gateway.preview(row.id, form);
       if (current()) {
+        this.preparation.set({ ...result.datosOficiales, formulario: form });
         this.revision = result.revisionPrevia;
         this.previewUrl.set(this.pdfUrl(result));
       }

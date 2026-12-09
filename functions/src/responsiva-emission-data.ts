@@ -2,18 +2,19 @@ import { createHash } from 'node:crypto';
 import type { DocumentSnapshot, Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { firestore as db } from './authorization-runtime.js';
-import { MAX_SUPPORTED_USERS, type AdminIdentity } from './admin-users.js';
+import type { AdminIdentity } from './admin-users.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, validDocumentId } from './inventory-scope.js';
 import { covers, matchesDelivery } from './responsiva-scope.js';
 import { assetModelImagePaths } from './asset-model-image-storage.js';
 import {
   conditions,
-  type DocumentForm,
+  type DeliveryInput,
+  type OfficialDetails,
   type DocumentSnapshotData,
   type Preparation,
 } from './responsiva-document.js';
-import { currencies, nextFolio, type Template } from './responsiva-template.js';
+import { nextFolio, type Template } from './responsiva-template.js';
 
 export const config = db.doc('responsivas_configuracion/plantilla'),
   counter = db.doc('responsivas_configuracion/serie');
@@ -37,53 +38,30 @@ export function exact(value: unknown, keys: string[]): asserts value is Record<s
   )
     invalid();
 }
-const formKeys = [
-  'clase',
-  'estadoFisico',
-  'valorCentavos',
-  'moneda',
-  'accesorios',
-  'observaciones',
-  'otorganteId',
-  'vistoBuenoId',
-  'cargoOtorgante',
-  'cargoVistoBueno',
-];
-export function parseForm(raw: unknown): DocumentForm {
-  exact(raw, formKeys);
-  for (const key of formKeys.filter((k) => k !== 'valorCentavos')) {
-    const v = raw[key],
-      limit =
-        key === 'observaciones' || key === 'accesorios' ? 1500 : key.endsWith('Id') ? 1500 : 120;
-    if (typeof v !== 'string' || v.length > limit || (!v.trim() && key !== 'observaciones'))
-      invalid();
-  }
-  const f = raw as unknown as DocumentForm;
-  if (
-    !['Equipo', 'Herramienta'].includes(f.clase) ||
-    !conditions.some((v) => v === f.estadoFisico) ||
-    !currencies.includes(f.moneda) ||
-    !validDocumentId(f.otorganteId) ||
-    !validDocumentId(f.vistoBuenoId) ||
-    (f.valorCentavos !== null &&
-      (!Number.isSafeInteger(f.valorCentavos) ||
-        f.valorCentavos < 0 ||
-        f.valorCentavos > 999999999999))
-  )
-    invalid();
-  // Explicit field order keeps the reviewed content stable across JSON serializers.
+export function deliveryFields(f: DeliveryInput): DeliveryInput {
   return {
     clase: f.clase,
     estadoFisico: f.estadoFisico,
-    valorCentavos: f.valorCentavos,
-    moneda: f.moneda,
     accesorios: f.accesorios.trim(),
     observaciones: f.observaciones.trim(),
-    otorganteId: f.otorganteId,
-    vistoBuenoId: f.vistoBuenoId,
-    cargoOtorgante: f.cargoOtorgante.trim(),
-    cargoVistoBueno: f.cargoVistoBueno.trim(),
   };
+}
+export function parseForm(raw: unknown): DeliveryInput {
+  exact(raw, ['clase', 'estadoFisico', 'accesorios', 'observaciones']);
+  const { clase, estadoFisico, accesorios, observaciones } = raw;
+  if (
+    typeof clase !== 'string' ||
+    !['Equipo', 'Herramienta'].includes(clase) ||
+    typeof estadoFisico !== 'string' ||
+    !conditions.some((v) => v === estadoFisico) ||
+    typeof accesorios !== 'string' ||
+    !accesorios.trim() ||
+    accesorios.length > 1500 ||
+    typeof observaciones !== 'string' ||
+    observaciones.length > 1500
+  )
+    return invalid();
+  return deliveryFields({ clase, estadoFisico, accesorios, observaciones });
 }
 export async function access(
   tx: Transaction,
@@ -159,60 +137,59 @@ export async function official(tx: Transaction) {
 }
 const stringField = (doc: DocumentSnapshot | undefined, k: string): string =>
   typeof doc?.get(k) === 'string' ? doc.get(k) : '';
+async function officialDetails(
+  tx: Transaction,
+  asset: DocumentSnapshot,
+  template: Template,
+  version: number,
+): Promise<OfficialDetails> {
+  const signers = [template.otorgante, template.vistoBueno];
+  const users = await tx.getAll(...signers.map((s) => db.collection('usuarios').doc(s.id)));
+  for (const [i, signer] of signers.entries()) {
+    if (users[i]?.get('activo') !== true || users[i]?.get('nombre') !== signer.nombre)
+      return conflict(
+        'Revise el firmante «' +
+          signer.etiqueta +
+          '» y vuelva a publicar la plantilla en Configuraciones → Responsivas.',
+      );
+  }
+  const price = asset.get('precioCompra');
+  let cents: number | null = null;
+  if (price != null) {
+    if (typeof price !== 'number' || !Number.isFinite(price) || price < 0)
+      return conflict('Revise el precio de compra en Activos.');
+    const decimal = new Intl.NumberFormat('en-US', {
+      useGrouping: false,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(price);
+    cents = Number(decimal.replace('.', ''));
+    if (!Number.isSafeInteger(cents)) return conflict('Revise el precio de compra en Activos.');
+  }
+  return {
+    plantillaVersion: version,
+    precioCompraCentavos: cents,
+    moneda: template.identidad.moneda,
+    otorgante: template.otorgante,
+    vistoBueno: template.vistoBueno,
+  };
+}
 export async function prepare(tx: Transaction, context: Context): Promise<Preparation> {
   if (context.record.get('folio'))
     return conflict('La emisión ya tiene un folio. Actualice la lista.');
   const { template, version } = await official(tx);
-  const users = await tx.get(
-    db
-      .collection('usuarios')
-      .where('activo', '==', true)
-      .select('nombre')
-      .limit(MAX_SUPPORTED_USERS + 1),
-  );
-  if (users.size > MAX_SUPPORTED_USERS) return conflict('Revise el tamaño del directorio.');
-  const price = context.asset.get('precioCompra'),
-    cents = typeof price === 'number' ? Math.round(price * 100) : null;
-  const options = users.docs
-    .map((u) => ({ id: u.id, nombre: stringField(u, 'nombre') }))
-    .filter((u) => u.nombre.trim())
-    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   return {
-    plantillaVersion: version,
-    usuarios: options,
-    formulario: {
-      clase: 'Equipo',
-      estadoFisico: '',
-      valorCentavos: cents !== null && Number.isSafeInteger(cents) && cents >= 0 ? cents : null,
-      moneda: template.identidad.moneda,
-      accesorios: '',
-      observaciones: '',
-      otorganteId: options.some((u) => u.id === template.otorgante.id) ? template.otorgante.id : '',
-      vistoBuenoId: options.some((u) => u.id === template.vistoBueno.id)
-        ? template.vistoBueno.id
-        : '',
-      cargoOtorgante: template.otorgante.cargo,
-      cargoVistoBueno: template.vistoBueno.cargo,
-    },
+    ...(await officialDetails(tx, context.asset, template, version)),
+    formulario: { clase: 'Equipo', estadoFisico: '', accesorios: '', observaciones: '' },
   };
 }
-export async function reviewData(tx: Transaction, context: Context, form: DocumentForm) {
+export async function reviewData(tx: Transaction, context: Context, form: DeliveryInput) {
   const { asset, custody } = context;
   const { template, version, sequence } = await official(tx);
+  const details = await officialDetails(tx, asset, template, version);
   const modelId = custody.get('modeloId');
   if (!validDocumentId(modelId)) return conflict('Revise el modelo de la entrega.');
-  const [giver, approver, model] = await tx.getAll(
-    db.collection('usuarios').doc(form.otorganteId),
-    db.collection('usuarios').doc(form.vistoBuenoId),
-    db.collection('modelos_activos').doc(modelId),
-  );
-  if (
-    giver?.get('activo') !== true ||
-    approver?.get('activo') !== true ||
-    !stringField(giver, 'nombre') ||
-    !stringField(approver, 'nombre')
-  )
-    return conflict('Seleccione dos firmantes activos en el directorio.');
+  const model = await tx.get(db.collection('modelos_activos').doc(modelId));
   const brandId = model?.get('fabricanteId');
   const brand = validDocumentId(brandId)
     ? await tx.get(db.collection('fabricantes').doc(brandId))
@@ -230,9 +207,18 @@ export async function reviewData(tx: Transaction, context: Context, form: Docume
       receptor: stringField(custody, 'nombre'),
       entrega: custody.get('fechaEntrega').toDate().toISOString(),
     },
-    formulario: form,
-    otorgante: stringField(giver, 'nombre'),
-    vistoBueno: stringField(approver, 'nombre'),
+    origenValor: 'precioCompra',
+    formulario: {
+      ...form,
+      valorCentavos: details.precioCompraCentavos,
+      moneda: details.moneda,
+      otorganteId: details.otorgante.id,
+      vistoBuenoId: details.vistoBueno.id,
+      cargoOtorgante: details.otorgante.cargo,
+      cargoVistoBueno: details.vistoBueno.cargo,
+    },
+    otorgante: details.otorgante.nombre,
+    vistoBueno: details.vistoBueno.nombre,
     plantillaVersion: version,
   };
   const info = model?.get('imagen');
@@ -259,5 +245,5 @@ export async function reviewData(tx: Transaction, context: Context, form: Docume
       sequence['digitos'],
     ]),
   );
-  return { template, data, image, fingerprint, sequence };
+  return { template, data, image, fingerprint, sequence, details };
 }

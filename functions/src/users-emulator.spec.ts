@@ -2010,7 +2010,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await Promise.all([cleanup(), profile.delete(), global.delete()]);
     }
   }, 90000);
-  it('RESP-012 RESP-014 RESP-015 RESP-016 emits one private original, recovers reserved work and enforces delivery scope', async () => {
+  it('RESP-012 RESP-014 RESP-015 RESP-016 RESP-030 RESP-031 emits one private original, recovers reserved work and enforces delivery scope', async () => {
     const user = await createIdentity('r6-operador@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -2045,7 +2045,11 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect((await pdf('prepare', fixture.ids[11])).status).toBe(404);
       await asset.update({ numeroSerie: null, precioCompra: null });
       const defaults = await ok(pdf('prepare'));
-      expect(defaults.formulario.valorCentavos).toBeNull();
+      expect(defaults.precioCompraCentavos).toBeNull();
+      expect(defaults.moneda).toBe(setup.template.identidad.moneda);
+      expect(defaults.otorgante).toEqual(setup.template.otorgante);
+      expect(defaults.vistoBueno).toEqual(setup.template.vistoBueno);
+      expect(defaults).not.toHaveProperty('usuarios');
       const form = {
         ...defaults.formulario,
         estadoFisico: 'Usado',
@@ -2058,11 +2062,24 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect(
         (await pdf('preview', ids[0], { formulario: { ...form, estadoFisico: '' } })).status,
       ).toBe(400);
+      for (const [key, value] of Object.entries({
+        valorCentavos: 999,
+        moneda: 'USD',
+        otorganteId: 'otro',
+        vistoBuenoId: 'otro',
+        cargoOtorgante: 'Otro',
+        cargoVistoBueno: 'Otro',
+      })) {
+        expect(
+          (await pdf('preview', ids[0], { formulario: { ...form, [key]: value } })).status,
+        ).toBe(400);
+      }
       const previous = await preview(ids[0]!);
+      expect(previous.datosOficiales.precioCompraCentavos).toBeNull();
       expect(Buffer.from(previous.pdf, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
       expect((await series.get()).get('ultimoReservado')).toBe(232);
       expect((await original(ids[0]!).exists())[0]).toBe(false);
-      await asset.update({ precioCompra: 125 });
+      await asset.update({ precioCompra: 125.75 });
       expect((await save(ids[0]!, previous.revisionPrevia)).status).toBe(400);
       const config = firestore.doc('responsivas_configuracion/plantilla'),
         v2 = firestore.doc('responsivas_plantillas/2');
@@ -2074,6 +2091,14 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       const beforeRename = await stamp();
       await firestore.doc('usuarios/r6-giver').update({ nombre: 'Otorgante actualizado' });
       expect((await save(ids[0]!, beforeRename)).status).toBe(400);
+      expect((await pdf('prepare')).status).toBe(400);
+      await firestore
+        .doc('usuarios/r6-giver')
+        .update({ nombre: setup.template.otorgante.nombre, activo: false });
+      const inactive = await pdf('preview', ids[0], { formulario: form });
+      expect(inactive.status).toBe(400);
+      expect((await inactive.json()).error.message).toContain('Configuraciones');
+      await firestore.doc('usuarios/r6-giver').update({ activo: true });
       const beforeImage = await stamp(),
         model = firestore.doc('modelos_activos/r4-model');
       const image = bucket.file('modelos-activos/r4-model/versiones/r6/thumbnail.webp');
@@ -2090,11 +2115,13 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await config.update({ version: 1 });
       await v2.delete();
       const p = (await preview(ids[0]!)).revisionPrevia;
-      const otherForm = { ...form, valorCentavos: 0 },
-        q = (await ok(pdf('preview', ids[1], { formulario: otherForm }))).revisionPrevia;
+      await firestore.doc('activos/r4-asset-1').update({ precioCompra: 0 });
+      const zeroPreview = await preview(ids[1]!);
+      expect(zeroPreview.datosOficiales.precioCompraCentavos).toBe(0);
+      const q = zeroPreview.revisionPrevia;
       const [first, second, retry] = await Promise.all([
         ok(save(ids[0]!, p)),
-        ok(pdf('issue', ids[1], { formulario: otherForm, revisionPrevia: q })),
+        ok(save(ids[1]!, q)),
         ok(save(ids[0]!, p)),
       ]);
       expect(first.folio).toBe(retry.folio);
@@ -2103,8 +2130,18 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         doc = firestore.doc('responsivas/' + id),
         emission = doc.collection('emisiones').doc('inicial');
       const stored = (await emission.get()).data()!;
-      expect(stored['datos'].formulario.valorCentavos).toBeNull();
-      expect((await asset.get()).get('precioCompra')).toBe(125);
+      expect(stored['datos']).toMatchObject({
+        origenValor: 'precioCompra',
+        otorgante: setup.template.otorgante.nombre,
+        vistoBueno: setup.template.vistoBueno.nombre,
+        formulario: {
+          valorCentavos: 12575,
+          moneda: setup.template.identidad.moneda,
+          cargoOtorgante: setup.template.otorgante.cargo,
+          cargoVistoBueno: setup.template.vistoBueno.cargo,
+        },
+      });
+      expect((await asset.get()).get('precioCompra')).toBe(125.75);
       expect((await doc.get()).get('estado')).toBe('por_firmar');
       const file = await ok(pdf('download'));
       expect(createHash('sha256').update(Buffer.from(file.pdf, 'base64')).digest('hex')).toBe(
@@ -2123,6 +2160,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect((await ok(pdf('download'))).pdf).toBe(file.pdf);
       const other = firestore.doc('responsivas/' + ids[1]),
         secondEmission = other.collection('emisiones').doc('inicial');
+      expect((await secondEmission.get()).get('datos.formulario.valorCentavos')).toBe(0);
       await other.update({ estado: 'pendiente', emisionVigenteId: null });
       await secondEmission.update({
         fase: 'reservada',

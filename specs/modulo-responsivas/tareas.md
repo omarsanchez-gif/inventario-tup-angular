@@ -82,3 +82,9 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 - [x] Documentar resultados y retirada de los datos de prueba.
 
 La regularización de custodias anteriores queda fuera de esta etapa.
+
+## Ajustes de Ver responsivas de la etapa 6
+
+- [x] Precisar los iconos y el origen de los datos de compra y de plantilla.
+- [x] Validar RESP-029–031 en navegador y emuladores.
+- [ ] Publicar por desarrollo y main y comprobar la vista previa en staging con la serie oficial intacta.

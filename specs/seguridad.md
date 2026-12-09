@@ -129,3 +129,5 @@ Ver generales exige cobertura vigente del área documental o administrador activ
 Denegar acceso directo del cliente a documentos de Firestore y objetos de Storage. Servir el original privado por backend tras cada autorización, sin URL pública permanente, caché compartida ni registro de datos personales en logs. No admitir cargas de escaneos. Descartar datos y vistas previas obsoletos ante cambio de usuario o alcance. Revalidar antes de finalizar una emisión y rechazar versiones sustituidas o custodias cerradas. Separar el registro manual de cualquier firma electrónica.
 
 La etapa 6 requiere Ver generales en el área de entrega para descargar y, además, Generar para preparar, previsualizar, reservar o recuperar. La Storage Rule existente deniega todo acceso directo. El servidor verifica generación y SHA-256 antes de liberar los bytes. No se expiden URLs permanentes.
+
+Al generar una responsiva, el cliente solo envía clasificación, estado físico, accesorios y observaciones. El servidor obtiene el precio de Activos y valida la identidad y actividad de los firmantes oficiales en la revisión y la reserva. Cualquier campo extra en el formulario se rechaza.
