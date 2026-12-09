@@ -92,5 +92,5 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 ## Espaciado del documento
 
 - [x] Especificar medidas de encabezado y firmas para la muestra y el PDF.
-- [ ] Comprobar el diseño a escala carta, el ajuste de nombres largos y la paginación.
-- [ ] Integrar por desarrollo y main y verificar en staging sin reservar números.
+- [x] Comprobar el diseño a escala carta, el ajuste de nombres largos y la paginación.
+- [x] Integrar por desarrollo y main y verificar en [staging sin reservar números](pruebas.md#verificación-del-espaciado-en-staging).
