@@ -1,6 +1,6 @@
 # Responsivas · Plan de implementación
 
-**8 de diciembre de 2026 · Etapa 5 de 10.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
+**9 de diciembre de 2026 · Etapa 6 de 10.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
 
 ## Orden de desarrollo
 
@@ -51,8 +51,10 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 
 ## Seguimiento de la etapa 6
 
+**Cerrada el 9 de diciembre de 2026.** [Pruebas de emisión y vista previa en staging](pruebas.md#verificación-de-la-etapa-6).
+
 - [x] Especificar el formulario, la revisión y la descarga desde Ver responsivas.
-- [ ] Verificar RESP-012 a RESP-016, integrar por desarrollo y main y comprobar la vista previa en staging.
+- [x] Verificar RESP-012 a RESP-016, integrar por desarrollo y main y comprobar la vista previa en staging.
 
 ## Seguimiento de la etapa 5
 

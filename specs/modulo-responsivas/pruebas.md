@@ -157,6 +157,40 @@ Los escenarios de usuario restringido se ejecutaron con identidades sintéticas 
 - RESP-027: con el último número sintético 232 mostrar 233 sin reservarlo. Exigir confirmación, rechazar retroceso y colisión y comprobar que solo una de dos publicaciones con la misma revisión se confirma. Conservar originales y serie al recuperar versiones. <!-- trace:required -->
 - RESP-028: publicar con usuarios sintéticos, cambiar un texto, recuperar como borrador sin retroceder la numeración, probar revocación en sesión y comprobar ausencia de emisiones y reservas. <!-- trace:required -->
 
+## Verificación de la etapa 6
+
+El [PR #77](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/77) integró la funcionalidad `1ded635` en `desarrollo` (`95a6af6`). El [PR #78](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/78) la integró en `main` (`71edd76`). Se comprobó la igualdad de contenido en cada integración. Pasaron GitHub Actions sobre el [PR inicial](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48375495552), [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48376990273), [el PR hacia main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48377049078) y [main integrado](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48378429846).
+
+| Suite de main                      | Pruebas aprobadas |
+| ---------------------------------- | ----------------: |
+| Angular                            |               197 |
+| Unitarias de Functions             |                62 |
+| Integración en emuladores Firebase |                71 |
+| Trazabilidad                       |                 8 |
+| Chromium                           |                22 |
+| **Total**                          |           **360** |
+
+También pasaron formato, lint, control visual y compilación de staging. El lockfile del workspace y el de despliegue de Functions incluyen PDFKit. La auditoría de ejecución de Functions (`npm audit --omit=dev` sobre su lockfile independiente) reportó los mismos cinco avisos moderados en los mismos paquetes que la rama base. Ninguno alto ni crítico en esa comprobación.
+
+### Emisión y descarga con números de prueba
+
+- En `demo-inventario-tup` dos entregas concurrentes reservaron QA-233 y QA-234. Dos confirmaciones de la misma entrega devolvieron un solo número. Se probaron valor cero y desconocido, placa, accesorios, observaciones, firmantes y revisiones obsoletas por cambios de activo, imagen, nombre del firmante o versión publicada.
+- Se reconstruyeron los dos puntos de interrupción mediante datos controlados del emulador. El reintento después de reservar y el reintento después de crear el objeto conservaron el folio. La descarga comprobó el SHA-256 y recuperó los mismos bytes incluso al modificar el activo y desactivar un firmante. Se comprobó la lectura por área, el rechazo de generación con solo Ver, la revocación de cobertura y la denegación de lectura y escritura directas en Storage.
+- En la laptop el recorrido completo de Chromium (31,4 s de prueba) revisó el PDF, invalidó la revisión al editar observaciones, emitió y descargó desde la tabla. El archivo `QA-233.pdf` empezó con la cabecera PDF. El caso de servidor reforzado también pasó en local.
+- Se renderizó con Poppler un documento de una página y uno de dos páginas, ambos en carta de 612 × 792 pt. Se inspeccionaron acentos, textos con negrita y cursiva, identidad, tabla, imagen presente y ausente, campos opcionales, salto de página y tres firmas agrupadas. Para imprimir, las familias sans serif de la plantilla usan Helvetica y las serif usan Times con sus estilos.
+
+### Vista previa con la plantilla oficial de staging
+
+El 9 de diciembre de 2026 a las 13:59 de Cancún, Hosting pasó de `4cb1da52e9d410fd` a `db7584cad62e7ffd`. La comparación de HTML, JS y CSS encontró 21 archivos idénticos al build de `71edd76`. Las únicas revisiones modificadas fueron `listinventoryassets-00015-kah`, `listresponsivas-00002-xar` y `manageresponsivapdf-00001-vid`. Las tres funciones quedaron en Node 22, mínimo de instancias 0, y rechazaron las solicitudes anónimas con HTTP 401.
+
+Se usó una custodia sintética y la plantilla oficial ya publicada (versión 1). Se buscó por placa, se abrió **Generar PDF** con Enter y se completaron estado físico, accesorios y observaciones. La preparación tardó 1,95 s y la primera vista previa 1,38 s. Al editar una observación desaparecieron la revisión y la confirmación previas. La segunda vista previa tardó 0,98 s. Son tiempos puntuales desde la acción hasta el control visible en el navegador automatizado. La vista previa integrada estuvo disponible. La política de navegación del navegador de pruebas bloqueó la apertura del PDF temporal en una pestaña aparte.
+
+Por decisión del responsable, la prueba terminó al cerrar la vista previa. Firestore confirmó la misma versión de plantilla y las mismas marcas de actualización de configuración y serie, expediente pendiente y cero emisiones. Se retiraron los nueve registros de prueba con precondiciones de versión y se verificó que los nueve quedaron ausentes.
+
+### Cómo usarlo
+
+En [Ver responsivas](https://inventario-stg.web.app/responsivas/generales), pulse **Generar PDF** en la fila pendiente, complete los datos y revise la **Vista previa**. **Confirmar y emitir PDF** asigna el folio oficial. La fila pasa a **Por firmar y entregar** y ofrece **Descargar PDF**. Generar requiere Ver y Generar sobre el área de entrega. Descargar requiere Ver sobre esa área.
+
 ## Verificación de la etapa 5
 
 El [PR #74](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/74) integró `b2e944f` en `desarrollo` (`4810f70`). El [PR #75](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/75) llevó el mismo contenido a `main` (`66349e5`). Se comprobó la igualdad de los archivos tras cada integración.
