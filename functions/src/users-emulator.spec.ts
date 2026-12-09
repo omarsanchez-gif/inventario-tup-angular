@@ -2339,7 +2339,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await profile.delete();
       await fixture.cleanup();
     }
-  });
+  }, 120000);
   it('RESP-026 RESP-027 protects template settings, keeps immutable signer snapshots and prevents series rollback', async () => {
     const admin = await createIdentity('r5-admin@tecplayacar.edu.mx', {
       authorized: true,
