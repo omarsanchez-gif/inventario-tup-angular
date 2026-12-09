@@ -10,6 +10,9 @@
       <p class="card summary" role="status">
         <strong>{{ result.pendientes }}</strong>
         {{ result.pendientes === 1 ? 'pendiente' : 'pendientes' }} de custodias vigentes
+        @if (result.firmadas) {
+          · {{ result.firmadas }} con firma y entrega confirmadas
+        }
         @if (result.porFirmar) {
           · {{ result.porFirmar }} por firmar y entregar
         }
@@ -19,7 +22,7 @@
   @if (view.notice()) {
     <p role="status" class="alert alert--success">{{ view.notice() }}</p>
   }
-  @if (view.pdfError() && !view.activePdf()) {
+  @if (view.pdfError() && !view.activePdf() && !view.confirming()) {
     <p role="alert" class="alert alert--error">{{ view.pdfError() }}</p>
   }
   @if (!result?.sinAreas) {
@@ -75,6 +78,7 @@
         >
           <option value="">Todos</option>
           <option value="pendiente">Pendiente</option>
+          <option value="firmada_entregada">Firmada y entregada</option>
           <option value="por_firmar">Por firmar y entregar</option>
         </select>
       </div>
@@ -146,9 +150,7 @@
                 <td>{{ row.receptor }}</td>
                 <td>{{ row.campus }} · {{ row.area }}</td>
                 <td>
-                  <span class="badge pending">{{
-                    row.estado === 'por_firmar' ? 'Por firmar y entregar' : 'Pendiente'
-                  }}</span>
+                  <span class="badge pending">{{ states[row.estado] }}</span>
                 </td>
                 <td>
                   @let asset = row.placa || row.activo;
@@ -162,7 +164,19 @@
                     >
                       <app-icon name="view" />
                     </button>
-                    @if (row.estado === 'por_firmar') {
+                    @if (row.estado === 'por_firmar' && view.canConfirm()) {
+                      <button
+                        class="icon-button icon-button--secondary"
+                        type="button"
+                        [disabled]="view.processing()"
+                        (click)="view.startConfirmation(row)"
+                        [attr.aria-label]="'Confirmar firma y entrega de ' + asset"
+                        data-hint="Confirmar firma y entrega"
+                      >
+                        <app-icon name="activate" />
+                      </button>
+                    }
+                    @if (row.estado !== 'pendiente') {
                       <button
                         class="icon-button icon-button--secondary"
                         type="button"
@@ -219,9 +233,7 @@
 @if (view.selected()) {
   <app-dialog title="Detalle de responsiva" (dismissed)="view.close()">
     @if (view.detail(); as d) {
-      <p class="eyebrow">
-        Custodia vigente · {{ d.estado === 'por_firmar' ? 'Por firmar y entregar' : 'Pendiente' }}
-      </p>
+      <p class="eyebrow">Custodia vigente · {{ states[d.estado] }}</p>
       <h3 class="section-title">{{ d.placa }} · {{ d.activo }}</h3>
       <dl class="delivery">
         <dt>Folio</dt>
@@ -240,6 +252,18 @@
         <dd>{{ d.modelo }}</dd>
         <dt>Número de serie</dt>
         <dd>{{ d.serie || 'Sin registrar' }}</dd>
+        @if (d.confirmacion; as c) {
+          <dt>Fecha efectiva de firma y entrega</dt>
+          <dd>{{ c.fechaEfectiva | date: 'dd/MM/yyyy' }}</dd>
+          <dt>Confirmó</dt>
+          <dd>{{ c.operadorNombre }}</dd>
+          <dt>Fecha de registro</dt>
+          <dd>{{ c.fechaRegistro | date: 'dd/MM/yyyy HH:mm' : '-0500' }} (Cancún)</dd>
+          @if (c.observaciones) {
+            <dt>Observaciones internas</dt>
+            <dd>{{ c.observaciones }}</dd>
+          }
+        }
       </dl>
     } @else if (view.detailError()) {
       <p role="alert" class="alert alert--error">
@@ -383,6 +407,92 @@
           {{ row.folio ? 'Completar emisión' : 'Confirmar y emitir PDF' }}
         </button>
       }
+    </div>
+  </app-dialog>
+}
+
+@if (view.confirming(); as row) {
+  <app-dialog
+    title="Confirmar firma y entrega"
+    [dismissible]="!view.processing()"
+    (dismissed)="view.close()"
+  >
+    <dl class="delivery">
+      <dt>Folio</dt>
+      <dd>{{ row.folio }}</dd>
+      <dt>Placa</dt>
+      <dd>{{ row.placa }}</dd>
+      <dt>Equipo</dt>
+      <dd>{{ row.activo }}</dd>
+      <dt>Receptor</dt>
+      <dd>{{ row.receptor }}</dd>
+    </dl>
+    <p>Conserve el ejemplar firmado en papel. El PDF descargable es el original sin firmas.</p>
+    <fieldset class="pdf-fields" [disabled]="view.processing()">
+      <legend>Comprobaciones de entrega</legend>
+      <label class="checkbox-field"
+        ><input
+          type="checkbox"
+          #signed
+          [checked]="view.confirmation().firmas"
+          (change)="view.patchConfirmation({ firmas: signed.checked })"
+        />
+        Se recabaron las firmas correspondientes</label
+      >
+      <label class="checkbox-field"
+        ><input
+          type="checkbox"
+          #delivered
+          [checked]="view.confirmation().entrega"
+          (change)="view.patchConfirmation({ entrega: delivered.checked })"
+        />
+        Se entregaron el equipo y los accesorios</label
+      >
+      <div class="field">
+        <label for="effective-date">Fecha efectiva de firma y entrega</label>
+        <input
+          id="effective-date"
+          type="date"
+          required
+          #effective
+          [min]="row.fecha"
+          [max]="view.today()"
+          [value]="view.confirmation().fechaEfectiva"
+          (input)="view.patchConfirmation({ fechaEfectiva: effective.value })"
+        />
+        <small>Desde {{ row.fecha | date: 'dd/MM/yyyy' }} hasta hoy (Cancún).</small>
+      </div>
+      <div class="field">
+        <label for="confirmation-notes">Observaciones internas (opcional)</label>
+        <textarea
+          id="confirmation-notes"
+          #notes
+          maxlength="1500"
+          [value]="view.confirmation().observaciones"
+          (input)="view.patchConfirmation({ observaciones: notes.value })"
+        ></textarea>
+      </div>
+    </fieldset>
+    @if (view.pdfError()) {
+      <p role="alert" class="alert alert--error">{{ view.pdfError() }}</p>
+    }
+    <div class="dialog__actions">
+      <button
+        type="button"
+        class="button button--secondary"
+        [disabled]="view.processing()"
+        (click)="view.close()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="button button--primary"
+        [disabled]="!view.ready() || view.processing()"
+        (click)="view.confirmDelivery()"
+      >
+        Confirmar firma y entrega
+      </button>
     </div>
   </app-dialog>
 }

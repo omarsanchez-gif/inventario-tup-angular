@@ -6,6 +6,7 @@ import type {
   Transaction,
 } from 'firebase-admin/firestore';
 import type { ObserveDocuments } from './inventory-page-cache.js';
+import { documentStates, type DocumentState } from './responsiva-confirmation.js';
 import { validDocumentId } from './inventory-scope.js';
 
 export type DeliveryScope = 'all' | readonly string[];
@@ -30,7 +31,7 @@ export function matchesDelivery(doc: DocumentSnapshot, custody: DocumentSnapshot
     doc.get('usuarioId') === custody.get('usuarioId') &&
     doc.get('areaId') === custody.get('areaEntrega') &&
     ((doc.get('estado') === 'pendiente' && doc.get('emisionVigenteId') === null) ||
-      (doc.get('estado') === 'por_firmar' &&
+      (['por_firmar', 'firmada_entregada'].includes(doc.get('estado')) &&
         doc.get('emisionVigenteId') === 'inicial' &&
         typeof doc.get('folio') === 'string')) &&
     doc.get('requiereResponsiva') === true &&
@@ -51,7 +52,7 @@ export async function batchRead(tx: Transaction, refs: DocumentReference[], fiel
   return result;
 }
 
-export type Label = 'No requiere' | 'Por revisar' | 'Pendiente' | 'Por firmar y entregar';
+export type Label = 'No requiere' | 'Por revisar' | (typeof documentStates)[DocumentState];
 export async function documentLabels(
   db: Firestore,
   tx: Transaction,
@@ -102,7 +103,7 @@ export async function documentLabels(
     const id = record.ref.parent.parent!.id;
     const doc = byId.get(record.get('responsivaId'));
     if (doc && matchesDelivery(doc, record, id))
-      labels.set(id, doc.get('estado') === 'por_firmar' ? 'Por firmar y entregar' : 'Pendiente');
+      labels.set(id, documentStates[doc.get('estado') as DocumentState]);
   }
   return labels;
 }

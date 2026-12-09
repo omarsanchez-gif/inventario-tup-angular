@@ -2,7 +2,10 @@ import { createHash, randomUUID } from 'node:crypto';
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 
 // Solo para las suites contra Emulator Suite. Las custodias comparten fecha para probar el desempate.
-export async function seedPending(db: Firestore) {
+export async function seedPending(
+  db: Firestore,
+  delivery = Timestamp.fromDate(new Date('2026-12-08T04:30:00Z')),
+) {
   if (db.projectId !== 'demo-inventario-tup' || !process.env.FIRESTORE_EMULATOR_HOST)
     throw new Error('Se requiere el emulador');
   const a = 'r4-a',
@@ -34,7 +37,6 @@ export async function seedPending(db: Firestore) {
       .update(JSON.stringify([asset, custody]))
       .digest('hex');
     ids.push(id);
-    const delivery = Timestamp.fromDate(new Date('2026-12-08T04:30:00Z'));
     const placa = 'R4-' + String(i).padStart(2, '0');
     put('activos/' + asset, {
       placa,

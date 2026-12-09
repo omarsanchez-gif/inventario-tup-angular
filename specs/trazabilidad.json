@@ -894,6 +894,13 @@
       "evidenceId": "responsivas-plantilla-66349e5"
     },
     {
+      "requirement": "RN-RESP-015",
+      "criterion": "RESP-018",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-RESP-012",
       "criterion": "RESP-032",
       "verification": "browser",

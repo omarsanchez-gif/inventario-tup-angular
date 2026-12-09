@@ -94,3 +94,7 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 - [x] Especificar medidas de encabezado y firmas para la muestra y el PDF.
 - [x] Comprobar el diseño a escala carta, el ajuste de nombres largos y la paginación.
 - [x] Integrar por desarrollo y main y verificar en [staging sin reservar números](pruebas.md#verificación-del-espaciado-en-staging).
+
+## Etapa 7 · Confirmar firma y entrega
+
+Implementar RN-RESP-015 y verificar RESP-018 en emuladores, navegador y staging con una emisión sintética independiente de la serie institucional.
