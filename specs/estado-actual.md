@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Ajustes de Ver responsivas · etapa 6
+
+Iconos por estado, precio de compra procedente de Activos y firmantes oficiales de solo lectura. [Criterios de aceptación](modulo-responsivas/pruebas.md#ajustes-de-ver-responsivas-de-la-etapa-6). Pendiente de verificación en staging.
+
 ## Responsivas · etapa 6 · 9 de diciembre de 2026
 
 Emisión con la plantilla publicada y descarga del original privado desde Ver responsivas. [Evidencias del cierre](modulo-responsivas/pruebas.md#verificación-de-la-etapa-6) desde `71edd76`.

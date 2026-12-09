@@ -159,3 +159,5 @@ Botones, campos, alertas, badges y tarjetas se definen globalmente en `src/style
 Inventario activo e Histórico usan las primitivas de tabla, filtros con etiqueta visible, paginación y enlaces de ficha. Usuarios utiliza el diálogo existente de asignación de permisos para seleccionar áreas por Campus.
 
 Activos e Histórico usan la búsqueda de ancho completo al escribir, los estados vacíos del catálogo y `AppPagination` con diez resultados. El filtro por campo y área se aplica en el servidor.
+
+En Ver responsivas, las acciones de cada fila usan `icon-button` y `app-icon`. La ayuda aparece con puntero o foco de teclado y el nombre accesible incluye acción y placa. El diálogo presenta precio, moneda y firmantes en una lista de términos y valores. Los botones de vista previa y confirmación conservan sus rótulos.

@@ -151,28 +151,41 @@
                   }}</span>
                 </td>
                 <td>
-                  <button
-                    class="button button--secondary"
-                    type="button"
-                    (click)="view.open(row.id)"
-                    [attr.aria-label]="'Ver detalle de ' + (row.placa || row.activo)"
-                  >
-                    Ver detalle
-                  </button>
-                  @if (row.estado === 'por_firmar') {
+                  @let asset = row.placa || row.activo;
+                  <div class="action-icons">
                     <button
+                      class="icon-button icon-button--secondary"
                       type="button"
-                      class="button button--secondary"
-                      [disabled]="view.processing()"
-                      (click)="view.download(row)"
+                      (click)="view.open(row.id)"
+                      [attr.aria-label]="'Ver detalle de ' + asset"
+                      data-hint="Ver detalle"
                     >
-                      Descargar PDF
+                      <app-icon name="view" />
                     </button>
-                  } @else if (view.canGenerate()) {
-                    <button type="button" class="button button--primary" (click)="view.start(row)">
-                      {{ row.folio ? 'Reintentar emisión' : 'Generar PDF' }}
-                    </button>
-                  }
+                    @if (row.estado === 'por_firmar') {
+                      <button
+                        class="icon-button icon-button--secondary"
+                        type="button"
+                        [disabled]="view.processing()"
+                        (click)="view.download(row)"
+                        [attr.aria-label]="'Descargar PDF de ' + asset"
+                        data-hint="Descargar PDF"
+                      >
+                        <app-icon name="download" />
+                      </button>
+                    } @else if (view.canGenerate()) {
+                      @let action = row.folio ? 'Reintentar emisión' : 'Generar PDF';
+                      <button
+                        class="icon-button icon-button--secondary"
+                        type="button"
+                        (click)="view.start(row)"
+                        [attr.aria-label]="action + ' de ' + asset"
+                        [attr.data-hint]="action"
+                      >
+                        <app-icon [name]="row.folio ? 'retry' : 'document-add'" />
+                      </button>
+                    }
+                  </div>
                 </td>
               </tr>
             }
@@ -261,7 +274,19 @@
       </p>
     }
     @if (view.form(); as f) {
-      <p>Plantilla oficial · Versión {{ view.preparation()?.plantillaVersion }}</p>
+      @if (view.preparation(); as official) {
+        <h3 class="section-title">Plantilla oficial · Versión {{ official.plantillaVersion }}</h3>
+        <dl class="delivery">
+          <dt>Precio de compra</dt>
+          <dd>{{ price(official.precioCompraCentavos, official.moneda) }}</dd>
+          <dt>Moneda</dt>
+          <dd>{{ official.moneda }}</dd>
+          <dt>{{ official.otorgante.etiqueta }}</dt>
+          <dd>{{ official.otorgante.nombre }} · {{ official.otorgante.cargo }}</dd>
+          <dt>{{ official.vistoBueno.etiqueta }}</dt>
+          <dd>{{ official.vistoBueno.nombre }} · {{ official.vistoBueno.cargo }}</dd>
+        </dl>
+      }
       <fieldset class="pdf-fields" [disabled]="view.processing()">
         <legend class="sr-only">Datos de entrega</legend>
         <div class="form-grid">
@@ -290,68 +315,6 @@
               }
             </select>
           </div>
-          <div class="field">
-            <label for="doc-valor">Valor documental</label
-            ><input
-              id="doc-valor"
-              type="number"
-              min="0"
-              step="0.01"
-              #amount
-              [value]="f.valorCentavos === null ? '' : f.valorCentavos / 100"
-              placeholder="Valor no informado"
-              (input)="
-                view.patch({
-                  valorCentavos: amount.value === '' ? null : cents(amount.valueAsNumber),
-                })
-              "
-            />
-          </div>
-          <div class="field">
-            <label for="doc-moneda">Moneda</label
-            ><select id="doc-moneda" #currency (change)="view.patch({ moneda: currency.value })">
-              @for (c of currencies; track c) {
-                <option [selected]="c === f.moneda">{{ c }}</option>
-              }
-            </select>
-          </div>
-          @for (key of ['otorgante', 'vistoBueno']; track key) {
-            @let giver = key === 'otorgante';@let label = giver ? 'Otorgante' : 'Vo. Bo.';
-            <div class="field">
-              <label [for]="'doc-' + key">{{ label }}</label
-              ><select
-                [id]="'doc-' + key"
-                #user
-                (change)="
-                  view.patch(giver ? { otorganteId: user.value } : { vistoBuenoId: user.value })
-                "
-              >
-                <option value="">Seleccione un firmante</option>
-                @for (u of view.preparation()?.usuarios; track u.id) {
-                  <option
-                    [value]="u.id"
-                    [selected]="u.id === (giver ? f.otorganteId : f.vistoBuenoId)"
-                  >
-                    {{ u.nombre }}
-                  </option>
-                }
-              </select>
-            </div>
-            <div class="field">
-              <label [for]="'doc-cargo-' + key">Cargo de {{ label }}</label
-              ><input
-                [id]="'doc-cargo-' + key"
-                #position
-                maxlength="120"
-                [value]="giver ? f.cargoOtorgante : f.cargoVistoBueno"
-                (input)="
-                  view.patch(
-                    giver ? { cargoOtorgante: position.value } : { cargoVistoBueno: position.value }
-                  )
-                "
-              />
-            </div>
-          }
         </div>
         <div class="field">
           <label for="doc-acc">Accesorios entregados</label

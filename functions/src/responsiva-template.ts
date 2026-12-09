@@ -18,7 +18,7 @@ export const dates = ['dd/MM/yyyy', 'dd-MM-yyyy', 'largo'];
 export const currencies = ['MXN', 'USD', 'EUR'];
 export const optionalFields = {
   serie: 'Número de serie',
-  valor: 'Valor',
+  valor: 'Precio de compra',
   imagen: 'Imagen del equipo',
   accesorios: 'Accesorios',
   observaciones: 'Observaciones',

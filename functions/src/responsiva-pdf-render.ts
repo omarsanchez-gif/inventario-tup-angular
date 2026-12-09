@@ -148,7 +148,8 @@ export async function renderResponsiva(
     ];
     if (template.mostrar.serie)
       entries.push(['Número de serie', delivery.serie || 'Sin registrar']);
-    if (template.mostrar.valor) entries.push(['Valor', vars.valor]);
+    if (template.mostrar.valor)
+      entries.push([data.origenValor ? 'Precio de compra' : 'Valor', vars.valor]);
     const col = (width - 14) / 2;
     for (let i = 0; i < entries.length; i += 2) {
       const cells = entries.slice(i, i + 2).map(([k, v]) => k + ': ' + v);
