@@ -302,3 +302,7 @@ Probar servidor y navegador con custodias sintéticas, vista previa sin reserva,
 - RESP-029: comprobar los iconos de acciones por estado, nombre accesible, ayuda al enfocar y operación por teclado. Verificar que clasificación, estado físico, accesorios y observaciones siguen siendo editables. <!-- trace:required -->
 - RESP-030: comprobar precio de compra ausente, cero y con centavos. Cambiarlo en Activos entre revisión y confirmación exige otra vista previa. Comprobar el precio guardado en el original. <!-- trace:required -->
 - RESP-031: comprobar que el servidor toma los firmantes y la moneda de la plantilla, rechaza campos protegidos y bloquea una nueva emisión si un firmante pierde vigencia. La descarga del original conserva sus bytes. <!-- trace:required -->
+
+### Pruebas locales del ajuste
+
+En `demo-inventario-tup`, RESP-012/014–016/030–031 comprobó precio ausente, 0 y 125,75, seis intentos de sustituir campos protegidos, cambio de precio, firmante renombrado o inactivo, concurrencia y descarga del original. RESP-013/029 recorrió los cuatro iconos en Chromium a 320 px, los nombres accesibles y la ayuda al pasar con Tab desde Ver detalle. Comprobó dos selectores editables, los datos oficiales en lectura, la invalidación de la revisión y la descarga de `QA-233.pdf`. Pasaron Functions, compilación de staging, lint y las ocho pruebas de trazabilidad. La revisión visual del PDF carta abarcó una y dos páginas, cero y precio ausente, con las tres firmas juntas.

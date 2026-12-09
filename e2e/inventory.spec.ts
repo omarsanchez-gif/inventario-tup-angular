@@ -439,9 +439,10 @@ test('RESP-013 RESP-029 reviews the official PDF, issues and downloads it from t
     await expect(
       row.getByRole('button', { name: 'Ver detalle de R4-00' }).locator('svg'),
     ).toHaveAttribute('data-icon', 'view');
-    await generate.focus();
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+    await row.getByRole('button', { name: 'Ver detalle de R4-00' }).focus();
     await page.keyboard.press('Tab');
-    await page.keyboard.press('Shift+Tab');
+    await expect(generate).toBeFocused();
     expect(await generate.evaluate((el) => getComputedStyle(el, '::after').content)).toContain(
       'Generar PDF',
     );

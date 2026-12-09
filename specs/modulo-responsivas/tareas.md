@@ -86,5 +86,5 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 ## Ajustes de Ver responsivas de la etapa 6
 
 - [x] Precisar los iconos y el origen de los datos de compra y de plantilla.
-- [ ] Validar RESP-029–031 en navegador y emuladores.
+- [x] Validar RESP-029–031 en navegador y emuladores.
 - [ ] Publicar por desarrollo y main y comprobar la vista previa en staging con la serie oficial intacta.
