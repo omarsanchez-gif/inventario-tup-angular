@@ -870,6 +870,41 @@
       "evidenceId": "responsivas-plantilla-66349e5"
     },
     {
+      "requirement": "RN-RESP-010",
+      "criterion": "RESP-012",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-012",
+      "criterion": "RESP-013",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-014",
+      "criterion": "RESP-014",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-013",
+      "criterion": "RESP-015",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-014",
+      "criterion": "RESP-016",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-RESP-007",
       "criterion": "RESP-010",
       "verification": "browser",

@@ -49,6 +49,11 @@ Completar una etapa antes de abrir la siguiente. Cada cierre debe identificar la
 - [x] Integrar por desarrollo y main, comprobar Actions y publicar en staging.
 - [x] Registrar las comprobaciones y cerrar la etapa.
 
+## Seguimiento de la etapa 6
+
+- [x] Especificar el formulario, la revisión y la descarga desde Ver responsivas.
+- [ ] Verificar RESP-012 a RESP-016, integrar por desarrollo y main y comprobar la vista previa en staging.
+
 ## Seguimiento de la etapa 5
 
 **Cerrada el 8 de diciembre de 2026.** [Resultados y operación](pruebas.md#verificación-de-la-etapa-5).

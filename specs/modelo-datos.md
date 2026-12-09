@@ -395,3 +395,7 @@ Evolución prevista de [RN-RESP-001 a RN-RESP-017](modulo-responsivas/spec.md).
 - Original privado en `responsivas/{expedienteId}/{emisionId}/original.pdf`. Vista previa transitoria. Sin campo ni objeto para archivos firmados. La eliminación de una referencia de catálogo no modifica originales previos.
 
 Prever consultas paginadas por titular o por área documental, situación y fecha de entrega, con ID de desempate. Revisar índices y costes con datos sintéticos antes de habilitar búsqueda y totales. El listado no descarga archivos ni resultados de otras áreas para filtrarlos en el cliente.
+
+## Persistencia de la etapa 6
+
+La primera emisión usa el ID estable `inicial` dentro de cada expediente. La reserva transaccional registra el folio en el expediente y en el registro institucional, actualiza `ultimoReservado` y crea la emisión en fase `reservada`, con datos documentales, referencia a la versión inmutable de plantilla y la miniatura normalizada transitoria. La finalización almacena generación y SHA-256 del PDF privado, elimina la miniatura transitoria y cambia el expediente a `por_firmar`.

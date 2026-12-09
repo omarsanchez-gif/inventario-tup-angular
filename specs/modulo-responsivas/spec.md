@@ -99,6 +99,14 @@ Guardar borrador no publica ni consume folios. Publicar fija una versión inmuta
 - **RN-RESP-013. Emisión.** Una serie institucional `TUP-SIS-` continúa el último consecutivo conciliado. Si el último confirmado fuera 232, seguiría 233. No fijar el corte con la captura. Reservar el número de manera única, recuperable e idempotente. Si falla la generación, mostrar el fallo a gestión y reintentar el mismo folio. No publicar documentos incompletos ni reutilizar números.
 - **RN-RESP-014. Original.** Conservar solo el PDF original privado generado por emisión y los datos históricos. La descarga recupera ese mismo archivo. Cambios de plantilla, foto, precio, nombres o área no alteran el documento. Sin carga de escaneos, firmas electrónicas, imágenes de firmas ni copias del PDF por descarga.
 
+## Etapa 6. Emisión y descarga generales
+
+En Ver responsivas, la persona con Ver y Generar prepara el documento de una custodia vigente de su cobertura. La persona con Ver puede descargar el original ya emitido. El servidor valida en cada operación la identidad activa, los permisos y el área histórica de la entrega. La pantalla ofrece filtro por estado, búsqueda por folio y descarga de los originales de custodias vigentes.
+
+El formulario fija receptor y datos de entrega. Permite elegir Equipo o Herramienta, estado físico, valor documental y moneda, accesorios, observaciones y los dos firmantes activos con sus cargos impresos. El precio desconocido se muestra como «Valor no informado» y cero se imprime expresamente. La institución, el diseño, los bloques y sus variables proceden de la versión publicada. Las tipografías del PDF usan equivalentes portables de la familia con o sin serifas. La vista previa genera en memoria un PDF carta con la leyenda provisional. Su revisión es obligatoria y cualquier edición descarta esa revisión.
+
+Al confirmar, el servidor comprueba que la vista previa sigue correspondiendo a la entrega, los datos del activo, la imagen institucional, los firmantes y la versión de la plantilla. Reserva el siguiente consecutivo en una transacción y conserva datos y recursos necesarios para recuperarse de una interrupción. El objeto original se crea una sola vez. Solo tras verificar su integridad y completar la emisión aparece «Por firmar y entregar». El reintento de una reserva incompleta recupera sus datos y folio. La descarga vuelve a validar el acceso y entrega los bytes originales. En staging se prueba la vista previa con una entrega sintética y la plantilla oficial. Las pruebas que necesitan reservar números utilizan la serie de emuladores.
+
 ## Firma, devolución y correcciones
 
 | Estado documental     | Cómo se obtiene                | Acción disponible si la custodia está vigente         |

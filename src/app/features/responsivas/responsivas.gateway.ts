@@ -1,4 +1,10 @@
 import { inject, Injectable } from '@angular/core';
+import { httpsCallable } from 'firebase/functions';
+import type {
+  DocumentForm,
+  PdfBytes,
+  Preparation,
+} from '../../../../functions/src/responsiva-document';
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
 import { catalogReadCallable } from '../../core/firebase/catalog-read-callable';
 
@@ -6,6 +12,7 @@ export interface Filters {
   search: string;
   areaId: string;
   categoriaId: string;
+  estado?: string;
   desde: string;
   hasta: string;
 }
@@ -13,7 +20,9 @@ interface Option {
   id: string;
   nombre: string;
 }
-interface Pending {
+export interface Pending {
+  estado: 'pendiente' | 'por_firmar';
+  folio: string;
   id: string;
   fecha: string;
   placa: string;
@@ -32,6 +41,8 @@ export interface Detail extends Pending {
 export interface Results {
   items: Pending[];
   total: number;
+  pendientes: number;
+  porFirmar: number;
   page: number;
   sinAreas: boolean;
   areas: Option[];
@@ -48,6 +59,32 @@ export class ResponsivasGateway {
         'listResponsivas',
       )({ operation: 'list', ...filters, page })
     ).data;
+  }
+  private async pdf<T>(data: object) {
+    return (
+      await httpsCallable<object, T>(this.functions, 'manageResponsivaPdf', { timeout: 100000 })(
+        data,
+      )
+    ).data;
+  }
+  prepare(id: string) {
+    return this.pdf<Preparation>({ operation: 'prepare', id });
+  }
+  preview(id: string, formulario: DocumentForm) {
+    return this.pdf<PdfBytes & { revisionPrevia: string }>({
+      operation: 'preview',
+      id,
+      formulario,
+    });
+  }
+  issue(id: string, formulario: DocumentForm, revisionPrevia: string) {
+    return this.pdf<{ folio: string }>({ operation: 'issue', id, formulario, revisionPrevia });
+  }
+  recover(id: string) {
+    return this.pdf<{ folio: string }>({ operation: 'recover', id });
+  }
+  download(id: string) {
+    return this.pdf<PdfBytes>({ operation: 'download', id });
   }
   async detail(id: string) {
     return (

@@ -234,3 +234,7 @@ La callable existente updateInventoryAssetStatus admite prepareEdit y edit para 
 | Descarga autenticada                   | Entregar el PDF original de la emisión solicitada tras validar titularidad o cobertura. No aceptar rutas de almacenamiento del cliente ni exponer enlaces permanentes.                                                                      |
 
 Las escrituras distinguen un reintento idéntico de una petición distinta que reutiliza el mismo identificador. Denegar solicitantes anónimos o sin permiso y rechazar campos inesperados. Una versión vencida exige recargar. Los fallos al generar el PDF permiten recuperar la reserva. Sheets y Autocrat son referencias para el formato y la futura conciliación. La operación diaria no requiere leer ni escribir en estos servicios.
+
+## PDF de responsivas
+
+La callable `manageResponsivaPdf` acepta preparar, previsualizar, emitir, recuperar y descargar por ID de expediente. El servidor genera PDF carta con PDFKit. La vista previa y la descarga devuelven contenido PDF codificado en base64 y nombre de archivo. El original tiene una ruta determinada por el servidor. El navegador usa una URL de objeto temporal. `listResponsivas` incluye folio, estado y reservas recuperables. `listInventoryAssets` refleja el nuevo estado documental.
