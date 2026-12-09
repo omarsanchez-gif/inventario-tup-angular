@@ -131,3 +131,7 @@ Denegar acceso directo del cliente a documentos de Firestore y objetos de Storag
 La etapa 6 requiere Ver generales en el área de entrega para descargar y, además, Generar para preparar, previsualizar, reservar o recuperar. La Storage Rule existente deniega todo acceso directo. El servidor verifica generación y SHA-256 antes de liberar los bytes. No se expiden URLs permanentes.
 
 Al generar una responsiva, el cliente solo envía clasificación, estado físico, accesorios y observaciones. El servidor obtiene el precio de Activos y valida la identidad y actividad de los firmantes oficiales en la revisión y la reserva. Cualquier campo extra en el formulario se rechaza.
+
+### Responsivas · confirmación manual
+
+Ver generales y Confirmar entrega se revalidan dentro de la transacción, con perfil activo y cobertura del área histórica, también para un reintento. El titular y los permisos de Generar o de Activos por sí solos no autorizan. Solo el detalle general autorizado devuelve información interna. El contrato rechaza archivos, rutas y campos adicionales.

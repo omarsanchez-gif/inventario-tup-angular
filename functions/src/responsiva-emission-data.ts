@@ -67,7 +67,7 @@ export async function access(
   tx: Transaction,
   caller: AdminIdentity,
   id: string,
-  generate: boolean,
+  permission: 'ver' | 'generar' | 'confirmarEntrega',
 ) {
   const profiles = await tx.get(db.collection('usuarios').where('uid', '==', caller.uid).limit(2));
   const profile = profiles.size === 1 ? profiles.docs[0] : undefined,
@@ -76,7 +76,7 @@ export async function access(
     !data ||
     data['rol'] !== caller.role ||
     !canonicalPermissionFromData(data, 'responsivas', 'ver') ||
-    (generate && !canonicalPermissionFromData(data, 'responsivas', 'generar'))
+    !canonicalPermissionFromData(data, 'responsivas', permission)
   )
     throw new HttpsError('permission-denied', 'Acceso denegado.');
   const record = await tx.get(db.collection('responsivas').doc(id));
@@ -103,7 +103,13 @@ export async function access(
     !matchesDelivery(record, custody, asset.id)
   )
     return unavailable();
-  return { record, asset, custody, operator: profile!.id };
+  return {
+    record,
+    asset,
+    custody,
+    operator: profile!.id,
+    operatorName: String(data['nombre'] ?? profile!.id),
+  };
 }
 export type Context = Awaited<ReturnType<typeof access>>;
 export async function official(tx: Transaction) {

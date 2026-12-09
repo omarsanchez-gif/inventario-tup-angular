@@ -9,6 +9,11 @@ import type {
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
 import { catalogReadCallable } from '../../core/firebase/catalog-read-callable';
 
+import type {
+  DeliveryConfirmation,
+  DocumentState,
+} from '../../../../functions/src/responsiva-confirmation';
+
 export interface Filters {
   search: string;
   areaId: string;
@@ -22,7 +27,8 @@ interface Option {
   nombre: string;
 }
 export interface Pending {
-  estado: 'pendiente' | 'por_firmar';
+  estado: DocumentState;
+  version: number;
   folio: string;
   id: string;
   fecha: string;
@@ -38,12 +44,19 @@ export interface Detail extends Pending {
   categoria: string;
   marca: string;
   entrega: string;
+  confirmacion?: {
+    fechaEfectiva: string;
+    operadorNombre: string;
+    fechaRegistro: string;
+    observaciones: string;
+  };
 }
 export interface Results {
   items: Pending[];
   total: number;
   pendientes: number;
   porFirmar: number;
+  firmadas: number;
   page: number;
   sinAreas: boolean;
   areas: Option[];
@@ -83,6 +96,15 @@ export class ResponsivasGateway {
   }
   recover(id: string) {
     return this.pdf<{ folio: string }>({ operation: 'recover', id });
+  }
+  confirm(row: Pending, form: DeliveryConfirmation) {
+    return this.pdf<{ folio: string }>({
+      operation: 'confirmDelivery',
+      id: row.id,
+      version: row.version,
+      folio: row.folio,
+      ...form,
+    });
   }
   download(id: string) {
     return this.pdf<PdfBytes>({ operation: 'download', id });

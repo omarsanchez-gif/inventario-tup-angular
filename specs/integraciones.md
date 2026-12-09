@@ -238,3 +238,7 @@ Las escrituras distinguen un reintento idéntico de una petición distinta que r
 ## PDF de responsivas
 
 La callable `manageResponsivaPdf` acepta preparar, previsualizar, emitir, recuperar y descargar por ID de expediente. El servidor genera PDF carta con PDFKit. La vista previa y la descarga devuelven contenido PDF codificado en base64 y nombre de archivo. El original tiene una ruta determinada por el servidor. El navegador usa una URL de objeto temporal. `listResponsivas` incluye folio, estado y reservas recuperables. `listInventoryAssets` refleja el nuevo estado documental.
+
+### Responsivas · etapa 7
+
+`manageResponsivaPdf` admite la operación `confirmDelivery` con ID, versión esperada, folio, dos indicadores booleanos verdaderos, fecha efectiva ISO civil y observaciones. Usa exclusivamente Firestore. Devuelve el folio confirmado. `listResponsivas` incorpora el estado firmado, su contador y la versión para confirmar. El detalle agrega la confirmación y la descarga sigue utilizando el original.
