@@ -1,5 +1,7 @@
 # Mantenimiento de equipos
 
+**Etapa 1 publicada y verificada en staging el 10 de diciembre de 2026.** [Resultados](pruebas.md#verificación-de-la-etapa-1-en-staging).
+
 ## Etapa 1. Identificar computadoras
 
 **RN-MAN-001. Elegibilidad.** Una computadora es elegible si pertenece al inventario activo y su modelo referencia la categoría institucional designada. Sistemas identificó la categoría existente «Computadora» en staging. El servidor usa el identificador estable configurado en cada entorno. Un cambio de nombre mantiene la elegibilidad. Una categoría nueva con el mismo nombre tiene otra identidad. La custodia, el destinatario y la obligación de responsiva son independientes.
