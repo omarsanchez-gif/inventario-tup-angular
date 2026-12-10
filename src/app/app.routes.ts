@@ -42,6 +42,13 @@ export const routes: Routes = [
         }),
       ),
       {
+        path: 'mantenimiento/generales',
+        canActivate: [capabilityGuard('mantenimientos')],
+        loadComponent: () =>
+          import('./features/maintenance/general-page').then((m) => m.GeneralMaintenancePage),
+        title: 'Ver mantenimientos generales | Sistema de Inventario TUP',
+      },
+      {
         path: 'mantenimiento/programar',
         canActivate: [capabilityGuard('mantenimientos', 'programar')],
         loadComponent: () =>

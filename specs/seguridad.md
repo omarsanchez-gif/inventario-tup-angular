@@ -155,3 +155,7 @@ La callable administrativa valida el vocabulario y la dependencia de Ver general
 ## Mantenimiento · Programación de visitas
 
 Programar requiere ver y programar en mantenimientos. Cada lectura y escritura comprueba el perfil y el área actual del activo en el servidor. El administrador tiene cobertura global. La regla de denegación por defecto protege visitas y eventos frente al acceso directo. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).
+
+## Mantenimiento · Consulta general
+
+listMaintenanceVisits valida en una transacción el perfil activo, rol, permiso mantenimientos.ver y áreas actuales. Filtra equipos elegibles y verifica el vínculo entre activo y visita antes de devolver filas, opciones y totales. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).

@@ -914,6 +914,23 @@
   ],
   "entries": [
     {
+      "requirement": "RN-MAN-008",
+      "criterion": "MAN-008",
+      "verification": "browser",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-007",
+      "criterion": "MAN-007",
+      "verification": "emulator",
+      "tests": [
+        "functions/src/users-emulator.spec.ts",
+        "src/app/features/maintenance/general.facade.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-005",
       "criterion": "MAN-005",
       "verification": "emulator",

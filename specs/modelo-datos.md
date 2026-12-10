@@ -425,3 +425,7 @@ El mapa de usuarios admite misMantenimientos (ver) y mantenimientos (ver, progra
 ## Mantenimiento · Programación de visitas
 
 El campo opcional activos.mantenimientoProgramadoId referencia mantenimientos/{visitaId}. La visita almacena activoId, placa, areaId, custodiaId y usuarioCustodioId opcionales, estado programada, fechaProgramada civil, versión, operador y fechas de registro. eventos/{solicitudId} conserva versión esperada, identidad del operador y transición de fechas. La reserva, la visita y el evento se escriben en una transacción. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).
+
+## Mantenimiento · Consulta general
+
+La consulta lee el puntero de la agenda en Activos y los documentos de visitas de la etapa 3. Un índice de activos por areaId y mantenimientoProgramadoId permite consultar las computadoras programadas por cobertura. El área de programación permanece en la visita como dato de la operación. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).

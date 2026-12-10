@@ -243,3 +243,7 @@ El custodio puede recibir Ver propios sin áreas. Programar y Registrar mantenim
 ## Mantenimiento · Programación de visitas
 
 La agenda admite una visita programada por computadora activa del área autorizada, incluidas las compartidas. Una reprogramación conserva su identidad. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).
+
+## Mantenimiento · Consulta general
+
+Las visitas programadas siguen al área actual del equipo. El acceso general por área se concede en Usuarios. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).

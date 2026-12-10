@@ -102,9 +102,10 @@ export class AdminShell implements OnDestroy {
     this.unregisterCapabilityListeners.push(
       this.sessionScope.registerCapabilityListener('mantenimientos', (change) => {
         if (
-          change.action === 'programar' &&
           !change.allowed &&
-          this.router.url.startsWith('/mantenimiento/programar')
+          ((change.action === 'programar' &&
+            this.router.url.startsWith('/mantenimiento/programar')) ||
+            (change.action === 'ver' && this.router.url.startsWith('/mantenimiento/generales')))
         )
           void this.router.navigateByUrl('/dashboard', { replaceUrl: true });
       }),

@@ -183,3 +183,7 @@ El editor administrativo y el sidebar consumen el mismo vocabulario que la autor
 ## Mantenimiento · Programación de visitas
 
 Una transacción vincula el activo con una única visita abierta y registra un evento por operación. El cliente descarta respuestas al cambiar usuario, área o permiso. La pantalla de agenda funciona con independencia del permiso de lectura de Activos. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).
+
+## Mantenimiento · Consulta general
+
+La consulta general usa la ruta /mantenimiento/generales y una función de lectura aislada. Las búsquedas se agrupan mientras se escribe y las respuestas de un alcance anterior se descartan. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).

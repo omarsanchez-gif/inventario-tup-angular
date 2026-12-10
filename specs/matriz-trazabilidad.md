@@ -14,10 +14,10 @@ RN-ACT-014 se comprueba en ACT-019 mediante el recorrido de Chromium que abre la
 
 [RN-RESP-001 de Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se implementó en el formulario, la tabla y las tres callables. Su validación incluye [RESP-001](modulo-responsivas/pruebas.md#etapa-1-categorías) y la parte aplicable de RESP-023. El [seguimiento por etapa](modulo-responsivas/tareas.md) identifica el trabajo pendiente. La tabla recoge el diseño completo.
 
-| Alcance       | Reglas          | Implementación o propuesta                                            | Pruebas           |
-| ------------- | --------------- | --------------------------------------------------------------------- | ----------------- |
-| Mantenimiento | RN-MAN-001–006  | [Elegibilidad, permisos y programación](modulo-mantenimiento/spec.md) | MAN-001–MAN-006   |
-| Responsivas   | RN-RESP-001–017 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)            | RESP-001–RESP-032 |
+| Alcance       | Reglas          | Implementación o propuesta                                                              | Pruebas           |
+| ------------- | --------------- | --------------------------------------------------------------------------------------- | ----------------- |
+| Mantenimiento | RN-MAN-001–008  | [Elegibilidad, permisos, programación y consulta general](modulo-mantenimiento/spec.md) | MAN-001–MAN-008   |
+| Responsivas   | RN-RESP-001–017 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                              | RESP-001–RESP-032 |
 
 RN-RESP-011 se comprueba mediante [RESP-025 a RESP-028](modulo-responsivas/pruebas.md#configuración-de-plantilla-y-serie). [Verificación en staging de la configuración administrativa](modulo-responsivas/pruebas.md#verificación-de-la-etapa-5) desde `66349e5`.
 
@@ -211,3 +211,5 @@ RN-RESP-015 se verifica con [RESP-018, confirmación manual de firma y entrega](
 La lectura del titular RN-RESP-005 y la consulta RN-RESP-008 se verifican en [RESP-005, RESP-006 y RESP-017](modulo-responsivas/pruebas.md#verificación-de-la-etapa-8).
 
 RN-RESP-016 y RN-RESP-017 vinculan la devolución, la anulación y la sustitución a RESP-019–022. [Verificación de la etapa 9](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
+
+RN-MAN-007 y RN-MAN-008 cubren la consulta general por área actual, el traslado y los filtros de visitas. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).
