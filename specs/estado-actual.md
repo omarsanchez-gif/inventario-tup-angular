@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Responsivas · etapa 9
+
+En staging desde `6d7e9e6`. Se verificaron la devolución y la anulación de custodias abiertas y cerradas. La emisión de sustituciones se probó con serie sintética en emuladores. [Resultados y consumo de cero folios oficiales](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
+
 ## Responsivas · etapa 8
 
 [Mis responsivas](modulo-responsivas/spec.md#etapa-8-mis-responsivas) se publicó desde `56ab3da`. Se [verificaron en staging](modulo-responsivas/pruebas.md#verificación-de-la-etapa-8) la consulta y la descarga de entregas propias vigentes e históricas con una cuenta sin áreas. Se consumieron cero folios oficiales.
@@ -267,7 +271,3 @@ Las correcciones funcionales quedaron implementadas y probadas sin ampliar módu
 - [Calidad y trazabilidad](calidad/spec.md)
 - [Sistema de diseño](design-system/spec.md)
 - [Spec vigente de Áreas](modulo-areas/spec.md)
-
-## Etapa 9 de Responsivas · en validación
-
-La consulta general incorpora custodias cerradas, anulación con motivo y trazabilidad de las sustituciones. [Criterios y verificación](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
