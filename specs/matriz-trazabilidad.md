@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+RN-MAN-005 y RN-MAN-006 se verificaron en emuladores, Chromium e inventario-stg. [Programación de visitas](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-3-en-staging).
+
 RN-MAN-003 y RN-MAN-004 se verificaron en emuladores, Chromium y staging. [Permisos y navegación](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-2-en-staging).
 
 RN-MAN-001 y RN-MAN-002 se verificaron con MAN-001 y MAN-002 en emuladores, Chromium e inventario-stg. [Evidencia de Mantenimiento](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-1-en-staging).

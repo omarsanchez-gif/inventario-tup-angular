@@ -13,4 +13,4 @@
 
 Cada incremento pasa por especificación, pruebas, desarrollo, main, publicación en staging y registro de resultados. La etapa 1 quedó cerrada en staging el 10 de diciembre de 2026. [Resultados](pruebas.md#verificación-de-la-etapa-1-en-staging). La etapa 2 quedó verificada en staging el 10 de diciembre. [Pruebas del editor y del menú](pruebas.md#verificación-de-la-etapa-2-en-staging). La programación de visitas corresponde a la etapa 3.
 
-La etapa 3 añade la búsqueda por placa, el diálogo de programación y el cambio de fecha sobre la visita vigente. El resultado de publicación se registra en pruebas.
+La etapa 3 se publicó en staging desde `d9360a8`. [Pruebas de programación y reprogramación](pruebas.md#verificación-de-la-etapa-3-en-staging). La siguiente entrega es Ver mantenimientos generales por área (etapa 4).
