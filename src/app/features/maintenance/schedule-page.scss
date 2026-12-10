@@ -1,28 +1,29 @@
-.schedule-search {
+.batch-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   gap: var(--space-3);
+  margin-block: var(--space-4);
 }
-.schedule-search .field {
-  flex: 0 1 28rem;
-  min-width: 0;
+.pick {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
-.schedule-equipment {
-  padding: var(--space-5);
-  overflow-wrap: anywhere;
+.pick input {
+  width: 1.125rem;
+  height: 1.125rem;
 }
-.schedule-equipment h2 {
-  margin-top: 0;
+.target-list {
+  max-height: 30vh;
+  overflow: auto;
+  padding-inline-start: var(--space-5);
 }
-.schedule-equipment dl {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--space-3);
-}
-.schedule-equipment dt {
-  color: var(--color-muted);
-}
-.schedule-equipment dd {
-  margin: 0;
+@media (min-width: 48rem) {
+  .visit-filters {
+    grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  }
 }

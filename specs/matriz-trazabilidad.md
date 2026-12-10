@@ -16,7 +16,7 @@ RN-ACT-014 se comprueba en ACT-019 mediante el recorrido de Chromium que abre la
 
 | Alcance       | Reglas          | Implementación o propuesta                                                              | Pruebas           |
 | ------------- | --------------- | --------------------------------------------------------------------------------------- | ----------------- |
-| Mantenimiento | RN-MAN-001–008  | [Elegibilidad, permisos, programación y consulta general](modulo-mantenimiento/spec.md) | MAN-001–MAN-008   |
+| Mantenimiento | RN-MAN-001–010  | [Elegibilidad, permisos, programación y consulta general](modulo-mantenimiento/spec.md) | MAN-001–MAN-010   |
 | Responsivas   | RN-RESP-001–017 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                              | RESP-001–RESP-032 |
 
 RN-RESP-011 se comprueba mediante [RESP-025 a RESP-028](modulo-responsivas/pruebas.md#configuración-de-plantilla-y-serie). [Verificación en staging de la configuración administrativa](modulo-responsivas/pruebas.md#verificación-de-la-etapa-5) desde `66349e5`.

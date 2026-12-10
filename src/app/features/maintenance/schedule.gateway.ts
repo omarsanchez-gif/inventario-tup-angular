@@ -2,15 +2,24 @@ import { inject, Injectable } from '@angular/core';
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
 import { stagingCallable } from '../../core/firebase/catalog-read-callable';
 import type {
+  ScheduleCandidate,
   ScheduleEquipment,
   ScheduleRequest,
 } from '../../../../functions/src/maintenance-schedule';
 @Injectable({ providedIn: 'root' })
 export class ScheduleGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
-  async request(input: ScheduleRequest) {
+  async candidates() {
     return (
-      await stagingCallable<ScheduleRequest, ScheduleEquipment>(
+      await stagingCallable<{ operation: 'candidates' }, { items: ScheduleCandidate[] }>(
+        this.functions,
+        'manageMaintenanceSchedule',
+      )({ operation: 'candidates' })
+    ).data.items;
+  }
+  async save(input: Extract<ScheduleRequest, { operation: 'save' }>) {
+    return (
+      await stagingCallable<typeof input, ScheduleEquipment>(
         this.functions,
         'manageMaintenanceSchedule',
       )(input)

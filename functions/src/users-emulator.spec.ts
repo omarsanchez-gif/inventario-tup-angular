@@ -493,7 +493,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
   }, 60000);
 
-  it('MAN-005 MAN-006 schedules eligible computers by area, serializes competing dates and preserves the visit', async () => {
+  it('MAN-005 MAN-006 MAN-009 MAN-010 schedules eligible computers by area, serializes competing dates and preserves the visit', async () => {
     const fixture = await seedMaintenance(firestore);
     const person = await createIdentity('man-agenda@tecplayacar.edu.mx', {
       authorized: true,
@@ -541,6 +541,12 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         visita: null,
       });
       expect((await (await find(fixture.assigned)).json()).result.custodio).toBe('Persona QA');
+      const list = async () => (await (await run({ operation: 'candidates' })).json()).result.items;
+      expect((await list()).map((item: { id: string }) => item.id).sort()).toEqual(
+        [fixture.shared, fixture.assigned].sort(),
+      );
+      expect((await run({ ...initial(fixture.shared), areaId: fixture.otherArea })).ok).toBe(false);
+      expect((await run({ operation: 'candidates', areaId: fixture.otherArea })).status).toBe(400);
       const shared = initial(fixture.shared),
         assigned = initial(fixture.assigned);
       for (const date of ['2000-01-01', '2099-02-30'])
@@ -591,6 +597,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         ).get('usuarioCustodioId'),
       ).toBe('custodio-sin-areas');
       await profile.update({ areaIds: [] });
+      expect(await list()).toEqual([]);
       expect((await run(change)).status).toBe(404);
       await profile.update({
         areaIds: [fixture.area],

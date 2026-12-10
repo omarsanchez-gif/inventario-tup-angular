@@ -385,25 +385,29 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
     await login(page);
     await page.getByRole('button', { name: 'Mantenimiento', exact: true }).click();
     await page.getByRole('link', { name: 'Programar visita' }).click();
-    const search = page.getByLabel('Placa del equipo');
+    const search = page.getByLabel('Buscar equipos');
     await search.fill(fixture.shared);
-    await page.getByRole('button', { name: 'Consultar equipo' }).click();
     await expect(page.getByText('Sin custodio registrado')).toBeVisible();
     await page.setViewportSize({ width: 320, height: 720 });
-    await page.getByRole('button', { name: 'Programar visita', exact: true }).click();
+    await page
+      .getByRole('checkbox', { name: 'Seleccionar ' + fixture.shared, exact: true })
+      .check();
+    await page.getByRole('button', { name: 'Programar (1)', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Fecha de la visita').fill('2099-03-01');
-    await dialog.getByRole('button', { name: 'Guardar visita' }).click();
-    await expect(page.getByRole('status')).toContainText('Visita programada.');
-    await page.getByRole('button', { name: 'Reprogramar visita' }).click();
-    await expect(dialog.getByRole('button', { name: 'Guardar visita' })).toBeDisabled();
+    await dialog.getByRole('button', { name: 'Confirmar fecha' }).click();
+    await expect(page.getByText('Visitas confirmadas: 1 de 1.')).toBeVisible();
+    await page
+      .getByRole('checkbox', { name: 'Seleccionar ' + fixture.shared, exact: true })
+      .check();
+    await page.getByRole('button', { name: 'Reprogramar (1)' }).click();
+    await expect(dialog.getByRole('button', { name: 'Confirmar fecha' })).toBeDisabled();
     await dialog.getByLabel('Fecha de la visita').fill('2099-03-02');
-    await dialog.getByRole('button', { name: 'Guardar visita' }).click();
-    await expect(page.getByRole('status')).toContainText('Visita reprogramada.');
+    await dialog.getByRole('button', { name: 'Confirmar fecha' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.reload();
     await search.fill(fixture.shared);
-    await page.getByRole('button', { name: 'Consultar equipo' }).click();
-    await expect(page.getByText('02/03/2099', { exact: true })).toBeVisible();
+    await expect(page.getByRole('cell', { name: '02/03/2099', exact: true })).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
@@ -418,6 +422,70 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
     const asset = await firestore.doc('activos/' + fixture.shared).get();
     const id = asset.get('mantenimientoProgramadoId');
     if (id) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + id));
+    await fixture.cleanup();
+  }
+});
+
+test('MAN-009 MAN-010 selects across pages and filters and reports a concurrent change per asset', async ({
+  page,
+}) => {
+  test.slow();
+  const fixture = await seedMaintenanceOverview(firestore);
+  const newId = 'man-lote-nuevo';
+  const asset = firestore.doc('activos/' + newId);
+  const booked = ['man-fila-0', fixture.assigned, fixture.shared];
+  try {
+    await asset.create({
+      placa: newId,
+      nombre: newId,
+      areaId: fixture.area,
+      modeloId: fixture.pcModel,
+      tipoEstado: 'deployable',
+    });
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver', 'programar'] });
+    await firestore
+      .doc('usuarios/synthetic-admin-e2e')
+      .update({ areaIds: [fixture.area, fixture.otherArea] });
+    await login(page);
+    await page.goto('/mantenimiento/programar');
+    const pick = (id: string) =>
+      page.getByRole('checkbox', { name: 'Seleccionar ' + id, exact: true });
+    await pick(booked[0]).check();
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    await pick(fixture.assigned).check();
+    const search = page.getByLabel('Buscar equipos');
+    await search.fill(fixture.shared);
+    await pick(fixture.shared).check();
+    await page.getByLabel('Visita', { exact: true }).selectOption('sin');
+    await search.fill('');
+    await pick(newId).check();
+    await expect(page.getByText('4 equipos seleccionados')).toBeVisible();
+    await page.getByRole('button', { name: 'Programar (1)', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('listitem')).toHaveCount(1);
+    await dialog.getByLabel('Fecha de la visita').fill('2099-03-10');
+    await dialog.getByRole('button', { name: 'Confirmar fecha' }).click();
+    await expect(page.getByText('Visitas confirmadas: 1 de 1.')).toBeVisible();
+    await page.getByRole('button', { name: 'Reprogramar (3)', exact: true }).click();
+    await expect(dialog.getByRole('listitem')).toHaveCount(3);
+    await firestore.doc('activos/' + fixture.shared).update({ areaId: fixture.otherArea });
+    await dialog.getByLabel('Fecha de la visita').fill('2099-03-11');
+    await dialog.getByRole('button', { name: 'Confirmar fecha' }).click();
+    await expect(page.getByText('Visitas confirmadas: 2 de 3.')).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Equipos pendientes' })).toContainText(
+      fixture.shared,
+    );
+    for (const id of booked) {
+      const visit = firestore.doc('mantenimientos/visita-' + id);
+      expect((await visit.get()).get('version')).toBe(id === fixture.shared ? 1 : 2);
+      expect((await visit.collection('eventos').get()).size).toBe(id === fixture.shared ? 0 : 1);
+    }
+  } finally {
+    const pointer = (await asset.get()).get('mantenimientoProgramadoId');
+    if (pointer) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + pointer));
+    for (const id of booked)
+      await firestore.recursiveDelete(firestore.doc('mantenimientos/visita-' + id));
+    await asset.delete();
     await fixture.cleanup();
   }
 });

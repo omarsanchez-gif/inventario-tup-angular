@@ -86,3 +86,8 @@ Se trasladó la PC sintética de Norte a Sur manteniendo la visita abierta. Al v
 El aislamiento entre operadores se probó con identidades de emulador. Se validaron cobertura por varias áreas, perfil sin áreas, permiso personal independiente, revocación, acceso directo a la ruta y rechazo de respuestas tardías. La sesión administrativa de staging verificó la navegación, los filtros, la custodia y el traslado.
 
 El índice de Activos por área y visita programada quedó listo. La nueva función listMaintenanceVisits se publicó en us-central1 con Node.js 22, revisión `listmaintenancevisits-00001-doy` y mínimo cero. Las 48 funciones anteriores conservaron sus revisiones. Tanto el acceso directo como la ruta de Hosting devolvieron HTTP 401 a solicitudes sin sesión. Hosting pasó de `3091b90e0dea3075` a `085c6f316cf4b8e2` a las 15:58 de Cancún. Los 26 archivos comprobados coincidieron byte por byte con la compilación local.
+
+## Selección múltiple · Criterios de aceptación
+
+- MAN-009: listar computadoras elegibles con Programar, buscar y combinar área y situación, seleccionar varias placas y mantener la selección entre páginas y filtros. Verificar acceso desde la ficha, equipo compartido y retiro de permisos. <!-- trace:required -->
+- MAN-010: confirmar una fecha para tres equipos, reprogramar un subconjunto y comprobar visitas e historial independientes. Probar cambio de área, versión concurrente, reintento y resultado parcial sin sobrescritura. <!-- trace:required -->

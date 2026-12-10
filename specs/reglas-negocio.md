@@ -247,3 +247,7 @@ La agenda admite una visita programada por computadora activa del área autoriza
 ## Mantenimiento · Consulta general
 
 Las visitas programadas siguen al área actual del equipo. El acceso general por área se concede en Usuarios. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).
+
+## Mantenimiento · Selección múltiple
+
+En la selección múltiple cada computadora mantiene su visita individual. Las acciones distinguen alta y cambio de fecha. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).

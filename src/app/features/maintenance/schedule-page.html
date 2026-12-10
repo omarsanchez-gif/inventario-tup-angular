@@ -4,100 +4,216 @@
       <p class="eyebrow">Mantenimiento</p>
       <h1 class="page-title" id="schedule-title">Programar visita</h1>
     </div>
+    <button
+      type="button"
+      class="button button--secondary"
+      [disabled]="vm.busy()"
+      (click)="vm.refresh()"
+    >
+      Actualizar equipos
+    </button>
   </header>
-  <form
-    class="table-toolbar schedule-search"
-    (submit)="$event.preventDefault(); vm.lookup(plate())"
-  >
+  <div class="table-toolbar visit-filters">
     <div class="field">
-      <label for="maintenance-plate">Placa del equipo</label
+      <label for="schedule-search">Buscar equipos</label
       ><input
-        #entry
-        id="maintenance-plate"
+        id="schedule-search"
+        #term
         type="search"
-        [value]="plate()"
-        (input)="changePlate(entry.value)"
-        required
-        maxlength="120"
-        autocomplete="off"
+        placeholder="Placa, nombre o custodio"
+        [value]="search()"
+        (input)="search.set(term.value); requestedPage.set(1)"
       />
     </div>
-    <button type="submit" class="button button--primary" [disabled]="!plate().trim() || vm.busy()">
-      Consultar equipo
-    </button>
-  </form>
-  @if (vm.busy() && !vm.editing()) {
-    <p role="status">Consultando equipo…</p>
-  }
-  @if (vm.error() && !vm.editing()) {
+    <div class="field">
+      <label for="schedule-area">Filtrar por área</label
+      ><select id="schedule-area" #zone (change)="area.set(zone.value); requestedPage.set(1)">
+        <option value="">Todas mis áreas</option>
+        @for (option of areas(); track option[0]) {
+          <option [value]="option[0]">{{ option[1] }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="schedule-status">Visita</label
+      ><select
+        id="schedule-status"
+        #situation
+        (change)="status.set(situation.value); requestedPage.set(1)"
+      >
+        <option value="">Todas</option>
+        <option value="sin">Sin visita programada</option>
+        <option value="con">Con visita programada</option>
+      </select>
+    </div>
+  </div>
+  @if (vm.error()) {
     <p class="alert alert--error" role="alert">{{ vm.error() }}</p>
   }
   @if (vm.notice()) {
-    <p class="alert alert--success" role="status">{{ vm.notice() }}</p>
+    <p role="status">{{ vm.notice() }}</p>
   }
-  @if (vm.equipment(); as item) {
-    <section class="card schedule-equipment" aria-labelledby="equipment-title">
-      <h2 id="equipment-title">{{ item.nombre || item.placa }}</h2>
-      <dl>
-        <dt>Placa</dt>
-        <dd>{{ item.placa }}</dd>
-        <dt>Área</dt>
-        <dd>{{ item.area }}</dd>
-        <dt>Custodio</dt>
-        <dd>{{ item.custodio || 'Sin custodio registrado' }}</dd>
-        <dt>Visita programada</dt>
-        <dd>{{ item.visita ? formatDate(item.visita.fecha) : 'Sin programar' }}</dd>
-      </dl>
-      <button class="button button--primary" type="button" (click)="open()">
-        {{ item.visita ? 'Reprogramar visita' : 'Programar visita' }}
-      </button>
-    </section>
-    @if (vm.editing()) {
-      <app-dialog
-        [title]="item.visita ? 'Reprogramar visita' : 'Programar visita'"
-        [dismissible]="!vm.busy()"
-        (dismissed)="vm.close()"
+  @if (vm.confirmed().length) {
+    <details>
+      <summary>Ver equipos confirmados</summary>
+      <ul>
+        @for (plate of vm.confirmed(); track plate) {
+          <li>{{ plate }}</li>
+        }
+      </ul>
+    </details>
+  }
+  @if (vm.failures().length) {
+    <ul class="alert alert--error" aria-label="Equipos pendientes">
+      @for (failure of vm.failures(); track $index) {
+        <li>{{ failure }}</li>
+      }
+    </ul>
+  }
+  @if (vm.busy() && !vm.dialog()) {
+    <p role="status">Consultando equipos…</p>
+  }
+  @if (visible().length) {
+    <div class="card data-table-region">
+      <table class="data-table" aria-label="Equipos para mantenimiento">
+        <thead>
+          <tr>
+            <th scope="col">
+              <label class="pick"
+                ><input
+                  type="checkbox"
+                  aria-label="Seleccionar página"
+                  [checked]="marked() === visible().length"
+                  [indeterminate]="marked() > 0 && marked() < visible().length"
+                  (change)="vm.select(visibleIds(), $any($event.target).checked)"
+              /></label>
+            </th>
+            <th scope="col">Placa</th>
+            <th scope="col">Equipo</th>
+            <th scope="col">Área</th>
+            <th scope="col">Custodio</th>
+            <th scope="col">Visita programada</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of visible(); track row.id) {
+            <tr>
+              <td>
+                <span class="visit-label" aria-hidden="true">Seleccionar</span
+                ><label class="pick"
+                  ><input
+                    type="checkbox"
+                    [attr.aria-label]="'Seleccionar ' + row.placa"
+                    [checked]="vm.selected().has(row.id)"
+                    (change)="vm.select([row.id], $any($event.target).checked)"
+                /></label>
+              </td>
+              <td><span class="visit-label" aria-hidden="true">Placa</span>{{ row.placa }}</td>
+              <td><span class="visit-label" aria-hidden="true">Equipo</span>{{ row.nombre }}</td>
+              <td><span class="visit-label" aria-hidden="true">Área</span>{{ row.area }}</td>
+              <td>
+                <span class="visit-label" aria-hidden="true">Custodio</span
+                >{{ row.custodio || 'Sin custodio registrado' }}
+              </td>
+              <td>
+                <span class="visit-label" aria-hidden="true">Visita programada</span
+                >{{ row.visita ? formatDate(row.visita.fecha) : 'Sin visita programada' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <app-pagination
+      [page]="page()"
+      [totalItems]="filtered().length"
+      (pageChange)="requestedPage.set($event)"
+    />
+  } @else if (!vm.busy() && !vm.error()) {
+    <p>No hay equipos disponibles con estos filtros.</p>
+  }
+  <div class="batch-actions">
+    <span aria-live="polite">{{ vm.selected().size }} equipos seleccionados</span>
+    @if (vm.free().length) {
+      <button
+        class="button button--primary"
+        type="button"
+        (click)="open('programar')"
+        [disabled]="vm.busy()"
       >
-        <form class="dialog-form" (submit)="$event.preventDefault(); vm.save(date())">
-          <p>{{ item.placa }} · {{ item.nombre }} · {{ item.area }}</p>
-          @if (item.visita) {
-            <p>Fecha actual: {{ formatDate(item.visita.fecha) }}</p>
-          }
-          <div class="field">
-            <label for="visit-date">Fecha de la visita</label
-            ><input
-              #day
-              id="visit-date"
-              type="date"
-              required
-              [min]="today()"
-              [value]="date()"
-              (input)="date.set(day.value)"
-              [disabled]="vm.busy()"
-            />
-          </div>
-          @if (vm.error()) {
-            <p class="alert alert--error" role="alert">{{ vm.error() }}</p>
-          }
-          <div class="dialog__actions">
-            <button
-              class="button button--secondary"
-              type="button"
-              (click)="vm.close()"
-              [disabled]="vm.busy()"
-            >
-              Cancelar
-            </button>
-            <button
-              class="button button--primary"
-              type="submit"
-              [disabled]="vm.busy() || !date() || date() < today() || date() === item.visita?.fecha"
-            >
-              {{ vm.busy() ? 'Guardando…' : 'Guardar visita' }}
-            </button>
-          </div>
-        </form>
-      </app-dialog>
+        Programar ({{ vm.free().length }})
+      </button>
     }
+    @if (vm.booked().length) {
+      <button
+        class="button button--secondary"
+        type="button"
+        (click)="open('reprogramar')"
+        [disabled]="vm.busy()"
+      >
+        Reprogramar ({{ vm.booked().length }})
+      </button>
+    }
+    @if (vm.selected().size) {
+      <button
+        class="button button--secondary"
+        type="button"
+        (click)="clearSelection()"
+        [disabled]="vm.busy()"
+      >
+        Limpiar selección
+      </button>
+    }
+  </div>
+  @if (vm.dialog(); as mode) {
+    <app-dialog
+      [title]="mode === 'programar' ? 'Programar visitas' : 'Reprogramar visitas'"
+      [dismissible]="!vm.busy()"
+      (dismissed)="vm.close()"
+      ><form class="dialog-form" (submit)="$event.preventDefault(); vm.save(date())">
+        <ul class="target-list">
+          @for (row of vm.targets(); track row.id) {
+            <li>
+              {{ row.placa }} · {{ row.nombre }}
+              @if (row.visita) {
+                · {{ formatDate(row.visita.fecha) }}
+              }
+            </li>
+          }
+        </ul>
+        <div class="field">
+          <label for="visit-date">Fecha de la visita</label
+          ><input
+            #day
+            id="visit-date"
+            type="date"
+            [min]="today()"
+            required
+            [value]="date()"
+            (input)="date.set(day.value)"
+            [disabled]="vm.busy()"
+          />
+        </div>
+        @if (date() && !vm.validDate(date())) {
+          <p>Elija una fecha desde hoy que sea distinta de las visitas seleccionadas.</p>
+        }
+        <div class="dialog__actions">
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="vm.busy()"
+            (click)="vm.close()"
+          >
+            Cancelar</button
+          ><button
+            type="submit"
+            class="button button--primary"
+            [disabled]="vm.busy() || !vm.validDate(date())"
+          >
+            {{ vm.busy() ? 'Guardando…' : 'Confirmar fecha' }}
+          </button>
+        </div>
+      </form></app-dialog
+    >
   }
 </section>

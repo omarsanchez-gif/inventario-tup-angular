@@ -930,6 +930,24 @@
   ],
   "entries": [
     {
+      "requirement": "RN-MAN-010",
+      "criterion": "MAN-010",
+      "verification": "emulator",
+      "tests": [
+        "functions/src/users-emulator.spec.ts",
+        "e2e/inventory.spec.ts",
+        "src/app/features/maintenance/schedule.facade.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-009",
+      "criterion": "MAN-009",
+      "verification": "browser",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-008",
       "criterion": "MAN-008",
       "verification": "browser",

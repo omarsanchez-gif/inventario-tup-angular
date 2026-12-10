@@ -187,3 +187,7 @@ Una transacción vincula el activo con una única visita abierta y registra un e
 ## Mantenimiento · Consulta general
 
 La consulta general usa la ruta /mantenimiento/generales y una función de lectura aislada. Las búsquedas se agrupan mientras se escribe y las respuestas de un alcance anterior se descartan. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).
+
+## Mantenimiento · Selección múltiple
+
+La pantalla mantiene en memoria la selección y los filtros durante la sesión de trabajo. La confirmación envía las transacciones individuales con concurrencia limitada y una clave idempotente por equipo. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).
