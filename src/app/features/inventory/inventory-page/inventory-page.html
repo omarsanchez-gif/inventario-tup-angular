@@ -210,6 +210,11 @@
                 ? 'No elegible'
                 : 'Por verificar'
           }}
+          @if (item.elegibleMantenimiento && canSchedule()) {
+            <a routerLink="/mantenimiento/programar" [queryParams]="{ placa: item.placa }"
+              >Programar o reprogramar visita</a
+            >
+          }
         </dd>
         <dt>Fabricante</dt>
         <dd>{{ item.fabricante }}</dd>

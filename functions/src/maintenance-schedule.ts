@@ -1,0 +1,32 @@
+export interface ScheduledVisit {
+  id: string;
+  fecha: string;
+  version: number;
+}
+export interface ScheduleEquipment {
+  id: string;
+  placa: string;
+  nombre: string;
+  area: string;
+  custodio: string | null;
+  visita: ScheduledVisit | null;
+}
+export type ScheduleRequest =
+  | { operation: 'lookup'; placa: string }
+  | {
+      operation: 'save';
+      activoId: string;
+      visitaId: string | null;
+      version: number;
+      fecha: string;
+      solicitudId: string;
+    };
+
+export function validVisitDate(date: unknown): date is string {
+  return (
+    typeof date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/u.test(date) &&
+    Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0, 10) === date
+  );
+}

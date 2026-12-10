@@ -1,0 +1,103 @@
+<section aria-labelledby="schedule-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Mantenimiento</p>
+      <h1 class="page-title" id="schedule-title">Programar visita</h1>
+    </div>
+  </header>
+  <form
+    class="table-toolbar schedule-search"
+    (submit)="$event.preventDefault(); vm.lookup(plate())"
+  >
+    <div class="field">
+      <label for="maintenance-plate">Placa del equipo</label
+      ><input
+        #entry
+        id="maintenance-plate"
+        type="search"
+        [value]="plate()"
+        (input)="changePlate(entry.value)"
+        required
+        maxlength="120"
+        autocomplete="off"
+      />
+    </div>
+    <button type="submit" class="button button--primary" [disabled]="!plate().trim() || vm.busy()">
+      Consultar equipo
+    </button>
+  </form>
+  @if (vm.busy() && !vm.editing()) {
+    <p role="status">Consultando equipo…</p>
+  }
+  @if (vm.error() && !vm.editing()) {
+    <p class="alert alert--error" role="alert">{{ vm.error() }}</p>
+  }
+  @if (vm.notice()) {
+    <p class="alert alert--success" role="status">{{ vm.notice() }}</p>
+  }
+  @if (vm.equipment(); as item) {
+    <section class="card schedule-equipment" aria-labelledby="equipment-title">
+      <h2 id="equipment-title">{{ item.nombre || item.placa }}</h2>
+      <dl>
+        <dt>Placa</dt>
+        <dd>{{ item.placa }}</dd>
+        <dt>Área</dt>
+        <dd>{{ item.area }}</dd>
+        <dt>Custodio</dt>
+        <dd>{{ item.custodio || 'Sin custodio registrado' }}</dd>
+        <dt>Visita programada</dt>
+        <dd>{{ item.visita ? formatDate(item.visita.fecha) : 'Sin programar' }}</dd>
+      </dl>
+      <button class="button button--primary" type="button" (click)="open()">
+        {{ item.visita ? 'Reprogramar visita' : 'Programar visita' }}
+      </button>
+    </section>
+    @if (vm.editing()) {
+      <app-dialog
+        [title]="item.visita ? 'Reprogramar visita' : 'Programar visita'"
+        [dismissible]="!vm.busy()"
+        (dismissed)="vm.close()"
+      >
+        <form class="dialog-form" (submit)="$event.preventDefault(); vm.save(date())">
+          <p>{{ item.placa }} · {{ item.nombre }} · {{ item.area }}</p>
+          @if (item.visita) {
+            <p>Fecha actual: {{ formatDate(item.visita.fecha) }}</p>
+          }
+          <div class="field">
+            <label for="visit-date">Fecha de la visita</label
+            ><input
+              #day
+              id="visit-date"
+              type="date"
+              required
+              [min]="today()"
+              [value]="date()"
+              (input)="date.set(day.value)"
+              [disabled]="vm.busy()"
+            />
+          </div>
+          @if (vm.error()) {
+            <p class="alert alert--error" role="alert">{{ vm.error() }}</p>
+          }
+          <div class="dialog__actions">
+            <button
+              class="button button--secondary"
+              type="button"
+              (click)="vm.close()"
+              [disabled]="vm.busy()"
+            >
+              Cancelar
+            </button>
+            <button
+              class="button button--primary"
+              type="submit"
+              [disabled]="vm.busy() || !date() || date() < today() || date() === item.visita?.fecha"
+            >
+              {{ vm.busy() ? 'Guardando…' : 'Guardar visita' }}
+            </button>
+          </div>
+        </form>
+      </app-dialog>
+    }
+  }
+</section>

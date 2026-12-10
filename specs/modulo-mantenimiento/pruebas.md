@@ -48,3 +48,8 @@ A las 13:11 de Cancún, Hosting pasó de `d82ccfb0fcdd8e2d` a `aa1eeeaf800249cf`
 | `listResponsivas`              | `listresponsivas-00005-lef`              | `listresponsivas-00006-vil`              |
 | `setAuthorizedUserPermissions` | `setauthorizeduserpermissions-00007-teq` | `setauthorizeduserpermissions-00008-qes` |
 | `updateAuthorizedUser`         | `updateauthorizeduser-00007-wal`         | `updateauthorizeduser-00008-sog`         |
+
+## Etapa 3. Criterios de aceptación
+
+- MAN-005: buscar por placa y programar una computadora con o sin custodio. Probar sin permiso de Activos, fuera de área, con permiso retirado y con un bien archivado o de otra categoría. <!-- trace:required -->
+- MAN-006: comprobar en emuladores y navegador el alta y el cambio de fecha, versión, fechas inválidas, solicitudes repetidas y competencia entre operadores. Verificar una sola visita y la conservación de los cambios. <!-- trace:required -->

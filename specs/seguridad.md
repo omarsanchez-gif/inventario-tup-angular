@@ -151,3 +151,7 @@ El perfil canónico y las áreas de Activos se validan antes de resolver elegibi
 ## Mantenimiento de equipos · Etapa 2
 
 La callable administrativa valida el vocabulario y la dependencia de Ver generales. Una transacción impide a editores anteriores retirar permisos de Mantenimiento que no conocen. Las consultas futuras deberán validar custodia o área en el servidor. [Contrato de Mantenimiento](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
+
+## Mantenimiento · Programación de visitas
+
+Programar requiere ver y programar en mantenimientos. Cada lectura y escritura comprueba el perfil y el área actual del activo en el servidor. El administrador tiene cobertura global. La regla de denegación por defecto protege visitas y eventos frente al acceso directo. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).

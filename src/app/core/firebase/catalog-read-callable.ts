@@ -12,7 +12,7 @@ export type CatalogReadTarget =
 
 export function stagingCallable<Input, Output>(
   functions: Functions,
-  target: CatalogReadTarget | 'manageInventoryCustody',
+  target: CatalogReadTarget | 'manageInventoryCustody' | 'manageMaintenanceSchedule',
   origin = globalThis.location.origin,
 ) {
   if (

@@ -333,3 +333,5 @@ export { updateInventoryAssetStatus } from './inventory-status.callable.js';
 
 export { getInventoryAssetThumbnails } from './inventory-thumbnails.callable.js';
 export { manageResponsivaPdf } from './responsiva-pdf.callable.js';
+
+export { manageMaintenanceSchedule } from './maintenance-schedule.callable.js';
