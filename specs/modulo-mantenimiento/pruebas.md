@@ -65,3 +65,12 @@ En el primer guardado de la PC compartida, Cloud Run rechazó la solicitud antes
 En Emulator Suite se programó con el permiso Programar y sin Ver de Activos. Se comprobó el rechazo de equipos ajenos, archivados y de otra categoría, de una sesión anónima, de un usuario con solo Registrar y de fechas inválidas. Dos peticiones concurrentes dejaron una sola visita. Repetir el envío conservó la visita y sus eventos. Se rechazaron una versión anterior y la reutilización del identificador con un contenido distinto. Firestore denegó la lectura directa. A 320 px en Chromium, el operador programó, reprogramó, verificó la fecha tras recargar y regresó al Dashboard al perder Programar.
 
 Se desplegó la función manageMaintenanceSchedule en Node.js 22, región us-central1, revisión `managemaintenanceschedule-00001-yus`, con mínimo de instancias en cero. La comparación con las 47 funciones anteriores confirmó que conservaron sus revisiones. La URL directa y la ruta de Hosting devolvieron HTTP 401 sin sesión. Hosting pasó de `aa1eeeaf800249cf` a `3091b90e0dea3075` a las 14:03 de Cancún. Los 25 archivos HTML, JS y CSS verificados coincidieron con la compilación de `d9360a8`.
+
+## Etapa 4. Criterios de aceptación
+
+- MAN-007: comprobar admin, Ver generales sin acceso a Activos, varias áreas, sin cobertura, permiso personal aislado y revocación. Trasladar un activo y verificar que solo el área actual lo ve. Excluir referencias inconsistentes, equipos archivados y equipos sin visita. <!-- trace:required -->
+- MAN-008: probar orden, búsqueda automática por valores visibles, filtro de área, total y paginación. Comprobar custodia y equipo compartido, estados vacíos, acceso por menú y URL, revocación en sesión y presentación a 320 px. <!-- trace:required -->
+
+### Verificación local
+
+La prueba de emuladores comprobó que un traslado retira la visita y sus totales de la cobertura anterior en la siguiente consulta. Chromium mostró doce visitas repartidas en dos páginas con un lector de dos áreas. El filtro redujo el listado a un equipo y la búsqueda por custodio funcionó sin acentos. Para la pantalla de 320 px se ajustó la distribución de los campos y se repitió el recorrido completo hasta la revocación. Las 200 pruebas Angular aprobaron, incluida una respuesta tardía al cambiar de áreas.

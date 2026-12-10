@@ -262,3 +262,7 @@ El bootstrap y las siete autorizaciones de navegación devuelven el mismo mapa q
 ## Mantenimiento · Programación de visitas
 
 manageMaintenanceSchedule acepta lookup con placa, o save con activoId, visitaId (nulo al crear), version, fecha y solicitudId UUID. Devuelve el equipo autorizado y su visita programada. La operación se publica en us-central1 con mínimo cero y una ruta de Hosting del mismo nombre bajo /api/. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).
+
+## Mantenimiento · Consulta general
+
+listMaintenanceVisits recibe page, search y areaId. Devuelve items, áreas disponibles, page, total y sinAreas. Se publica como callable en us-central1 con mínimo de instancias en cero y reescritura de Hosting /api/listMaintenanceVisits. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).

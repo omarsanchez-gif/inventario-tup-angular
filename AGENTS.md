@@ -89,13 +89,13 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 
 - Responsivas para nuevas entregas, etapas 1 a 9 publicadas en staging. El alcance y las pruebas se recogen en la [spec de Responsivas](specs/modulo-responsivas/spec.md).
 
-- Mantenimiento de equipos, etapas 1 a 3: programación y reprogramación de visitas, identificación por categoría estable en Activos, permisos en Usuarios y submenú Mantenimiento, con pruebas y publicación exclusiva en staging conforme a [su spec](specs/modulo-mantenimiento/spec.md).
+- Mantenimiento de equipos, etapas 1 a 4: consulta general por área actual, programación y reprogramación de visitas, identificación por categoría estable en Activos, permisos en Usuarios y submenú Mantenimiento, con pruebas y publicación exclusiva en staging conforme a [su spec](specs/modulo-mantenimiento/spec.md).
 
 ## Fuera de alcance actual
 
 - Coordinaciones y catálogos independientes de personas y ubicaciones.
 - Preparación de la migración histórica de responsivas desde Google Sheets (etapa 10 diferida).
-- Las etapas 4 a 8 de Mantenimiento de equipos siguen pendientes.
+- Las etapas 5 a 8 de Mantenimiento de equipos siguen pendientes.
 - Migración o sincronización de Snipe-IT.
 - Métricas funcionales del Dashboard.
 - Creación o despliegue de proyectos Firebase de producción.

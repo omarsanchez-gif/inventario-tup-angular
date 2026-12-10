@@ -1,4 +1,4 @@
-import { seedMaintenance } from '../../e2e/maintenance-fixture.js';
+import { seedMaintenance, seedMaintenanceOverview } from '../../e2e/maintenance-fixture.js';
 import { deliveryDay } from './responsiva-confirmation.js';
 import sharp from 'sharp';
 import { newTemplate } from './responsiva-template.js';
@@ -415,6 +415,82 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect(await profile()).toMatchObject({ permisos: empty, areaIds: [] });
     await target.update({ activo: false });
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
+  }, 60000);
+
+  it('MAN-007 MAN-008 scopes the general agenda before filters, counts and pagination and follows a moved asset', async () => {
+    const fixture = await seedMaintenanceOverview(firestore);
+    const user = await createIdentity('lector-man4@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const admin = await createIdentity('admin-man4@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const profile = firestore.doc('usuarios/man4-lector'),
+      supervisor = firestore.doc('usuarios/man4-admin');
+    const request = (data: object = {}, token = user.idToken) =>
+      callFunction('listMaintenanceVisits', data, token);
+    const list = async (data: object = {}, token = user.idToken) => {
+      const response = await request(data, token);
+      expect(response.status).toBe(200);
+      return (await response.json()).result;
+    };
+    try {
+      await profile.set({
+        uid: user.localId,
+        activo: true,
+        rol: 'usuario',
+        areaIds: [fixture.area],
+        permisos: { mantenimientos: ['ver'] },
+      });
+      await supervisor.set({ uid: admin.localId, activo: true, rol: 'admin' });
+      expect((await callFunction('listMaintenanceVisits', {})).status).toBe(401);
+      expect((await request({ page: 0 })).status).toBe(400);
+      expect((await request({ uid: admin.localId })).status).toBe(400);
+      const first = await list();
+      expect(first.total).toBe(11);
+      expect(first.items).toHaveLength(10);
+      expect(first.items[0]).toMatchObject({
+        placa: fixture.assigned,
+        custodio: 'Técnica de prueba',
+        fecha: '2026-01-01',
+      });
+      expect(await list({ page: 9 })).toMatchObject({ page: 2, items: [{ placa: 'man-fila-8' }] });
+      expect(first.areas.map((a: { id: string }) => a.id)).toEqual([fixture.area]);
+      expect(await list({ areaId: fixture.otherArea })).toMatchObject({ items: [], total: 0 });
+      expect(await list({ search: 'tecnica' })).toMatchObject({ total: 1 });
+      expect(await list({ search: '02/01/2026' })).toMatchObject({
+        items: [{ placa: fixture.shared, custodio: null }],
+      });
+      expect((await list({}, admin.idToken)).total).toBe(12);
+      const shared = firestore.doc('activos/' + fixture.shared);
+      await shared.update({ areaId: fixture.otherArea });
+      expect((await list({ search: fixture.shared })).total).toBe(0);
+      await profile.update({ areaIds: [fixture.otherArea] });
+      expect(await list({ search: fixture.shared })).toMatchObject({
+        total: 1,
+        items: [{ areaId: fixture.otherArea, fecha: '2026-01-02' }],
+      });
+      await profile.update({ areaIds: [fixture.area, fixture.otherArea] });
+      expect((await list()).total).toBe(12);
+      await firestore
+        .doc('mantenimientos/visita-' + fixture.shared)
+        .update({ activoId: fixture.assigned });
+      expect((await list({ search: fixture.shared })).total).toBe(0);
+      await profile.update({ areaIds: [] });
+      expect(await list()).toEqual({ total: 0, page: 1, items: [], areas: [], sinAreas: true });
+      await profile.update({ permisos: { misMantenimientos: ['ver'] } });
+      expect((await request()).status).toBe(403);
+    } finally {
+      await Promise.all([
+        profile.delete(),
+        supervisor.delete(),
+        auth.deleteUser(user.localId),
+        auth.deleteUser(admin.localId),
+        fixture.cleanup(),
+      ]);
+    }
   }, 60000);
 
   it('MAN-005 MAN-006 schedules eligible computers by area, serializes competing dates and preserves the visit', async () => {

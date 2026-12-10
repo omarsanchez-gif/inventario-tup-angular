@@ -1,5 +1,8 @@
 // Firebase establece FUNCTION_TARGET al iniciar una instancia y lo omite al descubrir el catálogo.
 switch (process.env.FUNCTION_TARGET) {
+  case 'listMaintenanceVisits':
+    module.exports = require('./lib/list-maintenance-visits.callable.js');
+    break;
   case 'manageMaintenanceSchedule':
     module.exports = require('./lib/maintenance-schedule.callable.js');
     break;

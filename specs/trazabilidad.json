@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "consulta-mantenimiento-local-8acce84",
+      "sha": "8acce848f7304bd491784300001800546abb30c9",
+      "status": "passed",
+      "command": "Firebase Emulator Suite, Playwright Chromium, Angular y lint visual",
+      "result": "Se verificaron cobertura y traslado, equipos asignados y compartidos, búsqueda, paginación, revocación y retiro de respuestas obsoletas. El recorrido del listado a 320 px y el menú pasaron en Chromium.",
+      "criteria": ["MAN-007", "MAN-008"]
+    },
+    {
       "id": "agenda-mantenimiento-d9360a8",
       "sha": "d9360a88d9a146870c54bb63339551b0959ac4e1",
       "status": "passed",
@@ -913,6 +921,25 @@
     }
   ],
   "entries": [
+    {
+      "requirement": "RN-MAN-008",
+      "criterion": "MAN-008",
+      "verification": "browser",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "verified-local",
+      "evidenceId": "consulta-mantenimiento-local-8acce84"
+    },
+    {
+      "requirement": "RN-MAN-007",
+      "criterion": "MAN-007",
+      "verification": "emulator",
+      "tests": [
+        "functions/src/users-emulator.spec.ts",
+        "src/app/features/maintenance/general.facade.spec.ts"
+      ],
+      "state": "verified-local",
+      "evidenceId": "consulta-mantenimiento-local-8acce84"
+    },
     {
       "requirement": "RN-MAN-005",
       "criterion": "MAN-005",

@@ -1,4 +1,4 @@
-import { seedMaintenance } from './maintenance-fixture';
+import { seedMaintenance, seedMaintenanceOverview } from './maintenance-fixture';
 import { seedPdfTemplate } from './responsiva-pdf-fixture';
 import { seedPersonal } from './personal-responsivas-fixture';
 import { seedPending } from './responsivas-fixture';
@@ -422,6 +422,56 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
   }
 });
 
+test('MAN-007 MAN-008 lists maintenance by current area, searches, paginates and revokes access', async ({
+  page,
+}) => {
+  test.slow();
+  const fixture = await seedMaintenanceOverview(firestore);
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  try {
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver'] });
+    await profile.update({ areaIds: [fixture.area, fixture.otherArea] });
+    await login(page);
+    await page.getByRole('button', { name: 'Mantenimiento', exact: true }).click();
+    await page.getByRole('link', { name: 'Ver mantenimientos generales' }).click();
+    await expect(page.getByRole('heading', { name: 'Ver mantenimientos generales' })).toBeVisible();
+    await expect(page.getByRole('cell', { name: 'Técnica de prueba', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    await expect(page.getByText('Página 2 de 2')).toBeVisible();
+    const area = page.getByLabel('Filtrar por área'),
+      search = page.getByLabel('Buscar', { exact: true });
+    await area.selectOption(fixture.otherArea);
+    await expect(page.getByRole('table').getByRole('row')).toHaveCount(2);
+    await search.fill('Sin custodio');
+    await expect(page.getByRole('table')).toContainText('man-otra');
+    await search.fill(fixture.assigned);
+    await expect(page.getByText('No hay visitas que coincidan con los filtros.')).toBeVisible();
+    await page.getByRole('button', { name: 'Limpiar filtros' }).click();
+    await page.setViewportSize({ width: 320, height: 720 });
+    await search.fill('tecnica');
+    await expect(page.getByRole('table')).toContainText(fixture.assigned);
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      )
+      .toBe(0);
+    await profile.update({ areaIds: [] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(
+      page.getByText('No tiene áreas asignadas para consultar mantenimientos generales.'),
+    ).toBeVisible();
+    await profile.update({ permisos: { misMantenimientos: ['ver'] } });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page).toHaveURL(/\/dashboard$/u);
+    await page.goto('/mantenimiento/generales');
+    await expect(page).toHaveURL(/\/dashboard$/u);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
 test('MAN-004 shows each permitted maintenance option at 320px and removes the revoked group', async ({
   page,
 }) => {
@@ -437,15 +487,13 @@ test('MAN-004 shows each permitted maintenance option at 320px and removes the r
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const group = page.locator('#maintenance-navigation');
   const own = group.getByRole('button', { name: /Mis mantenimientos.*Próximamente/u });
-  const general = group.getByRole('button', {
-    name: /Ver mantenimientos generales.*Próximamente/u,
-  });
+  const general = group.getByRole('link', { name: 'Ver mantenimientos generales' });
   await expect(own).toBeDisabled();
   await expect(general).toHaveCount(0);
   const refresh = () => page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await profile.update({ 'permisos.mantenimientos': ['ver'] });
   await refresh();
-  await expect(general).toBeDisabled();
+  await expect(general).toBeVisible();
   await expect(own).toBeVisible();
   expect(
     await page.evaluate(
