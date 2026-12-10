@@ -1,3 +1,4 @@
+import { deliveryDay } from './responsiva-confirmation.js';
 import sharp from 'sharp';
 import { newTemplate } from './responsiva-template.js';
 import { seedPdfTemplate } from '../../e2e/responsiva-pdf-fixture.js';
@@ -1965,7 +1966,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         fecha: '2026-12-07',
         marca: 'Marca Ñandú',
       });
-      for (const i of [11, 12, 13, 14, 15]) expect((await call(detail(i))).status).toBe(404);
+      for (const i of [11, 12, 13, 14]) expect((await call(detail(i))).status).toBe(404);
       for (const input of [
         { page: 0 },
         { cursor: ['x'] },
@@ -1976,6 +1977,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         expect((await call({ ...list, ...input })).status).toBe(400);
       expect((await result({ ...list, search: 'R4-' }, admin.idToken)).total).toBe(12);
       expect((await result(detail(11), admin.idToken)).item.areaId).toBe(b);
+      expect((await result(detail(15))).item.cierre).toBe('Cerrada sin emisión');
+      expect(
+        (await result({ ...list, vista: 'cerradas' })).items.map((r: { id: string }) => r.id),
+      ).toContain(ids[15]);
       await profile.update({ areaIds: [a, b], 'permisos.activos': ['ver'] });
       expect((await result(list)).total).toBe(12);
       expect((await inventory(inventoryRequest)).items[0].responsiva).toBe('Pendiente');
@@ -2216,6 +2221,176 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await fixture.cleanup();
     }
   }, 180000);
+  it('RESP-019 RESP-020 RESP-021 RESP-022 preserves originals, handles returns and competing corrections by delivery area', async () => {
+    const identity = await createIdentity('r9-gestion@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const person = firestore.doc('usuarios/r4-person');
+    const fixture = await seedPending(firestore, Timestamp.fromMillis(Date.now() - 86400000));
+    const template = await seedPdfTemplate(firestore);
+    const ids = fixture.ids.slice(0, 4);
+    const series = firestore.doc('responsivas_configuracion/serie');
+    const bucket = getStorage(app).bucket(projectId + '.appspot.com');
+    const perms = {
+      responsivas: ['ver', 'anular', 'generar', 'confirmarEntrega'],
+      misResponsivas: ['ver'],
+      activos: ['ver', 'asignar'],
+    };
+    const record = (n: number) => firestore.doc('responsivas/' + ids[n]);
+    const call = (name: string, data: object) => callFunction(name, data, identity.idToken);
+    const pdf = (op: string, n: number, extra: object = {}) =>
+      call('manageResponsivaPdf', { operation: op, id: ids[n], ...extra });
+    const ok = async (p: Promise<Response>) => {
+      const r = await p,
+        body = await r.json();
+      expect(r.status, JSON.stringify(body.error)).toBe(200);
+      return body.result;
+    };
+    const form = {
+      clase: 'Equipo',
+      estadoFisico: 'Usado',
+      accesorios: 'Cargador',
+      observaciones: '',
+    };
+    const preview = (n: number) => ok(pdf('preview', n, { formulario: form }));
+    const issue = (n: number, revisionPrevia: string) =>
+      pdf('issue', n, { formulario: form, revisionPrevia });
+    const annul = (n: number, folio: string, version: number, motivo = 'Corrección QA') =>
+      pdf('annul', n, { folio, version, motivo });
+    const sign = (n: number, folio: string, version: number) =>
+      pdf('confirmDelivery', n, {
+        folio,
+        version,
+        firmas: true,
+        entrega: true,
+        observaciones: 'Evidencia QA',
+        fechaEfectiva: deliveryDay(new Date()),
+      });
+    const back = async (n: number) => {
+      const r = await record(n).get();
+      return call('manageInventoryCustody', {
+        operation: 'return',
+        id: r.get('activoId'),
+        custodyId: r.get('custodiaId'),
+        expectedVersion: 0,
+        solicitudId: randomUUID(),
+      });
+    };
+    const detail = async (n: number) =>
+      (await ok(call('listResponsivas', { operation: 'detail', id: ids[n] }))).item;
+    try {
+      await person.set({
+        uid: identity.localId,
+        rol: 'usuario',
+        activo: true,
+        nombre: 'Operadora QA',
+        areaIds: [fixture.a],
+        permisos: perms,
+      });
+      await ok(back(0));
+      expect((await detail(0)).cierre).toBe('Cerrada sin emisión');
+      const review = await preview(1);
+      const first = await ok(issue(1, review.revisionPrevia));
+      const original = await ok(pdf('download', 1));
+      expect((await annul(1, first.folio, 3, '  ')).status).toBe(400);
+      await person.update({ 'permisos.responsivas': ['ver'] });
+      expect((await annul(1, first.folio, 3)).status).toBe(403);
+      await person.update({ permisos: perms });
+      const args = [annul(1, first.folio, 3), sign(1, first.folio, 3)];
+      const race = await Promise.all(args);
+      expect(race.map((r) => r.status).sort()).toEqual([200, 400]);
+      if (race[1]!.status === 200) await ok(annul(1, first.folio, 4));
+      const r = await record(1).get();
+      expect(r.get('estado')).toBe('pendiente');
+      expect((await detail(1)).historial.map((e: { accion: string }) => e.accion)).toContain(
+        'Anulación',
+      );
+      const byOldFolio = await ok(
+        call('listResponsivas', {
+          operation: 'list',
+          estado: 'con_anulaciones',
+          search: first.folio,
+        }),
+      );
+      expect(byOldFolio.items.map((row: { id: string }) => row.id)).toEqual([ids[1]]);
+      const historical = await ok(pdf('downloadHistory', 1, { emisionId: 'inicial' }));
+      expect(historical.pdf).toBe(original.pdf);
+      expect((await pdf('downloadMine', 1, { folio: first.folio })).status).toBe(404);
+      let personal = await ok(
+        call('listResponsivas', { operation: 'listMine', vista: 'historico', page: 1 }),
+      );
+      expect(personal.items).toContainEqual(
+        expect.objectContaining({ folio: first.folio, estado: 'anulada' }),
+      );
+      expect(personal.items[0]).not.toHaveProperty('motivo');
+      expect((await issue(1, review.revisionPrevia)).status).toBe(400);
+      const second = await ok(issue(1, (await preview(1)).revisionPrevia));
+      expect(second.folio).not.toBe(first.folio);
+      expect((await record(1).get()).get('estado')).toBe('por_firmar');
+      const active = await ok(pdf('downloadMine', 1, { folio: second.folio }));
+      expect(active.nombre).toBe(second.folio + '.pdf');
+      expect((await pdf('downloadMine', 1, { folio: first.folio })).status).toBe(400);
+      const replacements = (await record(1).collection('emisiones').get()).docs;
+      expect(replacements).toHaveLength(2);
+      expect(replacements.find((e) => e.id !== 'inicial')?.get('sustituyeId')).toBe('inicial');
+      const version = (await record(1).get()).get('version');
+      await ok(sign(1, second.folio, version));
+      await firestore.doc('activos/r4-asset-1').update({ areaId: fixture.b });
+      expect((await back(1)).status).toBe(404);
+      await person.update({ areaIds: [fixture.b], permisos: { activos: ['ver', 'asignar'] } });
+      await ok(back(1));
+      await person.update({ permisos: perms });
+      expect((await pdf('download', 1)).status).toBe(404);
+      expect((await annul(1, second.folio, version + 1)).status).toBe(404);
+      await person.update({ areaIds: [fixture.a] });
+      expect((await detail(1)).cierre).toBe('Cerrada');
+      const done = await Promise.all([
+        annul(1, second.folio, version + 1),
+        annul(1, second.folio, version + 1),
+      ]);
+      expect(done.map((r) => r.status)).toEqual([200, 200]);
+      expect((await record(1).get()).get('estado')).toBe('anulada');
+      expect((await pdf('prepare', 1)).status).toBe(404);
+      expect(
+        (await detail(1)).historial.filter((e: { accion: string }) => e.accion === 'Anulación'),
+      ).toHaveLength(2);
+      await person.update({ areaIds: [] });
+      personal = await ok(
+        call('listResponsivas', { operation: 'listMine', vista: 'historico', page: 1 }),
+      );
+      expect(personal.items.filter((i: { estado: string }) => i.estado === 'anulada')).toHaveLength(
+        2,
+      );
+      await person.update({ areaIds: [fixture.a] });
+      await ok(issue(2, (await preview(2)).revisionPrevia));
+      await ok(back(2));
+      expect((await detail(2)).cierre).toBe('Cerrada sin confirmación');
+      const pending = await preview(3);
+      const [issuing, returned] = await Promise.all([issue(3, pending.revisionPrevia), back(3)]);
+      expect(returned.status).toBe(200);
+      expect([200, 400, 404]).toContain(issuing.status);
+      const closed = await record(3).get();
+      expect((await pdf('recover', 3)).status).toBe(404);
+      expect((await record(3).get()).updateTime).toEqual(closed.updateTime);
+      expect((await detail(3)).cierre).toBe(
+        issuing.status === 200 ? 'Cerrada sin confirmación' : 'Cerrada sin emisión',
+      );
+      expect((await series.get()).get('ultimoReservado')).toBeGreaterThanOrEqual(235);
+    } finally {
+      for (const id of ids) {
+        const ref = firestore.doc('responsivas/' + id);
+        const reservations = await firestore
+          .collection('responsivas_folios')
+          .where('expedienteId', '==', id)
+          .get();
+        for (const doc of reservations.docs) await doc.ref.delete();
+        await firestore.recursiveDelete(ref);
+        await bucket.deleteFiles({ prefix: 'responsivas/' + id + '/' });
+      }
+      await Promise.all([person.delete(), fixture.cleanup(), template.cleanup()]);
+    }
+  }, 120000);
   it('RESP-005 RESP-006 RESP-017 limits personal reads and originals to each canonical owner, including closed deliveries', async () => {
     const user = await createIdentity('r8-persona@tecplayacar.edu.mx', {
       authorized: true,

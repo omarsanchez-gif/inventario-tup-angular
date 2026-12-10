@@ -91,7 +91,7 @@ export interface PersonalItem {
   placa: string;
   activo: string;
   fechaEntrega: string;
-  estado: 'por_firmar' | 'firmada_entregada';
+  estado: 'por_firmar' | 'firmada_entregada' | 'anulada';
 }
 export interface PersonalPage {
   items: PersonalItem[];

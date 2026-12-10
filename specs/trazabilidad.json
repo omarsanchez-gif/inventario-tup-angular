@@ -934,6 +934,34 @@
       "evidenceId": "mis-responsivas-56ab3da"
     },
     {
+      "requirement": "RN-RESP-016",
+      "criterion": "RESP-019",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-016",
+      "criterion": "RESP-020",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-017",
+      "criterion": "RESP-021",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-017",
+      "criterion": "RESP-022",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-RESP-015",
       "criterion": "RESP-018",
       "verification": "emulator",

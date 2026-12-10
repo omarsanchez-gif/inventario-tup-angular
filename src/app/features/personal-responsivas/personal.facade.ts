@@ -84,14 +84,19 @@ export class PersonalFacade {
     }
   }
   async download(row: PersonalItem) {
-    if (!this.uid() || this.downloading() || !this.result()?.items.some((r) => r.id === row.id))
+    if (
+      row.estado === 'anulada' ||
+      !this.uid() ||
+      this.downloading() ||
+      !this.result()?.items.some((r) => r.id === row.id)
+    )
       return;
     const current = this.request();
     this.downloading.set(row.id);
     this.error.set('');
     this.notice.set('');
     try {
-      const file = await this.gateway.downloadMine(row.id);
+      const file = await this.gateway.downloadMine(row.id, row.folio);
       if (!current()) return;
       const bytes = Uint8Array.from(atob(file.pdf), (c) => c.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));

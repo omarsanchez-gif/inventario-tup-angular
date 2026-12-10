@@ -246,3 +246,7 @@ La callable `manageResponsivaPdf` acepta preparar, previsualizar, emitir, recupe
 ### Lectura personal de Responsivas
 
 La ruta `/responsivas/mis-responsivas` revalida el acceso al navegar. `listResponsivas` acepta `listMine` con vista `vigentes` o `historico` y página positiva. `manageResponsivaPdf` admite `downloadMine` con el ID del expediente. Ambos resuelven el titular en el servidor. No aceptan identidad, ruta de Storage ni referencia de emisión suministradas por la interfaz.
+
+### Responsivas · etapa 9
+
+`listResponsivas` admite la vista de custodias cerradas y devuelve la cronología autorizada en el detalle. `manageResponsivaPdf` admite anular por folio, versión y motivo, y descargar una emisión histórica identificada dentro del expediente. La serie se consume únicamente al reservar una emisión confirmada.

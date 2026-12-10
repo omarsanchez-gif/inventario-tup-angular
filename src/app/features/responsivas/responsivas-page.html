@@ -6,7 +6,7 @@
       <p class="eyebrow">Responsivas</p>
       <h1 class="page-title" id="responsivas-title">Ver responsivas</h1>
     </div>
-    @if (result && !view.loading() && !view.error()) {
+    @if (filters.vista !== 'cerradas' && result && !view.loading() && !view.error()) {
       <p class="card summary" role="status">
         <strong>{{ result.pendientes }}</strong>
         {{ result.pendientes === 1 ? 'pendiente' : 'pendientes' }} de custodias vigentes
@@ -22,11 +22,23 @@
   @if (view.notice()) {
     <p role="status" class="alert alert--success">{{ view.notice() }}</p>
   }
-  @if (view.pdfError() && !view.activePdf() && !view.confirming()) {
+  @if (view.pdfError() && !view.activePdf() && !view.annulling() && !view.confirming()) {
     <p role="alert" class="alert alert--error">{{ view.pdfError() }}</p>
   }
   @if (!result?.sinAreas) {
     <div class="table-toolbar filters">
+      <div class="field">
+        <label for="custody-view">Custodia</label
+        ><select
+          id="custody-view"
+          #custodia
+          [value]="filters.vista ?? 'vigentes'"
+          (change)="view.change({ vista: custodia.value === 'cerradas' ? 'cerradas' : 'vigentes' })"
+        >
+          <option value="vigentes">Vigentes</option>
+          <option value="cerradas">Cerradas</option>
+        </select>
+      </div>
       <div class="field table-search">
         <label for="resp-search">Buscar</label
         ><input
@@ -77,6 +89,7 @@
           (change)="view.change({ estado: state.value })"
         >
           <option value="">Todos</option>
+          <option value="con_anulaciones">Con folio anulado</option>
           <option value="pendiente">Pendiente</option>
           <option value="firmada_entregada">Firmada y entregada</option>
           <option value="por_firmar">Por firmar y entregar</option>
@@ -126,7 +139,10 @@
       <div class="card data-table-region">
         <table class="data-table">
           <caption class="sr-only">
-            Responsivas de custodias vigentes
+            Responsivas de custodias
+            {{
+              filters.vista === 'cerradas' ? 'cerradas' : 'vigentes'
+            }}
           </caption>
           <thead>
             <tr>
@@ -150,7 +166,14 @@
                 <td>{{ row.receptor }}</td>
                 <td>{{ row.campus }} · {{ row.area }}</td>
                 <td>
-                  <span class="badge pending">{{ states[row.estado] }}</span>
+                  <span class="badge pending">{{
+                    row.sustitucion && row.estado === 'pendiente'
+                      ? 'Pendiente de sustitución'
+                      : states[row.estado]
+                  }}</span>
+                  @if (row.cierre) {
+                    <div>{{ row.cierre }}</div>
+                  }
                 </td>
                 <td>
                   @let asset = row.placa || row.activo;
@@ -164,7 +187,7 @@
                     >
                       <app-icon name="view" />
                     </button>
-                    @if (row.estado === 'por_firmar' && view.canConfirm()) {
+                    @if (!row.cierre && row.estado === 'por_firmar' && view.canConfirm()) {
                       <button
                         class="icon-button icon-button--secondary"
                         type="button"
@@ -176,7 +199,19 @@
                         <app-icon name="activate" />
                       </button>
                     }
-                    @if (row.estado !== 'pendiente') {
+                    @if (row.estado === 'por_firmar' || row.estado === 'firmada_entregada') {
+                      @if (view.canAnnul()) {
+                        <button
+                          class="icon-button icon-button--secondary"
+                          type="button"
+                          [disabled]="view.processing()"
+                          (click)="view.startAnnul(row)"
+                          [attr.aria-label]="'Anular folio ' + row.folio"
+                          data-hint="Anular folio"
+                        >
+                          <app-icon name="deactivate" />
+                        </button>
+                      }
                       <button
                         class="icon-button icon-button--secondary"
                         type="button"
@@ -187,7 +222,7 @@
                       >
                         <app-icon name="download" />
                       </button>
-                    } @else if (view.canGenerate()) {
+                    } @else if (!row.cierre && row.estado === 'pendiente' && view.canGenerate()) {
                       @let action = row.folio ? 'Reintentar emisión' : 'Generar PDF';
                       <button
                         class="icon-button icon-button--secondary"
@@ -233,7 +268,7 @@
 @if (view.selected()) {
   <app-dialog title="Detalle de responsiva" (dismissed)="view.close()">
     @if (view.detail(); as d) {
-      <p class="eyebrow">Custodia vigente · {{ states[d.estado] }}</p>
+      <p class="eyebrow">{{ d.cierre || 'Custodia vigente' }} · {{ states[d.estado] }}</p>
       <h3 class="section-title">{{ d.placa }} · {{ d.activo }}</h3>
       <dl class="delivery">
         <dt>Folio</dt>
@@ -265,6 +300,31 @@
           }
         }
       </dl>
+      @if (d.historial?.length) {
+        <h3 class="section-title">Historial del expediente</h3>
+        <ol>
+          @for (event of d.historial; track $index) {
+            <li>
+              <strong>{{ event.accion }}</strong> {{ event.folio }} ·
+              {{ event.fecha | date: 'dd/MM/yyyy HH:mm' : '-0500' }} {{ event.operador }}
+              @if (event.detalle) {
+                <p>{{ event.detalle }}</p>
+              }
+              @if (event.originalAnulado && event.folio) {
+                <button
+                  type="button"
+                  class="icon-button icon-button--secondary"
+                  [attr.aria-label]="'Descargar original anulado ' + event.folio"
+                  title="Descargar original anulado"
+                  (click)="view.download(d, { id: event.originalAnulado, folio: event.folio })"
+                >
+                  <app-icon name="download" />
+                </button>
+              }
+            </li>
+          }
+        </ol>
+      }
     } @else if (view.detailError()) {
       <p role="alert" class="alert alert--error">
         La responsiva ya no está disponible o no se pudo consultar.
@@ -492,6 +552,57 @@
         (click)="view.confirmDelivery()"
       >
         Confirmar firma y entrega
+      </button>
+    </div>
+  </app-dialog>
+}
+
+@if (view.annulling(); as row) {
+  <app-dialog
+    title="Anular responsiva"
+    [dismissible]="!view.processing()"
+    (dismissed)="view.close()"
+  >
+    <p>
+      <strong>{{ row.folio }}</strong> · {{ row.placa }} · {{ row.receptor }}
+    </p>
+    <p>
+      {{
+        row.cierre
+          ? 'La custodia está cerrada. El original se conservará en el historial.'
+          : 'El equipo seguirá asignado. Quedará pendiente emitir una sustitución con un nuevo folio.'
+      }}
+    </p>
+    <div class="field">
+      <label for="annul-reason">Motivo de anulación</label
+      ><textarea
+        id="annul-reason"
+        #reason
+        required
+        maxlength="1500"
+        [disabled]="view.processing()"
+        [value]="view.reason()"
+        (input)="view.reason.set(reason.value)"
+      ></textarea>
+    </div>
+    @if (view.pdfError()) {
+      <p role="alert" class="alert alert--error">{{ view.pdfError() }}</p>
+    }
+    <div class="dialog__actions">
+      <button
+        type="button"
+        class="button button--secondary"
+        [disabled]="view.processing()"
+        (click)="view.close()"
+      >
+        Cancelar</button
+      ><button
+        class="button button--primary"
+        type="button"
+        [disabled]="view.processing() || !view.reason().trim()"
+        (click)="view.annul()"
+      >
+        Confirmar anulación
       </button>
     </div>
   </app-dialog>

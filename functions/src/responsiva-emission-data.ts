@@ -5,7 +5,7 @@ import { firestore as db } from './authorization-runtime.js';
 import type { AdminIdentity } from './admin-users.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, validDocumentId } from './inventory-scope.js';
-import { covers, matchesDelivery } from './responsiva-scope.js';
+import { covers, matchesCustody, emissionSlot } from './responsiva-scope.js';
 import { assetModelImagePaths } from './asset-model-image-storage.js';
 import {
   conditions,
@@ -67,7 +67,7 @@ export async function access(
   tx: Transaction,
   caller: AdminIdentity,
   id: string,
-  permission: 'ver' | 'generar' | 'confirmarEntrega',
+  permission: 'ver' | 'generar' | 'confirmarEntrega' | 'anular',
 ) {
   const profiles = await tx.get(db.collection('usuarios').where('uid', '==', caller.uid).limit(2));
   const profile = profiles.size === 1 ? profiles.docs[0] : undefined,
@@ -97,10 +97,11 @@ export async function access(
   );
   if (
     !asset?.exists ||
-    asset.get('custodiaId') !== custody?.id ||
-    asset.get('asignado') !== true ||
     !custody?.exists ||
-    !matchesDelivery(record, custody, asset.id)
+    !matchesCustody(record, custody, asset.id) ||
+    (custody.get('fechaDevolucion')
+      ? permission !== 'ver' && permission !== 'anular'
+      : asset.get('custodiaId') !== custody.id || asset.get('asignado') !== true)
   )
     return unavailable();
   return {
@@ -242,6 +243,7 @@ export async function reviewData(tx: Transaction, context: Context, form: Delive
   const fingerprint = sha(
     JSON.stringify([
       context.record.id,
+      ...(emissionSlot(context.record) === 'inicial' ? [] : [emissionSlot(context.record)]),
       data,
       asset.updateTime?.toMillis(),
       model?.updateTime?.toMillis(),

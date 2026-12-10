@@ -267,3 +267,7 @@ Las correcciones funcionales quedaron implementadas y probadas sin ampliar módu
 - [Calidad y trazabilidad](calidad/spec.md)
 - [Sistema de diseño](design-system/spec.md)
 - [Spec vigente de Áreas](modulo-areas/spec.md)
+
+## Etapa 9 de Responsivas · en validación
+
+La consulta general incorpora custodias cerradas, anulación con motivo y trazabilidad de las sustituciones. [Criterios y verificación](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).

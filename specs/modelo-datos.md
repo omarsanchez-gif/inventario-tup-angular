@@ -409,3 +409,7 @@ La emisión inicial admite un único evento inmutable en `responsivas/{id}/event
 ### Proyección personal de emisiones
 
 La etapa 8 lee el expediente por el ID de Usuarios del receptor. La fecha de devolución de su custodia decide la vista. Placa y nombre del bien se leen de la instantánea de la emisión. Se conserva la relación original aunque otra persona reciba el mismo equipo. La consulta y la descarga son operaciones de lectura.
+
+### Responsivas · etapa 9
+
+Cada entrega conserva un expediente. La primera emisión sigue en `emisiones/inicial`. Las sustituciones usan `sustitucion-<versión>` y un objeto original independiente bajo la ruta de su emisión. El expediente conserva el identificador de la siguiente emisión al anular y el vínculo a la anterior. Cada emisión anulada conserva su motivo, responsable, fecha y estado anterior. Los eventos de confirmación se identifican por emisión. La custodia sigue siendo la fuente de fecha, operador y área de devolución.
