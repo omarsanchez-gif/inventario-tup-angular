@@ -2,7 +2,7 @@
 
 ## Responsivas · etapa 8
 
-[Consulta personal](modulo-responsivas/spec.md#etapa-8-mis-responsivas) en validación.
+[Mis responsivas](modulo-responsivas/spec.md#etapa-8-mis-responsivas) se publicó desde `56ab3da`. Se [verificaron en staging](modulo-responsivas/pruebas.md#verificación-de-la-etapa-8) la consulta y la descarga de entregas propias vigentes e históricas con una cuenta sin áreas. Se consumieron cero folios oficiales.
 
 ## Responsivas · etapa 7
 

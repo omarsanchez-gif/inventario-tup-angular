@@ -102,4 +102,5 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 
 ## Etapa 8 · Mis responsivas
 
-Verificar RESP-005, RESP-006 y RESP-017 con titulares sin áreas, separación de personas, custodias cerradas, descarga e invalidación de sesión.
+- [x] Verificar RESP-005, RESP-006 y RESP-017 en emuladores y Chromium con titulares sin áreas, separación de personas, custodias cerradas, descarga e invalidación de sesión.
+- [x] Integrar por desarrollo y main. [Verificar ambas vistas y sus descargas en staging](pruebas.md#verificación-de-la-etapa-8), retirar el lote de prueba y comprobar el consumo de cero folios oficiales.
