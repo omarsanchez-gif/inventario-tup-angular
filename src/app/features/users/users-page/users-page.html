@@ -153,6 +153,12 @@
                         Activos. Las vistas estarán disponibles próximamente.
                       </p>
                     }
+                    @if (module.id === 'mantenimientos') {
+                      <p>
+                        Ver propios permite consultar los servicios del custodio incluso sin áreas.
+                        Ver generales utiliza las áreas seleccionadas en Activos.
+                      </p>
+                    }
                     <div class="permissions-group__actions">
                       @for (action of module.options; track action.module + '-' + action.id) {
                         <label class="checkbox-field" [for]="action.module + '-' + action.id">

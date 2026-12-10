@@ -71,3 +71,7 @@ Personalización de tema, modo oscuro, ordenamiento de módulos y persistencia d
 ## Navegación de Responsivas · etapa 2
 
 La etapa 5 habilita Configuraciones → Responsivas exclusivamente para admin. La pérdida del rol cierra la vista y vuelve a Dashboard. En la etapa 4 se habilita Ver responsivas con guard de lectura general. Mis responsivas continúa deshabilitada con «Próximamente». El [grupo Responsivas](../modulo-responsivas/spec.md#acceso-y-navegación) reutiliza la expansión accesible del sidebar. «Mis responsivas» (`/responsivas/mis-responsivas`) y «Ver responsivas» (`/responsivas/generales`) se autorizan de forma independiente. «Configuraciones → Responsivas» (`/configuraciones/responsivas`) exige administrador. La pérdida de una lectura oculta únicamente su enlace, limpia el estado asociado y abandona su ruta a Dashboard. No se presenta un grupo vacío. Las rutas se incorporarán al registro tipado al implementar el módulo.
+
+## Mantenimiento de equipos · Etapa 2
+
+El grupo Mantenimiento contiene únicamente las opciones autorizadas. Durante la etapa 2 sus botones deshabilitados indican Próximamente. El grupo desaparece al revocar su último permiso. [Contrato de Mantenimiento](../modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).

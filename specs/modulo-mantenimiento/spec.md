@@ -19,3 +19,9 @@
 7. Comprobar que Office LTSC esté activado.
 8. Verificar la red y los periféricos utilizados.
 9. Comprobar el arranque y la respuesta de las aplicaciones de uso habitual.
+
+## Etapa 2. Permisos y navegación
+
+**RN-MAN-003. Permisos en Usuarios.** El administrador gestiona cuatro permisos en el apartado Mantenimiento. «Ver propios» corresponde al custodio, incluso sin áreas. «Ver generales» usa las áreas ya asignadas al usuario. «Programar» y «Registrar mantenimiento» son independientes entre sí y requieren Ver generales. Registrar comprende en las etapas siguientes la captura de las actividades y el cierre de la visita. Al quitar Ver generales se retiran ambas acciones y se conserva Ver propios. El administrador tiene acceso por rol. Un usuario ordinario parte sin acceso.
+
+**RN-MAN-004. Menú.** El grupo Mantenimiento del sidebar muestra «Mis mantenimientos» y «Ver mantenimientos generales» según el permiso de lectura de cada opción. Al revalidar la sesión se retiran las opciones revocadas y se oculta un grupo vacío. En esta etapa las opciones indican «Próximamente» y se presentan deshabilitadas. Las consultas se habilitarán al entregar las etapas 4 y 7.

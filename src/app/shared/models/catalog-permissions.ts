@@ -30,7 +30,15 @@ export const responsivaModuleDefinitions = [
   { id: 'misResponsivas', label: 'Mis responsivas', route: '/responsivas/mis-responsivas' },
   { id: 'responsivas', label: 'Ver responsivas', route: '/responsivas/generales' },
 ] as const;
-const allModules = [...permissionModuleDefinitions, ...responsivaModuleDefinitions] as const;
+export const maintenanceModuleDefinitions = [
+  { id: 'misMantenimientos', label: 'Mis mantenimientos' },
+  { id: 'mantenimientos', label: 'Ver mantenimientos generales' },
+] as const;
+const allModules = [
+  ...permissionModuleDefinitions,
+  ...responsivaModuleDefinitions,
+  ...maintenanceModuleDefinitions,
+] as const;
 const catalogActions = ['ver', 'crear', 'editar', 'cambiarEstado', 'eliminar'] as const;
 export const permissionActionDefinitions = [
   { id: 'ver', label: 'Ver' },
@@ -42,6 +50,8 @@ export const permissionActionDefinitions = [
   { id: 'generar', label: 'Generar' },
   { id: 'confirmarEntrega', label: 'Confirmar entrega' },
   { id: 'anular', label: 'Anular' },
+  { id: 'programar', label: 'Programar' },
+  { id: 'registrar', label: 'Registrar mantenimiento' },
 ] as const;
 
 export type PermissionModule = (typeof allModules)[number]['id'];
@@ -70,7 +80,8 @@ export function fullPermissionMap(): PermissionMap {
 }
 
 export function actionsFor(module: PermissionModule): readonly PermissionAction[] {
-  if (module === 'misResponsivas') return ['ver'];
+  if (module === 'misResponsivas' || module === 'misMantenimientos') return ['ver'];
+  if (module === 'mantenimientos') return ['ver', 'programar', 'registrar'];
   if (module === 'responsivas') return ['ver', 'generar', 'confirmarEntrega', 'anular'];
   return module === 'activos' ? ['ver', 'crear', 'editar', 'asignar'] : catalogActions;
 }

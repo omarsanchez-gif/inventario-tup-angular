@@ -222,7 +222,7 @@ describe('UsersPage dialogs', () => {
     const moduleTriggers = element.querySelectorAll<HTMLButtonElement>(
       '[aria-controls$="-permissions-panel"]',
     );
-    expect(moduleTriggers).toHaveLength(permissionModuleDefinitions.length + 1);
+    expect(moduleTriggers).toHaveLength(permissionModuleDefinitions.length + 2);
     for (const module of permissionModuleDefinitions) {
       const triggers = element.querySelectorAll<HTMLButtonElement>(
         `[aria-controls="${module.id}-permissions-panel"]`,
@@ -305,6 +305,43 @@ describe('UsersPage dialogs', () => {
     expect(users.setPermissions.mock.calls[0]?.[1]).toEqual({
       ...emptyPermissionMap(),
       responsivas: ['ver', 'confirmarEntrega'],
+    });
+  });
+
+  it('MAN-003 edits maintenance capabilities independently of areas and custody', async () => {
+    users.filteredUsers.set([
+      {
+        ...managedUser,
+        areaIds: [],
+        permisos: { ...emptyPermissionMap(), misMantenimientos: ['ver'] },
+      },
+    ]);
+    await fixture.whenStable();
+    actionButton('Asignar permisos a Usuario Prueba').click();
+    await fixture.whenStable();
+    const panel = element.querySelector('#mantenimientos-permissions-panel')!;
+    expect(panel.getAttribute('aria-hidden')).toBeNull();
+    expect([...panel.querySelectorAll('label')].map((label) => label.textContent?.trim())).toEqual([
+      'Ver propios',
+      'Ver generales',
+      'Programar',
+      'Registrar mantenimiento',
+    ]);
+    const [own, general, plan, record] = panel.querySelectorAll<HTMLInputElement>('input');
+    expect(own.checked).toBe(true);
+    plan.click();
+    expect(general.checked).toBe(true);
+    expect(record.checked).toBe(false);
+    general.click();
+    expect(plan.checked).toBe(false);
+    expect(own.checked).toBe(true);
+    record.click();
+    button('Guardar permisos').click();
+    await fixture.whenStable();
+    expect(users.setPermissions.mock.calls[0]?.[1]).toEqual({
+      ...emptyPermissionMap(),
+      misMantenimientos: ['ver'],
+      mantenimientos: ['ver', 'registrar'],
     });
   });
 
@@ -438,7 +475,7 @@ describe('UsersPage dialogs', () => {
     users.filteredUsers.set([{ ...managedUser, permisos: fullPermissionMap() }]);
     await fixture.whenStable();
     expect(element.querySelector('tbody tr td:nth-child(6)')?.textContent?.trim()).toBe(
-      `${permissionModuleDefinitions.length + 1} módulos`,
+      `${permissionModuleDefinitions.length + 2} módulos`,
     );
   });
 

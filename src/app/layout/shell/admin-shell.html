@@ -84,6 +84,32 @@
           </div>
         </div>
       }
+      @if (maintenanceOptions().length) {
+        <div class="navigation-group">
+          <button
+            type="button"
+            class="navigation__link navigation__group-toggle"
+            aria-controls="maintenance-navigation"
+            [attr.aria-expanded]="maintenanceOpen()"
+            (click)="toggleMaintenance()"
+          >
+            <app-icon name="maintenance" /><span>Mantenimiento</span>
+            <app-icon
+              class="navigation__chevron"
+              name="next"
+              [class.navigation__chevron--expanded]="maintenanceOpen()"
+            />
+          </button>
+          <div class="navigation__subnav" id="maintenance-navigation" [hidden]="!maintenanceOpen()">
+            @for (option of maintenanceOptions(); track option.id) {
+              <button class="navigation__sublink navigation__pending" type="button" disabled>
+                <span>{{ option.label }}</span
+                ><small>Próximamente</small>
+              </button>
+            }
+          </div>
+        </div>
+      }
       @if (settingsVisible()) {
         <div class="navigation-group">
           <button

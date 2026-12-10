@@ -417,3 +417,7 @@ Cada entrega conserva un expediente. La primera emisión sigue en `emisiones/ini
 ## Mantenimiento de equipos · Etapa 1
 
 Se reutilizan `activos.modeloId`, `modelos_activos.categoriaId`, el documento de Categorías y `activos.tipoEstado`. `MANTENIMIENTO_CATEGORIA_ID` identifica la categoría del entorno en Functions. Se verificó por nombre únicamente al vincular staging. No se copia estado en activos, modelos o categorías. [Spec](modulo-mantenimiento/spec.md).
+
+## Mantenimiento de equipos · Etapa 2
+
+El mapa de usuarios admite misMantenimientos (ver) y mantenimientos (ver, programar, registrar). Las claves ausentes en perfiles previos equivalen a listas vacías. Los permisos se guardan con versionPermisos 5. [Contrato de Mantenimiento](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).

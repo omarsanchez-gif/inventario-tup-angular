@@ -18,3 +18,8 @@ El 10 de diciembre de 2026 se publicó `dbdd228` en `inventario-stg`. Se verific
 | Retirada de datos                 | Se verificó la retirada de los 11 documentos sintéticos, incluidos los cuatro activos. La categoría institucional se consultó en modo de lectura.                                                                                                                                                                                                                                                                                                    |
 
 La etapa se integró mediante el [PR a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/96) y el [PR a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/97). Pasaron las pruebas específicas locales de emuladores y Chromium, la compilación y lint. La primera validación del commit integrado registró el fallo intermitente MOD-036 en imágenes de Modelos. La repetición completa aprobó sobre el mismo SHA, incluidos los 24 recorridos Chromium. [GitHub Actions de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48597652622).
+
+## Etapa 2. Permisos y navegación
+
+- MAN-003: verificar administración, denegación por defecto, usuario sin áreas, acciones dependientes de Ver generales, revocación y protección de concesiones frente a un editor anterior. <!-- trace:required -->
+- MAN-004: verificar las dos opciones, filtros por permiso, navegación por teclado a 320 px y retirada del grupo al revalidar. Las dos opciones indican disponibilidad futura. <!-- trace:required -->

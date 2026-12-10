@@ -147,3 +147,7 @@ La anulación valida Ver generales y Anular en el área original, el folio y la 
 ## Mantenimiento de equipos · Etapa 1
 
 El perfil canónico y las áreas de Activos se validan antes de resolver elegibilidad, fichas, totales y páginas. La categoría proviene de configuración del servidor. La lectura no otorga facultades para programar servicios. [Spec](modulo-mantenimiento/spec.md).
+
+## Mantenimiento de equipos · Etapa 2
+
+La callable administrativa valida el vocabulario y la dependencia de Ver generales. Una transacción impide a editores anteriores retirar permisos de Mantenimiento que no conocen. Las consultas futuras deberán validar custodia o área en el servidor. [Contrato de Mantenimiento](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).

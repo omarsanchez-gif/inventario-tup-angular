@@ -254,3 +254,7 @@ La ruta `/responsivas/mis-responsivas` revalida el acceso al navegar. `listRespo
 ## Equipos elegibles para mantenimiento
 
 `listInventoryAssets` admite `soloMantenimiento: true` en el listado activo con búsqueda general. La ficha incluye `elegibleMantenimiento` (booleano o nulo si no se puede verificar). Ante categoría institucional sin configurar o inexistente, el filtro informa que la configuración necesita revisión. El listado habitual conserva su contrato. [Spec](modulo-mantenimiento/spec.md).
+
+## Mantenimiento de equipos · Etapa 2
+
+El bootstrap y las siete autorizaciones de navegación devuelven el mismo mapa que Usuarios. El guardado usa la callable administrativa existente con versionPermisos 5. [Contrato de Mantenimiento](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
