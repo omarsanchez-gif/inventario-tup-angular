@@ -75,3 +75,7 @@ La etapa 5 habilita Configuraciones → Responsivas exclusivamente para admin. L
 ## Mantenimiento de equipos · Etapa 2
 
 El grupo Mantenimiento contiene únicamente las opciones autorizadas. Durante la etapa 2 sus botones deshabilitados indican Próximamente. El grupo desaparece al revocar su último permiso. [Contrato de Mantenimiento](../modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
+
+## Mantenimiento · Programación de visitas
+
+Mantenimiento muestra Programar visita a quien tiene el permiso correspondiente. La ruta /mantenimiento/programar vuelve al Dashboard al retirar el permiso. [Especificación](../modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).

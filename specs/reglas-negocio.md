@@ -239,3 +239,7 @@ La elegibilidad se calcula con la vista del activo y la categoría de su modelo.
 ## Mantenimiento de equipos · Etapa 2
 
 El custodio puede recibir Ver propios sin áreas. Programar y Registrar mantenimiento requieren Ver generales y se conceden por separado. Las áreas de cobertura son las del perfil canónico. [Contrato de Mantenimiento](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
+
+## Mantenimiento · Programación de visitas
+
+La agenda admite una visita programada por computadora activa del área autorizada, incluidas las compartidas. Una reprogramación conserva su identidad. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).

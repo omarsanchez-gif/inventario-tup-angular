@@ -1,0 +1,28 @@
+.schedule-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+.schedule-search .field {
+  flex: 0 1 28rem;
+  min-width: 0;
+}
+.schedule-equipment {
+  padding: var(--space-5);
+  overflow-wrap: anywhere;
+}
+.schedule-equipment h2 {
+  margin-top: 0;
+}
+.schedule-equipment dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+}
+.schedule-equipment dt {
+  color: var(--color-muted);
+}
+.schedule-equipment dd {
+  margin: 0;
+}

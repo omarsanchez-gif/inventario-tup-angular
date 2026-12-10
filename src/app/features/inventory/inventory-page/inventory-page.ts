@@ -43,6 +43,7 @@ export class InventoryPage {
   protected readonly canReadDocuments = computed(
     () => !this.historical && this.auth.can('responsivas', 'ver'),
   );
+  protected readonly canSchedule = computed(() => this.auth.can('mantenimientos', 'programar'));
   protected readonly canAssign = computed(() => this.auth.can('activos', 'asignar'));
   protected async saveCustody() {
     if (await this.custody.save()) {

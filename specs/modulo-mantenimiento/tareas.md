@@ -12,3 +12,5 @@
 | 8     | Integrar el historial en Activos y validar el ciclo completo.       |
 
 Cada incremento pasa por especificación, pruebas, desarrollo, main, publicación en staging y registro de resultados. La etapa 1 quedó cerrada en staging el 10 de diciembre de 2026. [Resultados](pruebas.md#verificación-de-la-etapa-1-en-staging). La etapa 2 quedó verificada en staging el 10 de diciembre. [Pruebas del editor y del menú](pruebas.md#verificación-de-la-etapa-2-en-staging). La programación de visitas corresponde a la etapa 3.
+
+La etapa 3 añade la búsqueda por placa, el diálogo de programación y el cambio de fecha sobre la visita vigente. El resultado de publicación se registra en pruebas.

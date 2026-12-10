@@ -41,7 +41,10 @@ export class AdminShell implements OnDestroy {
   protected readonly maintenanceOptions = computed(() =>
     maintenanceModuleDefinitions.filter(({ id }) => this.auth.can(id, 'ver')),
   );
-  protected readonly maintenanceOpen = signal(false);
+  protected readonly maintenanceOpen = signal(this.router.url.startsWith('/mantenimiento/'));
+  protected readonly maintenanceActive = computed(() =>
+    this.currentUrl().startsWith('/mantenimiento/'),
+  );
   protected toggleMaintenance(): void {
     this.maintenanceOpen.update((open) => !open);
   }
@@ -96,6 +99,16 @@ export class AdminShell implements OnDestroy {
       if (!this.maintenanceOptions().length) this.maintenanceOpen.set(false);
       if (!this.responsivaOptions().length) this.responsivasOpen.set(false);
     });
+    this.unregisterCapabilityListeners.push(
+      this.sessionScope.registerCapabilityListener('mantenimientos', (change) => {
+        if (
+          change.action === 'programar' &&
+          !change.allowed &&
+          this.router.url.startsWith('/mantenimiento/programar')
+        )
+          void this.router.navigateByUrl('/dashboard', { replaceUrl: true });
+      }),
+    );
     this.unregisterAdminAccessListener = this.sessionScope.registerAdminAccessListener(
       (allowed) => {
         if (
@@ -115,6 +128,7 @@ export class AdminShell implements OnDestroy {
       )
       .subscribe((event) => {
         this.currentUrl.set(event.urlAfterRedirects);
+        if (this.maintenanceActive()) this.maintenanceOpen.set(true);
         if (this.responsivasActive()) this.responsivasOpen.set(true);
         if (event.urlAfterRedirects.startsWith('/configuraciones/')) this.settingsOpen.set(true);
       });

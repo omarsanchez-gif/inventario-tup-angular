@@ -179,3 +179,7 @@ La etapa 1 amplía la lectura autorizada de inventario con mínimo cero. El list
 ## Permisos de Mantenimiento
 
 El editor administrativo y el sidebar consumen el mismo vocabulario que la autorización de sesión. Las siete lecturas con autorización de navegación devuelven el perfil actualizado. La etapa 2 reutiliza las funciones existentes con mínimo de instancias en cero. [Contrato](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
+
+## Mantenimiento · Programación de visitas
+
+Una transacción vincula el activo con una única visita abierta y registra un evento por operación. El cliente descarta respuestas al cambiar usuario, área o permiso. La pantalla de agenda funciona con independencia del permiso de lectura de Activos. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).

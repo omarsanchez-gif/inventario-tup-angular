@@ -373,6 +373,55 @@ test('LAY-020 keeps mobile navigation and forms usable at 320 px', async ({ page
   expect(hasGlobalOverflow).toBe(false);
 });
 
+test('MAN-005 MAN-006 schedules and reschedules a shared computer without inventory access', async ({
+  page,
+}) => {
+  test.slow();
+  const fixture = await seedMaintenance(firestore);
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  try {
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver', 'programar'] });
+    await profile.update({ areaIds: [fixture.area] });
+    await login(page);
+    await page.getByRole('button', { name: 'Mantenimiento', exact: true }).click();
+    await page.getByRole('link', { name: 'Programar visita' }).click();
+    const search = page.getByLabel('Placa del equipo');
+    await search.fill(fixture.shared);
+    await page.getByRole('button', { name: 'Consultar equipo' }).click();
+    await expect(page.getByText('Sin custodio registrado')).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.getByRole('button', { name: 'Programar visita', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Fecha de la visita').fill('2099-03-01');
+    await dialog.getByRole('button', { name: 'Guardar visita' }).click();
+    await expect(page.getByRole('status')).toContainText('Visita programada.');
+    await page.getByRole('button', { name: 'Reprogramar visita' }).click();
+    await expect(dialog.getByRole('button', { name: 'Guardar visita' })).toBeDisabled();
+    await dialog.getByLabel('Fecha de la visita').fill('2099-03-02');
+    await dialog.getByRole('button', { name: 'Guardar visita' }).click();
+    await expect(page.getByRole('status')).toContainText('Visita reprogramada.');
+    await page.reload();
+    await search.fill(fixture.shared);
+    await page.getByRole('button', { name: 'Consultar equipo' }).click();
+    await expect(page.getByText('02/03/2099', { exact: true })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await profile.update({ 'permisos.mantenimientos': ['ver'] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page).toHaveURL(/\/dashboard$/u);
+    await page.goto('/mantenimiento/programar');
+    await expect(page).toHaveURL(/\/dashboard$/u);
+  } finally {
+    const asset = await firestore.doc('activos/' + fixture.shared).get();
+    const id = asset.get('mantenimientoProgramadoId');
+    if (id) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + id));
+    await fixture.cleanup();
+  }
+});
+
 test('MAN-004 shows each permitted maintenance option at 320px and removes the revoked group', async ({
   page,
 }) => {

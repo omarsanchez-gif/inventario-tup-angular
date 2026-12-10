@@ -42,6 +42,13 @@ export const routes: Routes = [
         }),
       ),
       {
+        path: 'mantenimiento/programar',
+        canActivate: [capabilityGuard('mantenimientos', 'programar')],
+        loadComponent: () =>
+          import('./features/maintenance/schedule-page').then((m) => m.SchedulePage),
+        title: 'Programar visita | Sistema de Inventario TUP',
+      },
+      {
         path: 'responsivas/mis-responsivas',
         canActivate: [capabilityGuard('misResponsivas')],
         loadComponent: () =>

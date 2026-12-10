@@ -89,6 +89,7 @@
           <button
             type="button"
             class="navigation__link navigation__group-toggle"
+            [class.navigation__link--parent-active]="maintenanceActive()"
             aria-controls="maintenance-navigation"
             [attr.aria-expanded]="maintenanceOpen()"
             (click)="toggleMaintenance()"
@@ -101,6 +102,16 @@
             />
           </button>
           <div class="navigation__subnav" id="maintenance-navigation" [hidden]="!maintenanceOpen()">
+            @if (auth.can('mantenimientos', 'programar')) {
+              <a
+                class="navigation__sublink"
+                routerLink="/mantenimiento/programar"
+                routerLinkActive="navigation__sublink--active"
+                ariaCurrentWhenActive="page"
+                (click)="closeNavigationOnMobile()"
+                >Programar visita</a
+              >
+            }
             @for (option of maintenanceOptions(); track option.id) {
               <button class="navigation__sublink navigation__pending" type="button" disabled>
                 <span>{{ option.label }}</span
