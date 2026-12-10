@@ -15,6 +15,7 @@ import { filter } from 'rxjs';
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
 import {
+  maintenanceModuleDefinitions,
   permissionModuleDefinitions,
   responsivaModuleDefinitions,
   type PermissionModule,
@@ -37,6 +38,13 @@ export class AdminShell implements OnDestroy {
     typeof window === 'undefined' ? null : window.matchMedia('(min-width: 64rem)');
   protected readonly desktop = signal(this.desktopMedia?.matches ?? true);
   protected readonly navigationOpen = signal(this.desktopMedia?.matches ?? true);
+  protected readonly maintenanceOptions = computed(() =>
+    maintenanceModuleDefinitions.filter(({ id }) => this.auth.can(id, 'ver')),
+  );
+  protected readonly maintenanceOpen = signal(false);
+  protected toggleMaintenance(): void {
+    this.maintenanceOpen.update((open) => !open);
+  }
   protected readonly responsivaOptions = computed(() =>
     responsivaModuleDefinitions.filter(({ id }) => this.auth.can(id, 'ver')),
   );
@@ -85,6 +93,7 @@ export class AdminShell implements OnDestroy {
 
   constructor() {
     effect(() => {
+      if (!this.maintenanceOptions().length) this.maintenanceOpen.set(false);
       if (!this.responsivaOptions().length) this.responsivasOpen.set(false);
     });
     this.unregisterAdminAccessListener = this.sessionScope.registerAdminAccessListener(

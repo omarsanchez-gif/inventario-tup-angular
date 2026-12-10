@@ -93,7 +93,7 @@ Entrada:
 
 ```text
 documentId: string
-versionPermisos: 4
+versionPermisos: 5
 areaIds?: string[]
 permisos:
   categorias: string[]
@@ -104,6 +104,8 @@ permisos:
   activos: string[]
   misResponsivas: string[]
   responsivas: string[]
+  misMantenimientos: string[]
+  mantenimientos: string[]
 ```
 
 Comportamiento:
@@ -175,3 +177,7 @@ La acción «Asignar» habilita un selector limitado al contexto del bien autori
 ## Responsivas · etapa 2
 
 En Usuarios → Asignar permisos se incorpora una sección con Ver propias, Ver generales, Generar, Confirmar entrega y Anular. [Matriz de acceso de Responsivas](../modulo-responsivas/spec.md#acceso-y-navegación). Ver propias es independiente, sin áreas ni lectura de Activos. Solo las tres acciones operativas dependen de Ver generales. No se añade un rol ni un directorio. El mapa completo incluye `misResponsivas` y `responsivas`. Documentos antiguos sin estos ámbitos no otorgan acceso ordinario. Un cliente que no pueda conservar el mapa vigente deberá recargar antes de sustituirlo.
+
+## Mantenimiento de equipos · Etapa 2
+
+El panel Mantenimiento agrupa Ver propios, Ver generales, Programar y Registrar mantenimiento. Las áreas se seleccionan en el apartado Activos. El permiso personal y el general se pueden otorgar por separado. [Contrato de Mantenimiento](../modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).

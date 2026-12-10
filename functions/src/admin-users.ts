@@ -39,7 +39,7 @@ export interface AdminUsersRepository {
     documentId: string,
     permissions: PermissionMap,
     areaIds?: readonly string[],
-    version?: 2 | 3 | 4,
+    version?: 2 | 3 | 4 | 5,
   ): Promise<ManagedUser>;
 }
 
@@ -292,7 +292,8 @@ export async function setAuthorizedUserPermissions(
     request['versionPermisos'] !== undefined &&
     request['versionPermisos'] !== 2 &&
     request['versionPermisos'] !== 3 &&
-    request['versionPermisos'] !== 4
+    request['versionPermisos'] !== 4 &&
+    request['versionPermisos'] !== 5
   )
     throw new AdminUsersError(
       'user-permissions-contract-outdated',
@@ -301,16 +302,24 @@ export async function setAuthorizedUserPermissions(
     );
   const version = request['versionPermisos'];
   const map = request['permisos'];
-  const legacy =
-    version !== 4 &&
-    map &&
-    typeof map === 'object' &&
-    !Array.isArray(map) &&
-    !Object.hasOwn(map, 'misResponsivas') &&
-    !Object.hasOwn(map, 'responsivas');
-  const permissions = validatePermissionMap(
-    legacy ? { ...map, misResponsivas: [], responsivas: [] } : map,
-  );
+  const payload = map && typeof map === 'object' && !Array.isArray(map) ? { ...map } : null;
+  if (
+    payload &&
+    (version ?? 1) < 4 &&
+    !Object.hasOwn(payload, 'misResponsivas') &&
+    !Object.hasOwn(payload, 'responsivas')
+  ) {
+    Object.assign(payload, { misResponsivas: [], responsivas: [] });
+  }
+  if (
+    payload &&
+    (version ?? 1) < 5 &&
+    !Object.hasOwn(payload, 'misMantenimientos') &&
+    !Object.hasOwn(payload, 'mantenimientos')
+  ) {
+    Object.assign(payload, { misMantenimientos: [], mantenimientos: [] });
+  }
+  const permissions = validatePermissionMap(payload);
   if (!permissions) {
     const permissionValue = request['permisos'];
     const isOutdatedContract =
@@ -327,7 +336,11 @@ export async function setAuthorizedUserPermissions(
         : 'Los permisos no son válidos.',
     );
   }
-  if (version !== 4 && (permissions.misResponsivas.length || permissions.responsivas.length)) {
+  if (
+    ((version ?? 1) < 4 && (permissions.misResponsivas.length || permissions.responsivas.length)) ||
+    ((version ?? 1) < 5 &&
+      (permissions.misMantenimientos.length || permissions.mantenimientos.length))
+  ) {
     throw new AdminUsersError(
       'user-permissions-contract-outdated',
       'invalid-argument',

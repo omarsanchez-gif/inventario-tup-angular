@@ -9,6 +9,8 @@ export const PERMISSION_MODULES = [
   'activos',
   'misResponsivas',
   'responsivas',
+  'misMantenimientos',
+  'mantenimientos',
 ] as const;
 const catalogActions = ['ver', 'crear', 'editar', 'cambiarEstado', 'eliminar'] as const;
 export const PERMISSION_ACTIONS = [
@@ -17,6 +19,8 @@ export const PERMISSION_ACTIONS = [
   'generar',
   'confirmarEntrega',
   'anular',
+  'programar',
+  'registrar',
 ] as const;
 
 export type PermissionModule = (typeof PERMISSION_MODULES)[number];
@@ -28,6 +32,8 @@ export function emptyPermissionMap(): PermissionMap {
     activos: [],
     misResponsivas: [],
     responsivas: [],
+    misMantenimientos: [],
+    mantenimientos: [],
     categorias: [],
     fabricantes: [],
     modelosActivos: [],
@@ -43,7 +49,8 @@ export function fullPermissionMap(): PermissionMap {
 }
 
 export function actionsFor(module: PermissionModule): readonly PermissionAction[] {
-  if (module === 'misResponsivas') return ['ver'];
+  if (module === 'misResponsivas' || module === 'misMantenimientos') return ['ver'];
+  if (module === 'mantenimientos') return ['ver', 'programar', 'registrar'];
   if (module === 'responsivas') return ['ver', 'generar', 'confirmarEntrega', 'anular'];
   return module === 'activos' ? ['ver', 'crear', 'editar', 'asignar'] : catalogActions;
 }

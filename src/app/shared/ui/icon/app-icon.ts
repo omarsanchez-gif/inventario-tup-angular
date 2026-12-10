@@ -13,6 +13,7 @@ export type AppIconName =
   | 'document'
   | 'edit'
   | 'logout'
+  | 'maintenance'
   | 'menu'
   | 'next'
   | 'permissions'

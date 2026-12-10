@@ -350,6 +350,9 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
           );
         }
         if (
+          ((version ?? 1) < 5 &&
+            (previous.permisos.misMantenimientos.length > 0 ||
+              previous.permisos.mantenimientos.length > 0)) ||
           ((version ?? 1) < 2 &&
             previous.permisos.activos.includes('crear') &&
             !permissions.activos.includes('crear')) ||

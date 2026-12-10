@@ -64,16 +64,22 @@ export class UsersPage implements OnDestroy {
   protected readonly permissionModules = [
     ...permissionModuleDefinitions,
     { id: 'responsivas', label: 'Responsivas' } as const,
+    { id: 'mantenimientos', label: 'Mantenimiento' } as const,
   ].map((section) => {
     const options: PermissionOption[] = permissionActionDefinitions
       .filter(({ id }) => actionsFor(section.id).includes(id))
       .map(({ id, label }) => ({
         module: section.id,
         id,
-        label: section.id === 'responsivas' && id === 'ver' ? 'Ver generales' : label,
+        label:
+          (section.id === 'responsivas' || section.id === 'mantenimientos') && id === 'ver'
+            ? 'Ver generales'
+            : label,
       }));
     if (section.id === 'responsivas')
       options.unshift({ module: 'misResponsivas', id: 'ver', label: 'Ver propias' });
+    if (section.id === 'mantenimientos')
+      options.unshift({ module: 'misMantenimientos', id: 'ver', label: 'Ver propios' });
     return { ...section, options };
   });
   private readonly areasGateway = inject(AREAS_GATEWAY);

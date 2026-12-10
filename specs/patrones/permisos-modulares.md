@@ -63,3 +63,7 @@ Las operaciones ordinarias de Áreas usan `areas.ver`, `areas.crear`, `areas.edi
 - Interfaz: enlace y acciones visibles según capacidad, diálogo dependiente cerrado con anuncio accesible y redirección al retirar `ver`.
 - Aislamiento: la revocación de un módulo conserva el estado y las operaciones de los demás.
 - Imágenes: lectura denegada revalida una vez por ronda concurrente; carga exige `editar` antes y después de las esperas relevantes.
+
+## Mantenimiento de equipos · Etapa 2
+
+El contrato v5 añade dos módulos de Mantenimiento. El alcance personal se expresa como módulo independiente de la lectura general y de la cobertura por área. [Contrato de Mantenimiento](../modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
