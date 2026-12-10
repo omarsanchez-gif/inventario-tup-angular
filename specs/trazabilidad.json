@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "consulta-mantenimiento-4c0fb45",
+      "sha": "4c0fb459a5a61350c4302b118848f53b5cdc8fab",
+      "status": "passed",
+      "command": "Emuladores, Chromium, GitHub Actions 48643797400 y prueba autenticada en inventario-stg",
+      "result": "La consulta sigue el área actual. En staging se verificaron dos visitas, filtros Norte y Sur y búsqueda por custodio. Tras el traslado se conservó la fecha, con cero coincidencias para la PC en Norte y una en Sur. Se confirmó la retirada de los nueve documentos sintéticos.",
+      "criteria": ["MAN-007", "MAN-008"]
+    },
+    {
       "id": "consulta-mantenimiento-local-8acce84",
       "sha": "8acce848f7304bd491784300001800546abb30c9",
       "status": "passed",
@@ -926,8 +934,8 @@
       "criterion": "MAN-008",
       "verification": "browser",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "verified-local",
-      "evidenceId": "consulta-mantenimiento-local-8acce84"
+      "state": "deployed-staging",
+      "evidenceId": "consulta-mantenimiento-4c0fb45"
     },
     {
       "requirement": "RN-MAN-007",
@@ -937,8 +945,8 @@
         "functions/src/users-emulator.spec.ts",
         "src/app/features/maintenance/general.facade.spec.ts"
       ],
-      "state": "verified-local",
-      "evidenceId": "consulta-mantenimiento-local-8acce84"
+      "state": "deployed-staging",
+      "evidenceId": "consulta-mantenimiento-4c0fb45"
     },
     {
       "requirement": "RN-MAN-005",

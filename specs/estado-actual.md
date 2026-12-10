@@ -2,9 +2,9 @@
 
 ## Estado de staging al 10 de diciembre de 2026
 
-Las etapas 1 a 3 de Mantenimiento están publicadas en `inventario-stg`. La agenda permite programar y reprogramar computadoras con o sin custodio. Hosting `3091b90e0dea3075` se publicó desde `d9360a8` a las 14:03 de Cancún. [Verificación de la agenda](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-3-en-staging).
+Las etapas 1 a 4 de Mantenimiento están publicadas en `inventario-stg`. La consulta general muestra las visitas por área actual del equipo. Hosting `085c6f316cf4b8e2` se publicó desde `4c0fb45` a las 15:58 de Cancún. [Verificación de la consulta](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-4-en-staging).
 
-Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 4 de Mantenimiento, consulta general por área. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 5 de Mantenimiento, registro de las nueve actividades oficiales. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
 
 ## Responsivas · etapa 9
 
