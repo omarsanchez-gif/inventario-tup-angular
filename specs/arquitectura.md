@@ -175,3 +175,7 @@ Mantener el generador de PDF fuera del arranque de Activos y de los listados. M�
 ## Elegibilidad de Mantenimiento en Activos
 
 La etapa 1 amplía la lectura autorizada de inventario con mínimo cero. El listado habitual conserva su coste de lectura. El filtro opcional utiliza las áreas autorizadas, consulta los modelos antes de paginar y mantiene la dependencia de sus versiones. La ficha resuelve elegibilidad con referencias canónicas. [Spec](modulo-mantenimiento/spec.md).
+
+## Permisos de Mantenimiento
+
+El editor administrativo y el sidebar consumen el mismo vocabulario que la autorización de sesión. Las siete lecturas con autorización de navegación devuelven el perfil actualizado. La etapa 2 reutiliza las funciones existentes con mínimo de instancias en cero. [Contrato](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
