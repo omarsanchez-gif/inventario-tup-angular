@@ -11,4 +11,4 @@
 | 7     | Desarrollar Mis mantenimientos para el custodio, incluso sin áreas. |
 | 8     | Integrar el historial en Activos y validar el ciclo completo.       |
 
-Cada incremento pasa por especificación, pruebas, desarrollo, main, publicación en staging y registro de resultados. La autorización actual cubre la etapa 1. [Pruebas](pruebas.md).
+Cada incremento pasa por especificación, pruebas, desarrollo, main, publicación en staging y registro de resultados. La etapa 1 quedó cerrada en staging el 10 de diciembre de 2026. [Resultados](pruebas.md#verificación-de-la-etapa-1-en-staging). La etapa 2 queda pendiente de iniciar.

@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "elegibilidad-mantenimiento-dbdd228",
+      "sha": "dbdd2286d04dfd4314d9c5bb9677ae35e4194b86",
+      "status": "passed",
+      "command": "Emulator Suite MAN-001 y MAN-002, Chromium, GitHub Actions 48597652622 y prueba autenticada en inventario-stg",
+      "result": "Filtro y ficha por categoría estable, sin dependencia de custodia, con paginación y alcance por área. Cuatro activos de prueba en staging y once documentos retirados.",
+      "criteria": ["MAN-001", "MAN-002"]
+    },
+    {
       "id": "devoluciones-anulaciones-6d7e9e6",
       "sha": "6d7e9e6c88b34fab7399241827650aac46dc154f",
       "status": "passed",
@@ -894,14 +902,16 @@
       "criterion": "MAN-002",
       "verification": "browser",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "elegibilidad-mantenimiento-dbdd228"
     },
     {
       "requirement": "RN-MAN-001",
       "criterion": "MAN-001",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "elegibilidad-mantenimiento-dbdd228"
     },
     {
       "requirement": "RN-RESP-011",

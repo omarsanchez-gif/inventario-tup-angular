@@ -2,9 +2,9 @@
 
 ## Estado de staging al 10 de diciembre de 2026
 
-El canal activo de `inventario-stg` sirve la versión de Hosting `e04a5e08de4d5be6`, publicada el 10 de diciembre a las 09:10 de Cancún desde `main` en `6d7e9e6`. En la comprobación de este corte, los 23 archivos web coincidieron con la compilación y las cuatro funciones de la etapa 9 seguían activas con mínimo de instancias en cero. [Pruebas y revisiones del despliegue](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
+En `inventario-stg` está publicada la etapa 1 de Mantenimiento. Hosting `d82ccfb0fcdd8e2d` se publicó desde `main` en `dbdd228` a las 12:04 de Cancún. En Activos, el filtro identifica los bienes activos cuyo modelo pertenece a la categoría Computadora. La ficha muestra su elegibilidad. [Pruebas, revisiones y retirada de datos](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-1-en-staging).
 
-Responsivas queda cerrado en staging para **nuevas entregas** (etapas 1 a 9). La preparación de la migración de documentos anteriores desde Google Sheets queda diferida como etapa 10. **Mantenimiento de equipos** es el siguiente módulo a especificar. [Plan de trabajo](plan-siguientes-modulos.md#mantenimiento-de-equipos).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 2 de Mantenimiento, permisos en Usuarios y submenú. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
 
 ## Responsivas · etapa 9
 
