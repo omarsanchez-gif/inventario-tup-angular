@@ -1,10 +1,10 @@
 # Responsivas
 
-**Estado al 10 de diciembre de 2026.** Etapa 9 [verificada en staging](pruebas.md#verificación-de-la-etapa-9) desde `6d7e9e6`. Etapa 8 [verificada en staging](pruebas.md#verificación-de-la-etapa-8) desde `56ab3da`. Etapa 7 [verificada en staging](pruebas.md#verificación-de-la-etapa-7) desde `e0e86b2`. Etapa 6 [verificada](pruebas.md#verificación-de-la-etapa-6) desde `71edd76`. Etapa 5 de 10 [verificada en staging](pruebas.md#verificación-de-la-etapa-5) desde `66349e5`. Etapa 4 [verificada en staging](pruebas.md#verificación-de-la-etapa-4) desde `1246b46`. Etapa 3 [verificada en staging](pruebas.md#etapa-3-categorías-y-custodia) desde `91276e1`. Las [etapas 1 y 2](tareas.md) ya se verificaron en staging. La consulta general cubre RN-RESP-006, RN-RESP-007 y RN-RESP-009.
+**Cierre operativo en staging al 10 de diciembre de 2026.** Las etapas 1 a 9 están publicadas para nuevas entregas. La etapa 10, preparación de la migración histórica desde Sheets, queda diferida. El siguiente módulo del proyecto es [Mantenimiento de equipos](../plan-siguientes-modulos.md#mantenimiento-de-equipos).
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas--etapa-4) · [Seguridad](../seguridad.md#responsivas--etapa-4) · [Contratos](../integraciones.md#responsivas--etapa-4)
 
-La [etapa 1](pruebas.md#etapa-1-categorías) quedó verificada en `inventario-stg` desde `main` en `2c6d20b`. El recorrido siguiente describe el objetivo del módulo completo.
+El [seguimiento por etapa](tareas.md) enlaza las verificaciones. La [última publicación](pruebas.md#verificación-de-la-etapa-9) corresponde a `6d7e9e6` en `inventario-stg`.
 
 ## Objetivo y recorrido
 
@@ -85,7 +85,7 @@ Guardar borrador no publica ni consume folios. Publicar fija una versión inmuta
 | Folio                        | Serie institucional independiente de las placas. Solo definitivo al emitir                                                              |
 | Fecha de entrega y receptor  | Fecha registrada y nombre de la entrega. Guardar por separado la emisión y la confirmación                                              |
 | Placa, nombre y serie        | Activo. Si falta la serie, indicar «Sin registrar» sin inventarla                                                                       |
-| Equipo / Herramienta         | Clasificación documental por confirmar. El operador la selecciona en el formulario propuesto                                            |
+| Equipo / Herramienta         | Clasificación documental que el operador selecciona al preparar cada emisión                                                            |
 | Tipo, marca, modelo e imagen | Categoría, fabricante y modelo. Usar imagen institucional disponible, sin URL externa de Sheets. Si falta, mostrar «Sin imagen»         |
 | Área y campus                | Contexto de entrega. Conservar la denominación histórica                                                                                |
 | Estado físico                | Selección obligatoria entre Nuevo, Seminuevo, Usado y Con detalles. Independiente del estado operativo y la asignación                  |
@@ -120,10 +120,10 @@ Al confirmar, el servidor comprueba que la vista previa sigue correspondiendo a 
 - **RN-RESP-016. Devolución.** La situación de la custodia (vigente o cerrada) es independiente del estado documental. La devolución ya existente cierra el expediente aunque no esté firmado. Conservar el último estado y señalar «Cerrada sin emisión» o «Cerrada sin confirmación» cuando corresponda. No simular una firma ni impedir la devolución. Una custodia cerrada no permite emisión ni confirmación ordinarias.
 - **RN-RESP-017. Corrección.** Anular exige motivo, identidad y fecha. Conservar PDF y eventos, incluida una confirmación anterior. No devuelve ni reasigna el activo. Si la obligación y la entrega siguen vigentes, reaparece un pendiente de sustitución vinculado al documento anterior. Cada sustitución recibe folio nuevo y requiere su propia confirmación. Solo una versión puede estar vigente. Una simple reimpresión usa el mismo original.
 
-## Decisiones de implantación por confirmar
+## Decisiones de implantación y conciliación pendiente
 
-- **Traslados.** Se confirma el área de entrega para la lectura general, incluso tras un traslado. El operador del área actual podrá devolver el activo según RN-ACT-014, sin recibir por ello acceso a documentos de otra área. El titular conserva su lectura personal. Las acciones futuras requerirán autorización propia.
-- **Plantilla.** Confirmar si «Equipo / Herramienta» se seleccionará por documento o se heredará de Categorías. Si se desconoce el precio de compra se muestra «Sin registrar». Validar la moneda, nombres, cargos, logotipo y texto oficiales antes de emitir.
+- **Traslados.** Se confirma el área de entrega para la lectura general, incluso tras un traslado. El operador del área actual podrá devolver el activo según RN-ACT-014, sin recibir por ello acceso a documentos de otra área. El titular conserva su lectura personal. La anulación exige el permiso correspondiente en el área de entrega.
+- **Plantilla.** El operador selecciona «Equipo» o «Herramienta» por documento. El precio de compra procede de Activos y se muestra como «Sin registrar» si se desconoce. La emisión utiliza la moneda, los firmantes, el logotipo y los textos de la plantilla publicada.
 - **Corte.** Conciliar último folio, huecos y documentos anteriores con el responsable de la hoja. Resolver los expedientes sin fecha o titular identificable antes de regularizarlos.
 
 ## Fuera del primer alcance

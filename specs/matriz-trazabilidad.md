@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+El [plan de Responsivas](modulo-responsivas/tareas.md) registra el cierre en staging de las etapas 1 a 9 para nuevas entregas. RESP-024 corresponde a la simulación histórica de Sheets y sigue pendiente en la etapa 10. [Evidencia de la etapa 9](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
+
 RN-ACT-014 se comprueba en ACT-019 mediante el recorrido de Chromium que abre la entrega y la devolución desde sus iconos en la columna Asignar. [Pruebas de Activos](modulo-activos/pruebas.md)
 
 ## Responsivas · etapa 1 de 10 · 8 de diciembre de 2026

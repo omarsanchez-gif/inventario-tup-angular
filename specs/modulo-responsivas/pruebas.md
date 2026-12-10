@@ -1,8 +1,10 @@
-# Responsivas · Criterios de aceptación propuestos
+# Responsivas · Criterios de aceptación y resultados
 
 [Especificación](spec.md) · [Plan](tareas.md)
 
-RESP-001 es obligatorio en la etapa 1. RESP-007 a RESP-009 son obligatorios para los permisos y el menú de la etapa 2. RESP-002 a RESP-004 son obligatorios para la etapa 3. RESP-010 y RESP-011 son obligatorios para la etapa 4. Los demás criterios orientan las siguientes etapas. Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
+El [plan por etapa](tareas.md) enlaza los resultados de las etapas 1 a 9. La comprobación más reciente corresponde a la [devolución, anulación e historial](#verificación-de-la-etapa-9). RESP-024 permanece pendiente para la preparación de la migración de Google Sheets.
+
+Usar datos sintéticos con dos áreas A y B, dos personas homónimas con IDs distintos, titular sin áreas, gestor limitado a A, administrador, dos categorías con decisiones opuestas y un activo por categoría. Repetir peticiones directas al servidor además de probar la interfaz.
 
 ## Etapa 1. Categorías
 
@@ -18,7 +20,7 @@ RESP-001 es obligatorio en la etapa 1. RESP-007 a RESP-009 son obligatorios para
 | Permisos              | Probar administrador, solo Ver, Ver con Crear, Ver con Editar y sesión sin Ver. Comprobar cada acción en pantalla y por solicitud directa, incluida la denegación por revocación.                   |
 | Aislamiento           | Con un activo ya asignado, cambiar la opción y realizar otra entrega durante la etapa 1. El cambio solo afecta a la categoría y la entrega sigue el flujo vigente sin generar pendientes ni folios. |
 
-Aplicar también RESP-023 al formulario y al listado. Los casos siguientes se validarán según el [orden de desarrollo](tareas.md#orden-de-desarrollo).
+Aplicar también RESP-023 al formulario y al listado. Los casos se organizan según el [orden de desarrollo](tareas.md#orden-de-desarrollo).
 
 ### Resultados de RESP-001 · 8 de diciembre de 2026
 

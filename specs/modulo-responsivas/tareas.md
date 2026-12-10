@@ -1,6 +1,6 @@
 # Responsivas · Plan de implementación
 
-**9 de diciembre de 2026 · Etapa 6 de 10.** El [diseño general](spec.md) orienta las siguientes etapas. Cada una tendrá su propia especificación detallada y evidencia de cierre.
+**10 de diciembre de 2026. Etapas 1 a 9 cerradas en staging para nuevas entregas.** La etapa 10 queda diferida. La siguiente especificación del proyecto corresponde a [Mantenimiento de equipos](../plan-siguientes-modulos.md#mantenimiento-de-equipos).
 
 ## Orden de desarrollo
 
@@ -109,3 +109,7 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 
 - [x] Verificar RESP-019 a RESP-022 en emuladores, incluidas sustitución, carreras y permisos por área.
 - [x] Integrar por desarrollo y main, [verificar la devolución, anulación e historial en staging](pruebas.md#verificación-de-la-etapa-9), retirar ambos lotes y comprobar la serie oficial.
+
+## Etapa 10 · Migración histórica de Google Sheets
+
+**Diferida.** Queda pendiente simular la conciliación de folios, activos y titulares y documentar las excepciones (RESP-024). La preparación del histórico es independiente del inicio de Mantenimiento de equipos.

@@ -87,9 +87,13 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 
 - Entrega y devolución de Activos a personas activas del módulo Usuarios, autorizadas conforme a RN-ACT-012–015 y RN-USR-013 en emuladores e inventario-stg.
 
+- Responsivas para nuevas entregas, etapas 1 a 9 publicadas en staging. El alcance y las pruebas se recogen en la [spec de Responsivas](specs/modulo-responsivas/spec.md).
+
 ## Fuera de alcance actual
 
-- Coordinaciones, migración de datos, personas, ubicaciones y responsivas.
+- Coordinaciones y catálogos independientes de personas y ubicaciones.
+- Preparación de la migración histórica de responsivas desde Google Sheets (etapa 10 diferida).
+- Mantenimiento de equipos es el siguiente módulo a especificar. Su implementación y despliegue quedan pendientes de definir y aprobar su alcance.
 - Migración o sincronización de Snipe-IT.
 - Métricas funcionales del Dashboard.
 - Creación o despliegue de proyectos Firebase de producción.

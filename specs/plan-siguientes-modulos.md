@@ -1,8 +1,14 @@
-# Plan propuesto de siguientes módulos
+# Plan de siguientes módulos
 
 ## Estado
 
-Este documento ordena dependencias y condiciones de entrada. Solo el alcance descrito en [estado actual](estado-actual.md) está aprobado e implementado. La secuencia futura no autoriza código, datos, infraestructura o despliegues.
+Al 10 de diciembre de 2026, las etapas 1 a 9 de Responsivas están publicadas en `inventario-stg` para la operación con nuevas entregas. La etapa 10, preparación de la migración de Google Sheets, queda diferida. [Estado publicado](estado-actual.md#estado-de-staging-al-10-de-diciembre-de-2026) · [Seguimiento de Responsivas](modulo-responsivas/tareas.md).
+
+## Mantenimiento de equipos
+
+Es el **siguiente módulo**. El primer paso es especificar qué trabajos de mantenimiento se registrarán, quién podrá consultarlos y registrarlos, y cómo se relacionarán con el activo y su custodio. El alcance funcional, las pruebas y el despliegue se acordarán al desarrollar los specs.
+
+La migración de las responsivas anteriores y la carga de activos desde Snipe-IT tienen seguimiento independiente.
 
 ## Principios de evolución
 
@@ -12,7 +18,7 @@ Este documento ordena dependencias y condiciones de entrada. Solo el alcance des
 - Los módulos dependientes amplían de forma fail-safe la eliminación y los contadores de sus catálogos antes de crear la primera referencia.
 - Datos sintéticos, staging, datos reales y migración son estados distintos.
 
-## Secuencia propuesta
+## Antecedentes y otras propuestas
 
 ### 1. Permisos granulares de catálogos — completado en staging
 
@@ -42,7 +48,7 @@ Este documento ordena dependencias y condiciones de entrada. Solo el alcance des
 
 **Límite:** no incluye Coordinaciones, alcance territorial, Activos ni datos institucionales. El detalle está en la [spec vigente de Áreas](modulo-areas/spec.md).
 
-**Estado:** implementación completada, desplegada exclusivamente en staging y ARE-033 aceptado manualmente el 13 de noviembre de 2026; no crea FCS, TUP ni Áreas reales. PR, CI e integración en `desarrollo` continúan pendientes formales.
+**Estado actualizado:** ARE-033 fue aceptado el 13 de noviembre. El ajuste de diciembre pasó por `desarrollo` y `main` y se verificó en staging. [Integración y mediciones de Áreas](modulo-areas/pruebas.md#publicación-y-mediciones-en-staging).
 
 ### 3. Coordinaciones, coberturas y alcance de Usuarios
 
@@ -70,17 +76,15 @@ Las decisiones principales abarcan campos mínimos, unicidad, conservación y ad
 
 El alcance de este desarrollo es la administración del inventario. La indicación «Asignado» se conserva como información del activo. Los préstamos entre áreas quedan fuera de este módulo.
 
-El [borrador funcional de Activos](modulo-activos/spec.md) y sus [pruebas propuestas](modulo-activos/pruebas.md) recogen el acceso por área, la clasificación de registros sin ubicación y la conservación de las etiquetas y la condición de asignación de Snipe-IT. La consulta y el alta manual por áreas asignadas desde Usuarios están publicadas en staging. La placa se reserva en Activos e Histórico y Crear es independiente de Editar. Siguen pendientes las equivalencias para la carga real.
+La consulta de Activos e Histórico, el alta, la edición y la custodia por área están publicadas en staging. La placa se reserva entre ambas vistas y Crear es independiente de Editar. Siguen pendientes las equivalencias para la carga real. [Spec de Activos](modulo-activos/spec.md) · [Pruebas](modulo-activos/pruebas.md).
 
 ### 5. Asignaciones a usuarios y módulos posteriores
 
-El incremento de custodia utiliza el directorio de Usuarios y la ficha de Activos para registrar entregas y devoluciones. El operador necesitará Ver y Asignar en el área del bien. Cualquier usuario activo podrá recibirlo, incluso con cero áreas. [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
+El incremento de custodia utiliza el directorio de Usuarios y la ficha de Activos para registrar entregas y devoluciones. El operador necesita Ver y Asignar en el área del bien. Cualquier usuario activo puede recibirlo, incluso con cero áreas. [Spec de asignación](modulo-activos/spec.md#asignación-de-activos-a-usuarios)
 
 ### 5.1. Responsivas antes de Mantenimiento
 
-El [plan de diez etapas](modulo-responsivas/tareas.md) empieza con la [especificación de «Requiere responsiva» en Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas). Cada etapa incluye especificación, implementación, pruebas, integración por desarrollo y main, publicación en staging y evidencia de aceptación antes de iniciar la siguiente.
-
-Mantenimiento podrá consultar el equipo por su identidad estable y mostrar el custodio vigente en el momento correspondiente. Su desarrollo y la carga real desde Snipe-IT y Sheets quedan fuera de esta especificación.
+Las etapas 1 a 9 cubren desde «Requiere responsiva» en Categorías hasta la devolución, la anulación y el historial. La preparación del histórico de Sheets permanece pendiente en la etapa 10. [Plan de Responsivas](modulo-responsivas/tareas.md) · [Verificación de la etapa 9](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
 
 ### 6. Indicadores operativos
 
@@ -131,7 +135,7 @@ Alcance territorial ──> incremento posterior e independiente
 - [x] Estado de CI y aceptación pendiente conocido.
 - [x] Implementación y despliegue técnico exclusivo a staging autorizados y realizados.
 
-El cierre formal exige todavía ARE-033, PR, CI e integración en `desarrollo`; ninguna prueba local, HTTP 200 o rechazo anónimo sustituye esas etapas.
+La aceptación de ARE-033 y el paso posterior por `desarrollo` y `main` se documentan en las [pruebas de Áreas](modulo-areas/pruebas.md).
 
 ## Criterio para pasar de especificación a implementación
 
