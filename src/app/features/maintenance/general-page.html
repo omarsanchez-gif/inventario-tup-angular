@@ -1,0 +1,109 @@
+@let result = vm.result();
+@let filters = vm.filters();
+<section aria-labelledby="general-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Mantenimiento</p>
+      <h1 id="general-title" class="page-title">Ver mantenimientos generales</h1>
+    </div>
+  </header>
+  @if (!result?.sinAreas) {
+    <div class="table-toolbar visit-filters">
+      <div class="field table-search">
+        <label for="maintenance-search">Buscar</label>
+        <input
+          #search
+          id="maintenance-search"
+          type="search"
+          maxlength="150"
+          autocomplete="off"
+          placeholder="Fecha, placa, equipo, área o custodio"
+          [value]="filters.search"
+          (input)="vm.change({ search: search.value }, true)"
+        />
+      </div>
+      <div class="field">
+        <label for="maintenance-area">Filtrar por área</label>
+        <select
+          #area
+          id="maintenance-area"
+          [value]="filters.areaId"
+          (change)="vm.change({ areaId: area.value })"
+        >
+          <option value="">Todas mis áreas</option>
+          @if (vm.missingSelectedArea()) {
+            <option [value]="filters.areaId" selected>Área sin visitas disponibles</option>
+          }
+          @for (a of vm.areas(); track a.id) {
+            <option [value]="a.id" [selected]="filters.areaId === a.id">{{ a.nombre }}</option>
+          }
+        </select>
+      </div>
+      @if (filters.search || filters.areaId) {
+        <button
+          class="button button--secondary"
+          type="button"
+          (click)="vm.change({ search: '', areaId: '' })"
+        >
+          Limpiar filtros
+        </button>
+      }
+    </div>
+  }
+  @if (vm.loading()) {
+    <p role="status">Consultando visitas…</p>
+  } @else if (vm.error()) {
+    <p class="alert alert--error" role="alert">{{ vm.error() }}</p>
+    <button class="button button--secondary" type="button" (click)="vm.refresh()">
+      Reintentar
+    </button>
+  } @else if (result) {
+    @if (result.sinAreas) {
+      <p role="status">No tiene áreas asignadas para consultar mantenimientos generales.</p>
+    } @else if (result.items.length) {
+      <div class="card data-table-region">
+        <table class="data-table" aria-label="Visitas programadas">
+          <thead>
+            <tr>
+              <th scope="col">Fecha programada</th>
+              <th scope="col">Placa</th>
+              <th scope="col">Equipo</th>
+              <th scope="col">Área</th>
+              <th scope="col">Custodio</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of result.items; track row.id) {
+              <tr>
+                <td>
+                  <span class="visit-label" aria-hidden="true">Fecha programada</span
+                  >{{ formatDate(row.fecha) }}
+                </td>
+                <td><span class="visit-label" aria-hidden="true">Placa</span>{{ row.placa }}</td>
+                <td><span class="visit-label" aria-hidden="true">Equipo</span>{{ row.equipo }}</td>
+                <td><span class="visit-label" aria-hidden="true">Área</span>{{ row.area }}</td>
+                <td>
+                  <span class="visit-label" aria-hidden="true">Custodio</span
+                  >{{ row.custodio || 'Sin custodio registrado' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [page]="result.page"
+        [totalItems]="result.total"
+        (pageChange)="vm.change({ page: $event })"
+      />
+    } @else {
+      <p role="status">
+        {{
+          filters.search || filters.areaId
+            ? 'No hay visitas que coincidan con los filtros.'
+            : 'No hay visitas programadas.'
+        }}
+      </p>
+    }
+  }
+</section>

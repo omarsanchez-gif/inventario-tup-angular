@@ -1,0 +1,202 @@
+import { type Query, type Transaction } from 'firebase-admin/firestore';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { adminIdentity, firestore as db } from './authorization-runtime.js';
+import { canonicalPermissionFromData } from './catalog-permissions.js';
+import { assignedAreas, inventoryViewTypes, validDocumentId } from './inventory-scope.js';
+import { currentHolderNames, readLabels } from './inventory-search.js';
+import { validVisitDate } from './maintenance-schedule.js';
+import {
+  formatVisitDate,
+  type VisitFilters,
+  type VisitList,
+  type VisitRow,
+} from './maintenance-overview.js';
+
+function filters(data: unknown): VisitFilters {
+  const invalid = () => new HttpsError('invalid-argument', 'Revise los filtros de mantenimiento.');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw invalid();
+  const { page = 1, search = '', areaId = '' } = data as Record<string, unknown>;
+  if (
+    Object.keys(data).some((k) => !['page', 'search', 'areaId'].includes(k)) ||
+    typeof page !== 'number' ||
+    !Number.isSafeInteger(page) ||
+    page < 1 ||
+    typeof search !== 'string' ||
+    search.length > 150 ||
+    (areaId !== '' && !validDocumentId(areaId))
+  )
+    throw invalid();
+  return { page, search, areaId };
+}
+
+async function scheduledAssets(tx: Transaction, areas: string[] | null) {
+  const base = db.collection('activos').where('mantenimientoProgramadoId', '>', '');
+  const queries: Query[] = [];
+  if (areas === null) queries.push(base);
+  else
+    for (let i = 0; i < areas.length; i += 30)
+      queries.push(base.where('areaId', 'in', areas.slice(i, i + 30)));
+  const snapshots = await Promise.all(
+    queries.map((q) =>
+      tx.get(
+        q.select(
+          'areaId',
+          'mantenimientoProgramadoId',
+          'tipoEstado',
+          'modeloId',
+          'placa',
+          'nombre',
+          'custodiaId',
+          'responsableNombre',
+        ),
+      ),
+    ),
+  );
+  return snapshots
+    .flatMap((s) => s.docs)
+    .filter(
+      (a) =>
+        validDocumentId(a.get('mantenimientoProgramadoId')) &&
+        validDocumentId(a.get('areaId')) &&
+        inventoryViewTypes('activo').includes(a.get('tipoEstado')),
+    );
+}
+
+async function rows(
+  tx: Transaction,
+  areas: string[] | null,
+  category: string,
+): Promise<VisitRow[]> {
+  const assets = await scheduledAssets(tx, areas);
+  if (!assets.length) return [];
+  const [models, areaDocs, visits, categoryDoc] = await Promise.all([
+    readLabels(
+      db,
+      tx,
+      'modelos_activos',
+      assets.map((a) => a.get('modeloId')),
+      ['categoriaId'],
+    ),
+    readLabels(
+      db,
+      tx,
+      'areas',
+      assets.map((a) => a.get('areaId')),
+      ['nombre'],
+    ),
+    readLabels(
+      db,
+      tx,
+      'mantenimientos',
+      assets.map((a) => a.get('mantenimientoProgramadoId')),
+      ['activoId', 'estado', 'fechaProgramada'],
+    ),
+    tx.get(db.collection('categorias').doc(category)),
+  ]);
+  if (!categoryDoc.exists) return [];
+  const computers = new Set(
+    models.filter((m) => m.get('categoriaId') === category).map((m) => m.id),
+  );
+  const areaNames = new Map<string, string>();
+  for (const area of areaDocs) {
+    const name = area.get('nombre');
+    if (typeof name === 'string' && name.trim()) areaNames.set(area.id, name);
+  }
+  const byVisit = new Map(visits.map((v) => [v.id, v]));
+  const eligible = assets.filter(
+    (a) => computers.has(a.get('modeloId')) && areaNames.has(a.get('areaId')),
+  );
+  const holders = await currentHolderNames(tx, eligible);
+  return eligible.flatMap((asset) => {
+    const visit = byVisit.get(asset.get('mantenimientoProgramadoId'));
+    const fecha = visit?.get('fechaProgramada');
+    if (
+      !visit ||
+      visit.get('activoId') !== asset.id ||
+      visit.get('estado') !== 'programada' ||
+      !validVisitDate(fecha)
+    )
+      return [];
+    const areaId = asset.get('areaId');
+    return [
+      {
+        id: visit.id,
+        fecha,
+        placa: asset.get('placa') ?? '',
+        equipo: asset.get('nombre') ?? '',
+        areaId,
+        area: areaNames.get(areaId)!,
+        custodio: holders.get(asset.id) ?? null,
+      },
+    ];
+  });
+}
+function normalized(value: string) {
+  return value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
+}
+function list(items: VisitRow[], input: VisitFilters, sinAreas: boolean): VisitList {
+  const areas = Array.from(new Map(items.map((r) => [r.areaId, r.area])), ([id, nombre]) => ({
+    id,
+    nombre,
+  })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es') || a.id.localeCompare(b.id));
+  const query = normalized(input.search);
+  const found = items.filter(
+    (r) =>
+      (!input.areaId || r.areaId === input.areaId) &&
+      (!query ||
+        [
+          r.fecha,
+          formatVisitDate(r.fecha),
+          r.placa,
+          r.equipo,
+          r.area,
+          r.custodio ?? 'Sin custodio registrado',
+        ].some((text) => normalized(text).includes(query))),
+  );
+  found.sort(
+    (a, b) =>
+      a.fecha.localeCompare(b.fecha) ||
+      a.placa.localeCompare(b.placa, 'es') ||
+      a.id.localeCompare(b.id),
+  );
+  const page = Math.min(input.page, Math.max(1, Math.ceil(found.length / 10)));
+  return {
+    items: found.slice(10 * (page - 1), 10 * page),
+    areas,
+    total: found.length,
+    page,
+    sinAreas,
+  };
+}
+
+export const listMaintenanceVisits = onCall(
+  { region: 'us-central1', invoker: 'public', minInstances: 0, maxInstances: 20 },
+  async (request) => {
+    const identity = adminIdentity(request.auth);
+    if (!identity) throw new HttpsError('unauthenticated', 'Se requiere iniciar sesión.');
+    const denied = () =>
+      new HttpsError('permission-denied', 'Se requiere Ver mantenimientos generales.');
+    if (!identity.authorized) throw denied();
+    const input = filters(request.data);
+    return db.runTransaction(
+      async (tx) => {
+        const profiles = await tx.get(
+          db.collection('usuarios').where('uid', '==', identity.uid).limit(2),
+        );
+        const profile = profiles.size === 1 ? profiles.docs[0]?.data() : undefined;
+        if (
+          !profile ||
+          profile['rol'] !== identity.role ||
+          !canonicalPermissionFromData(profile, 'mantenimientos', 'ver')
+        )
+          throw denied();
+        const areas = identity.role === 'admin' ? null : assignedAreas(profile['areaIds']);
+        const category = process.env['MANTENIMIENTO_CATEGORIA_ID'];
+        if (!validDocumentId(category))
+          throw new HttpsError('failed-precondition', 'Revise la configuración de Computadora.');
+        return list(await rows(tx, areas, category), input, areas?.length === 0);
+      },
+      { readOnly: true },
+    );
+  },
+);

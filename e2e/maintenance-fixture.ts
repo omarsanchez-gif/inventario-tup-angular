@@ -59,3 +59,62 @@ export async function seedMaintenance(db: Firestore) {
     },
   };
 }
+
+export async function seedMaintenanceOverview(db: Firestore) {
+  const base = await seedMaintenance(db);
+  const batch = db.batch();
+  const added: string[] = [];
+  function create(path: string, data: Record<string, unknown>) {
+    batch.create(db.doc(path), data);
+    added.push(path);
+  }
+  function visit(asset: string, area: string, fecha: string, target = asset) {
+    batch.update(db.doc('activos/' + asset), { mantenimientoProgramadoId: 'visita-' + asset });
+    create('mantenimientos/visita-' + asset, {
+      activoId: target,
+      areaId: area,
+      fechaProgramada: fecha,
+      estado: 'programada',
+      version: 1,
+    });
+  }
+  visit(base.assigned, base.area, '2026-01-01');
+  visit(base.shared, base.area, '2026-01-02');
+  visit('man-otra', base.otherArea, '2026-01-03');
+  visit(base.archived, base.area, '2026-01-01');
+  visit(base.projector, base.area, '2026-01-01');
+  visit('man-sin-modelo', base.area, '2026-01-01', base.shared);
+  create('activos/' + base.assigned + '/custodias/man-entrega', {
+    nombre: 'Técnica de prueba',
+    usuarioId: 'man-persona',
+    fechaEntrega: new Date(),
+  });
+  for (let i = 0; i < 9; i++) {
+    const id = 'man-fila-' + i;
+    create('activos/' + id, {
+      placa: id,
+      nombre: 'Estación ' + i,
+      areaId: base.area,
+      modeloId: base.pcModel,
+      tipoEstado: 'deployable',
+      mantenimientoProgramadoId: 'visita-' + id,
+    });
+    create('mantenimientos/visita-' + id, {
+      activoId: id,
+      areaId: base.area,
+      fechaProgramada: '2026-01-04',
+      estado: 'programada',
+      version: 1,
+    });
+  }
+  await batch.commit();
+  return {
+    ...base,
+    async cleanup() {
+      const clear = db.batch();
+      for (const path of added) clear.delete(db.doc(path));
+      await clear.commit();
+      await base.cleanup();
+    },
+  };
+}

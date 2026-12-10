@@ -46,6 +46,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/listMaintenanceVisits",
+        "function": { "functionId": "listMaintenanceVisits", "region": "us-central1" }
+      },
+      {
         "source": "/api/manageMaintenanceSchedule",
         "function": { "functionId": "manageMaintenanceSchedule", "region": "us-central1" }
       },

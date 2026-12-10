@@ -2,6 +2,7 @@ import { httpsCallable, httpsCallableFromURL, type Functions } from 'firebase/fu
 
 export type CatalogReadTarget =
   | 'getInventoryAssetThumbnails'
+  | 'listMaintenanceVisits'
   | 'listResponsivas'
   | 'listInventoryAssets'
   | 'listCategories'
