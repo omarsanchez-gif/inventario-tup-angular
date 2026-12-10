@@ -135,3 +135,7 @@ Al generar una responsiva, el cliente solo envía clasificación, estado físico
 ### Responsivas · confirmación manual
 
 Ver generales y Confirmar entrega se revalidan dentro de la transacción, con perfil activo y cobertura del área histórica, también para un reintento. El titular y los permisos de Generar o de Activos por sí solos no autorizan. Solo el detalle general autorizado devuelve información interna. El contrato rechaza archivos, rutas y campos adicionales.
+
+### Mis responsivas
+
+La lectura personal exige identidad vinculada, perfil canónico activo y `misResponsivas.ver`, con independencia del rol y las áreas. El servidor limita la consulta por `usuarioId` y verifica los vínculos de custodia y emisión, incluidos los documentos de entregas cerradas. La proyección excluye identidad ajena, datos de gestión y observaciones internas. La respuesta a un ID ajeno es la misma que a uno inexistente. La descarga comprueba generación y SHA-256 del original privado. Un cambio de cuenta o la revocación descarta la lista y las descargas en curso.

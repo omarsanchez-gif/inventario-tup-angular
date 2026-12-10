@@ -902,6 +902,27 @@
       "evidenceId": "responsivas-plantilla-66349e5"
     },
     {
+      "requirement": "RN-RESP-005",
+      "criterion": "RESP-005",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-005",
+      "criterion": "RESP-006",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-008",
+      "criterion": "RESP-017",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-RESP-015",
       "criterion": "RESP-018",
       "verification": "emulator",

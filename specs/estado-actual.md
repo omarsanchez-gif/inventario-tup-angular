@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Responsivas · etapa 8
+
+[Consulta personal](modulo-responsivas/spec.md#etapa-8-mis-responsivas) en validación.
+
 ## Responsivas · etapa 7
 
 La [confirmación manual de firma y entrega](modulo-responsivas/spec.md#etapa-7-confirmación-manual-de-firma-y-entrega) se verificó en staging desde `e0e86b2`. [Pruebas y publicación](modulo-responsivas/pruebas.md#verificación-de-la-etapa-7).

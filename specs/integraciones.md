@@ -242,3 +242,7 @@ La callable `manageResponsivaPdf` acepta preparar, previsualizar, emitir, recupe
 ### Responsivas · etapa 7
 
 `manageResponsivaPdf` admite la operación `confirmDelivery` con ID, versión esperada, folio, dos indicadores booleanos verdaderos, fecha efectiva ISO civil y observaciones. Usa exclusivamente Firestore. Devuelve el folio confirmado. `listResponsivas` incorpora el estado firmado, su contador y la versión para confirmar. El detalle agrega la confirmación y la descarga sigue utilizando el original.
+
+### Lectura personal de Responsivas
+
+La ruta `/responsivas/mis-responsivas` revalida el acceso al navegar. `listResponsivas` acepta `listMine` con vista `vigentes` o `historico` y página positiva. `manageResponsivaPdf` admite `downloadMine` con el ID del expediente. Ambos resuelven el titular en el servidor. No aceptan identidad, ruta de Storage ni referencia de emisión suministradas por la interfaz.

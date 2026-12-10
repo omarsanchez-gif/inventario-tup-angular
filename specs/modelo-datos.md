@@ -405,3 +405,7 @@ En nuevas emisiones de responsivas, `datos.origenValor = "precioCompra"` identif
 ### Confirmación de firma y entrega
 
 La emisión inicial admite un único evento inmutable en `responsivas/{id}/eventos/confirmar-inicial`. Registra acción, emisión, folio, operador canónico y nombre al confirmar, ambas declaraciones, observaciones internas, fecha efectiva civil, hora del servidor y versiones anterior y resultante. En la misma transacción el expediente avanza de `por_firmar` a `firmada_entregada` e incrementa su versión. La serie, el original y la custodia conservan sus datos.
+
+### Proyección personal de emisiones
+
+La etapa 8 lee el expediente por el ID de Usuarios del receptor. La fecha de devolución de su custodia decide la vista. Placa y nombre del bien se leen de la instantánea de la emisión. Se conserva la relación original aunque otra persona reciba el mismo equipo. La consulta y la descarga son operaciones de lectura.

@@ -15,10 +15,13 @@ export function covers(scope: DeliveryScope, id: unknown): id is string {
 }
 
 export function matchesDelivery(doc: DocumentSnapshot, custody: DocumentSnapshot, assetId: string) {
+  return !custody.get('fechaDevolucion') && matchesCustody(doc, custody, assetId);
+}
+
+export function matchesCustody(doc: DocumentSnapshot, custody: DocumentSnapshot, assetId: string) {
   const delivered = custody.get('fechaEntrega');
   return (
     !!doc.exists &&
-    !custody.get('fechaDevolucion') &&
     custody.get('requiereResponsiva') === true &&
     custody.get('responsivaId') === doc.id &&
     doc.id ===

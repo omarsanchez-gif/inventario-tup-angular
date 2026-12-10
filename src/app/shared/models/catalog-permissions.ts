@@ -27,8 +27,8 @@ export const permissionModuleDefinitions = [
   { id: 'activos', label: 'Activos', route: '/activos' },
 ] as const;
 export const responsivaModuleDefinitions = [
-  { id: 'misResponsivas', label: 'Mis responsivas' },
-  { id: 'responsivas', label: 'Ver responsivas' },
+  { id: 'misResponsivas', label: 'Mis responsivas', route: '/responsivas/mis-responsivas' },
+  { id: 'responsivas', label: 'Ver responsivas', route: '/responsivas/generales' },
 ] as const;
 const allModules = [...permissionModuleDefinitions, ...responsivaModuleDefinitions] as const;
 const catalogActions = ['ver', 'crear', 'editar', 'cambiarEstado', 'eliminar'] as const;

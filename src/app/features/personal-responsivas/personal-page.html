@@ -1,0 +1,112 @@
+<section aria-labelledby="mine-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Responsivas</p>
+      <h1 id="mine-title" class="page-title">Mis responsivas</h1>
+    </div>
+  </header>
+  <div class="table-toolbar" role="group" aria-label="Mostrar entregas">
+    <button
+      type="button"
+      class="button"
+      [class.button--primary]="vm.view() === 'vigentes'"
+      [class.button--secondary]="vm.view() !== 'vigentes'"
+      [attr.aria-pressed]="vm.view() === 'vigentes'"
+      (click)="vm.select('vigentes')"
+    >
+      Vigentes
+    </button>
+    <button
+      type="button"
+      class="button"
+      [class.button--primary]="vm.view() === 'historico'"
+      [class.button--secondary]="vm.view() !== 'historico'"
+      [attr.aria-pressed]="vm.view() === 'historico'"
+      (click)="vm.select('historico')"
+    >
+      Histórico
+    </button>
+  </div>
+  @if (vm.error()) {
+    <p role="alert" class="alert alert--error">{{ vm.error() }}</p>
+    <button class="button button--secondary" type="button" (click)="vm.refresh()">
+      Actualizar lista
+    </button>
+  }
+  @if (vm.notice()) {
+    <p role="status" class="alert alert--success">{{ vm.notice() }}</p>
+  }
+  @if (vm.loading()) {
+    <p role="status">Consultando sus responsivas…</p>
+  } @else if (vm.result(); as result) {
+    @if (result.items.length) {
+      <p>La descarga contiene el PDF original. El ejemplar firmado se conserva en papel.</p>
+      <div class="card data-table-region">
+        <table class="data-table">
+          <caption class="sr-only">
+            Mis responsivas ·
+            {{
+              vm.view() === 'vigentes' ? 'Vigentes' : 'Histórico'
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Folio</th>
+              <th scope="col">Placa</th>
+              <th scope="col">Activo</th>
+              <th scope="col">Fecha de entrega</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of result.items; track row.id) {
+              <tr>
+                <td>{{ row.folio }}</td>
+                <td>{{ row.placa || 'Sin registrar' }}</td>
+                <td>{{ row.activo || 'Sin registrar' }}</td>
+                <td>{{ row.fechaEntrega | date: 'dd/MM/yyyy' : '-0500' }}</td>
+                <td>{{ states[row.estado] }}</td>
+                <td>
+                  <button
+                    class="icon-button icon-button--secondary"
+                    type="button"
+                    title="Descargar PDF original"
+                    [attr.aria-label]="'Descargar PDF original de ' + row.folio"
+                    [disabled]="!!vm.downloading()"
+                    (click)="vm.download(row)"
+                  >
+                    <app-icon name="download" />
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [totalItems]="result.total"
+        [page]="result.page"
+        [pageSize]="10"
+        (pageChange)="vm.list($event)"
+      />
+    } @else {
+      <div class="card empty-state" role="status">
+        <h2 class="section-title">
+          {{
+            vm.view() === 'vigentes'
+              ? 'No tiene responsivas vigentes'
+              : 'No tiene responsivas en el histórico'
+          }}
+        </h2>
+        <p>
+          {{
+            vm.view() === 'vigentes'
+              ? 'Aquí aparecen los documentos emitidos de los equipos que tiene asignados.'
+              : 'Aquí aparecen los documentos emitidos de los equipos que ya devolvió.'
+          }}
+        </p>
+      </div>
+    }
+  }
+</section>

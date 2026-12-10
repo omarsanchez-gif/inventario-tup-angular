@@ -102,8 +102,8 @@ Se verificaron las claves derivadas de activo y custodia, las referencias y nomb
 
 ## Autorización y navegación · RN-RESP-004–006
 
-- RESP-005: dar Ver propias a una persona activa sin áreas ni permisos de Activos. Tras vincular su UID solo puede consultar sus documentos, sin directorio, notas internas, pendientes sin emitir ni acceso a inventario. La entrega previa al primer inicio de sesión conserva su titular.
-- RESP-006: alterar usuario, ID, ruta, cursor y referencia del PDF para intentar leer documentos de un homónimo. Denegar sin revelar datos ni totales ajenos. También el administrador ve solo sus documentos en la vista personal.
+- RESP-005: dar Ver propias a una persona activa sin áreas ni permisos de Activos. Tras vincular su UID solo puede consultar sus documentos, sin directorio, notas internas, pendientes sin emitir ni acceso a inventario. La entrega previa al primer inicio de sesión conserva su titular. <!-- trace:required -->
+- RESP-006: alterar usuario, ID, ruta, cursor y referencia del PDF para intentar leer documentos de un homónimo. Denegar sin revelar datos ni totales ajenos. También el administrador ve solo sus documentos en la vista personal. <!-- trace:required -->
 
 ### Etapa 2. Usuarios y navegación
 
@@ -278,7 +278,7 @@ Las pruebas de folio, estados emitidos y cierres se incorporarán al habilitar e
 
 - RESP-015: con corte sintético 232, emitir dos custodias concurrentes y reintentar la misma solicitud. Comprobar 233 y 234 una vez cada uno, sin afectar la serie de placas. Bloquear la emisión ordinaria sin corte válido. <!-- trace:required -->
 - RESP-016: interrumpir la generación después de reservar y después de escribir el archivo privado. El reintento recupera el mismo número y original. Probar acceso anónimo, URL manipulada, lectura directa, objeto no finalizado y tentativa de subir un escaneo. Ninguna concede acceso. <!-- trace:required -->
-- RESP-017: verificar Vigentes e Histórico con varios bienes de la misma persona, cambio de nombre y reasignación del mismo bien a otro titular. Comprobar que cada persona conserva solo sus emisiones y se distingue el original sin firmas de la confirmación administrativa.
+- RESP-017: verificar Vigentes e Histórico con varios bienes de la misma persona, cambio de nombre y reasignación del mismo bien a otro titular. Comprobar que cada persona conserva solo sus emisiones y se distingue el original sin firmas de la confirmación administrativa. <!-- trace:required -->
 
 ## Confirmación, cierre y corrección · RN-RESP-015–017
 
@@ -346,3 +346,7 @@ El 9 de diciembre de 2026 se integró la etapa mediante [PR #86 a desarrollo](ht
 | Confirmación autenticada en staging     | Se utilizó un expediente con folio sintético `QA-FIRMA-501C6AAE`, preparado fuera de la serie institucional. El diálogo abrió con las dos casillas vacías. Cancelar descartó los cambios. Con una sola casilla, una fecha futura o una anterior a la entrega, el botón permaneció deshabilitado.                                                                        |
 | Resultado en staging                    | Con ambas casillas y fecha efectiva 09/12/2026, el expediente pasó de Por firmar y entregar a Firmada y entregada. El filtro encontró la fila, el detalle mostró el operador, la fecha de registro y la observación interna y se inició la descarga del original. El evento único vinculó folio y emisión con las versiones 3 y 4.                                      |
 | Serie y retirada                        | Coincidieron el último reservado y la marca de actualización de la serie antes y después. La plantilla oficial v3 conservó su revisión. La generación del PDF sintético original siguió intacta. Se retiraron 11 registros y un archivo, y se comprobó su ausencia. Consumo de folios oficiales: cero.                                                                  |
+
+## Verificación de la etapa 8
+
+En emuladores probar dos titulares, permisos revocados, reasignación, historial y descarga exacta. En staging usar documentos de prueba identificados como QA y comparar la serie oficial antes y después.

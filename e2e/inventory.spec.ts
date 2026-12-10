@@ -1,4 +1,5 @@
 import { seedPdfTemplate } from './responsiva-pdf-fixture';
+import { seedPersonal } from './personal-responsivas-fixture';
 import { seedPending } from './responsivas-fixture';
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { getApps, initializeApp } from 'firebase-admin/app';
@@ -388,15 +389,14 @@ test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const group = page.locator('#responsivas-navigation');
-  await expect(group.getByRole('button')).toHaveCount(1);
-  await expect(group.getByRole('button').first()).toHaveAccessibleName(
-    'Mis responsivas Próximamente',
+  await expect(group.getByRole('link', { name: 'Mis responsivas' })).toHaveAttribute(
+    'href',
+    '/responsivas/mis-responsivas',
   );
   await expect(group.getByRole('link', { name: 'Ver responsivas' })).toHaveAttribute(
     'href',
     '/responsivas/generales',
   );
-  for (const option of await group.getByRole('button').all()) await expect(option).toBeDisabled();
   await expect(page.getByRole('link', { name: 'Activos' })).toHaveCount(0);
   expect(
     await page.evaluate(
@@ -406,9 +406,8 @@ test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at
   const ref = firestore.doc('usuarios/synthetic-admin-e2e');
   await ref.update({ 'permisos.responsivas': [] });
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-  await expect(group.getByRole('button')).toHaveCount(1);
-  await expect(group.getByRole('link')).toHaveCount(0);
-  await expect(group.getByRole('button')).toHaveAccessibleName('Mis responsivas Próximamente');
+  await expect(group.getByRole('link')).toHaveCount(1);
+  await expect(group.getByRole('link')).toHaveAccessibleName('Mis responsivas');
   await ref.update({ 'permisos.misResponsivas': [] });
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await expect(toggle).toHaveCount(0);
@@ -416,6 +415,42 @@ test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at
   await expect(page).toHaveURL(/\/dashboard$/u);
 });
 
+test('RESP-017 RESP-005 reads current and historical personal originals without assigned areas', async ({
+  page,
+}) => {
+  test.slow();
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  await setSyntheticAccess('usuario', { misResponsivas: ['ver'] });
+  await profile.update({ areaIds: [] });
+  const fixture = await seedPersonal(firestore, adminApp, profile.id, 'r8-other');
+  try {
+    await login(page);
+    await page.goto('/responsivas/mis-responsivas');
+    await expect(page.getByRole('heading', { name: 'Mis responsivas' })).toBeVisible();
+    const table = page.getByRole('table');
+    await expect(table).toContainText(fixture.active.folio);
+    await expect(table).not.toContainText(fixture.foreign.folio);
+    await page.getByRole('button', { name: 'Histórico', exact: true }).click();
+    await expect(table).toContainText(fixture.closed.folio);
+    await expect(table).not.toContainText(fixture.active.folio);
+    const event = page.waitForEvent('download');
+    await table
+      .getByRole('button', { name: 'Descargar PDF original de ' + fixture.closed.folio })
+      .click();
+    const download = await event;
+    expect(download.suggestedFilename()).toBe(fixture.closed.folio + '.pdf');
+    const parts: Buffer[] = [];
+    for await (const b of (await download.createReadStream())!) parts.push(Buffer.from(b));
+    expect(Buffer.concat(parts)).toEqual(fixture.closed.bytes);
+    await profile.update({ 'permisos.misResponsivas': [] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page).toHaveURL(/\/dashboard$/u);
+    await page.goto('/responsivas/mis-responsivas');
+    await expect(page).toHaveURL(/\/dashboard$/u);
+  } finally {
+    await fixture.cleanup();
+  }
+});
 test('RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and downloads it from the table', async ({
   page,
 }) => {
