@@ -212,4 +212,4 @@ La lectura del titular RN-RESP-005 y la consulta RN-RESP-008 se verifican en [RE
 
 RN-RESP-016 y RN-RESP-017 vinculan la devolución, la anulación y la sustitución a RESP-019–022. [Verificación de la etapa 9](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
 
-RN-MAN-007 y RN-MAN-008 cubren la consulta general por área actual, el traslado y los filtros de visitas. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).
+RN-MAN-007 y RN-MAN-008 se verificaron en emuladores, navegador y staging. [Resultados](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-4-en-staging).
