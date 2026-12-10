@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "permisos-mantenimiento-fa95e5c",
+      "sha": "fa95e5c00ef2c5b52d1c4789bede9f96952c01e9",
+      "status": "passed",
+      "command": "Emulator Suite, Chromium, GitHub Actions 48611182881 y prueba administrativa en inventario-stg",
+      "result": "Concesión y revocación verificadas sobre un perfil sintético sin áreas, retiro comprobado. Menú según permisos, incluida revalidación a 320 px en Chromium. Doce funciones verificadas con mínimo cero.",
+      "criteria": ["MAN-003", "MAN-004"]
+    },
+    {
       "id": "elegibilidad-mantenimiento-dbdd228",
       "sha": "dbdd2286d04dfd4314d9c5bb9677ae35e4194b86",
       "status": "passed",
@@ -905,14 +913,16 @@
         "functions/src/users-emulator.spec.ts",
         "src/app/features/users/users-page/users-page.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "permisos-mantenimiento-fa95e5c"
     },
     {
       "requirement": "RN-MAN-004",
       "criterion": "MAN-004",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "permisos-mantenimiento-fa95e5c"
     },
     {
       "requirement": "RN-MAN-002",

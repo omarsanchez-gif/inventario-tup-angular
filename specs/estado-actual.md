@@ -2,9 +2,9 @@
 
 ## Estado de staging al 10 de diciembre de 2026
 
-En `inventario-stg` está publicada la etapa 1 de Mantenimiento. Hosting `d82ccfb0fcdd8e2d` se publicó desde `main` en `dbdd228` a las 12:04 de Cancún. En Activos, el filtro identifica los bienes activos cuyo modelo pertenece a la categoría Computadora. La ficha muestra su elegibilidad. [Pruebas, revisiones y retirada de datos](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-1-en-staging).
+Las etapas 1 y 2 de Mantenimiento están publicadas en `inventario-stg`. La etapa 2 se publicó desde `fa95e5c` a las 13:11 de Cancún, en la versión de Hosting `aa1eeeaf800249cf`. Usuarios permite conceder o retirar los permisos y el menú muestra las opciones autorizadas. [Pruebas de la etapa 2](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-2-en-staging).
 
-Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 2 de Mantenimiento, permisos en Usuarios y submenú. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 3 de Mantenimiento, programación y reprogramación de visitas. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
 
 ## Responsivas · etapa 9
 

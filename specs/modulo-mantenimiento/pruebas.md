@@ -1,4 +1,4 @@
-# Mantenimiento · Pruebas de la etapa 1
+# Mantenimiento de equipos · Pruebas
 
 - MAN-001: comprobar el filtro global antes de paginar, la combinación con búsqueda y área, los equipos asignados y compartidos, el proyector y la computadora archivada. Renombrar la categoría conservando su ID y comprobar que un homónimo con otro ID queda fuera. <!-- trace:required -->
 - MAN-002: comprobar la ficha, las referencias incompletas, los permisos y la presentación del filtro exclusivamente en inventario activo. <!-- trace:required -->
@@ -23,3 +23,28 @@ La etapa se integró mediante el [PR a desarrollo](https://github.com/omarsanche
 
 - MAN-003: verificar administración, denegación por defecto, usuario sin áreas, acciones dependientes de Ver generales, revocación y protección de concesiones frente a un editor anterior. <!-- trace:required -->
 - MAN-004: verificar las dos opciones, filtros por permiso, navegación por teclado a 320 px y retirada del grupo al revalidar. Las dos opciones indican disponibilidad futura. <!-- trace:required -->
+
+## Verificación de la etapa 2 en staging
+
+El 10 de diciembre de 2026 el [PR a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/99) y el [PR a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/100) integraron el cambio. El [commit publicado](https://github.com/omarsanchez-gif/inventario-tup-angular/commit/fa95e5c00ef2c5b52d1c4789bede9f96952c01e9) aprobó 199 pruebas Angular, 62 unitarias de Functions, 76 de emuladores, 8 de contrato y trazabilidad y 25 recorridos Chromium. La auditoría de runtime reportó cinco avisos moderados y cero altos o críticos. [GitHub Actions de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48611182881).
+
+En staging se usó la sesión administrativa y un perfil sintético sin áreas ni identidad de inicio de sesión. Antes del despliegue, el editor de ese perfil carecía del apartado Mantenimiento. Después de recargar, el sidebar mostró ambas opciones deshabilitadas con «Próximamente». En Usuarios se concedieron Ver propios y Programar. El editor seleccionó también Ver generales y dejó Registrar mantenimiento sin marcar. La relectura del perfil desde Firestore y la reapertura del editor confirmaron las concesiones. Al marcar Registrar mantenimiento y después retirar Ver generales, se desmarcaron las dos acciones y se conservó Ver propios. Al retirar este último y guardar, la cuenta volvió a mostrar «Sin permisos». Se verificaron la revocación persistida, las áreas vacías y la eliminación del perfil temporal.
+
+En emuladores se probó el perfil ordinario sin áreas, el rechazo a un usuario que intenta administrar permisos, los permisos incompatibles, la protección frente al editor v4 y la revocación. En Chromium a 320 px, Enter desplegó el grupo. Se probaron las opciones personal, general y ambas juntas. Al retirar la última desapareció el grupo. El primer intento de CI de desarrollo registró el fallo intermitente MOD-036 de imágenes de Modelos. La repetición aprobó sobre el mismo commit. [Ejecución de desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48608929611).
+
+A las 13:11 de Cancún, Hosting pasó de `d82ccfb0fcdd8e2d` a `aa1eeeaf800249cf`. Los 23 archivos de HTML, JavaScript y CSS comprobados coincidieron byte a byte con la compilación. Las doce funciones modificadas permanecieron activas con Node.js 22 y mínimo de instancias en cero. Las doce rechazaron la solicitud sin sesión con HTTP 401. Se conservó la referencia de Activos a la categoría Computadora.
+
+| Función                        | Revisión anterior                        | Revisión publicada                       |
+| ------------------------------ | ---------------------------------------- | ---------------------------------------- |
+| `bootstrapAuthorization`       | `bootstrapauthorization-00011-wiz`       | `bootstrapauthorization-00012-hos`       |
+| `createAuthorizedUser`         | `createauthorizeduser-00007-tih`         | `createauthorizeduser-00008-wun`         |
+| `listAreas`                    | `listareas-00007-hat`                    | `listareas-00008-wec`                    |
+| `listAssetModels`              | `listassetmodels-00008-huq`              | `listassetmodels-00009-vup`              |
+| `listAuthorizedUsers`          | `listauthorizedusers-00009-fur`          | `listauthorizedusers-00010-peg`          |
+| `listCampuses`                 | `listcampuses-00007-jix`                 | `listcampuses-00008-nuh`                 |
+| `listCategories`               | `listcategories-00011-bit`               | `listcategories-00012-jah`               |
+| `listInventoryAssets`          | `listinventoryassets-00018-geg`          | `listinventoryassets-00019-boj`          |
+| `listManufacturers`            | `listmanufacturers-00007-qov`            | `listmanufacturers-00008-pok`            |
+| `listResponsivas`              | `listresponsivas-00005-lef`              | `listresponsivas-00006-vil`              |
+| `setAuthorizedUserPermissions` | `setauthorizeduserpermissions-00007-teq` | `setauthorizeduserpermissions-00008-qes` |
+| `updateAuthorizedUser`         | `updateauthorizeduser-00007-wal`         | `updateauthorizeduser-00008-sog`         |

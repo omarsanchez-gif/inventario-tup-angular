@@ -6,7 +6,7 @@ Al 10 de diciembre de 2026, las etapas 1 a 9 de Responsivas están publicadas en
 
 ## Mantenimiento de equipos
 
-La etapa 1 se verificó en staging desde `dbdd228`. Permite identificar los equipos de la categoría institucional Computadora. Sigue la etapa 2, permisos y navegación. La [spec](modulo-mantenimiento/spec.md) recoge la regla y el [plan de ocho etapas](modulo-mantenimiento/tareas.md) delimita los incrementos siguientes.
+La etapa 1 se verificó en staging desde `dbdd228`. Permite identificar los equipos de la categoría institucional Computadora. La etapa 2 incorporó permisos y navegación. La siguiente es la etapa 3, programación y reprogramación de visitas. La [spec](modulo-mantenimiento/spec.md) recoge la regla y el [plan de ocho etapas](modulo-mantenimiento/tareas.md) delimita los incrementos siguientes.
 
 La migración de las responsivas anteriores y la carga de activos desde Snipe-IT tienen seguimiento independiente.
 
