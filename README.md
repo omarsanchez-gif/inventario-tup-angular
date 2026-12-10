@@ -13,9 +13,12 @@ Estado actual en staging:
 - Administración de Fabricantes con Nombre y Notas dentro del grupo Configuraciones.
 - Administración de Modelos de activos con Categoría, Fabricante e imagen normalizada dentro del grupo Configuraciones.
 - Administración de Campus con Código, Nombre, Notas y contadores preparados dentro del grupo Configuraciones.
+- Administración de Áreas por Campus y asignación de áreas a usuarios.
+- Activos e Histórico con consulta por área, alta, edición, asignación a usuarios y registro de devoluciones.
+- Responsivas para nuevas entregas. Las etapas 1 a 9 cubren la emisión del PDF, la confirmación manual de firma y entrega, la consulta personal y por área, las devoluciones, las anulaciones y el historial.
 - Cloud Functions, Firestore Rules y Emulator Suite.
 - Proyecto `inventario-stg` configurado y publicado; producción no está configurada ni autorizada.
-- Sin conexión ni extracción desde Snipe-IT.
+- La migración desde Snipe-IT y la preparación del histórico de responsivas de Google Sheets siguen pendientes.
 
 ## Requisitos
 
@@ -64,6 +67,6 @@ La configuración web de Firebase es pública y no funciona como secreto. Las re
 
 ## Especificaciones
 
-La fuente de verdad está en [specs](specs/). Consulte primero el [estado actual consolidado](specs/estado-actual.md) y el [plan propuesto de siguientes módulos](specs/plan-siguientes-modulos.md). Áreas cuenta únicamente con un [borrador pendiente de aprobación](specs/modulo-areas/spec.md); Activos y la migración desde Snipe-IT se definirán antes de implementarse.
+El [estado actual](specs/estado-actual.md) identifica la versión publicada y sus pruebas. El siguiente módulo es **Mantenimiento de equipos**. El primer paso es definir su alcance en los specs. [Plan de siguientes módulos](specs/plan-siguientes-modulos.md#mantenimiento-de-equipos).
 
 Las tareas Angular cuentan con la skill oficial `angular-developer`, instalada localmente para Codex. Su procedencia, uso y mantenimiento están en la [guía de Angular Skills](specs/herramientas/angular-skills.md).

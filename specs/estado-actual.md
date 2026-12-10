@@ -1,5 +1,11 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Estado de staging al 10 de diciembre de 2026
+
+El canal activo de `inventario-stg` sirve la versión de Hosting `e04a5e08de4d5be6`, publicada el 10 de diciembre a las 09:10 de Cancún desde `main` en `6d7e9e6`. En la comprobación de este corte, los 23 archivos web coincidieron con la compilación y las cuatro funciones de la etapa 9 seguían activas con mínimo de instancias en cero. [Pruebas y revisiones del despliegue](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
+
+Responsivas queda cerrado en staging para **nuevas entregas** (etapas 1 a 9). La preparación de la migración de documentos anteriores desde Google Sheets queda diferida como etapa 10. **Mantenimiento de equipos** es el siguiente módulo a especificar. [Plan de trabajo](plan-siguientes-modulos.md#mantenimiento-de-equipos).
+
 ## Responsivas · etapa 9
 
 En staging desde `6d7e9e6`. Se verificaron la devolución y la anulación de custodias abiertas y cerradas. La emisión de sustituciones se probó con serie sintética en emuladores. [Resultados y consumo de cero folios oficiales](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
@@ -120,7 +126,7 @@ La corrección del crítico de `websocket-driver` (CAL-007) se integró en `b3bf
 
 La rama `fix/websocket-driver-0.8.1` corrigió esa alta en `32b80ea` (CAL-008). La auditoría de runtime de ese commit pasó con cuatro moderadas y cero altas o críticas. Pasaron las pruebas unitarias y las compilaciones. Las corridas en frío del 1 de diciembre registraron fallos en integración y navegador, varios reproducibles también en `main`. La entrega de Categorías del 2 de diciembre incorporó ese parche y verificó la versión 0.8.1 en el paquete publicado en staging. [Matriz de trazabilidad](matriz-trazabilidad.md).
 
-## Corte documental
+## Corte documental del 24 de noviembre de 2026
 
 - Fecha del corte: 24 de noviembre de 2026.
 - Rama inspeccionada: `main`.
@@ -136,7 +142,7 @@ La rama `fix/websocket-driver-0.8.1` corrigió esa alta en `32b80ea` (CAL-008). 
 - `desarrollo` local y remoto: `179e79863e2a6c940c9a24165b219bfb8ce59cc1`.
 - La rama de trabajo permanece por delante de `desarrollo` y todavía no está integrada.
 
-Este resumen describe el estado vigente. Las reglas completas permanecen en las [fuentes de verdad](../AGENTS.md#fuente-de-verdad) y la evidencia fechada en las specs de cada módulo, [integraciones](integraciones.md) y la [matriz](matriz-trazabilidad.md).
+Las secciones que siguen conservan el alcance, el despliegue y los pendientes del corte de noviembre. El [estado de staging del 10 de diciembre](#estado-de-staging-al-10-de-diciembre-de-2026) recoge los avances posteriores. Las reglas completas permanecen en las [fuentes de verdad](../AGENTS.md#fuente-de-verdad) y la evidencia fechada en las specs de cada módulo, [integraciones](integraciones.md) y la [matriz](matriz-trazabilidad.md).
 
 ## Alcance aprobado e implementado
 
@@ -203,7 +209,7 @@ El 10 de noviembre de 2026 se aplicó la skill oficial `angular-developer` al es
 
 El 10 de noviembre de 2026 se especificó un incremento que permite asignar después del alta permisos Ver, Crear, Editar, Cambiar estado y Eliminar sobre Categorías, Fabricantes y Modelos. El 11 de noviembre se amplió a Campus, se validó el backend sobre `2883ff57150bad1ef4fd3867a0d4ccd3190b9724` y se desplegó únicamente a staging. Ese mismo día la matriz se compactó en un acordeón y `6f112780370f9f890efc773e21288efc4f4f9497` incorporó su transición accesible. El cierre `4013c35ae9e8d6eb95bbcefe9321706a876ce5af` añadió revocación inmediata y selectiva; `88ea3afaa568bcc46a4aed45951e50049c2703fe` completa la frescura. El 20 de noviembre Áreas se incorporó como quinto módulo funcional, sin conceder alcance territorial y conservando reconciliación solo admin. `admin` conserva acceso total; `usuario` inicia sin permisos y recibe solo acciones explícitas desde la tabla de Usuarios. No incluye Coordinaciones ni alcance sobre Activos. Su decisión está en [ADR-007](decisiones/ADR-007-permisos-granulares-catalogos.md).
 
-## Staging vigente
+## Staging en el corte de noviembre
 
 - Proyecto exclusivo: `inventario-stg`; alias obligatorio `staging`.
 - Hosting responde HTTP 200 y sirve `main-HXAPQR7E.js` y `styles-TYZCJRJC.css`; ambos archivos remotos coinciden por tamaño y SHA-256 con el build de staging.
@@ -239,7 +245,7 @@ La aceptación de imágenes conservó la Categoría `QA Imagen cierre 121126` y 
 - Los cuatro avisos moderados transitivos de `google-gax` permanecen aceptados y documentados; no hay vulnerabilidades altas o críticas de runtime en el corte validado.
 - Los contadores preparados no se mantienen hasta que existan las entidades canónicas correspondientes.
 
-## Exclusiones actuales
+## Exclusiones en el corte de noviembre
 
 - Coordinaciones, coberturas y alcance territorial de Usuarios.
 - Activos individuales, personas, responsables, asignaciones, movimientos y responsivas.
