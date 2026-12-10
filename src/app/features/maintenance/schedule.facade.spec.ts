@@ -1,0 +1,62 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { AuthFacade } from '../../core/auth/auth.facade';
+import { ScheduleGateway } from './schedule.gateway';
+import { ScheduleFacade } from './schedule.facade';
+import type { ScheduleRequest } from '../../../../functions/src/maintenance-schedule';
+
+it('MAN-010 retries only the unconfirmed equipment with the original request ID', async () => {
+  const rows = ['uno', 'dos'].map((id) => ({
+    id,
+    placa: id,
+    nombre: id,
+    areaId: 'a',
+    area: 'A',
+    custodio: null,
+    visita: null,
+  }));
+  let lost = true;
+  const save = vi.fn(async (req: Extract<ScheduleRequest, { operation: 'save' }>) => {
+    if (req.activoId === 'dos' && lost) {
+      lost = false;
+      throw { code: 'functions/unavailable' };
+    }
+    return {
+      ...rows.find((r) => r.id === req.activoId),
+      visita: { id: req.activoId, fecha: req.fecha, version: 1 },
+    };
+  });
+  const can = signal(true);
+  TestBed.configureTestingModule({
+    providers: [
+      ScheduleFacade,
+      {
+        provide: AuthFacade,
+        useValue: {
+          can,
+          user: signal({ uid: 'user', rol: 'usuario', areaIds: ['a'] }),
+          revalidatePermissionDenial: vi.fn(),
+        },
+      },
+      { provide: ScheduleGateway, useValue: { candidates: async () => rows, save } },
+    ],
+  });
+  const vm = TestBed.inject(ScheduleFacade);
+  TestBed.tick();
+  await Promise.resolve();
+  vm.select(['uno', 'dos'], true);
+  vm.open('programar');
+  await vm.save('2099-03-01');
+  expect([...vm.selected()]).toEqual(['dos']);
+  expect(vm.failures()).toHaveLength(1);
+  vm.open('programar');
+  await vm.save('2099-03-01');
+  expect(save.mock.calls.map(([input]) => input.activoId)).toEqual(['uno', 'dos', 'dos']);
+  expect(save.mock.calls[1][0].solicitudId).toBe(save.mock.calls[2][0].solicitudId);
+  expect(vm.items().every((row) => row.visita?.version === 1)).toBe(true);
+  vm.select(['uno'], true);
+  can.set(false);
+  TestBed.tick();
+  expect(vm.selected().size).toBe(0);
+  expect(vm.items()).toEqual([]);
+});

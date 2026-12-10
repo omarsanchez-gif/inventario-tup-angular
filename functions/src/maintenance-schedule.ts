@@ -11,11 +11,14 @@ export interface ScheduleEquipment {
   custodio: string | null;
   visita: ScheduledVisit | null;
 }
+export type ScheduleCandidate = ScheduleEquipment & { areaId: string };
 export type ScheduleRequest =
+  | { operation: 'candidates' }
   | { operation: 'lookup'; placa: string }
   | {
       operation: 'save';
       activoId: string;
+      areaId?: string;
       visitaId: string | null;
       version: number;
       fecha: string;

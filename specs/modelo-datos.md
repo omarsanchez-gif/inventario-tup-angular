@@ -429,3 +429,7 @@ El campo opcional activos.mantenimientoProgramadoId referencia mantenimientos/{v
 ## Mantenimiento · Consulta general
 
 La consulta lee el puntero de la agenda en Activos y los documentos de visitas de la etapa 3. Un índice de activos por areaId y mantenimientoProgramadoId permite consultar las computadoras programadas por cobertura. El área de programación permanece en la visita como dato de la operación. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).
+
+## Mantenimiento · Selección múltiple
+
+La selección múltiple reutiliza la visita y el evento individual de la etapa 3. La selección y el resultado del lote son transitorios. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).
