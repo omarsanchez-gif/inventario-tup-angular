@@ -70,3 +70,7 @@ Se desplegó la función manageMaintenanceSchedule en Node.js 22, región us-cen
 
 - MAN-007: comprobar admin, Ver generales sin acceso a Activos, varias áreas, sin cobertura, permiso personal aislado y revocación. Trasladar un activo y verificar que solo el área actual lo ve. Excluir referencias inconsistentes, equipos archivados y equipos sin visita. <!-- trace:required -->
 - MAN-008: probar orden, búsqueda automática por valores visibles, filtro de área, total y paginación. Comprobar custodia y equipo compartido, estados vacíos, acceso por menú y URL, revocación en sesión y presentación a 320 px. <!-- trace:required -->
+
+### Verificación local
+
+La prueba de emuladores comprobó que un traslado retira la visita y sus totales de la cobertura anterior en la siguiente consulta. Chromium mostró doce visitas repartidas en dos páginas con un lector de dos áreas. El filtro redujo el listado a un equipo y la búsqueda por custodio funcionó sin acentos. Para la pantalla de 320 px se ajustó la distribución de los campos y se repitió el recorrido completo hasta la revocación. Las 200 pruebas Angular aprobaron, incluida una respuesta tardía al cambiar de áreas.
