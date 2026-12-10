@@ -143,3 +143,7 @@ La lectura personal exige identidad vinculada, perfil canónico activo y `misRes
 ### Responsivas · etapa 9
 
 La anulación valida Ver generales y Anular en el área original, el folio y la versión observados. El original anulado solo lo descarga gestión con acceso al expediente. La vista personal muestra el folio anulado exclusivamente a su titular. Emitir o confirmar exige que la custodia siga abierta.
+
+## Mantenimiento de equipos · Etapa 1
+
+El perfil canónico y las áreas de Activos se validan antes de resolver elegibilidad, fichas, totales y páginas. La categoría proviene de configuración del servidor. La lectura no otorga facultades para programar servicios. [Spec](modulo-mantenimiento/spec.md).

@@ -6,7 +6,7 @@ Al 10 de diciembre de 2026, las etapas 1 a 9 de Responsivas están publicadas en
 
 ## Mantenimiento de equipos
 
-Es el **siguiente módulo**. El primer paso es especificar qué trabajos de mantenimiento se registrarán, quién podrá consultarlos y registrarlos, y cómo se relacionarán con el activo y su custodio. El alcance funcional, las pruebas y el despliegue se acordarán al desarrollar los specs.
+El desarrollo empieza por identificar los equipos de la categoría institucional Computadora. La [spec](modulo-mantenimiento/spec.md) recoge la regla y el [plan de ocho etapas](modulo-mantenimiento/tareas.md) delimita los incrementos siguientes.
 
 La migración de las responsivas anteriores y la carga de activos desde Snipe-IT tienen seguimiento independiente.
 

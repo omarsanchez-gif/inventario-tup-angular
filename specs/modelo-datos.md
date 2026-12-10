@@ -413,3 +413,7 @@ La etapa 8 lee el expediente por el ID de Usuarios del receptor. La fecha de dev
 ### Responsivas · etapa 9
 
 Cada entrega conserva un expediente. La primera emisión sigue en `emisiones/inicial`. Las sustituciones usan `sustitucion-<versión>` y un objeto original independiente bajo la ruta de su emisión. El expediente conserva el identificador de la siguiente emisión al anular y el vínculo a la anterior. Cada emisión anulada conserva su motivo, responsable, fecha y estado anterior. Los eventos de confirmación se identifican por emisión. La custodia sigue siendo la fuente de fecha, operador y área de devolución.
+
+## Mantenimiento de equipos · Etapa 1
+
+Se reutilizan `activos.modeloId`, `modelos_activos.categoriaId`, el documento de Categorías y `activos.tipoEstado`. `MANTENIMIENTO_CATEGORIA_ID` identifica la categoría del entorno en Functions. Se verificó por nombre únicamente al vincular staging. No se copia estado en activos, modelos o categorías. [Spec](modulo-mantenimiento/spec.md).
