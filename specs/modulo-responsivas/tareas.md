@@ -107,4 +107,5 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 
 ## Etapa 9 · Devolución y corrección
 
-Cubrir RESP-019 a RESP-022 en emuladores y documentar en staging la anulación, las consultas y la devolución con registros sintéticos, verificando la serie oficial antes y después.
+- [x] Verificar RESP-019 a RESP-022 en emuladores, incluidas sustitución, carreras y permisos por área.
+- [x] Integrar por desarrollo y main, [verificar la devolución, anulación e historial en staging](pruebas.md#verificación-de-la-etapa-9), retirar ambos lotes y comprobar la serie oficial.

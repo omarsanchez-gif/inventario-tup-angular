@@ -58,6 +58,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "devoluciones-anulaciones-6d7e9e6",
+      "sha": "6d7e9e6c88b34fab7399241827650aac46dc154f",
+      "status": "passed",
+      "command": "GitHub Actions 48562755024 y 48562771465, RESP-019 a 022 en Emulator Suite, Chromium y recorridos autenticados en inventario-stg",
+      "result": "Devuelto antes y después de emitir y confirmar. Anulación por área original, sustitución con folio nuevo, historial y concurrencia verificados. Dos lotes de staging retirados y cero folios oficiales consumidos.",
+      "criteria": ["RESP-019", "RESP-020", "RESP-021", "RESP-022"]
+    },
+    {
       "id": "mis-responsivas-56ab3da",
       "sha": "56ab3da260217cbeda639cae82459c2a2ef1f81a",
       "status": "passed",
@@ -938,28 +946,32 @@
       "criterion": "RESP-019",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "devoluciones-anulaciones-6d7e9e6"
     },
     {
       "requirement": "RN-RESP-016",
       "criterion": "RESP-020",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "devoluciones-anulaciones-6d7e9e6"
     },
     {
       "requirement": "RN-RESP-017",
       "criterion": "RESP-021",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "devoluciones-anulaciones-6d7e9e6"
     },
     {
       "requirement": "RN-RESP-017",
       "criterion": "RESP-022",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "devoluciones-anulaciones-6d7e9e6"
     },
     {
       "requirement": "RN-RESP-015",
