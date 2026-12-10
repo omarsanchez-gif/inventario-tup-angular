@@ -241,10 +241,9 @@ describe('AdminShell', () => {
           '#responsivas-navigation button:disabled, #responsivas-navigation a',
         ),
       ].map((b) => b.textContent?.trim());
-    expect(options()).toEqual(['Mis responsivas Próximamente', 'Ver responsivas']);
-    expect(
-      root.querySelector('[href="/responsivas/mis-responsivas"], [href="/usuarios"]'),
-    ).toBeNull();
+    expect(options()).toEqual(['Mis responsivas', 'Ver responsivas']);
+    expect(root.querySelector('[href="/responsivas/mis-responsivas"]')).not.toBeNull();
+    expect(root.querySelector('[href="/usuarios"]')).toBeNull();
     for (const [id, name] of [
       ['responsivas', 'Ver responsivas'],
       ['misResponsivas', 'Mis responsivas'],
@@ -252,7 +251,7 @@ describe('AdminShell', () => {
       grants.set([id]);
       fixture.detectChanges();
       expect(toggle()?.getAttribute('aria-expanded')).toBe('true');
-      expect(options()).toEqual([id === 'responsivas' ? name : name + ' Próximamente']);
+      expect(options()).toEqual([name]);
     }
     grants.set([]);
     fixture.detectChanges();

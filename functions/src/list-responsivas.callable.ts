@@ -1,3 +1,4 @@
+import { personalList } from './personal-responsivas.js';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import type { DocumentSnapshot, Transaction } from 'firebase-admin/firestore';
 import { adminIdentity, authorizeRequest, firestore as db } from './authorization-runtime.js';
@@ -193,6 +194,7 @@ export const listResponsivas = onCall(
     const identity = adminIdentity(request.auth);
     if (!identity) throw new HttpsError('unauthenticated', 'Se requiere una sesión.');
     if (!identity.authorized) denied();
+    if (request.data?.operation === 'listMine') return personalList(identity, request.data);
     const input = parse(request.data);
     return db.runTransaction(
       async (tx) => {

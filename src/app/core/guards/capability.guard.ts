@@ -4,6 +4,7 @@ import { type CanActivateFn, Router } from '@angular/router';
 import { AuthFacade } from '../auth/auth.facade';
 
 const navigationRounds = {
+  misResponsivas: 'responsivas',
   responsivas: 'responsivas',
   activos: 'inventory',
   categorias: 'categories',

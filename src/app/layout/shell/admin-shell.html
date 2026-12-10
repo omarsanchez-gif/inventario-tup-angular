@@ -72,20 +72,14 @@
           </button>
           <div class="navigation__subnav" id="responsivas-navigation" [hidden]="!responsivasOpen()">
             @for (option of responsivaOptions(); track option.id) {
-              @if (option.id === 'responsivas') {
-                <a
-                  class="navigation__sublink"
-                  routerLink="/responsivas/generales"
-                  routerLinkActive="navigation__sublink--active"
-                  ariaCurrentWhenActive="page"
-                  (click)="closeNavigationOnMobile()"
-                  >{{ option.label }}</a
-                >
-              } @else {
-                <button type="button" class="navigation__sublink navigation__pending" disabled>
-                  {{ option.label }} <small>Próximamente</small>
-                </button>
-              }
+              <a
+                class="navigation__sublink"
+                [routerLink]="option.route"
+                routerLinkActive="navigation__sublink--active"
+                ariaCurrentWhenActive="page"
+                (click)="closeNavigationOnMobile()"
+                >{{ option.label }}</a
+              >
             }
           </div>
         </div>
