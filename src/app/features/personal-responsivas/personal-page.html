@@ -60,7 +60,7 @@
             </tr>
           </thead>
           <tbody>
-            @for (row of result.items; track row.id) {
+            @for (row of result.items; track row.folio) {
               <tr>
                 <td>{{ row.folio }}</td>
                 <td>{{ row.placa || 'Sin registrar' }}</td>
@@ -68,16 +68,20 @@
                 <td>{{ row.fechaEntrega | date: 'dd/MM/yyyy' : '-0500' }}</td>
                 <td>{{ states[row.estado] }}</td>
                 <td>
-                  <button
-                    class="icon-button icon-button--secondary"
-                    type="button"
-                    title="Descargar PDF original"
-                    [attr.aria-label]="'Descargar PDF original de ' + row.folio"
-                    [disabled]="!!vm.downloading()"
-                    (click)="vm.download(row)"
-                  >
-                    <app-icon name="download" />
-                  </button>
+                  @if (row.estado !== 'anulada') {
+                    <button
+                      class="icon-button icon-button--secondary"
+                      type="button"
+                      title="Descargar PDF original"
+                      [attr.aria-label]="'Descargar PDF original de ' + row.folio"
+                      [disabled]="!!vm.downloading()"
+                      (click)="vm.download(row)"
+                    >
+                      <app-icon name="download" />
+                    </button>
+                  } @else {
+                    <span aria-label="Original anulado">—</span>
+                  }
                 </td>
               </tr>
             }
@@ -103,7 +107,7 @@
           {{
             vm.view() === 'vigentes'
               ? 'Aquí aparecen los documentos emitidos de los equipos que tiene asignados.'
-              : 'Aquí aparecen los documentos emitidos de los equipos que ya devolvió.'
+              : 'Aquí aparecen las responsivas de equipos devueltos y los folios anulados.'
           }}
         </p>
       </div>

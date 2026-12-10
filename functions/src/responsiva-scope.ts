@@ -14,6 +14,14 @@ export function covers(scope: DeliveryScope, id: unknown): id is string {
   return validDocumentId(id) && (scope === 'all' || scope.includes(id));
 }
 
+export function validEmissionId(id: unknown): id is string {
+  return typeof id === 'string' && /^(inicial|sustitucion-[1-9]\d{0,15})$/u.test(id);
+}
+export function emissionSlot(record: DocumentSnapshot): string {
+  const slot = record.get('emisionActualId') ?? 'inicial';
+  if (!validEmissionId(slot)) throw new Error('Referencia de emisión inválida.');
+  return slot;
+}
 export function matchesDelivery(doc: DocumentSnapshot, custody: DocumentSnapshot, assetId: string) {
   return !custody.get('fechaDevolucion') && matchesCustody(doc, custody, assetId);
 }
@@ -33,9 +41,11 @@ export function matchesCustody(doc: DocumentSnapshot, custody: DocumentSnapshot,
     validDocumentId(doc.get('usuarioId')) &&
     doc.get('usuarioId') === custody.get('usuarioId') &&
     doc.get('areaId') === custody.get('areaEntrega') &&
-    ((doc.get('estado') === 'pendiente' && doc.get('emisionVigenteId') === null) ||
+    ((['pendiente', 'anulada'].includes(doc.get('estado')) &&
+      doc.get('emisionVigenteId') === null) ||
       (['por_firmar', 'firmada_entregada'].includes(doc.get('estado')) &&
-        doc.get('emisionVigenteId') === 'inicial' &&
+        validEmissionId(doc.get('emisionVigenteId')) &&
+        doc.get('emisionVigenteId') === emissionSlot(doc) &&
         typeof doc.get('folio') === 'string')) &&
     doc.get('requiereResponsiva') === true &&
     typeof delivered?.isEqual === 'function' &&

@@ -263,7 +263,23 @@ export const manageInventoryCustody = onCall(
           asset['asignado'] !== true
         )
           conflict('La entrega ya no está vigente.');
+        const receiptId = event['responsivaId'];
+        const receipt =
+          typeof receiptId === 'string' &&
+          receiptId ===
+            createHash('sha256')
+              .update(JSON.stringify([id, eventRef.id]))
+              .digest('hex')
+            ? await tx.get(db.collection('responsivas').doc(receiptId))
+            : null;
         tx.update(eventRef, {
+          ...(receipt?.exists
+            ? {
+                estadoDocumentalAlDevolver: receipt.get('estado'),
+                placaDevolucion: asset['placa'] ?? '',
+                nombreActivoDevolucion: asset['nombre'] ?? '',
+              }
+            : {}),
           areaDevolucion: area,
           uidDevolucion: operator.uid,
           operadorDevolucion: profile['nombre'] ?? null,

@@ -451,7 +451,7 @@ test('RESP-017 RESP-005 reads current and historical personal originals without 
     await fixture.cleanup();
   }
 });
-test('RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and downloads it from the table', async ({
+test('RESP-021 RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and downloads it from the table', async ({
   page,
 }) => {
   test.slow();
@@ -546,9 +546,29 @@ test('RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and downloads 
     expect(Buffer.concat(chunks)).toEqual(Buffer.concat(parts));
     await row.getByRole('button', { name: 'Ver detalle de R4-00' }).click();
     await expect(dialog).toContainText('Entrega física QA');
+    await expect(dialog.getByRole('heading', { name: 'Historial del expediente' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
     await page.getByLabel('Estado documental').selectOption('pendiente');
     await expect(row).toHaveCount(0);
+    await page.getByLabel('Estado documental').selectOption('');
+    await row.getByRole('button', { name: 'Anular folio QA-233' }).click();
+    const annul = dialog.getByRole('button', { name: 'Confirmar anulación' });
+    await expect(annul).toBeDisabled();
+    await dialog.getByLabel('Motivo de anulación').fill('Corrección QA');
+    await annul.click();
+    await expect(row).toContainText('Pendiente de sustitución');
+    await row.getByRole('button', { name: 'Ver detalle de R4-00' }).click();
+    await expect(dialog).toContainText('Corrección QA');
+    await expect(
+      dialog.getByRole('button', { name: 'Descargar original anulado QA-233' }),
+    ).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await page.getByLabel('Custodia', { exact: true }).selectOption('cerradas');
+    await page.getByLabel('Buscar', { exact: true }).fill('R4-15');
+    await expect(page.getByRole('row').filter({ hasText: 'R4-15' })).toContainText(
+      'Cerrada sin emisión',
+    );
+    await page.getByLabel('Custodia', { exact: true }).selectOption('vigentes');
     await firestore.doc('responsivas/' + fixtures.ids[1]).update({ folio: 'QA-RESERVA' });
     await page.getByLabel('Buscar', { exact: true }).fill('R4-01');
     const retry = page.getByRole('button', { name: 'Reintentar emisión de R4-01' });
@@ -560,7 +580,7 @@ test('RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and downloads 
       .bucket('demo-inventario-tup.appspot.com')
       .file('responsivas/' + id + '/inicial/original.pdf')
       .delete({ ignoreNotFound: true });
-    await firestore.doc('responsivas/' + id + '/eventos/confirmar-inicial').delete();
+    await firestore.recursiveDelete(firestore.collection('responsivas/' + id + '/eventos'));
     await firestore.doc('responsivas/' + id + '/emisiones/inicial').delete();
     await firestore.doc('responsivas_folios/QA-233').delete();
     await setup.cleanup();

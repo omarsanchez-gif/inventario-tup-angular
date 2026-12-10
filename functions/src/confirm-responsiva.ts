@@ -1,3 +1,4 @@
+import { emissionSlot } from './responsiva-scope.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import type { AdminIdentity } from './admin-users.js';
 import { firestore as db } from './authorization-runtime.js';
@@ -50,13 +51,14 @@ export async function confirmDelivery(caller: AdminIdentity, input: unknown) {
       )
     )
       return invalid('Marque ambas comprobaciones y revise la fecha efectiva y las observaciones.');
-    const eventRef = record.ref.collection('eventos').doc('confirmar-inicial');
+    const slot = emissionSlot(record);
+    const eventRef = record.ref.collection('eventos').doc('confirmar-' + slot);
     const [emission, event] = await tx.getAll(
-      record.ref.collection('emisiones').doc('inicial'),
+      record.ref.collection('emisiones').doc(slot),
       eventRef,
     );
     if (
-      record.get('emisionVigenteId') !== 'inicial' ||
+      record.get('emisionVigenteId') !== slot ||
       record.get('folio') !== folio ||
       emission?.get('fase') !== 'emitida' ||
       emission.get('folio') !== folio ||
@@ -79,7 +81,7 @@ export async function confirmDelivery(caller: AdminIdentity, input: unknown) {
       return conflict('La responsiva cambió. Actualice la lista para consultar la confirmación.');
     tx.create(eventRef, {
       accion: 'confirmarEntrega',
-      emisionId: 'inicial',
+      emisionId: slot,
       folio,
       operadorId: operator,
       operadorNombre: operatorName,

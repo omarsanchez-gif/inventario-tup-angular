@@ -139,3 +139,7 @@ Ver generales y Confirmar entrega se revalidan dentro de la transacción, con pe
 ### Mis responsivas
 
 La lectura personal exige identidad vinculada, perfil canónico activo y `misResponsivas.ver`, con independencia del rol y las áreas. El servidor limita la consulta por `usuarioId` y verifica los vínculos de custodia y emisión, incluidos los documentos de entregas cerradas. La proyección excluye identidad ajena, datos de gestión y observaciones internas. La respuesta a un ID ajeno es la misma que a uno inexistente. La descarga comprueba generación y SHA-256 del original privado. Un cambio de cuenta o la revocación descarta la lista y las descargas en curso.
+
+### Responsivas · etapa 9
+
+La anulación valida Ver generales y Anular en el área original, el folio y la versión observados. El original anulado solo lo descarga gestión con acceso al expediente. La vista personal muestra el folio anulado exclusivamente a su titular. Emitir o confirmar exige que la custodia siga abierta.

@@ -5,9 +5,21 @@ import { adminIdentity, authorizeRequest, firestore as db } from './authorizatio
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, validDocumentId } from './inventory-scope.js';
 import { readLabels } from './inventory-search.js';
-import { batchRead, covers, matchesDelivery, type DeliveryScope } from './responsiva-scope.js';
+import {
+  batchRead,
+  covers,
+  emissionSlot,
+  matchesCustody,
+  type DeliveryScope,
+} from './responsiva-scope.js';
 
-import { documentStates, deliveryDay, type DocumentState } from './responsiva-confirmation.js';
+import { history } from './responsiva-history.js';
+import {
+  documentStates,
+  closureLabel,
+  deliveryDay,
+  type DocumentState,
+} from './responsiva-confirmation.js';
 
 function invalid(): never {
   throw new HttpsError('invalid-argument', 'Revise los filtros de responsivas.');
@@ -35,6 +47,7 @@ function parse(data: unknown) {
     operation,
     id,
     page = 1,
+    vista = 'vigentes',
     search = '',
     areaId = '',
     categoriaId = '',
@@ -49,10 +62,12 @@ function parse(data: unknown) {
   }
   if (
     operation !== 'list' ||
+    !['vigentes', 'cerradas'].includes(String(vista)) ||
     Object.keys(data).some(
       (k) =>
         ![
           'operation',
+          'vista',
           'page',
           'search',
           'areaId',
@@ -62,7 +77,7 @@ function parse(data: unknown) {
           'estado',
         ].includes(k),
     ) ||
-    !['', ...Object.keys(documentStates)].includes(String(estado)) ||
+    !['', 'con_anulaciones', ...Object.keys(documentStates)].includes(String(estado)) ||
     typeof page !== 'number' ||
     !Number.isSafeInteger(page) ||
     page < 1 ||
@@ -75,7 +90,17 @@ function parse(data: unknown) {
   const start = date(desde),
     end = date(hasta);
   if (start && end && start > end) invalid();
-  return { operation, page, search, areaId, categoriaId, start, end, estado } as const;
+  return {
+    operation,
+    cerradas: vista === 'cerradas',
+    page,
+    search,
+    areaId,
+    categoriaId,
+    start,
+    end,
+    estado,
+  } as const;
 }
 function normalize(text: string) {
   return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
@@ -100,7 +125,7 @@ async function candidates(tx: Transaction, scope: DeliveryScope, id?: string) {
   }
   return documents;
 }
-async function rows(tx: Transaction, scope: DeliveryScope, id?: string) {
+async function rows(tx: Transaction, scope: DeliveryScope, id?: string, closed = false) {
   const pending = (await candidates(tx, scope, id)).filter(
     (d) =>
       covers(scope, d.get('areaId')) &&
@@ -116,26 +141,28 @@ async function rows(tx: Transaction, scope: DeliveryScope, id?: string) {
     ),
   );
   const byId = new Map(pending.map((d) => [d.id, d]));
-  const open = custodias.filter((c) => {
+  const deliveries = custodias.filter((c) => {
     const d = byId.get(c.get('responsivaId'));
     return (
       c.exists &&
       d &&
       validDocumentId(c.get('categoriaId')) &&
-      matchesDelivery(d, c, c.ref.parent.parent!.id)
+      (!c.get('fechaDevolucion') || typeof c.get('fechaDevolucion').toDate === 'function') &&
+      (id || Boolean(c.get('fechaDevolucion')) === closed) &&
+      matchesCustody(d, c, c.ref.parent.parent!.id)
     );
   });
   const [goods, models] = await Promise.all([
     batchRead(
       tx,
-      open.map((c) => c.ref.parent.parent!),
+      deliveries.map((c) => c.ref.parent.parent!),
       ['custodiaId', 'asignado', 'placa', 'nombre', 'numeroSerie'],
     ),
     readLabels(
       db,
       tx,
       'modelos_activos',
-      open.map((c) => c.get('modeloId')),
+      deliveries.map((c) => c.get('modeloId')),
       ['fabricanteId'],
     ),
   ]);
@@ -151,21 +178,31 @@ async function rows(tx: Transaction, scope: DeliveryScope, id?: string) {
     models.map((m) => [m.id, brandNames.get(m.get('fabricanteId')) ?? '']),
   );
   const byAsset = new Map(goods.map((g) => [g.id, g]));
-  return open.flatMap((c) => {
+  return deliveries.flatMap((c) => {
+    const record = byId.get(c.get('responsivaId'))!;
+    const returned = Boolean(c.get('fechaDevolucion'));
+    const closeState =
+      c.get('estadoDocumentalAlDevolver') ?? record.get('estadoAlCierre') ?? record.get('estado');
     const asset = byAsset.get(c.ref.parent.parent!.id);
-    if (!asset?.exists || asset.get('asignado') !== true || asset.get('custodiaId') !== c.id)
+    if (
+      !asset?.exists ||
+      (!returned && (asset.get('asignado') !== true || asset.get('custodiaId') !== c.id))
+    )
       return [];
     const entrega: Date = c.get('fechaEntrega').toDate();
     return [
       {
-        id: label(c, 'responsivaId'),
+        id: record.id,
+        tieneAnulaciones: record.get('tieneAnulaciones') === true,
+        cierre: returned ? closureLabel(closeState, !!record.get('sustituyeId')) : '',
+        sustitucion: !!record.get('sustituyeId'),
         estado: byId.get(c.get('responsivaId'))!.get('estado') as DocumentState,
         version: byId.get(c.get('responsivaId'))!.get('version') as number,
         folio: label(byId.get(c.get('responsivaId')), 'folio'),
         fecha: deliveryDay(entrega),
         entrega: entrega.toISOString(),
-        placa: label(asset, 'placa'),
-        activo: label(asset, 'nombre'),
+        placa: label(c, 'placaDevolucion') || label(asset, 'placa'),
+        activo: label(c, 'nombreActivoDevolucion') || label(asset, 'nombre'),
         serie: label(asset, 'numeroSerie'),
         receptor: label(c, 'nombre'),
         areaId: label(c, 'areaEntrega'),
@@ -209,18 +246,28 @@ export const listResponsivas = onCall(
         )
           denied();
         const scope = profile['rol'] === 'admin' ? 'all' : assignedAreas(profile['areaIds']);
-        const items = await rows(tx, scope, input.id);
+        const items = await rows(tx, scope, input.id, input.cerradas);
         if (input.operation === 'detail') {
           if (!items[0]) unavailable();
           const row = items[0];
-          if (row.estado !== 'firmada_entregada') return { item: row };
+          const record = await tx.get(db.collection('responsivas').doc(row.id));
+          const custody = await tx.get(
+            db
+              .collection('activos')
+              .doc(record.get('activoId'))
+              .collection('custodias')
+              .doc(record.get('custodiaId')),
+          );
+          const historial = await history(tx, record, custody);
+          if (row.estado !== 'firmada_entregada') return { item: { ...row, historial } };
           const evidence = await tx.get(
-            db.doc('responsivas/' + row.id + '/eventos/confirmar-inicial'),
+            record.ref.collection('eventos').doc('confirmar-' + emissionSlot(record)),
           );
           if (!evidence.exists) unavailable();
           return {
             item: {
               ...row,
+              historial,
               confirmacion: {
                 fechaEfectiva: evidence.get('fechaEfectiva'),
                 operadorNombre: evidence.get('operadorNombre'),
@@ -232,9 +279,29 @@ export const listResponsivas = onCall(
         }
         items.sort((a, b) => b.entrega.localeCompare(a.entrega) || a.id.localeCompare(b.id));
         const words = normalize(input.search).split(/\s+/u);
+        const previousFolios = new Map<string, string>();
+        if (input.search.trim()) {
+          await Promise.all(
+            items
+              .filter((r) => r.tieneAnulaciones)
+              .map(async (row) => {
+                const events = await tx.get(
+                  db
+                    .collection('responsivas')
+                    .doc(row.id)
+                    .collection('eventos')
+                    .where('accion', '==', 'anular')
+                    .select('folio'),
+                );
+                previousFolios.set(row.id, events.docs.map((e) => e.get('folio')).join(' '));
+              }),
+          );
+        }
         const filtered = items.filter((r) => {
           if (
-            (input.estado && input.estado !== r.estado) ||
+            (input.estado === 'con_anulaciones'
+              ? !r.tieneAnulaciones
+              : input.estado && input.estado !== r.estado) ||
             (input.areaId && input.areaId !== r.areaId) ||
             (input.categoriaId && input.categoriaId !== r.categoriaId) ||
             (input.start && r.fecha < input.start) ||
@@ -256,7 +323,8 @@ export const listResponsivas = onCall(
               r.fecha,
               r.fecha.split('-').reverse().join('/'),
               r.folio || '—',
-              documentStates[r.estado] + ' vigente',
+              previousFolios.get(r.id) ?? '',
+              documentStates[r.estado] + ' ' + (r.cierre || 'vigente'),
             ].join(' '),
           );
           return words.every((w) => haystack.includes(w));
@@ -266,10 +334,25 @@ export const listResponsivas = onCall(
           items: filtered
             .slice((page - 1) * 10, page * 10)
             .map(
-              ({ id, fecha, placa, activo, receptor, campus, area, estado, folio, version }) => ({
+              ({
+                id,
+                fecha,
+                placa,
+                activo,
+                receptor,
+                campus,
+                area,
+                estado,
+                folio,
+                version,
+                cierre,
+                sustitucion,
+              }) => ({
                 id,
                 estado,
                 version,
+                cierre,
+                sustitucion,
                 folio,
                 fecha,
                 placa,

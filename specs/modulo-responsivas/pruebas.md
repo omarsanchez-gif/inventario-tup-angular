@@ -283,10 +283,10 @@ Las pruebas de folio, estados emitidos y cierres se incorporarán al habilitar e
 ## Confirmación, cierre y corrección · RN-RESP-015–017
 
 - RESP-018: probar casillas desmarcadas, una sola marcada, fecha futura y fecha previa a la entrega. Solo confirmar datos válidos con permiso. Verificar autor, hora del servidor, fecha efectiva, versión y observación interna, sin adjunto, nueva custodia ni duplicación por doble clic. <!-- trace:required -->
-- RESP-019: devolver antes de emitir, antes de confirmar y después de confirmar. Conservar el último estado y la incidencia que corresponda. La devolución funciona aunque el titular esté inactivo o el operador carezca de permisos documentales.
-- RESP-020: trasladar el bien de A a B manteniendo la custodia y comprobar la política territorial acordada. El PDF conserva los datos originales y el titular conserva su acceso. La devolución usa el área actual del activo.
-- RESP-021: anular con y sin motivo. Conservar original, confirmaciones y folio. La custodia sigue vigente. Una sustitución autorizada enlaza ambas versiones con nuevo número y exige nueva confirmación. Reimprimir no consume folio.
-- RESP-022: competir emisión contra devolución y confirmación contra anulación. Evitar dos documentos vigentes, publicación tardía de un archivo y confirmación de un folio sustituido. Registrar el resultado recuperable y comprobar que una respuesta tardía no vuelve a abrir la entrega.
+- RESP-019: devolver antes de emitir, antes de confirmar y después de confirmar. Conservar el último estado y la incidencia que corresponda. La devolución funciona aunque el titular esté inactivo o el operador carezca de permisos documentales. <!-- trace:required -->
+- RESP-020: trasladar el bien de A a B manteniendo la custodia y comprobar la política territorial acordada. El PDF conserva los datos originales y el titular conserva su acceso. La devolución usa el área actual del activo. <!-- trace:required -->
+- RESP-021: anular con y sin motivo. Conservar original, confirmaciones y folio. La custodia sigue vigente. Una sustitución autorizada enlaza ambas versiones con nuevo número y exige nueva confirmación. Reimprimir no consume folio. <!-- trace:required -->
+- RESP-022: competir emisión contra devolución y confirmación contra anulación. Evitar dos documentos vigentes, publicación tardía de un archivo y confirmación de un folio sustituido. Registrar el resultado recuperable y comprobar que una respuesta tardía no vuelve a abrir la entrega. <!-- trace:required -->
 
 ## Validación transversal · RN-RESP-001–017
 
@@ -359,3 +359,7 @@ El 9 de diciembre de 2026 se verificó en `inventario-stg` el commit `56ab3da`, 
 | Pruebas automatizadas           | Pasaron 198 pruebas locales de Angular y los 23 recorridos Chromium del [PR a main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48438696039). También pasó la [validación del commit desplegado](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48439537487).                                                                                   |
 | Despliegue                      | Hosting publicó `09903fb0465e29e7` a las 19:27, hora de Cancún. Los 23 archivos coincidieron con el build. Las revisiones `listresponsivas-00004-tuj` y `manageresponsivapdf-00005-sal` quedaron activas con mínimo de instancias en cero. Ambas devolvieron HTTP 401 al consultar sin sesión.                                                                                                     |
 | Serie oficial y retirada        | La serie conservó el último número reservado y su fecha de actualización. La plantilla oficial mantuvo su revisión. Las huellas SHA-256 de los tres originales de prueba coincidieron y los 15 registros conservaron su versión durante la consulta. Se retiraron los 15 registros y los tres PDF del lote QA y se comprobó su ausencia. Folios oficiales consumidos: **0**.                       |
+
+## Verificación de la etapa 9
+
+En emuladores se comprueban sustituciones y reservas con la serie de pruebas. En staging se usan exclusivamente folios sintéticos preparados fuera de la serie y se comparan los originales y la configuración oficial al cerrar el recorrido.

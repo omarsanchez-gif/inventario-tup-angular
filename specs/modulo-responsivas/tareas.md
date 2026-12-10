@@ -104,3 +104,7 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 
 - [x] Verificar RESP-005, RESP-006 y RESP-017 en emuladores y Chromium con titulares sin áreas, separación de personas, custodias cerradas, descarga e invalidación de sesión.
 - [x] Integrar por desarrollo y main. [Verificar ambas vistas y sus descargas en staging](pruebas.md#verificación-de-la-etapa-8), retirar el lote de prueba y comprobar el consumo de cero folios oficiales.
+
+## Etapa 9 · Devolución y corrección
+
+Cubrir RESP-019 a RESP-022 en emuladores y documentar en staging la anulación, las consultas y la devolución con registros sintéticos, verificando la serie oficial antes y después.

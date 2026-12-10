@@ -16,6 +16,7 @@ import type {
 
 import type { PersonalPage, PersonalView } from '../../../../functions/src/responsiva-document';
 export interface Filters {
+  vista?: 'vigentes' | 'cerradas';
   search: string;
   areaId: string;
   categoriaId: string;
@@ -28,6 +29,8 @@ interface Option {
   nombre: string;
 }
 export interface Pending {
+  cierre?: string;
+  sustitucion?: boolean;
   estado: DocumentState;
   version: number;
   folio: string;
@@ -40,6 +43,7 @@ export interface Pending {
   area: string;
 }
 export interface Detail extends Pending {
+  historial?: import('../../../../functions/src/responsiva-confirmation').HistoryEvent[];
   serie: string;
   modelo: string;
   categoria: string;
@@ -75,8 +79,8 @@ export class ResponsivasGateway {
       )({ operation: 'listMine', vista, page })
     ).data;
   }
-  downloadMine(id: string) {
-    return this.pdf<PdfBytes>({ operation: 'downloadMine', id });
+  downloadMine(id: string, folio: string) {
+    return this.pdf<PdfBytes>({ operation: 'downloadMine', id, folio });
   }
   async list(filters: Filters, page: number) {
     return (
@@ -106,8 +110,8 @@ export class ResponsivasGateway {
   issue(id: string, formulario: DeliveryInput, revisionPrevia: string) {
     return this.pdf<{ folio: string }>({ operation: 'issue', id, formulario, revisionPrevia });
   }
-  recover(id: string) {
-    return this.pdf<{ folio: string }>({ operation: 'recover', id });
+  recover(id: string, folio: string) {
+    return this.pdf<{ folio: string }>({ operation: 'recover', id, folio });
   }
   confirm(row: Pending, form: DeliveryConfirmation) {
     return this.pdf<{ folio: string }>({
@@ -118,8 +122,20 @@ export class ResponsivasGateway {
       ...form,
     });
   }
-  download(id: string) {
-    return this.pdf<PdfBytes>({ operation: 'download', id });
+  annul(row: Pending, motivo: string) {
+    return this.pdf<{ folio: string }>({
+      operation: 'annul',
+      id: row.id,
+      folio: row.folio,
+      version: row.version,
+      motivo,
+    });
+  }
+  downloadHistory(id: string, emisionId: string) {
+    return this.pdf<PdfBytes>({ operation: 'downloadHistory', id, emisionId });
+  }
+  download(id: string, folio: string) {
+    return this.pdf<PdfBytes>({ operation: 'download', id, folio });
   }
   async detail(id: string) {
     return (

@@ -1,4 +1,5 @@
 export const documentStates = {
+  anulada: 'Anulada',
   pendiente: 'Pendiente',
   por_firmar: 'Por firmar y entregar',
   firmada_entregada: 'Firmada y entregada',
@@ -31,4 +32,19 @@ export function validConfirmation(input: DeliveryConfirmation, firstDay: string,
     typeof input.observaciones === 'string' &&
     input.observaciones.length <= 1500
   );
+}
+
+export interface HistoryEvent {
+  accion: string;
+  fecha: string;
+  operador: string;
+  folio?: string;
+  detalle?: string;
+  originalAnulado?: string;
+}
+export function closureLabel(state: DocumentState, replacement = false) {
+  if (state === 'pendiente' && replacement) return 'Cerrada sin sustitución';
+  if (state === 'pendiente') return 'Cerrada sin emisión';
+  if (state === 'por_firmar') return 'Cerrada sin confirmación';
+  return 'Cerrada';
 }

@@ -4,7 +4,7 @@ import { firestore as db } from './authorization-runtime.js';
 import type { AdminIdentity } from './admin-users.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { validDocumentId } from './inventory-scope.js';
-import { batchRead, matchesCustody } from './responsiva-scope.js';
+import { batchRead, matchesCustody, emissionSlot } from './responsiva-scope.js';
 
 import type { PersonalItem, PersonalPage } from './responsiva-document.js';
 
@@ -26,14 +26,14 @@ function eligible(r: DocumentSnapshot, person: string) {
     validDocumentId(r.get('activoId')) &&
     validDocumentId(r.get('custodiaId')) &&
     ['por_firmar', 'firmada_entregada'].includes(r.get('estado')) &&
-    r.get('emisionVigenteId') === 'inicial' &&
+    r.get('emisionVigenteId') === emissionSlot(r) &&
     typeof r.get('folio') === 'string' &&
     !!r.get('folio')
   );
 }
 const custodyRef = (r: DocumentSnapshot) =>
   db.collection('activos').doc(r.get('activoId')).collection('custodias').doc(r.get('custodiaId'));
-const emissionRef = (r: DocumentSnapshot) => r.ref.collection('emisiones').doc('inicial');
+const emissionRef = (r: DocumentSnapshot) => r.ref.collection('emisiones').doc(emissionSlot(r));
 const custodyFields = [
   'fechaEntrega',
   'fechaDevolucion',
@@ -43,6 +43,7 @@ const custodyFields = [
   'requiereResponsiva',
 ];
 const emissionFields = [
+  'anulacion.estadoAnterior',
   'fase',
   'folio',
   'generation',
@@ -59,6 +60,7 @@ function entry(
     !c?.exists ||
     !e?.exists ||
     !matchesCustody(r, c, r.get('activoId')) ||
+    e.get('anulacion') ||
     e.get('fase') !== 'emitida' ||
     e.get('folio') !== r.get('folio') ||
     typeof e.get('generation') !== 'string' ||
@@ -107,12 +109,44 @@ export async function personalList(
         batchRead(tx, records.map(emissionRef), emissionFields),
       ]);
       const byPath = new Map([...custodies, ...emissions].map((d) => [d.ref.path, d]));
-      const items = records
-        .flatMap((r) => {
-          const result = entry(r, byPath.get(custodyRef(r).path), byPath.get(emissionRef(r).path));
-          return result && result.view === vista ? [result.item] : [];
-        })
-        .sort((a, b) => b.fechaEntrega.localeCompare(a.fechaEntrega) || a.id.localeCompare(b.id));
+      const items = records.flatMap((r) => {
+        const result = entry(r, byPath.get(custodyRef(r).path), byPath.get(emissionRef(r).path));
+        return result && result.view === vista ? [result.item] : [];
+      });
+      if (vista === 'historico') {
+        for (const record of results.docs.filter(
+          (r) =>
+            r.get('tieneAnulaciones') === true &&
+            validDocumentId(r.get('activoId')) &&
+            validDocumentId(r.get('custodiaId')),
+        )) {
+          const custody = byPath.get(custodyRef(record).path) ?? (await tx.get(custodyRef(record)));
+          if (!custody.exists || !matchesCustody(record, custody, record.get('activoId'))) continue;
+          const all = await tx.get(record.ref.collection('emisiones').select(...emissionFields));
+          for (const e of all.docs) {
+            if (
+              e.get('fase') !== 'emitida' ||
+              !e.get('anulacion') ||
+              typeof e.get('folio') !== 'string'
+            )
+              continue;
+            items.push({
+              id: record.id,
+              folio: e.get('folio'),
+              placa: e.get('datos.entrega.placa') ?? '',
+              activo: e.get('datos.entrega.activo') ?? '',
+              fechaEntrega: custody.get('fechaEntrega').toDate().toISOString(),
+              estado: 'anulada',
+            });
+          }
+        }
+      }
+      items.sort(
+        (a, b) =>
+          b.fechaEntrega.localeCompare(a.fechaEntrega) ||
+          a.id.localeCompare(b.id) ||
+          a.folio.localeCompare(b.folio),
+      );
       const actual = Math.min(page, Math.max(1, Math.ceil(items.length / 10)));
       return {
         items: items.slice((actual - 1) * 10, actual * 10),
@@ -131,6 +165,7 @@ export async function personalOriginal(tx: Transaction, caller: AdminIdentity, i
   const result = entry(r, c, e);
   if (!result) throw unavailable();
   return {
+    slot: emissionSlot(r),
     fase: 'emitida' as const,
     folio: result.item.folio,
     generation: result.generation,

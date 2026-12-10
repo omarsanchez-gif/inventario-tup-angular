@@ -43,12 +43,16 @@ export class ResponsivasFacade {
           user.areaIds,
           this.auth.can('responsivas', 'generar'),
           this.canConfirm(),
+          this.canAnnul(),
         ])
       : '';
   });
   private readonly document = inject(DOCUMENT);
   readonly canGenerate = computed(() => this.auth.can('responsivas', 'generar'));
   readonly canConfirm = computed(() => this.auth.can('responsivas', 'confirmarEntrega'));
+  readonly canAnnul = computed(() => this.auth.can('responsivas', 'anular'));
+  readonly annulling = signal<Pending | null>(null);
+  readonly reason = signal('');
   readonly confirming = signal<Pending | null>(null);
   readonly confirmation = signal(emptyConfirmation());
   readonly today = () => deliveryDay(new Date());
@@ -85,7 +89,8 @@ export class ResponsivasFacade {
         if (
           (change.action === 'ver' ||
             change.action === 'generar' ||
-            change.action === 'confirmarEntrega') &&
+            change.action === 'confirmarEntrega' ||
+            change.action === 'anular') &&
           !change.allowed
         )
           this.clear();
@@ -116,6 +121,8 @@ export class ResponsivasFacade {
     this.detailError.set(false);
     this.discardPreview();
     this.activePdf.set(null);
+    this.annulling.set(null);
+    this.reason.set('');
     this.confirming.set(null);
     this.confirmation.set(emptyConfirmation());
     this.preparation.set(null);
@@ -146,7 +153,14 @@ export class ResponsivasFacade {
     this.change(empty);
   }
   refresh() {
-    if (!this.scope() || this.activePdf() || this.confirming() || this.processing()) return;
+    if (
+      !this.scope() ||
+      this.activePdf() ||
+      this.annulling() ||
+      this.confirming() ||
+      this.processing()
+    )
+      return;
     if (this.selected()) void this.open(this.selected());
     else void this.list(this.results()?.page ?? 1);
   }
@@ -246,7 +260,7 @@ export class ResponsivasFacade {
     if (!row || !this.canGenerate() || (!row.folio && (!form || !this.revision))) return;
     await this.work(async (current) => {
       const result = row.folio
-        ? await this.gateway.recover(row.id)
+        ? await this.gateway.recover(row.id, row.folio)
         : await this.gateway.issue(row.id, form!, this.revision);
       if (current()) {
         this.notice.set(
@@ -277,11 +291,31 @@ export class ResponsivasFacade {
       }
     });
   }
-  async download(row: Pending) {
+  startAnnul(row: Pending) {
+    if (!this.canAnnul() || !['por_firmar', 'firmada_entregada'].includes(row.estado)) return;
+    this.close();
+    this.notice.set('');
+    this.annulling.set(row);
+  }
+  async annul() {
+    const row = this.annulling(),
+      motivo = this.reason().trim();
+    if (!row || !motivo || !this.canAnnul()) return;
+    await this.work(async (current) => {
+      await this.gateway.annul(row, motivo);
+      if (current()) {
+        this.notice.set('Folio ' + row.folio + ' anulado.');
+        await this.list(this.results()?.page);
+      }
+    });
+  }
+  async download(row: Pending, historical?: { id: string; folio: string }) {
     this.close();
     this.notice.set('');
     await this.work(async (current) => {
-      const file = await this.gateway.download(row.id);
+      const file = historical
+        ? await this.gateway.downloadHistory(row.id, historical.id)
+        : await this.gateway.download(row.id, row.folio);
       if (!current()) return;
       const url = this.pdfUrl(file),
         anchor = this.document.createElement('a');
@@ -289,7 +323,7 @@ export class ResponsivasFacade {
       anchor.download = file.nombre;
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      this.notice.set('Descarga iniciada para ' + row.folio + '.');
+      this.notice.set('Descarga iniciada para ' + (historical?.folio ?? row.folio) + '.');
     });
   }
   async open(id: string) {
