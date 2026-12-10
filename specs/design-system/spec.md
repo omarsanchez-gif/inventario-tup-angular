@@ -48,6 +48,7 @@ El grupo Responsivas reutiliza el botón de expansión del sidebar. Las opciones
 
 - Los iconos se consumen mediante el componente compartido `AppIcon`; no se insertan SVG arbitrarios en cada módulo.
 - Registro implementado: `dashboard`, `users`, `menu`, `close`, `logout`, `edit`, `activate`, `deactivate`, `delete`, `previous`, `next` y `settings`.
+- En la columna Asignar de Activos, `user-plus` identifica la entrega a una persona y `return` identifica la devolución.
 - Trazo estándar: `1.75`, extremos y uniones redondeados, `currentColor` y caja `24 × 24`.
 - Navegación: icono de `1.25rem`; botones de icono: `1.375rem` dentro de un objetivo mínimo de `44 × 44 px`.
 - Cada módulo nuevo documentará y agregará su icono al registro compartido antes de incorporarse al menú.
