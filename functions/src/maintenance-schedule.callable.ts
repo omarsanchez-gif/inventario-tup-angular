@@ -14,6 +14,7 @@ import {
   type ScheduleEquipment,
   type ScheduleRequest,
 } from './maintenance-schedule.js';
+import { listScheduleCandidates } from './maintenance-candidates.js';
 import { deliveryDay } from './responsiva-confirmation.js';
 
 function invalid(): never {
@@ -31,7 +32,8 @@ function denied(): never {
 function parse(data: unknown): ScheduleRequest {
   if (!data || typeof data !== 'object' || Array.isArray(data)) invalid();
   const fields = data as Record<string, unknown>;
-  const { operation, placa, activoId, visitaId, version, fecha, solicitudId } = fields;
+  const { operation, placa, activoId, visitaId, version, fecha, solicitudId, areaId } = fields;
+  if (operation === 'candidates' && Object.keys(fields).length === 1) return { operation };
   if (
     operation === 'lookup' &&
     Object.keys(fields).length === 2 &&
@@ -42,7 +44,9 @@ function parse(data: unknown): ScheduleRequest {
     return { operation, placa: normalizeInventoryKey(placa) };
   if (
     operation === 'save' &&
-    Object.keys(fields).length === 6 &&
+    (areaId === undefined
+      ? Object.keys(fields).length === 6
+      : Object.keys(fields).length === 7 && validDocumentId(areaId)) &&
     validDocumentId(activoId) &&
     typeof version === 'number' &&
     Number.isSafeInteger(version) &&
@@ -53,7 +57,15 @@ function parse(data: unknown): ScheduleRequest {
     typeof solicitudId === 'string' &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(solicitudId)
   )
-    return { operation, activoId, visitaId, version, fecha, solicitudId };
+    return {
+      operation,
+      activoId,
+      visitaId,
+      version,
+      fecha,
+      solicitudId,
+      ...(typeof areaId === 'string' ? { areaId } : {}),
+    };
   return invalid();
 }
 export const manageMaintenanceSchedule = onCall(
@@ -63,147 +75,161 @@ export const manageMaintenanceSchedule = onCall(
     if (!identity) throw new HttpsError('unauthenticated', 'Se requiere iniciar sesión.');
     if (!identity.authorized) denied();
     const input = parse(request.data);
-    return db.runTransaction(async (tx) => {
-      const profiles = await tx.get(
-        db.collection('usuarios').where('uid', '==', identity.uid).limit(2),
-      );
-      const profile = profiles.size === 1 ? profiles.docs[0]?.data() : undefined;
-      if (
-        !profile ||
-        profile['rol'] !== identity.role ||
-        !canonicalPermissionFromData(profile, 'mantenimientos', 'programar')
-      )
-        denied();
-      const assets = db.collection('activos');
-      const matching =
-        input.operation === 'lookup'
-          ? await tx.get(assets.where('placaClave', '==', input.placa).limit(2))
-          : null;
-      const asset =
-        input.operation === 'save'
-          ? await tx.get(assets.doc(input.activoId))
-          : matching?.size === 1
-            ? matching.docs[0]
-            : null;
-      if (!asset?.exists) unavailable();
-      const areaId = asset.get('areaId'),
-        modelId = asset.get('modeloId');
-      if (
-        !validDocumentId(areaId) ||
-        !validDocumentId(modelId) ||
-        !inventoryViewTypes('activo').includes(asset.get('tipoEstado')) ||
-        (identity.role !== 'admin' && !assignedAreas(profile['areaIds']).includes(areaId))
-      )
-        unavailable();
-      const categoryId = process.env['MANTENIMIENTO_CATEGORIA_ID'];
-      if (!validDocumentId(categoryId))
-        throw new HttpsError('failed-precondition', 'Revise la configuración de Computadora.');
-      const [model, category, area] = await tx.getAll(
-        db.collection('modelos_activos').doc(modelId),
-        db.collection('categorias').doc(categoryId),
-        db.collection('areas').doc(areaId),
-      );
-      if (
-        !model?.exists ||
-        !category?.exists ||
-        !area?.exists ||
-        model.get('categoriaId') !== categoryId
-      )
-        unavailable();
-      const custodyId = asset.get('custodiaId');
-      const custody = validDocumentId(custodyId)
-        ? await tx.get(asset.ref.collection('custodias').doc(custodyId))
-        : null;
-      const holder = custody?.exists && !custody.get('fechaDevolucion') ? custody.data() : null;
-      const pendingId = asset.get('mantenimientoProgramadoId');
-      if (pendingId != null && !validDocumentId(pendingId)) conflict();
-      const visits = db.collection('mantenimientos');
-      const pending = pendingId ? await tx.get(visits.doc(pendingId)) : null;
-      if (
-        pending &&
-        (!pending.exists ||
-          pending.get('activoId') !== asset.id ||
-          pending.get('estado') !== 'programada' ||
-          !Number.isSafeInteger(pending.get('version')) ||
-          pending.get('version') < 1 ||
-          !validVisitDate(pending.get('fechaProgramada')))
-      )
-        conflict();
-      const result: ScheduleEquipment = {
-        id: asset.id,
-        placa: asset.get('placa'),
-        nombre: asset.get('nombre') ?? '',
-        area: area.get('nombre') ?? '',
-        custodio: holder?.['nombre'] ?? null,
-        visita: pending
-          ? {
-              id: pending.id,
-              fecha: pending.get('fechaProgramada'),
-              version: pending.get('version'),
-            }
-          : null,
-      };
-      if (input.operation === 'lookup') return result;
-      const newId = createHash('sha256')
-        .update(JSON.stringify([asset.id, identity.uid, input.solicitudId]))
-        .digest('hex');
-      const visitRef = pending?.ref ?? visits.doc(newId);
-      const receipt = visitRef.collection('eventos').doc(input.solicitudId);
-      const prior = await tx.get(receipt);
-      if (prior.exists) {
+    return db.runTransaction(
+      async (tx) => {
+        const profiles = await tx.get(
+          db.collection('usuarios').where('uid', '==', identity.uid).limit(2),
+        );
+        const profile = profiles.size === 1 ? profiles.docs[0]?.data() : undefined;
         if (
-          !pending ||
-          prior.get('operadorUid') !== identity.uid ||
-          prior.get('fechaNueva') !== input.fecha ||
-          prior.get('versionAnterior') !== input.version ||
-          (input.visitaId ?? newId) !== pending.id
+          !profile ||
+          profile['rol'] !== identity.role ||
+          !canonicalPermissionFromData(profile, 'mantenimientos', 'programar')
+        )
+          denied();
+        const categoryId = process.env['MANTENIMIENTO_CATEGORIA_ID'];
+        if (!validDocumentId(categoryId))
+          throw new HttpsError('failed-precondition', 'Revise la configuración de Computadora.');
+        if (input.operation === 'candidates')
+          return {
+            items: await listScheduleCandidates(
+              db,
+              tx,
+              categoryId,
+              identity.role === 'admin' ? null : assignedAreas(profile['areaIds']),
+            ),
+          };
+        const assets = db.collection('activos');
+        const matching =
+          input.operation === 'lookup'
+            ? await tx.get(assets.where('placaClave', '==', input.placa).limit(2))
+            : null;
+        const asset =
+          input.operation === 'save'
+            ? await tx.get(assets.doc(input.activoId))
+            : matching?.size === 1
+              ? matching.docs[0]
+              : null;
+        if (!asset?.exists) unavailable();
+        const areaId = asset.get('areaId'),
+          modelId = asset.get('modeloId');
+        if (
+          !validDocumentId(areaId) ||
+          !validDocumentId(modelId) ||
+          !inventoryViewTypes('activo').includes(asset.get('tipoEstado')) ||
+          (identity.role !== 'admin' && !assignedAreas(profile['areaIds']).includes(areaId))
+        )
+          unavailable();
+        if (input.operation === 'save' && input.areaId && input.areaId !== areaId) conflict();
+        const [model, category, area] = await tx.getAll(
+          db.collection('modelos_activos').doc(modelId),
+          db.collection('categorias').doc(categoryId),
+          db.collection('areas').doc(areaId),
+        );
+        if (
+          !model?.exists ||
+          !category?.exists ||
+          !area?.exists ||
+          model.get('categoriaId') !== categoryId
+        )
+          unavailable();
+        const custodyId = asset.get('custodiaId');
+        const custody = validDocumentId(custodyId)
+          ? await tx.get(asset.ref.collection('custodias').doc(custodyId))
+          : null;
+        const holder = custody?.exists && !custody.get('fechaDevolucion') ? custody.data() : null;
+        const pendingId = asset.get('mantenimientoProgramadoId');
+        if (pendingId != null && !validDocumentId(pendingId)) conflict();
+        const visits = db.collection('mantenimientos');
+        const pending = pendingId ? await tx.get(visits.doc(pendingId)) : null;
+        if (
+          pending &&
+          (!pending.exists ||
+            pending.get('activoId') !== asset.id ||
+            pending.get('estado') !== 'programada' ||
+            !Number.isSafeInteger(pending.get('version')) ||
+            pending.get('version') < 1 ||
+            !validVisitDate(pending.get('fechaProgramada')))
         )
           conflict();
-        return result;
-      }
-      if (
-        (result.visita?.id ?? null) !== input.visitaId ||
-        (result.visita?.version ?? 0) !== input.version
-      )
-        conflict();
-      if (input.fecha < deliveryDay(new Date()) || input.fecha === result.visita?.fecha) invalid();
-      const version = input.version + 1;
-      const stamp = FieldValue.serverTimestamp();
-      const context = {
-        areaId,
-        custodiaId: holder ? custodyId : null,
-        usuarioCustodioId: holder?.['usuarioId'] ?? null,
-      };
-      const update = {
-        ...context,
-        fechaProgramada: input.fecha,
-        version,
-        actualizadoPor: identity.uid,
-        fechaActualizacion: stamp,
-      };
-      if (pending) tx.update(visitRef, update);
-      else {
-        tx.create(visitRef, {
-          ...update,
-          activoId: asset.id,
-          placa: result.placa,
-          estado: 'programada',
-          creadoPor: identity.uid,
-          fechaCreacion: stamp,
+        const result: ScheduleEquipment = {
+          id: asset.id,
+          placa: asset.get('placa'),
+          nombre: asset.get('nombre') ?? '',
+          area: area.get('nombre') ?? '',
+          custodio: holder?.['nombre'] ?? null,
+          visita: pending
+            ? {
+                id: pending.id,
+                fecha: pending.get('fechaProgramada'),
+                version: pending.get('version'),
+              }
+            : null,
+        };
+        if (input.operation === 'lookup') return result;
+        const newId = createHash('sha256')
+          .update(JSON.stringify([asset.id, identity.uid, input.solicitudId]))
+          .digest('hex');
+        const visitRef = pending?.ref ?? visits.doc(newId);
+        const receipt = visitRef.collection('eventos').doc(input.solicitudId);
+        const prior = await tx.get(receipt);
+        if (prior.exists) {
+          if (
+            !pending ||
+            prior.get('operadorUid') !== identity.uid ||
+            prior.get('fechaNueva') !== input.fecha ||
+            prior.get('versionAnterior') !== input.version ||
+            (input.visitaId ?? newId) !== pending.id
+          )
+            conflict();
+          return result;
+        }
+        if (
+          (result.visita?.id ?? null) !== input.visitaId ||
+          (result.visita?.version ?? 0) !== input.version
+        )
+          conflict();
+        if (input.fecha < deliveryDay(new Date()) || input.fecha === result.visita?.fecha)
+          invalid();
+        const version = input.version + 1;
+        const stamp = FieldValue.serverTimestamp();
+        const context = {
+          areaId,
+          custodiaId: holder ? custodyId : null,
+          usuarioCustodioId: holder?.['usuarioId'] ?? null,
+        };
+        const update = {
+          ...context,
+          fechaProgramada: input.fecha,
+          version,
+          actualizadoPor: identity.uid,
+          fechaActualizacion: stamp,
+        };
+        if (pending) tx.update(visitRef, update);
+        else {
+          tx.create(visitRef, {
+            ...update,
+            activoId: asset.id,
+            placa: result.placa,
+            estado: 'programada',
+            creadoPor: identity.uid,
+            fechaCreacion: stamp,
+          });
+          tx.update(asset.ref, { mantenimientoProgramadoId: visitRef.id });
+        }
+        tx.create(receipt, {
+          ...context,
+          accion: pending ? 'reprogramar' : 'programar',
+          operadorUid: identity.uid,
+          fechaAnterior: result.visita?.fecha ?? null,
+          fechaNueva: input.fecha,
+          versionAnterior: input.version,
+          version,
+          fechaRegistro: stamp,
         });
-        tx.update(asset.ref, { mantenimientoProgramadoId: visitRef.id });
-      }
-      tx.create(receipt, {
-        ...context,
-        accion: pending ? 'reprogramar' : 'programar',
-        operadorUid: identity.uid,
-        fechaAnterior: result.visita?.fecha ?? null,
-        fechaNueva: input.fecha,
-        versionAnterior: input.version,
-        version,
-        fechaRegistro: stamp,
-      });
-      return { ...result, visita: { id: visitRef.id, fecha: input.fecha, version } };
-    });
+        return { ...result, visita: { id: visitRef.id, fecha: input.fecha, version } };
+      },
+      input.operation === 'candidates' ? { readOnly: true } : { readOnly: false },
+    );
   },
 );

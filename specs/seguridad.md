@@ -159,3 +159,7 @@ Programar requiere ver y programar en mantenimientos. Cada lectura y escritura c
 ## Mantenimiento · Consulta general
 
 listMaintenanceVisits valida en una transacción el perfil activo, rol, permiso mantenimientos.ver y áreas actuales. Filtra equipos elegibles y verifica el vínculo entre activo y visita antes de devolver filas, opciones y totales. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).
+
+## Mantenimiento · Selección múltiple
+
+La lista exige Programar y cobertura vigente. Al confirmar desde el listado, el servidor comprueba también que el área actual sea la que vio el operador. La revisión de cada equipo es independiente. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).

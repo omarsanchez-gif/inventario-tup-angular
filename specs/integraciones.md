@@ -266,3 +266,7 @@ manageMaintenanceSchedule acepta lookup con placa, o save con activoId, visitaId
 ## Mantenimiento · Consulta general
 
 listMaintenanceVisits recibe page, search y areaId. Devuelve items, áreas disponibles, page, total y sinAreas. Se publica como callable en us-central1 con mínimo de instancias en cero y reescritura de Hosting /api/listMaintenanceVisits. [Especificación](modulo-mantenimiento/spec.md#etapa-4-ver-mantenimientos-generales).
+
+## Mantenimiento · Selección múltiple
+
+manageMaintenanceSchedule incorpora candidates, que devuelve la lista autorizada de equipos y la versión de sus visitas. La operación save admite areaId como precondición del listado y conserva el contrato anterior. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).
