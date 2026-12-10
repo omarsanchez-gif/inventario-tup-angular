@@ -18,6 +18,8 @@ export type AppIconName =
   | 'permissions'
   | 'previous'
   | 'settings'
+  | 'user-plus'
+  | 'return'
   | 'users';
 
 @Component({
