@@ -1,0 +1,14 @@
+# Mantenimiento de equipos · Plan por etapas
+
+| Etapa | Entrega                                                             |
+| ----- | ------------------------------------------------------------------- |
+| 1     | Identificar en Activos los equipos de la categoría Computadora.     |
+| 2     | Incorporar permisos en Usuarios y el submenú Mantenimiento.         |
+| 3     | Programar y reprogramar visitas, incluidos equipos compartidos.     |
+| 4     | Desarrollar Ver mantenimientos generales, con alcance por área.     |
+| 5     | Registrar las nueve actividades oficiales.                          |
+| 6     | Cerrar visitas y dar seguimiento a hallazgos.                       |
+| 7     | Desarrollar Mis mantenimientos para el custodio, incluso sin áreas. |
+| 8     | Integrar el historial en Activos y validar el ciclo completo.       |
+
+Cada incremento pasa por especificación, pruebas, desarrollo, main, publicación en staging y registro de resultados. La autorización actual cubre la etapa 1. [Pruebas](pruebas.md).

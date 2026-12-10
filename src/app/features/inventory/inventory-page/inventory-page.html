@@ -158,6 +158,17 @@
           }
         </select>
       </div>
+      @if (!historical) {
+        <label class="checkbox-field">
+          <input
+            #maintenance
+            type="checkbox"
+            [checked]="soloMantenimiento()"
+            (change)="soloMantenimiento.set(maintenance.checked); refresh()"
+          />
+          Solo equipos para mantenimiento
+        </label>
+      }
     </div>
   }
   @if (inventory.loading()) {
@@ -190,6 +201,16 @@
         <dd>{{ item.modelo }}</dd>
         <dt>Categoría</dt>
         <dd>{{ item.categoria }}</dd>
+        <dt>Mantenimiento preventivo</dt>
+        <dd>
+          {{
+            item.elegibleMantenimiento === true
+              ? 'Elegible'
+              : item.elegibleMantenimiento === false
+                ? 'No elegible'
+                : 'Por verificar'
+          }}
+        </dd>
         <dt>Fabricante</dt>
         <dd>{{ item.fabricante }}</dd>
         <dt>Estado</dt>

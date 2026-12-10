@@ -115,6 +115,7 @@ export class InventoryPage {
     this.timer = setTimeout(() => this.refresh(), 250);
   }
   protected readonly selectedArea = signal('');
+  protected readonly soloMantenimiento = signal(false);
   protected readonly cursors = signal<readonly (Cursor | null)[]>([null]);
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
@@ -156,6 +157,9 @@ export class InventoryPage {
       {
         view: this.view,
         search: this.search(),
+        ...(this.soloMantenimiento() && !this.historical
+          ? { soloMantenimiento: true as const }
+          : {}),
         ...(this.selectedArea() ? { areaId: this.selectedArea() } : {}),
       },
       this.id(),

@@ -65,8 +65,14 @@ export async function currentHolderNames(
   return names;
 }
 
-async function areaRows(db: Firestore, tx: Transaction, area: DocumentSnapshot, types: string[]) {
-  const key = JSON.stringify([area.id, types]);
+async function areaRows(
+  db: Firestore,
+  tx: Transaction,
+  area: DocumentSnapshot,
+  types: string[],
+  includeSearchText: boolean,
+) {
+  const key = JSON.stringify([area.id, types, includeSearchText]);
   // Las escrituras de bienes actualizan la revisión del área en la misma transacción.
   // Sin esa marca (áreas anteriores al despliegue), se consulta Firestore cada vez.
   const stamp = area.get('revisionBusquedaActivos');
@@ -81,18 +87,25 @@ async function areaRows(db: Firestore, tx: Transaction, area: DocumentSnapshot, 
       .where('tipoEstado', 'in', types)
       .orderBy('placaClave')
       .select(
-        'placa',
-        'placaClave',
-        'nombre',
-        'estado',
-        'modeloId',
-        'custodiaId',
-        'asignado',
-        'responsableNombre',
+        ...(includeSearchText
+          ? [
+              'placa',
+              'placaClave',
+              'nombre',
+              'estado',
+              'modeloId',
+              'custodiaId',
+              'asignado',
+              'responsableNombre',
+            ]
+          : ['placaClave', 'modeloId']),
       ),
   );
   const activeView = !types.includes('archived');
-  const holders = activeView ? await currentHolderNames(tx, snap.docs) : new Map<string, string>();
+  const holders =
+    activeView && includeSearchText
+      ? await currentHolderNames(tx, snap.docs)
+      : new Map<string, string>();
   const rows = snap.docs.map((doc) => ({
     id: doc.id,
     areaId: area.id,
@@ -152,26 +165,33 @@ export async function searchInventory(
   pageSize: number,
   observe?: ObserveDocuments,
   deliveryScope?: DeliveryScope,
+  computerCategory?: string,
 ) {
-  const rows = (await Promise.all(areas.map((a) => areaRows(db, tx, a, types)))).flat();
+  const includeSearchText = !!search.trim();
+  const rows = (
+    await Promise.all(areas.map((a) => areaRows(db, tx, a, types, includeSearchText)))
+  ).flat();
   const [models, campuses] = await Promise.all([
     readLabels(
       db,
       tx,
       'modelos_activos',
       rows.map((r) => r.modeloId),
-      ['nombre', 'imagen.version'],
+      computerCategory ? ['nombre', 'imagen.version', 'categoriaId'] : ['nombre', 'imagen.version'],
       observe,
     ),
     readLabels(
       db,
       tx,
       'campus',
-      areas.map((a) => a.get('campusId')),
+      includeSearchText ? areas.map((a) => a.get('campusId')) : [],
       ['codigo'],
       observe,
     ),
   ]);
+  const eligibleModels = computerCategory
+    ? new Set(models.filter((m) => m.get('categoriaId') === computerCategory).map((m) => m.id))
+    : undefined;
   const modelNames = new Map(
     models.map((m) => [
       m.id,
@@ -187,11 +207,15 @@ export async function searchInventory(
   );
   const words = normalized(search).split(/\s+/u);
   const labels =
-    deliveryScope && words.some((w) => 'pendiente no requiere por revisar'.includes(w))
+    deliveryScope &&
+    search.trim() &&
+    words.some((w) => 'pendiente no requiere por revisar'.includes(w))
       ? await documentLabels(db, tx, rows, deliveryScope, observe)
       : undefined;
   const matches = rows
     .filter((row) => {
+      if (eligibleModels && !eligibleModels.has(row.modeloId)) return false;
+      if (!includeSearchText) return true;
       const text = [
         row.text,
         normalized(labels?.get(row.id)),

@@ -137,7 +137,14 @@ export class InventoryFacade {
       }
     } catch (error) {
       if (current()) {
-        this.error.set(id ? 'La ficha no está disponible.' : 'No se pudo consultar el inventario.');
+        this.error.set(
+          filter.soloMantenimiento &&
+            (error as { code?: string })?.code === 'functions/failed-precondition'
+            ? 'Revisar la categoría configurada para mantenimiento.'
+            : id
+              ? 'La ficha no está disponible.'
+              : 'No se pudo consultar el inventario.',
+        );
         await this.auth.revalidatePermissionDenial(error);
       }
     } finally {

@@ -1,3 +1,4 @@
+import { seedMaintenance } from './maintenance-fixture';
 import { seedPdfTemplate } from './responsiva-pdf-fixture';
 import { seedPersonal } from './personal-responsivas-fixture';
 import { seedPending } from './responsivas-fixture';
@@ -963,6 +964,31 @@ test('ACT-023 restores direct Activos once and rejects a revoked user before rea
   await page.goto('/activos');
   await expect(page).toHaveURL(/\/login$/u);
   expect(calls).toEqual(['authorizeNavigation']);
+});
+
+test('MAN-001 MAN-002 filters maintenance computers and displays their eligibility', async ({
+  page,
+}) => {
+  const fixture = await seedMaintenance(firestore);
+  try {
+    await setSyntheticAccess('usuario', { activos: ['ver'] });
+    await firestore.doc('usuarios/synthetic-admin-e2e').update({ areaIds: [fixture.area] });
+    await login(page);
+    await page.getByRole('link', { name: 'Activos', exact: true }).click();
+    const filter = page.getByRole('checkbox', { name: 'Solo equipos para mantenimiento' });
+    await filter.check();
+    await expect(page.getByRole('link', { name: fixture.shared, exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: fixture.assigned, exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: fixture.projector, exact: true })).toHaveCount(0);
+    await page.getByRole('link', { name: fixture.shared, exact: true }).click();
+    await expect(page.getByText('Elegible', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Histórico', exact: true }).click();
+    await expect(filter).toHaveCount(0);
+    await page.getByRole('link', { name: fixture.archived, exact: true }).click();
+    await expect(page.getByText('No elegible', { exact: true })).toBeVisible();
+  } finally {
+    await fixture.cleanup();
+  }
 });
 
 test('ACT-001 ACT-007 ACT-009 ACT-010 ACT-021 ACT-024 consults both scoped views and removes a revoked archived detail', async ({

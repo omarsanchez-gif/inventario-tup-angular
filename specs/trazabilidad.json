@@ -12,6 +12,10 @@
   },
   "matrixScopes": [
     {
+      "prefix": "MAN",
+      "label": "Mantenimiento"
+    },
+    {
       "prefix": "RESP",
       "label": "Responsivas"
     },
@@ -885,6 +889,20 @@
     }
   ],
   "entries": [
+    {
+      "requirement": "RN-MAN-002",
+      "criterion": "MAN-002",
+      "verification": "browser",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-001",
+      "criterion": "MAN-001",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
     {
       "requirement": "RN-RESP-011",
       "criterion": "RESP-025",

@@ -221,3 +221,7 @@ La futura migración podrá vincular las asignaciones vigentes de Snipe-IT a est
 ## Integración con Responsivas · etapa 3
 
 [RN-RESP-001 a RN-RESP-003](../modulo-responsivas/spec.md#entrega-y-obligación-documental) amplían la entrega existente con la decisión de categoría y la creación transaccional del pendiente. El formulario de Asignar conserva solo Destinatario. El operador no necesita permiso de emisión para entregar. La devolución conserva sus permisos actuales y cierra la custodia. El cierre documental está previsto para la etapa 9. Se prevé el [indicador en tabla y ficha](../modulo-responsivas/spec.md#pantallas) sujeto a lectura documental, con invalidación en cada transición. La situación física, la asignación y el estado documental siguen separados.
+
+## Mantenimiento preventivo
+
+La tabla de inventario activo incorpora el filtro de equipos elegibles y la ficha muestra el resultado de la comprobación del servidor. [Reglas y casos del módulo](../modulo-mantenimiento/spec.md).

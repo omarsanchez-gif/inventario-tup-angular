@@ -231,3 +231,7 @@ Las [reglas RN-RESP-001 a RN-RESP-017](modulo-responsivas/spec.md) describen el 
 La generación no acredita la firma. El operador autorizado registra manualmente que se recabaron las firmas y se entregaron el bien y los accesorios. El original digital se conserva sin escaneos. Devolver cierra la entrega aunque falte la confirmación. Anular no desasigna. Ninguna de estas operaciones habilita préstamos ni importa datos históricos.
 
 En Ver responsivas el precio de compra procede del activo. La moneda, otorgante y Vo. Bo. con sus cargos proceden de la versión oficial. El operador solo completa clasificación, estado físico, accesorios y observaciones. Cualquier corrección institucional requiere publicar la plantilla y revisar la nueva vista previa.
+
+## Mantenimiento de equipos · Elegibilidad
+
+La elegibilidad se calcula con la vista del activo y la categoría de su modelo. Se conserva al renombrar la categoría. La asignación a una persona y las responsivas son independientes. [RN-MAN-001 y RN-MAN-002](modulo-mantenimiento/spec.md).

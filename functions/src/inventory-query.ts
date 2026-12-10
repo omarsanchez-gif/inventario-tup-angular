@@ -112,13 +112,12 @@ async function present(
       observe,
     ),
   ]);
+  const computerCategory = process.env['MANTENIMIENTO_CATEGORIA_ID'];
   const categories = detail
-    ? await names(
-        db,
-        tx,
-        'categorias',
-        [...models.values()].map((m) => m?.['categoriaId']),
-      )
+    ? await names(db, tx, 'categorias', [
+        computerCategory,
+        ...[...models.values()].map((m) => m?.['categoriaId']),
+      ])
     : new Map<string, DocumentData>();
   const manufacturers = detail
     ? await names(
@@ -156,6 +155,14 @@ async function present(
     if (!detail) return value;
     return {
       ...value,
+      elegibleMantenimiento:
+        a['tipoEstado'] === 'archived'
+          ? false
+          : computerCategory &&
+              categories.get(computerCategory) &&
+              categories.get(model?.['categoriaId'])
+            ? model?.['categoriaId'] === computerCategory
+            : null,
       categoria: textValue(categories.get(model?.['categoriaId'])?.['nombre']),
       fabricante: textValue(manufacturers.get(model?.['fabricanteId'])?.['nombre']),
       numeroSerie: textValue(a['numeroSerie']),
@@ -177,6 +184,12 @@ export async function consultInventory(
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) invalid();
   const request = raw as Record<string, unknown>;
   const { operation, view, areaId, search = '', field = 'todos', cursor, id } = request;
+  const soloMantenimiento = request['soloMantenimiento'];
+  if (
+    soloMantenimiento !== undefined &&
+    (soloMantenimiento !== true || operation !== 'list' || view !== 'activo' || field !== 'todos')
+  )
+    invalid();
   const pageSize = request['pageSize'] ?? 25;
   if (pageSize !== 10 && pageSize !== 25) invalid();
   const allowed =
@@ -184,7 +197,16 @@ export async function consultInventory(
       ? ['operation']
       : operation === 'detail'
         ? ['operation', 'view', 'id']
-        : ['operation', 'view', 'areaId', 'search', 'field', 'cursor', 'pageSize'];
+        : [
+            'operation',
+            'view',
+            'areaId',
+            'search',
+            'field',
+            'cursor',
+            'pageSize',
+            'soloMantenimiento',
+          ];
   if (Object.keys(request).some((key) => !allowed.includes(key))) invalid();
   if (operation !== 'areas' && view !== 'activo' && view !== 'historico') invalid();
   if (operation !== 'areas' && operation !== 'list' && operation !== 'detail') invalid();
@@ -289,6 +311,19 @@ export async function consultInventory(
               typeof areaId === 'string' ? (global || ids.includes(areaId) ? [areaId] : []) : ids,
               fields,
             );
+      const computerCategory = soloMantenimiento
+        ? process.env['MANTENIMIENTO_CATEGORIA_ID']
+        : undefined;
+      if (
+        soloMantenimiento &&
+        (!validDocumentId(computerCategory) ||
+          !(await tx.get(db.collection('categorias').doc(computerCategory))).exists)
+      ) {
+        throw new HttpsError(
+          'failed-precondition',
+          'Revisar la categoría configurada para mantenimiento.',
+        );
+      }
       const cacheKey =
         view === 'activo'
           ? inventoryPageKey(profiles.docs[0]!, areas, [
@@ -300,6 +335,7 @@ export async function consultInventory(
               search,
               cursor,
               pageSize,
+              computerCategory,
             ])
           : null;
       if (cacheKey) {
@@ -320,7 +356,7 @@ export async function consultInventory(
         if (view === 'activo') recordCache(save(page) ? 'miss' : 'bypass', search);
         return page;
       };
-      if (field === 'todos' && search.trim()) {
+      if (field === 'todos' && (search.trim() || soloMantenimiento)) {
         const found = await searchInventory(
           db,
           tx,
@@ -331,6 +367,7 @@ export async function consultInventory(
           pageSize,
           observe,
           deliveryScope,
+          computerCategory,
         );
         return finish(found.docs, found.total, found.next);
       }
