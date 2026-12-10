@@ -2,9 +2,9 @@
 
 ## Estado de staging al 10 de diciembre de 2026
 
-Las etapas 1 y 2 de Mantenimiento están publicadas en `inventario-stg`. La etapa 2 se publicó desde `fa95e5c` a las 13:11 de Cancún, en la versión de Hosting `aa1eeeaf800249cf`. Usuarios permite conceder o retirar los permisos y el menú muestra las opciones autorizadas. [Pruebas de la etapa 2](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-2-en-staging).
+Las etapas 1 a 3 de Mantenimiento están publicadas en `inventario-stg`. La agenda permite programar y reprogramar computadoras con o sin custodio. Hosting `3091b90e0dea3075` se publicó desde `d9360a8` a las 14:03 de Cancún. [Verificación de la agenda](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-3-en-staging).
 
-Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 3 de Mantenimiento, programación y reprogramación de visitas. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 4 de Mantenimiento, consulta general por área. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
 
 ## Responsivas · etapa 9
 

@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "agenda-mantenimiento-d9360a8",
+      "sha": "d9360a88d9a146870c54bb63339551b0959ac4e1",
+      "status": "passed",
+      "command": "Emulator Suite, Chromium, GitHub Actions 48622266729 y prueba autenticada en inventario-stg",
+      "result": "Staging verificado con dos visitas y tres eventos. Se programaron una laptop con custodio y una PC compartida, se cambió la fecha de la PC y se comprobó al recargar. El proyector y el archivado quedaron excluidos. Se confirmó la retirada de los 16 documentos de prueba.",
+      "criteria": ["MAN-005", "MAN-006"]
+    },
+    {
       "id": "permisos-mantenimiento-fa95e5c",
       "sha": "fa95e5c00ef2c5b52d1c4789bede9f96952c01e9",
       "status": "passed",
@@ -910,14 +918,16 @@
       "criterion": "MAN-005",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "agenda-mantenimiento-d9360a8"
     },
     {
       "requirement": "RN-MAN-006",
       "criterion": "MAN-006",
       "verification": "browser",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "agenda-mantenimiento-d9360a8"
     },
     {
       "requirement": "RN-MAN-003",

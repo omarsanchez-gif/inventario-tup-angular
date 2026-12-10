@@ -53,3 +53,15 @@ A las 13:11 de Cancún, Hosting pasó de `d82ccfb0fcdd8e2d` a `aa1eeeaf800249cf`
 
 - MAN-005: buscar por placa y programar una computadora con o sin custodio. Probar sin permiso de Activos, fuera de área, con permiso retirado y con un bien archivado o de otra categoría. <!-- trace:required -->
 - MAN-006: comprobar en emuladores y navegador el alta y el cambio de fecha, versión, fechas inválidas, solicitudes repetidas y competencia entre operadores. Verificar una sola visita y la conservación de los cambios. <!-- trace:required -->
+
+## Verificación de la etapa 3 en staging
+
+La agenda se integró mediante el [PR a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/102) y el [PR a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/103). La validación del commit integrado aprobó 199 pruebas Angular, 62 unitarias de Functions, 77 de emuladores, 8 de contrato y 26 recorridos de Chromium. [GitHub Actions del commit publicado](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48622266729).
+
+En la interfaz de staging, con una sesión administrativa, se abrió la ficha de una PC compartida de prueba. Antes de publicar se comprobó que la ficha mostraba su elegibilidad. Después, el enlace precargó la placa y mostró el equipo sin custodio. Se programó para el 11 de diciembre de 2026 y se cambió al 14 de diciembre. La nueva fecha persistió al recargar. Desde Mantenimiento → Programar visita se consultó una laptop con custodio y se programó para el 11 de diciembre. Las consultas de un proyector y de un equipo archivado devolvieron el mismo aviso de equipo no disponible.
+
+En el primer guardado de la PC compartida, Cloud Run rechazó la solicitud antes de invocar la función. La interfaz mantuvo la fecha y permitió reintentar. El segundo envío confirmó la visita. Firestore contenía una visita por equipo, dos eventos para la PC y uno para la laptop, con las fechas, el área y la custodia esperadas. Se retiraron los 16 documentos sintéticos y se comprobó su ausencia.
+
+En Emulator Suite se programó con el permiso Programar y sin Ver de Activos. Se comprobó el rechazo de equipos ajenos, archivados y de otra categoría, de una sesión anónima, de un usuario con solo Registrar y de fechas inválidas. Dos peticiones concurrentes dejaron una sola visita. Repetir el envío conservó la visita y sus eventos. Se rechazaron una versión anterior y la reutilización del identificador con un contenido distinto. Firestore denegó la lectura directa. A 320 px en Chromium, el operador programó, reprogramó, verificó la fecha tras recargar y regresó al Dashboard al perder Programar.
+
+Se desplegó la función manageMaintenanceSchedule en Node.js 22, región us-central1, revisión `managemaintenanceschedule-00001-yus`, con mínimo de instancias en cero. La comparación con las 47 funciones anteriores confirmó que conservaron sus revisiones. La URL directa y la ruta de Hosting devolvieron HTTP 401 sin sesión. Hosting pasó de `aa1eeeaf800249cf` a `3091b90e0dea3075` a las 14:03 de Cancún. Los 25 archivos HTML, JS y CSS verificados coincidieron con la compilación de `d9360a8`.
