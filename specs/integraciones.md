@@ -250,3 +250,7 @@ La ruta `/responsivas/mis-responsivas` revalida el acceso al navegar. `listRespo
 ### Responsivas · etapa 9
 
 `listResponsivas` admite la vista de custodias cerradas y devuelve la cronología autorizada en el detalle. `manageResponsivaPdf` admite anular por folio, versión y motivo, y descargar una emisión histórica identificada dentro del expediente. La serie se consume únicamente al reservar una emisión confirmada.
+
+## Equipos elegibles para mantenimiento
+
+`listInventoryAssets` admite `soloMantenimiento: true` en el listado activo con búsqueda general. La ficha incluye `elegibleMantenimiento` (booleano o nulo si no se puede verificar). Ante categoría institucional sin configurar o inexistente, el filtro informa que la configuración necesita revisión. El listado habitual conserva su contrato. [Spec](modulo-mantenimiento/spec.md).

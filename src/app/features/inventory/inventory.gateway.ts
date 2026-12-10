@@ -39,6 +39,7 @@ export interface Recipient {
 }
 export interface InventoryDetail extends InventoryItem {
   historial: readonly CustodyEntry[];
+  elegibleMantenimiento?: boolean | null;
   categoria: string | null;
   fabricante: string | null;
   numeroSerie: string | null;
@@ -48,6 +49,7 @@ export interface InventoryDetail extends InventoryItem {
   fechaVerificacion: string | null;
 }
 export interface InventoryFilter {
+  soloMantenimiento?: true;
   view: InventoryView;
   search: string;
   areaId?: string;

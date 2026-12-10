@@ -1,3 +1,4 @@
+import { seedMaintenance } from '../../e2e/maintenance-fixture.js';
 import { deliveryDay } from './responsiva-confirmation.js';
 import sharp from 'sharp';
 import { newTemplate } from './responsiva-template.js';
@@ -696,6 +697,102 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       });
     } finally {
       await Promise.all([ref.delete(), area.delete()]);
+    }
+  }, 60_000);
+
+  it('MAN-001 MAN-002 identifies computers by stable category within current coverage', async () => {
+    const fixture = await seedMaintenance(firestore);
+    const person = await createIdentity('man-sistemas@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/man-sistemas');
+    const read = (data: object) => callFunction('listInventoryAssets', data, person.idToken);
+    const list = { operation: 'list', view: 'activo', soloMantenimiento: true };
+    const details = (id: string, view = 'activo') => read({ operation: 'detail', view, id });
+    const selected = async (data: object = list) => {
+      const response = await read(data);
+      expect(response.status).toBe(200);
+      const result = (await response.json()).result;
+      return {
+        ids: result.items.map((x: { id: string }) => x.id),
+        total: result.total,
+        next: result.next,
+      };
+    };
+    try {
+      await profile.set({
+        uid: person.localId,
+        rol: 'usuario',
+        activo: true,
+        areaIds: [fixture.area],
+        permisos: { ...emptyPermissionMap(), activos: ['ver'] },
+      });
+      expect(await selected()).toMatchObject({ ids: [fixture.shared, fixture.assigned], total: 2 });
+      expect(await selected({ ...list, search: 'laptop', areaId: fixture.area })).toMatchObject({
+        ids: [fixture.assigned],
+        total: 1,
+      });
+      expect((await selected({ ...list, areaId: fixture.otherArea })).total).toBe(0);
+      expect(
+        (await (await details(fixture.assigned)).json()).result.item.elegibleMantenimiento,
+      ).toBe(true);
+      expect(
+        (await (await details(fixture.projector)).json()).result.item.elegibleMantenimiento,
+      ).toBe(false);
+      expect(
+        (await (await details(fixture.archived, 'historico')).json()).result.item
+          .elegibleMantenimiento,
+      ).toBe(false);
+      expect(
+        (await (await details('man-sin-modelo')).json()).result.item.elegibleMantenimiento,
+      ).toBeNull();
+      expect((await details('man-otra')).status).toBe(404);
+      expect((await read({ ...list, view: 'historico' })).status).toBe(400);
+      const extra = Array.from({ length: 11 }, (_, i) =>
+        firestore.doc('activos/man-pagina-' + String(i).padStart(2, '0')),
+      );
+      const area = firestore.doc('areas/' + fixture.area);
+      try {
+        const more = firestore.batch();
+        for (const ref of extra)
+          more.create(ref, {
+            placaClave: ref.id,
+            placa: ref.id,
+            nombre: ref.id,
+            areaId: fixture.area,
+            modeloId: fixture.pcModel,
+            tipoEstado: 'deployable',
+          });
+        more.update(area, { revisionBusquedaActivos: FieldValue.serverTimestamp() });
+        await more.commit();
+        const first = await selected({ ...list, pageSize: 10 });
+        expect(first.total).toBe(13);
+        expect(first.ids).toHaveLength(10);
+        const second = await selected({ ...list, pageSize: 10, cursor: first.next });
+        expect(second.total).toBe(13);
+        expect(new Set([...first.ids, ...second.ids]).size).toBe(13);
+      } finally {
+        const cleanup = firestore.batch();
+        for (const ref of extra) cleanup.delete(ref);
+        cleanup.update(area, { revisionBusquedaActivos: FieldValue.serverTimestamp() });
+        await cleanup.commit();
+      }
+      const category = firestore.doc('categorias/' + fixture.computer);
+      await category.update({ nombre: 'Equipo de cómputo' });
+      await firestore.doc('categorias/' + fixture.other).update({ nombre: 'Computadora' });
+      expect((await selected()).ids).toEqual([fixture.shared, fixture.assigned]);
+      await firestore
+        .doc('modelos_activos/' + fixture.pcModel)
+        .update({ categoriaId: fixture.other });
+      expect((await selected()).total).toBe(0);
+      await category.delete();
+      expect((await read(list)).status).toBe(400);
+      await profile.update({ permisos: emptyPermissionMap() });
+      expect((await read(list)).status).toBe(403);
+    } finally {
+      await fixture.cleanup();
+      await profile.delete();
     }
   }, 60_000);
 
