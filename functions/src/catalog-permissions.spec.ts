@@ -48,6 +48,8 @@ describe('catalog permissions', () => {
       activos: [],
       misResponsivas: [],
       responsivas: [],
+      misMantenimientos: [],
+      mantenimientos: [],
     });
   });
 
@@ -62,6 +64,8 @@ describe('catalog permissions', () => {
         activos: [],
         misResponsivas: [],
         responsivas: [],
+        misMantenimientos: [],
+        mantenimientos: [],
       }),
     ).toEqual({
       categorias: ['ver', 'editar'],
@@ -72,6 +76,8 @@ describe('catalog permissions', () => {
       activos: [],
       misResponsivas: [],
       responsivas: [],
+      misMantenimientos: [],
+      mantenimientos: [],
     });
     expect(
       validatePermissionMap({
@@ -83,6 +89,8 @@ describe('catalog permissions', () => {
         activos: [],
         misResponsivas: [],
         responsivas: [],
+        misMantenimientos: [],
+        mantenimientos: [],
       }),
     ).toBeNull();
     expect(
@@ -98,6 +106,8 @@ describe('catalog permissions', () => {
         activos: [],
         misResponsivas: [],
         responsivas: [],
+        misMantenimientos: [],
+        mantenimientos: [],
       }),
     ).toBeNull();
   });
@@ -120,6 +130,8 @@ describe('catalog permissions', () => {
             activos: [],
             misResponsivas: [],
             responsivas: [],
+            misMantenimientos: [],
+            mantenimientos: [],
           },
         },
         'categorias',
@@ -140,6 +152,8 @@ describe('catalog permissions', () => {
             activos: [],
             misResponsivas: [],
             responsivas: [],
+            misMantenimientos: [],
+            mantenimientos: [],
           },
         },
         'categorias',

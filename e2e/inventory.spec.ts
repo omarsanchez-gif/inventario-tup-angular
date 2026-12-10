@@ -373,6 +373,45 @@ test('LAY-020 keeps mobile navigation and forms usable at 320 px', async ({ page
   expect(hasGlobalOverflow).toBe(false);
 });
 
+test('MAN-004 shows each permitted maintenance option at 320px and removes the revoked group', async ({
+  page,
+}) => {
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  await setSyntheticAccess('usuario', { misMantenimientos: ['ver'] });
+  await profile.update({ areaIds: [] });
+  await login(page);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.getByRole('button', { name: 'Mostrar menú principal' }).click();
+  const toggle = page.getByRole('button', { name: 'Mantenimiento', exact: true });
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const group = page.locator('#maintenance-navigation');
+  const own = group.getByRole('button', { name: /Mis mantenimientos.*Próximamente/u });
+  const general = group.getByRole('button', {
+    name: /Ver mantenimientos generales.*Próximamente/u,
+  });
+  await expect(own).toBeDisabled();
+  await expect(general).toHaveCount(0);
+  const refresh = () => page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await profile.update({ 'permisos.mantenimientos': ['ver'] });
+  await refresh();
+  await expect(general).toBeDisabled();
+  await expect(own).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  await profile.update({ 'permisos.misMantenimientos': [] });
+  await refresh();
+  await expect(own).toHaveCount(0);
+  await expect(general).toBeVisible();
+  await profile.update({ 'permisos.mantenimientos': [] });
+  await refresh();
+  await expect(toggle).toHaveCount(0);
+});
+
 test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at 320px', async ({
   page,
 }) => {
@@ -859,7 +898,11 @@ test('RESP-007 USR-022 USR-035 USR-036 ARE-044 assigns registered module permiss
     await dialog.locator('[aria-controls="responsivas-permissions-panel"]').click();
     await dialog.getByLabel('Ver propias', { exact: true }).check();
     await dialog.getByLabel('Generar', { exact: true }).check();
-    await expect(dialog.getByLabel('Ver generales', { exact: true })).toBeChecked();
+    await expect(dialog.locator('#responsivas-ver')).toBeChecked();
+    await dialog.locator('[aria-controls="mantenimientos-permissions-panel"]').click();
+    await dialog.getByLabel('Ver propios', { exact: true }).check();
+    await dialog.getByLabel('Programar', { exact: true }).check();
+    await expect(dialog.locator('#mantenimientos-ver')).toBeChecked();
     await dialog.getByRole('button', { name: 'Guardar permisos' }).click();
     await expect(dialog).toBeHidden();
     expect((await reference.get()).data()?.['permisos']).toEqual({
@@ -871,6 +914,8 @@ test('RESP-007 USR-022 USR-035 USR-036 ARE-044 assigns registered module permiss
       activos: [],
       misResponsivas: ['ver'],
       responsivas: ['ver', 'generar'],
+      misMantenimientos: ['ver'],
+      mantenimientos: ['ver', 'programar'],
     });
   } finally {
     await reference.delete();

@@ -335,6 +335,8 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       activos: [],
       misResponsivas: [],
       responsivas: [],
+      misMantenimientos: [],
+      mantenimientos: [],
     });
   }, 15_000);
 
@@ -415,6 +417,71 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
+  it('MAN-003 preserves maintenance grants across legacy editors and distinguishes both readings', async ({
+    onTestFinished,
+  }) => {
+    const target = firestore.doc('usuarios/man2-custodio');
+    const adminRef = firestore.doc('usuarios/man2-administrador');
+    let admin = '';
+    let user = '';
+    for (const [ref, role] of [
+      [adminRef, 'admin'],
+      [target, 'usuario'],
+    ] as const) {
+      const correo = ref.id + '@tecplayacar.edu.mx';
+      const identity = await createIdentity(correo, { authorized: true, role });
+      onTestFinished(async () => {
+        await ref.delete();
+        await auth.deleteUser(identity.localId);
+      });
+      await ref.set({
+        correo,
+        nombre: ref.id,
+        activo: true,
+        rol: role,
+        uid: identity.localId,
+        areaIds: [],
+      });
+      if (role === 'admin') admin = identity.idToken;
+      else user = identity.idToken;
+    }
+    const save = (permisos: object, versionPermisos = 5, token = admin) =>
+      callFunction(
+        'setAuthorizedUserPermissions',
+        { documentId: target.id, permisos, versionPermisos },
+        token,
+      );
+    const empty = emptyPermissionMap();
+    const own = { ...empty, misMantenimientos: ['ver'] };
+    const general = { ...empty, mantenimientos: ['ver', 'programar'] };
+    const legacy = Object.fromEntries(
+      Object.entries(empty).filter(
+        ([key]) => !['misMantenimientos', 'mantenimientos'].includes(key),
+      ),
+    );
+    const profile = async () => {
+      const response = await callFunction('bootstrapAuthorization', {}, user);
+      expect(response.ok).toBe(true);
+      return (await response.json()).result.permisos;
+    };
+    expect(await profile()).toEqual(empty);
+    expect((await save(own, 5, user)).status).toBe(403);
+    expect((await save(legacy)).status).toBe(400);
+    expect((await save(legacy, 4)).ok).toBe(true);
+    expect((await save(own, 4)).status).toBe(400);
+    expect((await save(own)).ok).toBe(true);
+    expect((await save(legacy, 4)).ok).toBe(false);
+    expect(await profile()).toEqual(own);
+    expect((await target.get()).get('areaIds')).toEqual([]);
+    expect((await save({ ...empty, mantenimientos: ['programar'] })).status).toBe(400);
+    expect((await save({ ...own, misMantenimientos: ['ver', 'registrar'] })).status).toBe(400);
+    expect((await save(general)).ok).toBe(true);
+    expect(await profile()).toEqual(general);
+    expect((await save({ ...empty, mantenimientos: ['ver', 'registrar'] })).ok).toBe(true);
+    expect((await save(empty)).ok).toBe(true);
+    expect(await profile()).toEqual(empty);
+  }, 60000);
+
   it('AUT-017 USR-022 USR-024 USR-025 USR-026 USR-030 USR-034 CAM-032 CAM-037 CAT-025 CAT-026 CAT-027 applies canonical permissions immediately', async () => {
     const admin = await createIdentity('permissions-admin@tecplayacar.edu.mx', {
       authorized: true,
@@ -456,6 +523,8 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         activos: [],
         misResponsivas: [],
         responsivas: [],
+        misMantenimientos: [],
+        mantenimientos: [],
       }),
     ).rejects.toMatchObject({ functionalCode: 'user-permissions-self-forbidden' });
     const granted = await callFunction(
@@ -523,6 +592,8 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       activos: [],
       misResponsivas: [],
       responsivas: [],
+      misMantenimientos: [],
+      mantenimientos: [],
     });
 
     const revoked = await callFunction(
@@ -552,6 +623,8 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       activos: [],
       misResponsivas: [],
       responsivas: [],
+      misMantenimientos: [],
+      mantenimientos: [],
     });
     await repository.update(admin.localId, {
       documentId: 'permissions-user',
@@ -570,6 +643,8 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       activos: [],
       misResponsivas: [],
       responsivas: [],
+      misMantenimientos: [],
+      mantenimientos: [],
     });
   }, 20_000);
   it('RESP-001 enforces category permissions and revocation for the new flag', async () => {

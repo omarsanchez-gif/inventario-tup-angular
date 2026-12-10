@@ -235,3 +235,7 @@ En Ver responsivas el precio de compra procede del activo. La moneda, otorgante 
 ## Mantenimiento de equipos · Elegibilidad
 
 La elegibilidad se calcula con la vista del activo y la categoría de su modelo. Se conserva al renombrar la categoría. La asignación a una persona y las responsivas son independientes. [RN-MAN-001 y RN-MAN-002](modulo-mantenimiento/spec.md).
+
+## Mantenimiento de equipos · Etapa 2
+
+El custodio puede recibir Ver propios sin áreas. Programar y Registrar mantenimiento requieren Ver generales y se conceden por separado. Las áreas de cobertura son las del perfil canónico. [Contrato de Mantenimiento](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
