@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { newTemplate } from './responsiva-template.js';
 import { seedPdfTemplate } from '../../e2e/responsiva-pdf-fixture.js';
+import { seedPersonal } from '../../e2e/personal-responsivas-fixture.js';
 import { seedPending } from '../../e2e/responsivas-fixture.js';
 import { execFileSync } from 'node:child_process';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
@@ -2215,6 +2216,87 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await fixture.cleanup();
     }
   }, 180000);
+  it('RESP-005 RESP-006 RESP-017 limits personal reads and originals to each canonical owner, including closed deliveries', async () => {
+    const user = await createIdentity('r8-persona@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const admin = await createIdentity('r8-admin@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const a = firestore.doc('usuarios/r8-person'),
+      b = firestore.doc('usuarios/r8-other');
+    const fixture = await seedPersonal(firestore, app, a.id, b.id);
+    const list = (token = user.idToken, vista = 'vigentes', extra: object = {}) =>
+      callFunction('listResponsivas', { operation: 'listMine', vista, page: 1, ...extra }, token);
+    const down = (id: string, token = user.idToken, extra: object = {}) =>
+      callFunction('manageResponsivaPdf', { operation: 'downloadMine', id, ...extra }, token);
+    const ok = async (p: Promise<Response>) => {
+      const r = await p,
+        body = await r.json();
+      expect(r.status, JSON.stringify(body.error)).toBe(200);
+      return body.result;
+    };
+    try {
+      const profile = {
+        nombre: 'Persona homónima QA',
+        activo: true,
+        areaIds: [],
+        permisos: { misResponsivas: ['ver'] },
+      };
+      await a.set({ ...profile, rol: 'usuario', uid: null });
+      await b.set({ ...profile, rol: 'admin', uid: admin.localId });
+      expect((await list()).status).toBe(403);
+      await a.update({ uid: user.localId, nombre: 'Nombre actualizado' });
+      const current = await ok(list()),
+        prior = await ok(list(user.idToken, 'historico'));
+      expect(current.total).toBe(1);
+      expect(prior.total).toBe(1);
+      expect(current.items[0]).toMatchObject({
+        id: fixture.active.id,
+        activo: 'Equipo al emitir V',
+        estado: 'por_firmar',
+      });
+      expect(Object.keys(current.items[0]).sort()).toEqual(
+        ['id', 'activo', 'placa', 'estado', 'folio', 'fechaEntrega'].sort(),
+      );
+      expect(prior.items[0].id).toBe(fixture.closed.id);
+      expect((await ok(list(admin.idToken))).items[0].id).toBe(fixture.foreign.id);
+      for (const own of [fixture.active, fixture.closed]) {
+        const file = await ok(down(own.id));
+        expect(file.nombre).toBe(own.folio + '.pdf');
+        expect(Buffer.from(file.pdf, 'base64')).toEqual(own.bytes);
+      }
+      for (const id of [fixture.foreign.id, fixture.pending.id, 'f'.repeat(64)]) {
+        const reply = await down(id);
+        expect(reply.status).toBe(404);
+        expect((await reply.json()).error.message).toBe('El documento no está disponible.');
+      }
+      expect((await down(fixture.closed.id, admin.idToken)).status).toBe(404);
+      for (const extra of [{ usuarioId: b.id }, { cursor: fixture.foreign.id }, { page: -1 }])
+        expect((await list(user.idToken, 'vigentes', extra)).status).toBe(400);
+      expect((await down(fixture.active.id, user.idToken, { ruta: 'otro.pdf' })).status).toBe(400);
+      await a.update({ permisos: { responsivas: ['ver'] } });
+      expect((await list()).status).toBe(403);
+      expect((await down(fixture.closed.id)).status).toBe(403);
+      await a.update({ activo: false, permisos: { misResponsivas: ['ver'] } });
+      expect((await list()).status).toBe(403);
+      expect(
+        (
+          await callFunction('listResponsivas', {
+            operation: 'listMine',
+            vista: 'vigentes',
+            page: 1,
+          })
+        ).status,
+      ).toBe(401);
+    } finally {
+      await fixture.cleanup();
+      await a.delete();
+      await b.delete();
+    }
+  }, 120000);
   it('RESP-018 confirms one issued delivery with canonical area, permission and an immutable event', async () => {
     const user = await createIdentity('r7-operador@tecplayacar.edu.mx', {
       authorized: true,

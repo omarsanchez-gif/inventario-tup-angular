@@ -17,6 +17,7 @@ import {
 } from './responsiva-emission-data.js';
 import { nextFolio, type Template } from './responsiva-template.js';
 import { confirmDelivery } from './confirm-responsiva.js';
+import { personalOriginal } from './personal-responsivas.js';
 import { renderResponsiva } from './responsiva-pdf-render.js';
 import type { DocumentSnapshotData } from './responsiva-document.js';
 
@@ -62,7 +63,10 @@ async function picture(review: Review) {
 async function stored(tx: Transaction, record: DocumentReference) {
   return (await tx.get(docRef(record))).data() as Draft | undefined;
 }
-async function fileContents(id: string, emission: Draft) {
+async function fileContents(
+  id: string,
+  emission: Pick<Draft, 'fase' | 'folio' | 'generation' | 'sha256'>,
+) {
   if (emission.fase !== 'emitida' || !emission.generation || !emission.sha256)
     return conflict('El original todavía no está disponible.');
   const [bytes] = await privateFile(id, emission.generation).download();
@@ -163,7 +167,9 @@ export const manageResponsivaPdf = onCall(
     if (!input || typeof input !== 'object') return invalid();
     const op = (input as Record<string, unknown>)['operation'];
     if (op === 'confirmDelivery') return confirmDelivery(caller, input);
-    if (!['prepare', 'preview', 'issue', 'recover', 'download'].includes(String(op)))
+    if (
+      !['prepare', 'preview', 'issue', 'recover', 'download', 'downloadMine'].includes(String(op))
+    )
       return invalid();
     exact(input, [
       'operation',
@@ -175,9 +181,10 @@ export const manageResponsivaPdf = onCall(
     if (typeof id !== 'string' || !/^[a-f0-9]{64}$/u.test(id)) return invalid();
     if (op === 'prepare')
       return read(async (tx) => prepare(tx, await access(tx, caller, id, 'generar')));
-    if (op === 'download') {
+    if (op === 'download' || op === 'downloadMine') {
       const lookup = () =>
         read(async (tx) => {
+          if (op === 'downloadMine') return personalOriginal(tx, caller, id);
           const ctx = await access(tx, caller, id, 'ver');
           const emission = await stored(tx, ctx.record.ref);
           if (ctx.record.get('emisionVigenteId') !== 'inicial' || emission?.fase !== 'emitida')
@@ -186,7 +193,13 @@ export const manageResponsivaPdf = onCall(
         });
       const emission = await lookup(),
         file = await fileContents(id, emission);
-      await lookup();
+      const latest = await lookup();
+      if (
+        latest.generation !== emission.generation ||
+        latest.sha256 !== emission.sha256 ||
+        latest.folio !== emission.folio
+      )
+        return conflict('El original cambió. Actualice la lista.');
       return file;
     }
     if (op === 'recover') return finish(caller, id);

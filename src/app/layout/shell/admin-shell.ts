@@ -154,8 +154,9 @@ export class AdminShell implements OnDestroy {
   }
 
   private routeUsesModule(module: PermissionModule): boolean {
-    if (module === 'responsivas') return this.router.url.startsWith('/responsivas/generales');
-    const definition = permissionModuleDefinitions.find(({ id }) => id === module);
+    const definition = [...permissionModuleDefinitions, ...responsivaModuleDefinitions].find(
+      ({ id }) => id === module,
+    );
     return definition ? this.router.url.startsWith(definition.route) : false;
   }
 }

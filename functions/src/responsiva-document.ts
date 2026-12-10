@@ -83,3 +83,18 @@ export function documentVariables(data: DocumentSnapshotData, template: Template
     ),
   };
 }
+
+export type PersonalView = 'vigentes' | 'historico';
+export interface PersonalItem {
+  id: string;
+  folio: string;
+  placa: string;
+  activo: string;
+  fechaEntrega: string;
+  estado: 'por_firmar' | 'firmada_entregada';
+}
+export interface PersonalPage {
+  items: PersonalItem[];
+  total: number;
+  page: number;
+}

@@ -14,6 +14,7 @@ import type {
   DocumentState,
 } from '../../../../functions/src/responsiva-confirmation';
 
+import type { PersonalPage, PersonalView } from '../../../../functions/src/responsiva-document';
 export interface Filters {
   search: string;
   areaId: string;
@@ -66,6 +67,17 @@ export interface Results {
 @Injectable({ providedIn: 'root' })
 export class ResponsivasGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
+  async mine(vista: PersonalView, page: number) {
+    return (
+      await catalogReadCallable<object, PersonalPage>(
+        this.functions,
+        'listResponsivas',
+      )({ operation: 'listMine', vista, page })
+    ).data;
+  }
+  downloadMine(id: string) {
+    return this.pdf<PdfBytes>({ operation: 'downloadMine', id });
+  }
   async list(filters: Filters, page: number) {
     return (
       await catalogReadCallable<object, Results>(
