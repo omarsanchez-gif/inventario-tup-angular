@@ -258,3 +258,7 @@ La ruta `/responsivas/mis-responsivas` revalida el acceso al navegar. `listRespo
 ## Mantenimiento de equipos · Etapa 2
 
 El bootstrap y las siete autorizaciones de navegación devuelven el mismo mapa que Usuarios. El guardado usa la callable administrativa existente con versionPermisos 5. [Contrato de Mantenimiento](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
+
+## Mantenimiento · Programación de visitas
+
+manageMaintenanceSchedule acepta lookup con placa, o save con activoId, visitaId (nulo al crear), version, fecha y solicitudId UUID. Devuelve el equipo autorizado y su visita programada. La operación se publica en us-central1 con mínimo cero y una ruta de Hosting del mismo nombre bajo /api/. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).

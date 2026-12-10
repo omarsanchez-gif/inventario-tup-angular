@@ -421,3 +421,7 @@ Se reutilizan `activos.modeloId`, `modelos_activos.categoriaId`, el documento de
 ## Mantenimiento de equipos · Etapa 2
 
 El mapa de usuarios admite misMantenimientos (ver) y mantenimientos (ver, programar, registrar). Las claves ausentes en perfiles previos equivalen a listas vacías. Los permisos se guardan con versionPermisos 5. [Contrato de Mantenimiento](modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
+
+## Mantenimiento · Programación de visitas
+
+El campo opcional activos.mantenimientoProgramadoId referencia mantenimientos/{visitaId}. La visita almacena activoId, placa, areaId, custodiaId y usuarioCustodioId opcionales, estado programada, fechaProgramada civil, versión, operador y fechas de registro. eventos/{solicitudId} conserva versión esperada, identidad del operador y transición de fechas. La reserva, la visita y el evento se escriben en una transacción. [Especificación](modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).

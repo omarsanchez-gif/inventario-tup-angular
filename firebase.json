@@ -46,6 +46,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/manageMaintenanceSchedule",
+        "function": { "functionId": "manageMaintenanceSchedule", "region": "us-central1" }
+      },
+      {
         "source": "/api/manageInventoryCustody",
         "function": { "functionId": "manageInventoryCustody", "region": "us-central1" }
       },

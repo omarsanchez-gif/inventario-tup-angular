@@ -906,6 +906,20 @@
   ],
   "entries": [
     {
+      "requirement": "RN-MAN-005",
+      "criterion": "MAN-005",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-006",
+      "criterion": "MAN-006",
+      "verification": "browser",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-003",
       "criterion": "MAN-003",
       "verification": "emulator",

@@ -417,6 +417,136 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
+  it('MAN-005 MAN-006 schedules eligible computers by area, serializes competing dates and preserves the visit', async () => {
+    const fixture = await seedMaintenance(firestore);
+    const person = await createIdentity('man-agenda@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/man-agenda');
+    const custody = firestore.doc('activos/' + fixture.assigned + '/custodias/man-entrega');
+    const run = (data: object) => callFunction('manageMaintenanceSchedule', data, person.idToken);
+    const find = (placa: string) => run({ operation: 'lookup', placa });
+    const initial = (activoId: string) => ({
+      operation: 'save',
+      activoId,
+      visitaId: null,
+      version: 0,
+      fecha: '2099-03-01',
+      solicitudId: randomUUID(),
+    });
+    try {
+      await profile.set({
+        uid: person.localId,
+        rol: 'usuario',
+        activo: true,
+        permisos: { mantenimientos: ['ver', 'programar'] },
+        areaIds: [fixture.area],
+      });
+      await custody.set({
+        usuarioId: 'custodio-sin-areas',
+        nombre: 'Persona QA',
+        fechaEntrega: Timestamp.now(),
+      });
+      expect(
+        (
+          await callFunction('manageMaintenanceSchedule', {
+            operation: 'lookup',
+            placa: fixture.shared,
+          })
+        ).status,
+      ).toBe(401);
+      for (const id of [fixture.archived, fixture.projector, 'man-otra', 'inexistente']) {
+        expect((await find(id)).status).toBe(404);
+        expect((await run(initial(id))).status).toBe(404);
+      }
+      expect((await (await find(fixture.shared.toUpperCase())).json()).result).toMatchObject({
+        custodio: null,
+        visita: null,
+      });
+      expect((await (await find(fixture.assigned)).json()).result.custodio).toBe('Persona QA');
+      const shared = initial(fixture.shared),
+        assigned = initial(fixture.assigned);
+      for (const date of ['2000-01-01', '2099-02-30'])
+        expect((await run({ ...shared, fecha: date })).status).toBe(400);
+      const other = { ...shared, solicitudId: randomUUID() };
+      const race = await Promise.all([run(shared), run(other)]);
+      expect(race.map((r) => r.status).sort()).toEqual([200, 400]);
+      const winner = race[0].ok ? shared : other;
+      const first = (await (await run(winner)).json()).result.visita;
+      expect(first).toMatchObject({ fecha: winner.fecha, version: 1 });
+      const change = {
+        ...winner,
+        visitaId: first.id,
+        version: 1,
+        fecha: '2099-03-02',
+        solicitudId: randomUUID(),
+      };
+      const changed = await run(change);
+      expect((await changed.json()).result.visita).toEqual({
+        id: first.id,
+        version: 2,
+        fecha: change.fecha,
+      });
+      expect((await run(change)).ok).toBe(true);
+      expect((await run({ ...change, fecha: '2099-03-03' })).ok).toBe(false);
+      expect((await run({ ...change, solicitudId: randomUUID() })).ok).toBe(false);
+      const ref = firestore.collection('mantenimientos').doc(first.id);
+      expect((await ref.get()).data()).toMatchObject({
+        activoId: fixture.shared,
+        areaId: fixture.area,
+        usuarioCustodioId: null,
+        version: 2,
+      });
+      expect((await ref.collection('eventos').get()).size).toBe(2);
+      expect((await ref.collection('eventos').doc(change.solicitudId).get()).data()).toMatchObject({
+        accion: 'reprogramar',
+        fechaAnterior: winner.fecha,
+        fechaNueva: change.fecha,
+        operadorUid: person.localId,
+      });
+      expect((await run(assigned)).ok).toBe(true);
+      const assignedAsset = await firestore.doc('activos/' + fixture.assigned).get();
+      expect(
+        (
+          await firestore
+            .doc('mantenimientos/' + assignedAsset.get('mantenimientoProgramadoId'))
+            .get()
+        ).get('usuarioCustodioId'),
+      ).toBe('custodio-sin-areas');
+      await profile.update({ areaIds: [] });
+      expect((await run(change)).status).toBe(404);
+      await profile.update({
+        areaIds: [fixture.area],
+        'permisos.mantenimientos': ['ver', 'registrar'],
+      });
+      expect((await find(fixture.shared)).status).toBe(403);
+      expect((await run(change)).status).toBe(403);
+      const url =
+        'http://' +
+        firestoreHost +
+        '/v1/projects/' +
+        projectId +
+        '/databases/(default)/documents/mantenimientos/' +
+        first.id;
+      expect(
+        (await fetch(url, { headers: { Authorization: 'Bearer ' + person.idToken } })).status,
+      ).toBe(403);
+    } finally {
+      for (const id of [fixture.assigned, fixture.shared]) {
+        const asset = await firestore.doc('activos/' + id).get();
+        if (asset.get('mantenimientoProgramadoId'))
+          await firestore.recursiveDelete(
+            firestore.doc('mantenimientos/' + asset.get('mantenimientoProgramadoId')),
+          );
+      }
+      await custody.delete();
+      await profile.delete();
+      await auth.deleteUser(person.localId);
+      await fixture.cleanup();
+    }
+  }, 60000);
+
   it('MAN-003 preserves maintenance grants across legacy editors and distinguishes both readings', async ({
     onTestFinished,
   }) => {
