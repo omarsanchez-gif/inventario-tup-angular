@@ -407,7 +407,7 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.reload();
     await search.fill(fixture.shared);
-    await expect(page.getByText('02/03/2099', { exact: true })).toBeVisible();
+    await expect(page.getByRole('cell', { name: '02/03/2099', exact: true })).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
