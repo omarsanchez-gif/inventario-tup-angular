@@ -91,3 +91,8 @@ El índice de Activos por área y visita programada quedó listo. La nueva funci
 
 - MAN-009: listar computadoras elegibles con Programar, buscar y combinar área y situación, seleccionar varias placas y mantener la selección entre páginas y filtros. Verificar acceso desde la ficha, equipo compartido y retiro de permisos. <!-- trace:required -->
 - MAN-010: confirmar una fecha para tres equipos, reprogramar un subconjunto y comprobar visitas e historial independientes. Probar cambio de área, versión concurrente, reintento y resultado parcial sin sobrescritura. <!-- trace:required -->
+
+## Registro de actividades · Criterios de aceptación
+
+- MAN-011: abrir desde la agenda, mostrar las nueve actividades en orden, guardar avances, exigir el motivo de No aplica, reabrir, corregir y conservar la visita programada. Probar teclado y pantalla de 320 px. <!-- trace:required -->
+- MAN-012: cubrir permisos independientes, área vigente y traslados, equipo compartido, visitas anteriores, reprogramación, datos inválidos, edición simultánea y reenvío idempotente. <!-- trace:required -->
