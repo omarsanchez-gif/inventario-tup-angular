@@ -251,3 +251,7 @@ Las visitas programadas siguen al área actual del equipo. El acceso general por
 ## Mantenimiento · Selección múltiple
 
 En la selección múltiple cada computadora mantiene su visita individual. Las acciones distinguen alta y cambio de fecha. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).
+
+## Mantenimiento · Registro de actividades
+
+El técnico puede guardar y corregir avances por visita. No aplica requiere motivo. Reprogramar conserva la captura. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).

@@ -270,3 +270,7 @@ listMaintenanceVisits recibe page, search y areaId. Devuelve items, áreas dispo
 ## Mantenimiento · Selección múltiple
 
 manageMaintenanceSchedule incorpora candidates, que devuelve la lista autorizada de equipos y la versión de sus visitas. La operación save admite areaId como precondición del listado y conserva el contrato anterior. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).
+
+## Mantenimiento · Registro de actividades
+
+manageMaintenanceSchedule incorpora readActivities y saveActivities con visitaId y areaId. Guardar recibe las nueve respuestas, versionActividades y solicitudId. La respuesta contiene la versión y las respuestas canónicas. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).

@@ -1,3 +1,4 @@
+import { emptyActivities } from './maintenance-activities.js';
 import { seedMaintenance, seedMaintenanceOverview } from '../../e2e/maintenance-fixture.js';
 import { deliveryDay } from './responsiva-confirmation.js';
 import sharp from 'sharp';
@@ -415,6 +416,107 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect(await profile()).toMatchObject({ permisos: empty, areaIds: [] });
     await target.update({ activo: false });
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
+  }, 60000);
+
+  it('MAN-012 authorizes activity capture by current area and preserves independent schedule and activity versions', async () => {
+    const fixture = await seedMaintenanceOverview(firestore);
+    const user = await createIdentity('captura-man5@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/man5-captura');
+    const visit = firestore.doc('mantenimientos/visita-' + fixture.shared);
+    const asset = firestore.doc('activos/' + fixture.shared);
+    const read = { operation: 'readActivities', visitaId: visit.id, areaId: fixture.area };
+    const run = (input: object) => callFunction('manageMaintenanceSchedule', input, user.idToken);
+    try {
+      await profile.set({
+        uid: user.localId,
+        activo: true,
+        rol: 'usuario',
+        areaIds: [fixture.area],
+        permisos: { mantenimientos: ['ver', 'registrar'] },
+      });
+      const before = await run(read);
+      expect(before.status).toBe(200);
+      expect((await before.json()).result).toEqual({
+        versionActividades: 0,
+        actividades: emptyActivities(),
+      });
+      expect((await visit.get()).get('actividades')).toBeUndefined();
+      const answers = emptyActivities();
+      answers[0].estado = 'realizada';
+      answers[1].estado = 'noAplica';
+      answers[1].observacion = 'Equipo sin este conector';
+      const save = {
+        ...read,
+        operation: 'saveActivities',
+        versionActividades: 0,
+        solicitudId: randomUUID(),
+        actividades: answers,
+      };
+      for (const invalid of [
+        answers.slice(1),
+        [answers[0], ...answers.slice(0, -1)],
+        answers.map((x) => (x.estado === 'noAplica' ? { ...x, observacion: '  ' } : x)),
+        answers.map((x) => ({ ...x, estado: 'cerrada' })),
+      ]) {
+        expect((await run({ ...save, actividades: invalid })).status).toBe(400);
+      }
+      expect((await run({ ...read, visitaId: 'visita-' + fixture.projector })).status).toBe(404);
+      expect((await run({ ...read, visitaId: 'visita-' + fixture.archived })).status).toBe(404);
+      const second = {
+        ...save,
+        solicitudId: randomUUID(),
+        actividades: answers.map((x) => ({ ...x, observacion: 'Otra captura' })),
+      };
+      const race = await Promise.all([run(save), run(second)]);
+      expect(race.map((r) => r.status).sort()).toEqual([200, 400]);
+      const winner = race[0].ok ? save : second;
+      expect((await run(winner)).ok).toBe(true);
+      expect((await run({ ...winner, actividades: emptyActivities() })).ok).toBe(false);
+      expect((await visit.collection('eventos').get()).size).toBe(1);
+      const update = {
+        ...winner,
+        versionActividades: 1,
+        solicitudId: randomUUID(),
+        actividades: emptyActivities().map((x) => ({ ...x, estado: 'realizada' })),
+      };
+      expect((await run(update)).ok).toBe(true);
+      expect((await visit.get()).get('estado')).toBe('programada');
+      const reschedule = {
+        operation: 'save',
+        activoId: fixture.shared,
+        visitaId: visit.id,
+        version: 1,
+        fecha: '2099-03-20',
+        solicitudId: randomUUID(),
+      };
+      expect((await run(reschedule)).status).toBe(403);
+      await profile.update({ 'permisos.mantenimientos': ['ver', 'programar'] });
+      expect((await run(read)).status).toBe(403);
+      expect((await run(update)).status).toBe(403);
+      expect((await run(reschedule)).ok).toBe(true);
+      expect((await visit.get()).data()).toMatchObject({
+        version: 2,
+        versionActividades: 2,
+        actividades: update.actividades,
+        estado: 'programada',
+      });
+      await profile.update({ 'permisos.mantenimientos': ['ver', 'registrar'] });
+      await asset.update({ areaId: fixture.otherArea });
+      expect((await run(read)).status).toBe(404);
+      await profile.update({ areaIds: [fixture.area, fixture.otherArea] });
+      expect((await run(update)).ok).toBe(false);
+      expect((await run({ ...read, areaId: fixture.otherArea })).ok).toBe(true);
+      await profile.update({ activo: false });
+      expect((await run({ ...read, areaId: fixture.otherArea })).status).toBe(403);
+    } finally {
+      await firestore.recursiveDelete(visit);
+      await profile.delete();
+      await auth.deleteUser(user.localId);
+      await fixture.cleanup();
+    }
   }, 60000);
 
   it('MAN-007 MAN-008 scopes the general agenda before filters, counts and pagination and follows a moved asset', async () => {

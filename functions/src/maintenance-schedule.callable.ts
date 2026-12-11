@@ -14,6 +14,8 @@ import {
   type ScheduleEquipment,
   type ScheduleRequest,
 } from './maintenance-schedule.js';
+import { activityRecord, parseActivityRequest } from './maintenance-activity-record.js';
+import type { ActivityRequest } from './maintenance-activities.js';
 import { listScheduleCandidates } from './maintenance-candidates.js';
 import { deliveryDay } from './responsiva-confirmation.js';
 
@@ -27,12 +29,17 @@ function conflict(): never {
   throw new HttpsError('failed-precondition', 'La agenda cambió. Vuelva a consultar el equipo.');
 }
 function denied(): never {
-  throw new HttpsError('permission-denied', 'Se requiere el permiso Programar.');
+  throw new HttpsError(
+    'permission-denied',
+    'Se requiere el permiso de mantenimiento correspondiente.',
+  );
 }
-function parse(data: unknown): ScheduleRequest {
+function parse(data: unknown): ScheduleRequest | ActivityRequest {
   if (!data || typeof data !== 'object' || Array.isArray(data)) invalid();
   const fields = data as Record<string, unknown>;
   const { operation, placa, activoId, visitaId, version, fecha, solicitudId, areaId } = fields;
+  if (operation === 'readActivities' || operation === 'saveActivities')
+    return parseActivityRequest(fields);
   if (operation === 'candidates' && Object.keys(fields).length === 1) return { operation };
   if (
     operation === 'lookup' &&
@@ -75,6 +82,7 @@ export const manageMaintenanceSchedule = onCall(
     if (!identity) throw new HttpsError('unauthenticated', 'Se requiere iniciar sesión.');
     if (!identity.authorized) denied();
     const input = parse(request.data);
+    const capturing = input.operation === 'readActivities' || input.operation === 'saveActivities';
     return db.runTransaction(
       async (tx) => {
         const profiles = await tx.get(
@@ -84,7 +92,12 @@ export const manageMaintenanceSchedule = onCall(
         if (
           !profile ||
           profile['rol'] !== identity.role ||
-          !canonicalPermissionFromData(profile, 'mantenimientos', 'programar')
+          !canonicalPermissionFromData(
+            profile,
+            'mantenimientos',
+            capturing ? 'registrar' : 'programar',
+          ) ||
+          (capturing && !canonicalPermissionFromData(profile, 'mantenimientos', 'ver'))
         )
           denied();
         const categoryId = process.env['MANTENIMIENTO_CATEGORIA_ID'];
@@ -104,8 +117,14 @@ export const manageMaintenanceSchedule = onCall(
           input.operation === 'lookup'
             ? await tx.get(assets.where('placaClave', '==', input.placa).limit(2))
             : null;
-        const asset =
-          input.operation === 'save'
+        const activityVisit = capturing
+          ? await tx.get(db.collection('mantenimientos').doc(input.visitaId))
+          : null;
+        const linkedAsset = activityVisit?.get('activoId');
+        if (capturing && !validDocumentId(linkedAsset)) unavailable();
+        const asset = capturing
+          ? await tx.get(assets.doc(linkedAsset))
+          : input.operation === 'save'
             ? await tx.get(assets.doc(input.activoId))
             : matching?.size === 1
               ? matching.docs[0]
@@ -120,6 +139,7 @@ export const manageMaintenanceSchedule = onCall(
           (identity.role !== 'admin' && !assignedAreas(profile['areaIds']).includes(areaId))
         )
           unavailable();
+        if (capturing && input.areaId !== areaId) unavailable();
         if (input.operation === 'save' && input.areaId && input.areaId !== areaId) conflict();
         const [model, category, area] = await tx.getAll(
           db.collection('modelos_activos').doc(modelId),
@@ -133,6 +153,16 @@ export const manageMaintenanceSchedule = onCall(
           model.get('categoriaId') !== categoryId
         )
           unavailable();
+        if (capturing) {
+          if (
+            !activityVisit?.exists ||
+            activityVisit.get('estado') !== 'programada' ||
+            asset.get('mantenimientoProgramadoId') !== activityVisit.id ||
+            !validVisitDate(activityVisit.get('fechaProgramada'))
+          )
+            unavailable();
+          return activityRecord(tx, activityVisit, input, identity.uid);
+        }
         const custodyId = asset.get('custodiaId');
         const custody = validDocumentId(custodyId)
           ? await tx.get(asset.ref.collection('custodias').doc(custodyId))
@@ -229,7 +259,9 @@ export const manageMaintenanceSchedule = onCall(
         });
         return { ...result, visita: { id: visitRef.id, fecha: input.fecha, version } };
       },
-      input.operation === 'candidates' ? { readOnly: true } : { readOnly: false },
+      input.operation === 'candidates' || input.operation === 'readActivities'
+        ? { readOnly: true }
+        : { readOnly: false },
     );
   },
 );
