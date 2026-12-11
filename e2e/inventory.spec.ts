@@ -490,6 +490,65 @@ test('MAN-009 MAN-010 selects across pages and filters and reports a concurrent 
   }
 });
 
+test('MAN-011 captures partial activities, explains exceptions, corrects progress and respects revocation', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenanceOverview(firestore);
+  const visit = firestore.doc('mantenimientos/visita-' + f.shared);
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  try {
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver', 'registrar'] });
+    await profile.update({ areaIds: [f.area] });
+    await login(page);
+    await page.goto('/mantenimiento/generales');
+    await page.getByLabel('Buscar', { exact: true }).fill(f.shared);
+    await page.setViewportSize({ width: 320, height: 720 });
+    const opener = page.getByRole('button', {
+      name: 'Registrar actividades de ' + f.shared,
+      exact: true,
+    });
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog'),
+      results = dialog.getByRole('combobox'),
+      save = dialog.getByRole('button', { name: 'Guardar avances' });
+    await expect(results).toHaveCount(9);
+    await expect(results.first()).toHaveValue('pendiente');
+    await results.first().selectOption('realizada');
+    await results.nth(6).selectOption('noAplica');
+    await expect(save).toBeDisabled();
+    await dialog.getByLabel('Motivo (obligatorio)').fill('Equipo de laboratorio sin Office.');
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await save.click();
+    await expect(page.getByText('Avances guardados para ' + f.shared + '.')).toBeVisible();
+    await opener.click();
+    await expect(results.first()).toHaveValue('realizada');
+    await expect(results.nth(1)).toHaveValue('pendiente');
+    await expect(results.nth(6)).toHaveValue('noAplica');
+    await expect(dialog.getByLabel('Motivo (obligatorio)')).toHaveValue(
+      'Equipo de laboratorio sin Office.',
+    );
+    await results.nth(1).selectOption('realizada');
+    await save.click();
+    await expect(dialog).toHaveCount(0);
+    expect((await visit.get()).data()).toMatchObject({
+      estado: 'programada',
+      versionActividades: 2,
+      version: 1,
+    });
+    await opener.click();
+    await expect(results).toHaveCount(9);
+    await profile.update({ 'permisos.mantenimientos': ['ver'] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toHaveCount(0);
+  } finally {
+    await firestore.recursiveDelete(visit);
+    await f.cleanup();
+  }
+});
+
 test('MAN-007 MAN-008 lists maintenance by current area, searches, paginates and revokes access', async ({
   page,
 }) => {

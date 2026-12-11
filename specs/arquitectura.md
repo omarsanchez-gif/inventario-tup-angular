@@ -191,3 +191,7 @@ La consulta general usa la ruta /mantenimiento/generales y una función de lectu
 ## Mantenimiento · Selección múltiple
 
 La pantalla mantiene en memoria la selección y los filtros durante la sesión de trabajo. La confirmación envía las transacciones individuales con concurrencia limitada y una clave idempotente por equipo. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).
+
+## Mantenimiento · Registro de actividades
+
+La agenda abre AppDialog y carga la captura bajo demanda mediante Fachada y Gateway. Las versiones de programación y captura son independientes. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).

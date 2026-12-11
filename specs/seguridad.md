@@ -163,3 +163,7 @@ listMaintenanceVisits valida en una transacción el perfil activo, rol, permiso 
 ## Mantenimiento · Selección múltiple
 
 La lista exige Programar y cobertura vigente. Al confirmar desde el listado, el servidor comprueba también que el área actual sea la que vio el operador. La revisión de cada equipo es independiente. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).
+
+## Mantenimiento · Registro de actividades
+
+La captura requiere el permiso Registrar y Ver generales sobre el área actual. La transacción verifica perfil, área, modelo, categoría, estado del activo y vínculo de visita antes de leer o guardar respuestas. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).

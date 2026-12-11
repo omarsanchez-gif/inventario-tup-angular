@@ -433,3 +433,7 @@ La consulta lee el puntero de la agenda en Activos y los documentos de visitas d
 ## Mantenimiento · Selección múltiple
 
 La selección múltiple reutiliza la visita y el evento individual de la etapa 3. La selección y el resultado del lote son transitorios. [Programación](modulo-mantenimiento/spec.md#selección-múltiple-para-programar-visitas).
+
+## Mantenimiento · Registro de actividades
+
+El documento de la visita admite actividades, versionActividades, actividadesPor y actividadesActualizadasEn. Cada respuesta guarda id, estado y observacion (hasta 1000 caracteres). Su ausencia en una visita anterior equivale a la versión cero. Un evento por solicitud conserva autor, área, versión y huella del contenido. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).

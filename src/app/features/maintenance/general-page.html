@@ -50,6 +50,18 @@
       }
     </div>
   }
+  @if (capture.notice()) {
+    <p role="status">{{ capture.notice() }}</p>
+    @if (capture.needsRefresh()) {
+      <button
+        type="button"
+        class="button button--secondary"
+        (click)="capture.close(); vm.refresh()"
+      >
+        Actualizar agenda
+      </button>
+    }
+  }
   @if (vm.loading()) {
     <p role="status">Consultando visitas…</p>
   } @else if (vm.error()) {
@@ -70,6 +82,9 @@
               <th scope="col">Equipo</th>
               <th scope="col">Área</th>
               <th scope="col">Custodio</th>
+              @if (capture.allowed()) {
+                <th scope="col">Acciones</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -86,6 +101,20 @@
                   <span class="visit-label" aria-hidden="true">Custodio</span
                   >{{ row.custodio || 'Sin custodio registrado' }}
                 </td>
+                @if (capture.allowed()) {
+                  <td>
+                    <span class="visit-label" aria-hidden="true">Acciones</span
+                    ><button
+                      type="button"
+                      class="icon-button icon-button--secondary"
+                      [attr.aria-label]="'Registrar actividades de ' + row.placa"
+                      title="Registrar actividades"
+                      (click)="capture.open(row)"
+                    >
+                      <app-icon name="edit" />
+                    </button>
+                  </td>
+                }
               </tr>
             }
           </tbody>
@@ -107,3 +136,80 @@
     }
   }
 </section>
+
+@if (capture.visit(); as visit) {
+  <app-dialog
+    title="Registrar actividades"
+    [wide]="true"
+    [dismissible]="!capture.saving()"
+    (dismissed)="capture.close()"
+  >
+    <p>{{ visit.placa }} · {{ visit.equipo }} · {{ visit.area }}</p>
+    @if (capture.loading()) {
+      <p role="status">Consultando actividades…</p>
+    }
+    @if (capture.error()) {
+      <p role="alert" class="alert alert--error">{{ capture.error() }}</p>
+    }
+    @if (capture.record()) {
+      <form class="dialog-form" (submit)="$event.preventDefault(); capture.save()">
+        @for (answer of capture.draft(); track answer.id; let i = $index) {
+          <fieldset class="activity">
+            <legend>{{ i + 1 }}. {{ activities[i].label }}</legend>
+            <div class="field">
+              <label [for]="'estado-' + answer.id">Estado</label>
+              <select
+                #status
+                [id]="'estado-' + answer.id"
+                [disabled]="capture.saving()"
+                (change)="setStatus(answer.id, status.value)"
+              >
+                <option value="pendiente" [selected]="answer.estado === 'pendiente'">
+                  Pendiente
+                </option>
+                <option value="realizada" [selected]="answer.estado === 'realizada'">
+                  Realizada
+                </option>
+                <option value="noAplica" [selected]="answer.estado === 'noAplica'">
+                  No aplica
+                </option>
+              </select>
+            </div>
+            <div class="field">
+              <label [for]="'nota-' + answer.id">{{
+                answer.estado === 'noAplica' ? 'Motivo (obligatorio)' : 'Observación (opcional)'
+              }}</label>
+              <textarea
+                #note
+                [id]="'nota-' + answer.id"
+                rows="2"
+                [maxLength]="maxLength"
+                [required]="answer.estado === 'noAplica'"
+                [value]="answer.observacion"
+                [disabled]="capture.saving()"
+                (input)="capture.change(answer.id, { observacion: note.value })"
+              ></textarea>
+            </div>
+          </fieldset>
+        }
+        <div class="dialog__actions">
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="capture.saving()"
+            (click)="capture.close()"
+          >
+            Cancelar
+          </button>
+          <button type="submit" class="button button--primary" [disabled]="!capture.canSave()">
+            {{ capture.saving() ? 'Guardando…' : 'Guardar avances' }}
+          </button>
+        </div>
+      </form>
+    } @else if (!capture.loading()) {
+      <button type="button" class="button button--secondary" (click)="capture.open(visit)">
+        Volver a consultar
+      </button>
+    }
+  </app-dialog>
+}
