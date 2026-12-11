@@ -96,3 +96,15 @@ El índice de Activos por área y visita programada quedó listo. La nueva funci
 
 - MAN-011: abrir desde la agenda, mostrar las nueve actividades en orden, guardar avances, exigir el motivo de No aplica, reabrir, corregir y conservar la visita programada. Probar teclado y pantalla de 320 px. <!-- trace:required -->
 - MAN-012: cubrir permisos independientes, área vigente y traslados, equipo compartido, visitas anteriores, reprogramación, datos inválidos, edición simultánea y reenvío idempotente. <!-- trace:required -->
+
+## Verificación de la etapa 5 en staging
+
+El 11 de diciembre de 2026 se publicó `f245bd1` desde la rama de trabajo `feat/mantenimiento-registro-actividades`, base `33f3b80`. [PR a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/110) · [PR a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/111) · [CI de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/48801577984).
+
+En GitHub Actions pasaron 202 pruebas de Angular, 62 unitarias de Functions, 79 integrales en emuladores, 8 de trazabilidad y contrato y 29 de Chromium. Se aprobaron formato, lint, comprobación visual y ambas compilaciones. La auditoría de runtime registró cinco avisos moderados y cero altos o críticos.
+
+En emuladores se comprobó el permiso Registrar separado de Programar, la lectura de visitas anteriores, el rechazo de equipos archivados o ajenos, el traslado entre áreas y la revocación. Dos escrituras simultáneas sobre la misma versión produjeron un éxito y un conflicto. Un reenvío idéntico produjo un único evento. Completar las nueve actividades mantuvo la visita programada. En Chromium se comprobó teclado, formulario a 320 px, motivo obligatorio, reapertura de avances y retirada del editor al revocar Registrar.
+
+En staging se programaron tres computadoras sintéticas para el 17 de diciembre. En una compartida se abrió el formulario con las nueve actividades pendientes. Se marcó la limpieza como realizada y Office LTSC como No aplica. Guardar permaneció deshabilitado hasta escribir el motivo. Tras reabrir se marcó también la revisión de cables como realizada y se guardó la corrección. Se reprogramaron dos equipos al 18 de diciembre. El tercero conservó su fecha del 17. Al volver a abrir el equipo compartido permanecieron dos actividades realizadas, seis pendientes y una No aplica con su motivo. Firestore confirmó tres visitas abiertas, cinco eventos de agenda y dos guardados de actividades. Se retiraron los 22 documentos sintéticos y se verificó su ausencia.
+
+Hosting pasó de `085c6f316cf4b8e2` a `bd8b63dde99c689f` a las 09:32 de Cancún. Los 27 archivos servidos comprobados coincidieron con la compilación local. La revisión `managemaintenanceschedule-00002-yos` de manageMaintenanceSchedule quedó activa en us-central1, con mínimo cero. Se comprobó HTTP 401 sin sesión en la función y a través de Hosting. Las otras 48 revisiones conservaron su versión.

@@ -1,10 +1,10 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Estado de staging al 10 de diciembre de 2026
+## Estado de staging al 11 de diciembre de 2026
 
-Las etapas 1 a 4 de Mantenimiento están publicadas en `inventario-stg`. La consulta general muestra las visitas por área actual del equipo. Hosting `085c6f316cf4b8e2` se publicó desde `4c0fb45` a las 15:58 de Cancún. [Verificación de la consulta](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-4-en-staging).
+Las etapas 1 a 5 de Mantenimiento están publicadas en `inventario-stg`. La agenda permite programar en grupo y registrar los avances de las nueve actividades por visita. Hosting `bd8b63dde99c689f` se publicó desde `f245bd1` a las 09:32 de Cancún. [Evidencia de la etapa 5](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-5-en-staging).
 
-Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 5 de Mantenimiento, registro de las nueve actividades oficiales. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 6 de Mantenimiento, cierre de visitas y seguimiento de hallazgos. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
 
 ## Responsivas · etapa 9
 

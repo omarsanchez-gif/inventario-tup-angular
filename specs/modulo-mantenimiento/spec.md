@@ -1,6 +1,6 @@
 # Mantenimiento de equipos
 
-**Etapas 1 a 4 publicadas y verificadas en staging el 10 de diciembre de 2026.** [Elegibilidad](pruebas.md#verificación-de-la-etapa-1-en-staging) · [Permisos](pruebas.md#verificación-de-la-etapa-2-en-staging) · [Programación](pruebas.md#verificación-de-la-etapa-3-en-staging) · [Consulta general](pruebas.md#verificación-de-la-etapa-4-en-staging).
+**Etapas 1 a 5 publicadas y verificadas en staging al 11 de diciembre de 2026.** [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging) · [Elegibilidad](pruebas.md#verificación-de-la-etapa-1-en-staging) · [Permisos](pruebas.md#verificación-de-la-etapa-2-en-staging) · [Programación](pruebas.md#verificación-de-la-etapa-3-en-staging) · [Consulta general](pruebas.md#verificación-de-la-etapa-4-en-staging).
 
 ## Etapa 1. Identificar computadoras
 
