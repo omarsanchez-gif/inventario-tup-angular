@@ -19,4 +19,4 @@ La etapa 4 se publicó desde `4c0fb45` y se verificó en staging. [Consulta gene
 
 El ajuste a la etapa 3 incorpora las casillas en Programar visita y una confirmación de fecha para varios equipos.
 
-Etapa 5 en desarrollo desde la aprobación del 11 de diciembre. [Contrato de captura](spec.md#etapa-5-registrar-las-actividades-de-una-visita).
+La etapa 5 y el ajuste de selección múltiple quedaron verificados en staging desde `f245bd1`. [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging). Sigue la especificación del cierre y seguimiento de hallazgos de la etapa 6.

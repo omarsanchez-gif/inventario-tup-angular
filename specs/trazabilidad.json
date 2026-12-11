@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "captura-mantenimiento-f245bd1",
+      "sha": "f245bd1040ae108b25e30ea0883bfcb0a52550cd",
+      "status": "passed",
+      "command": "GitHub Actions 48801577984, emuladores, Chromium y prueba autenticada en inventario-stg",
+      "result": "Selección de tres equipos, captura parcial y corrección de una visita, conservación al reprogramar y retirada comprobada del lote sintético.",
+      "criteria": ["MAN-009", "MAN-010", "MAN-011", "MAN-012"]
+    },
+    {
       "id": "consulta-mantenimiento-4c0fb45",
       "sha": "4c0fb459a5a61350c4302b118848f53b5cdc8fab",
       "status": "passed",
@@ -934,7 +942,8 @@
       "criterion": "MAN-011",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "captura-mantenimiento-f245bd1"
     },
     {
       "requirement": "RN-MAN-012",
@@ -944,7 +953,8 @@
         "functions/src/users-emulator.spec.ts",
         "src/app/features/maintenance/activities.facade.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "captura-mantenimiento-f245bd1"
     },
     {
       "requirement": "RN-MAN-010",
@@ -955,14 +965,16 @@
         "e2e/inventory.spec.ts",
         "src/app/features/maintenance/schedule.facade.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "captura-mantenimiento-f245bd1"
     },
     {
       "requirement": "RN-MAN-009",
       "criterion": "MAN-009",
       "verification": "browser",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "captura-mantenimiento-f245bd1"
     },
     {
       "requirement": "RN-MAN-008",
