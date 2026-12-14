@@ -22,3 +22,15 @@ export interface VisitList {
 export function formatVisitDate(iso: string): string {
   return iso.split('-').reverse().join('/');
 }
+
+export interface VisitPdfRequest {
+  operation: 'visitPdf';
+  visitaId: string;
+  areaId: string;
+  fecha: string;
+}
+export interface VisitPdfResult {
+  pdfBase64: string;
+  placa: string;
+  plantillaVersion: number;
+}

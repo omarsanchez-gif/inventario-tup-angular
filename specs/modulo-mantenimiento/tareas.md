@@ -25,4 +25,4 @@ La etapa 4 se publicó desde `4c0fb45` y se verificó en staging. [Consulta gene
 
 El ajuste a la etapa 3 incorpora las casillas en Programar visita y una confirmación de fecha para varios equipos.
 
-La etapa 5 y el ajuste de selección múltiple quedaron verificados en staging desde `f245bd1`. [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging). La etapa 6 quedó verificada en staging desde `b2dc690`. [Plantilla y vinculación con las visitas](pruebas.md#verificación-de-la-etapa-6-en-staging). El siguiente incremento por especificar es la etapa 7, generación e impresión del PDF.
+La etapa 5 y el ajuste de selección múltiple quedaron verificados en staging desde `f245bd1`. [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging). La etapa 6 quedó verificada en staging desde `b2dc690`. [Plantilla y vinculación con las visitas](pruebas.md#verificación-de-la-etapa-6-en-staging). La etapa 7 corresponde a la hoja de campo en PDF con la plantilla de cada visita. [Criterios aprobados](spec.md#etapa-7-hoja-de-mantenimiento-en-pdf).
