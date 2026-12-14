@@ -54,11 +54,13 @@
     <p role="status">{{ vm.notice() }}</p>
   }
   @if (vm.confirmed().length) {
-    <details>
-      <summary>Ver equipos confirmados</summary>
-      <ul>
-        @for (plate of vm.confirmed(); track plate) {
-          <li>{{ plate }}</li>
+    <details open>
+      <summary>Avisos de correo por equipo</summary>
+      <ul class="target-list" aria-label="Avisos de correo" aria-live="polite">
+        @for (item of vm.confirmed(); track item.placa) {
+          <li>
+            <strong>{{ item.placa }}</strong> · {{ item.aviso }}
+          </li>
         }
       </ul>
     </details>

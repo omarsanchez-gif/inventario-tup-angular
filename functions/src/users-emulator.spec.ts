@@ -419,6 +419,113 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
+  it('MAN-020 MAN-021 validates the current holder, shares one notice per request and never trusts client mail data', async () => {
+    const f = await seedMaintenance(firestore);
+    const person = await createIdentity('man9-operator@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/man9-operator');
+    const recipient = firestore.doc('usuarios/man9-recipient');
+    const alternate = firestore.doc('usuarios/man9-alternate');
+    const asset = firestore.doc('activos/' + f.assigned);
+    const custody = asset.collection('custodias').doc('man-entrega');
+    const address = 'man9-destino@tecplayacar.edu.mx';
+    const send = (input: object) =>
+      callFunction('manageMaintenanceSchedule', input, person.idToken);
+    const initial = {
+      operation: 'save',
+      activoId: f.assigned,
+      areaId: f.area,
+      fecha: '2099-04-01',
+      visitaId: null,
+      version: 0,
+      solicitudId: randomUUID(),
+    };
+    try {
+      await profile.create({
+        uid: person.localId,
+        rol: 'usuario',
+        activo: true,
+        permisos: { mantenimientos: ['ver', 'programar'] },
+        areaIds: [f.area],
+      });
+      await recipient.create({ activo: true, correo: address, areaIds: [] });
+      await alternate.create({ activo: true, correo: 'invalid@example.net', areaIds: [] });
+      await custody.create({
+        usuarioId: recipient.id,
+        nombre: 'Custodia inicial',
+        fechaEntrega: Timestamp.now(),
+      });
+      for (const field of [
+        'correo',
+        'to',
+        'avisoCorreo',
+        'asunto',
+        'message',
+        'destinatario',
+        'canal',
+      ]) {
+        expect((await send({ ...initial, [field]: address })).status).toBe(400);
+      }
+      expect((await send({ ...initial, activoId: 'man-otra' })).status).toBe(404);
+      expect((await asset.get()).get('mantenimientoProgramadoId')).toBeUndefined();
+      const results = await Promise.all([send(initial), send(initial)]);
+      for (const r of results) {
+        expect(r.status).toBe(200);
+        const data = (await r.json()).result;
+        expect(data.avisoCorreo).toBe('simulado');
+        expect(JSON.stringify(data)).not.toContain('@');
+      }
+      const id = (await asset.get()).get('mantenimientoProgramadoId');
+      const visit = firestore.doc('mantenimientos/' + id);
+      const events = visit.collection('eventos');
+      expect((await events.get()).size).toBe(1);
+      const first = await events.doc(initial.solicitudId).get();
+      expect(first.get('avisoCorreo')).toBe('simulado');
+      expect(JSON.stringify(first.data())).not.toContain(address);
+      expect(JSON.stringify((await visit.get()).data())).not.toContain(address);
+      const change = async (version: number, status: string) => {
+        const input = {
+          ...initial,
+          visitaId: id,
+          version,
+          solicitudId: randomUUID(),
+          fecha: '2099-04-0' + (version + 1),
+        };
+        const response = await send(input);
+        expect(response.ok).toBe(true);
+        expect((await response.json()).result.avisoCorreo).toBe(status);
+        expect((await events.doc(input.solicitudId).get()).get('avisoCorreo')).toBe(status);
+        expect((await visit.get()).get('fechaProgramada')).toBe(input.fecha);
+      };
+      await recipient.update({ activo: false });
+      await change(1, 'sin_destinatario');
+      expect((await (await send(initial)).json()).result.avisoCorreo).toBe('simulado');
+      await custody.update({ usuarioId: alternate.id });
+      await change(2, 'sin_destinatario');
+      await alternate.update({ correo: 'man9-otro@tecplayacar.edu.mx' });
+      await change(3, 'simulado');
+      await alternate.delete();
+      await change(4, 'sin_destinatario');
+      await custody.update({ fechaDevolucion: Timestamp.now() });
+      await change(5, 'sin_custodio');
+      await profile.update({ areaIds: [] });
+      expect((await send(initial)).status).toBe(404);
+      expect((await events.get()).size).toBe(6);
+    } finally {
+      const id = (await asset.get()).get('mantenimientoProgramadoId');
+      if (id) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + id));
+      await Promise.all([
+        custody.delete(),
+        profile.delete(),
+        recipient.delete(),
+        alternate.delete(),
+      ]);
+      await f.cleanup();
+    }
+  }, 60000);
+
   it('MAN-017 MAN-018 MAN-019 guards weekly edits and reserves the final institutional place once', async () => {
     const f = await seedMaintenance(firestore);
     const root = await createIdentity('man8-admin@tecplayacar.edu.mx', {

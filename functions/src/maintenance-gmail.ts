@@ -1,0 +1,43 @@
+import type { Mail, DeliveryStatus } from './maintenance-notification.js';
+
+export const gmailSecret = 'MANTENIMIENTO_GMAIL_APP_PASSWORD';
+
+export async function deliverTestMail(mail: Mail): Promise<DeliveryStatus> {
+  const sender = 'inventario@tecplayacar.edu.mx';
+  const password = process.env[gmailSecret]?.replace(/\s/gu, '');
+  if (
+    !password ||
+    mail.to !== sender ||
+    !process.env['MANTENIMIENTO_GMAIL_PRUEBA'] ||
+    process.env['FUNCTIONS_EMULATOR'] === 'true' ||
+    (process.env['GCLOUD_PROJECT'] ?? process.env['GOOGLE_CLOUD_PROJECT']) !== 'inventario-stg'
+  ) {
+    return 'deshabilitado';
+  }
+  const { createTransport } = await import('nodemailer');
+  const client = createTransport({
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    auth: { user: sender, pass: password },
+    connectionTimeout: 6000,
+    greetingTimeout: 6000,
+    socketTimeout: 12000,
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  });
+  try {
+    const response = await client.sendMail({
+      from: sender,
+      to: sender,
+      subject: mail.subject,
+      text: mail.text,
+    });
+    return response.accepted.includes(sender) ? 'aceptado' : 'fallido';
+  } catch (error) {
+    const failure = error as { responseCode?: number; code?: string };
+    return failure.code === 'EAUTH' || (failure.responseCode ?? 0) >= 400 ? 'fallido' : 'incierto';
+  } finally {
+    client.close();
+  }
+}

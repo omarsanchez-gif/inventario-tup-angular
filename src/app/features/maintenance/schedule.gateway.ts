@@ -8,7 +8,7 @@ import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
 import { stagingCallable } from '../../core/firebase/catalog-read-callable';
 import type {
   ScheduleCandidate,
-  ScheduleEquipment,
+  ScheduleConfirmation,
   ScheduleRequest,
 } from '../../../../functions/src/maintenance-schedule';
 @Injectable({ providedIn: 'root' })
@@ -40,7 +40,7 @@ export class ScheduleGateway {
   }
   async save(input: Extract<ScheduleRequest, { operation: 'save' }>) {
     return (
-      await stagingCallable<typeof input, ScheduleEquipment>(
+      await stagingCallable<typeof input, ScheduleConfirmation>(
         this.functions,
         'manageMaintenanceSchedule',
       )(input)

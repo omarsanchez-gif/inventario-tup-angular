@@ -201,3 +201,5 @@ La agenda abre AppDialog y carga la captura bajo demanda mediante Fachada y Gate
 **[PDF de mantenimiento](modulo-mantenimiento/spec.md#etapa-7-hoja-de-mantenimiento-en-pdf).** La agenda reutiliza su callable. El servidor resuelve los datos en una transacción de lectura y carga PDFKit bajo demanda para componer la hoja en memoria. Angular limita la URL local al diálogo.
 
 **[Franjas de mantenimiento](modulo-mantenimiento/spec.md#etapa-8-horario-semanal-y-cupos).** El editor de horarios sigue Page → Facade → Gateway con AppDialog y guard administrativo en /configuraciones/horarios-mantenimiento. La agenda consulta la disponibilidad al elegir fecha y descarta respuestas fuera de contexto.
+
+**[Aviso de mantenimiento](modulo-mantenimiento/spec.md#etapa-9-aviso-de-programación-por-correo).** manageMaintenanceSchedule vincula el intento a la solicitud de agenda y entrega al transporte tras el commit. La fachada de Programar visita presenta el resultado por placa con Signals. Se mantienen rutas, permisos y mínimo de instancias en cero.
