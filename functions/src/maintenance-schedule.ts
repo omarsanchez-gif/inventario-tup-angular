@@ -12,6 +12,17 @@ export interface ScheduleEquipment {
   custodio: string | null;
   visita: ScheduledVisit | null;
 }
+export type NoticeStatus =
+  | 'simulado'
+  | 'procesando'
+  | 'aceptado'
+  | 'fallido'
+  | 'incierto'
+  | 'sin_custodio'
+  | 'sin_destinatario'
+  | 'deshabilitado'
+  | 'sin_registro';
+export type ScheduleConfirmation = ScheduleEquipment & { avisoCorreo: NoticeStatus };
 export type ScheduleCandidate = ScheduleEquipment & { areaId: string };
 export type ScheduleRequest =
   | { operation: 'candidates' }

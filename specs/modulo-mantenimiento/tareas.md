@@ -10,7 +10,7 @@
 | 6     | Configurar, revisar y publicar versiones de la plantilla.           |
 | 7     | Generar e imprimir el PDF de mantenimiento para firmas.             |
 | 8     | Configurar franjas horarias y cupos.                                |
-| 9     | Notificar la programación por correo.                               |
+| 9     | Notificar la programación y reprogramación por correo.              |
 | 10    | Confirmar o elegir otro horario desde el enlace de la invitación.   |
 | 11    | Cerrar visitas y dar seguimiento a hallazgos.                       |
 | 12    | Notificar la conclusión y las observaciones.                        |
@@ -25,4 +25,4 @@ La etapa 4 se publicó desde `4c0fb45` y se verificó en staging. [Consulta gene
 
 El ajuste a la etapa 3 incorpora las casillas en Programar visita y una confirmación de fecha para varios equipos.
 
-La etapa 5 y el ajuste de selección múltiple quedaron verificados en staging desde `f245bd1`. [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging). La etapa 6 quedó verificada en staging desde `b2dc690`. [Plantilla y vinculación con las visitas](pruebas.md#verificación-de-la-etapa-6-en-staging). La etapa 7 quedó publicada desde `2aeb000`. [Pruebas de la hoja de campo](pruebas.md#verificación-de-la-etapa-7-en-staging). La etapa 8 se publicó desde `6343895`. [Verificación de horarios y cupos](pruebas.md#verificación-de-la-etapa-8-en-staging). Sigue la etapa 9, notificación de la programación por correo.
+La etapa 5 y el ajuste de selección múltiple quedaron verificados en staging desde `f245bd1`. [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging). La etapa 6 quedó verificada en staging desde `b2dc690`. [Plantilla y vinculación con las visitas](pruebas.md#verificación-de-la-etapa-6-en-staging). La etapa 7 quedó publicada desde `2aeb000`. [Pruebas de la hoja de campo](pruebas.md#verificación-de-la-etapa-7-en-staging). La etapa 8 se publicó desde `6343895`. [Verificación de horarios y cupos](pruebas.md#verificación-de-la-etapa-8-en-staging). La etapa 9 comprende [avisos al custodio al programar y reprogramar](spec.md#etapa-9-aviso-de-programación-por-correo), con destino controlado de prueba en staging.

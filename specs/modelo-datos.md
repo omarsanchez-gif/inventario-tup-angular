@@ -443,3 +443,5 @@ El documento de la visita admite actividades, versionActividades, actividadesPor
 **[PDF de mantenimiento](modulo-mantenimiento/spec.md#etapa-7-hoja-de-mantenimiento-en-pdf).** La hoja de campo usa plantillaVersion y datos actuales del equipo. La operación es de lectura y no persiste PDF, folios, capturas ni eventos.
 
 **[Franjas de mantenimiento](modulo-mantenimiento/spec.md#etapa-8-horario-semanal-y-cupos).** mantenimiento_configuracion/horarios contiene revision, franjas (dia ISO, inicio, fin, cupo), actualizadoPor y fechaActualizacion. mantenimiento_cupos/{fecha} guarda ocupados por intervalo HH:mm-HH:mm. La visita guarda franja y revisionHorario cuando aplica. Sus eventos registran franjaAnterior, franjaNueva y revisionHorario. Los documentos anteriores sin franja continúan vigentes.
+
+**[Aviso de mantenimiento](modulo-mantenimiento/spec.md#etapa-9-aviso-de-programación-por-correo).** Los eventos de programación de mantenimientos/{visita}/eventos/{solicitud} incorporan avisoCorreo y, al finalizar el intento, fechaAviso. Sin guardar dirección, contenido o respuesta del proveedor. Los eventos anteriores se conservan sin migración.

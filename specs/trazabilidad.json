@@ -962,6 +962,35 @@
   ],
   "entries": [
     {
+      "requirement": "RN-MAN-020",
+      "criterion": "MAN-020",
+      "verification": "browser",
+      "tests": [
+        "e2e/inventory.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-notification.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-021",
+      "criterion": "MAN-021",
+      "verification": "browser",
+      "tests": [
+        "e2e/inventory.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-notification.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-022",
+      "criterion": "MAN-022",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts", "src/app/features/maintenance/schedule.facade.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-017",
       "criterion": "MAN-017",
       "verification": "browser",

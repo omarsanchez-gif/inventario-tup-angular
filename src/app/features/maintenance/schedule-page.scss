@@ -18,6 +18,7 @@
   height: 1.125rem;
 }
 .target-list {
+  overflow-wrap: anywhere;
   max-height: 30vh;
   overflow: auto;
   padding-inline-start: var(--space-5);

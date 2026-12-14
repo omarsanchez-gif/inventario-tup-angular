@@ -426,6 +426,76 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
   }
 });
 
+test('MAN-020 MAN-021 MAN-022 distinguishes simulated mail and unassigned computers across a batch and reschedule', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenance(firestore);
+  const person = firestore.doc('usuarios/aviso-e2e');
+  const delivery = firestore.doc('activos/' + f.assigned + '/custodias/man-entrega');
+  const select = (plate: string) =>
+    page.getByRole('checkbox', { name: 'Seleccionar ' + plate, exact: true });
+  const list = page.getByRole('list', { name: 'Avisos de correo' });
+  const confirm = async (action: string, date: string) => {
+    await page.getByRole('button', { name: action, exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Fecha de la visita').fill(date);
+    await dialog.getByRole('button', { name: 'Confirmar fecha' }).click();
+    await expect(dialog).toHaveCount(0);
+  };
+  try {
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver', 'programar'] });
+    const operator = firestore.doc('usuarios/synthetic-admin-e2e');
+    await operator.update({ areaIds: [f.area] });
+    await person.create({
+      activo: true,
+      areaIds: [],
+      correo: 'aviso-e2e@tecplayacar.edu.mx',
+      nombre: 'Custodio QA',
+    });
+    await delivery.create({
+      usuarioId: person.id,
+      nombre: 'Custodio QA',
+      fechaEntrega: new Date(),
+    });
+    await login(page);
+    await page.goto('/mantenimiento/programar');
+    await page.setViewportSize({ width: 320, height: 720 });
+    await select(f.assigned).check();
+    await select(f.shared).check();
+    await confirm('Programar (2)', '2099-02-12');
+    await expect(page.getByText('Visitas confirmadas: 2 de 2.')).toBeVisible();
+    await expect(list.getByRole('listitem').filter({ hasText: f.assigned })).toContainText(
+      'Correo simulado. No se envió.',
+    );
+    await expect(list.getByRole('listitem').filter({ hasText: f.shared })).toContainText(
+      'Sin custodio. No se envió correo.',
+    );
+    await expect(list).not.toContainText('@');
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+    await person.update({ activo: false });
+    await select(f.assigned).check();
+    await confirm('Reprogramar (1)', '2099-02-13');
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    await expect(list).toContainText('Sin destinatario activo');
+    await operator.update({ 'permisos.mantenimientos': ['ver'] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(list).toHaveCount(0);
+  } finally {
+    for (const id of [f.shared, f.assigned]) {
+      const pointer = (await firestore.doc('activos/' + id).get()).get('mantenimientoProgramadoId');
+      if (pointer) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + pointer));
+    }
+    await Promise.all([person.delete(), delivery.delete()]);
+    await f.cleanup();
+  }
+});
+
 test('MAN-017 MAN-018 MAN-019 edits hours, books by computer and changes interval on the same day', async ({
   page,
 }) => {
