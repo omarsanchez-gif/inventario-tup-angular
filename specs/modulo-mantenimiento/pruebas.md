@@ -136,3 +136,19 @@ Se programó una computadora sintética para el 18 de diciembre. Ver mantenimien
 
 - MAN-015: verificar la autorización administrativa y por área, permisos incompletos, revocación, cambios de área o de fecha, integridad de la visita y versiones inicial, fijada, posterior y ausente por error. Comprobar que generar no realiza escrituras. <!-- trace:required -->
 - MAN-016: validar el PDF de una visita, campos manuales vacíos incluso con avances, equipo sin custodio, textos, logotipos, paginación y firmas. Probar vista, descarga e impresión, teclado, 320 px y descarte por cierre o pérdida de acceso. <!-- trace:required -->
+
+## Verificación de la etapa 7 en staging
+
+El 14 de diciembre de 2026 se integró la rama `feat/mantenimiento-pdf-visita` desde `1f57955`. Implementación `906aee8`, [PR 116 a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/116) en `9a395e0`, [PR 117 a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/117) en `2aeb000`. Pasó la [validación de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/49368297915) con 31 recorridos de navegador.
+
+### Pruebas de la hoja de campo
+
+- Pasaron 204 pruebas Angular, 65 unitarias de Functions, tres integraciones en emuladores y cuatro recorridos locales de Chromium con MAN-01, además de ocho controles de trazabilidad y permisos. Formato, lint, primitivas visuales y compilaciones aprobados. La auditoría de runtime conserva cinco avisos moderados, sin altos ni críticos. No hubo cambios de dependencias.
+- MAN-015. Los emuladores comprobaron Administración y perfil con cobertura y ambos permisos, ausencia de sesión, pérdida de Registrar, equipo archivado, cambio de área y de fecha. Una visita reprogramada conservó los logotipos de su primera versión tras una segunda publicación. Se rechazaron la versión impuesta por el cliente y la referencia rota. La visita anterior mantuvo la plantilla inicial.
+- MAN-016. Se revisaron con Poppler la plantilla inicial en una hoja carta y una muestra de 30 actividades extensas y dos logotipos en cuatro páginas. Se verificaron encabezados, orden, filas sin cortes, numeración, campos manuales y firmas juntas. Chromium a 320 px comprobó apertura por teclado, misma URL temporal en visor y descarga, archivo PDF y nombre por placa y fecha, botón Imprimir, reapertura y revocación. La prueba activó la impresión sin enviar un trabajo a una impresora física.
+
+### Resultado en inventario-stg
+
+Hosting pasó de `50067cce7d323b33` a `d6d980eecbc82e51` a las 14:17 de Cancún. Los 28 archivos comprobados coincidieron con la compilación. La revisión `managemaintenanceschedule-00004-dal` quedó activa en us-central1 con Node.js 22 y mínimo cero. La operación visitPdf sin sesión devolvió HTTP 401 en la función y por Hosting. Las otras 49 revisiones permanecieron sin cambios.
+
+Desde una sesión administrativa se programó una computadora sintética sin custodio para el 18 de diciembre. En Ver mantenimientos generales se abrió el PDF desde Acciones y se comprobó la indicación de plantilla inicial y los controles Descargar PDF e Imprimir. El navegador integrado perdió la conexión al comprobar la descarga. El archivo descargado y la acción de impresión se verificaron en Chromium local y en CI. Firestore mantuvo la misma fecha de actualización de la visita antes y después, versión 0, un solo evento de agenda y cero capturas. Se retiraron los seis documentos sintéticos y se verificó su ausencia. La configuración institucional quedó intacta.
