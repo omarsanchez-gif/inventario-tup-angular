@@ -490,6 +490,89 @@ test('MAN-009 MAN-010 selects across pages and filters and reports a concurrent 
   }
 });
 
+test('MAN-013 MAN-014 edits and reviews the template and uses the visit edition on mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenanceOverview(firestore);
+  const visit = firestore.doc('mantenimientos/visita-' + f.shared);
+  const config = firestore.doc('mantenimiento_configuracion/plantilla');
+  const version = firestore.doc('mantenimiento_plantillas/1');
+  try {
+    await setSyntheticAccess('admin');
+    await login(page);
+    await page.goto('/configuraciones/mantenimiento');
+    const button = (name: string) => page.getByRole('button', { name, exact: true });
+    await button('Editar plantilla').click();
+    const dialog = page.getByRole('dialog');
+    const preview = dialog.getByRole('article');
+    await expect(preview.getByRole('row')).toHaveCount(10);
+    await dialog.getByLabel('Título', { exact: true }).fill('Mantenimiento del laboratorio');
+    await expect(preview.getByRole('heading')).toHaveText('Mantenimiento del laboratorio');
+    await button('Actividades').click();
+    await button('Quitar actividad 1').click();
+    await expect(dialog.getByLabel('Actividad 1', { exact: true })).toHaveValue(
+      /Revisar los cables/u,
+    );
+    await button('Bajar actividad 1').click();
+    await expect(dialog.getByLabel('Actividad 1', { exact: true })).toHaveValue(/espacio libre/u);
+    await button('Agregar actividad').click();
+    await button('Guardar borrador').click();
+    await expect(dialog.getByRole('alert')).toContainText('actividades distintas');
+    await dialog
+      .getByLabel('Actividad 9', { exact: true })
+      .fill('Verificar el adaptador de ejemplo');
+    await button('Subir actividad 9').click();
+    await expect(dialog.getByLabel('Actividad 8', { exact: true })).toHaveValue(
+      'Verificar el adaptador de ejemplo',
+    );
+    await button('Quitar actividad 9').click();
+    await expect(preview.getByRole('row')).toHaveCount(9);
+    await button('Textos y firmas').click();
+    await dialog.getByLabel('Firma del técnico').fill('Técnico de prueba');
+    await expect(preview).toContainText('Técnico de prueba');
+    await button('Guardar borrador').click();
+    await expect(button('Continuar borrador')).toBeEnabled();
+    expect((await config.get()).get('version')).toBe(0);
+    await page.setViewportSize({ width: 320, height: 720 });
+    await button('Continuar borrador').click();
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await button('Publicar plantilla').click();
+    await expect(preview.getByRole('row')).toHaveCount(9);
+    await expect(preview).toContainText('Verificar el adaptador de ejemplo');
+    await button('Volver a editar').click();
+    expect((await version.get()).exists).toBe(false);
+    await button('Publicar plantilla').click();
+    await button('Confirmar publicación').click();
+    await expect(button('Usar versión 1 como borrador')).toBeEnabled();
+    await button('Usar versión inicial como borrador').click();
+    await expect(preview.getByRole('row')).toHaveCount(10);
+    await button('Cancelar').click();
+    await expect(dialog).toHaveCount(0);
+    expect((await config.get()).get('version')).toBe(1);
+    await visit.update({ plantillaVersion: 1 });
+    await page.goto('/mantenimiento/generales');
+    await page.getByLabel('Buscar', { exact: true }).fill(f.shared);
+    await button('Registrar actividades de ' + f.shared).click();
+    const results = dialog.getByRole('combobox');
+    await expect(results).toHaveCount(8);
+    await expect(dialog).toContainText('Verificar el adaptador de ejemplo');
+    await results.last().selectOption('realizada');
+    await button('Guardar avances').click();
+    await expect(dialog).toHaveCount(0);
+    expect((await visit.get()).get('actividades')[7].estado).toBe('realizada');
+    await page.goto('/configuraciones/mantenimiento');
+    await button('Editar plantilla').click();
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver', 'registrar'] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page).toHaveURL(/\/dashboard$/u);
+    await expect(dialog).toHaveCount(0);
+  } finally {
+    await Promise.all([version.delete(), config.delete(), firestore.recursiveDelete(visit)]);
+    await f.cleanup();
+  }
+});
+
 test('MAN-011 captures partial activities, explains exceptions, corrects progress and respects revocation', async ({
   page,
 }) => {

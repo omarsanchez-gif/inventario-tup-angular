@@ -4,7 +4,7 @@
 
 Las etapas 1 a 5 de Mantenimiento están publicadas en `inventario-stg`. La agenda permite programar en grupo y registrar los avances de las nueve actividades por visita. Hosting `bd8b63dde99c689f` se publicó desde `f245bd1` a las 09:32 de Cancún. [Evidencia de la etapa 5](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-5-en-staging).
 
-Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 6 de Mantenimiento, cierre de visitas y seguimiento de hallazgos. [Plan de ocho etapas](modulo-mantenimiento/tareas.md).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 6 de Mantenimiento, plantilla configurable. [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
 
 ## Responsivas · etapa 9
 

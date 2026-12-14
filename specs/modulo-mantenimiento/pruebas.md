@@ -108,3 +108,8 @@ En emuladores se comprobó el permiso Registrar separado de Programar, la lectur
 En staging se programaron tres computadoras sintéticas para el 17 de diciembre. En una compartida se abrió el formulario con las nueve actividades pendientes. Se marcó la limpieza como realizada y Office LTSC como No aplica. Guardar permaneció deshabilitado hasta escribir el motivo. Tras reabrir se marcó también la revisión de cables como realizada y se guardó la corrección. Se reprogramaron dos equipos al 18 de diciembre. El tercero conservó su fecha del 17. Al volver a abrir el equipo compartido permanecieron dos actividades realizadas, seis pendientes y una No aplica con su motivo. Firestore confirmó tres visitas abiertas, cinco eventos de agenda y dos guardados de actividades. Se retiraron los 22 documentos sintéticos y se verificó su ausencia.
 
 Hosting pasó de `085c6f316cf4b8e2` a `bd8b63dde99c689f` a las 09:32 de Cancún. Los 27 archivos servidos comprobados coincidieron con la compilación local. La revisión `managemaintenanceschedule-00002-yos` de manageMaintenanceSchedule quedó activa en us-central1, con mínimo cero. Se comprobó HTTP 401 sin sesión en la función y a través de Hosting. Las otras 48 revisiones conservaron su versión.
+
+## Etapa 6. Plantilla configurable
+
+- MAN-013: comprobar acceso exclusivo de Administración, dos logotipos, edición, orden, límites, vista previa adaptable, borrador, confirmación, conflicto de revisión y recuperación sin sustituir el original. <!-- trace:required -->
+- MAN-014: verificar visitas anteriores, altas con borrador y con versión publicada, captura según la lista correspondiente, rechazo de listas ajenas, cambios posteriores y reprogramación sin pérdida. <!-- trace:required -->

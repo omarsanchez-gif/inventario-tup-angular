@@ -2,6 +2,7 @@ import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } f
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
 import {
+  activities,
   normalizeAnswers,
   type ActivityRecord,
   type ActivityAnswer,
@@ -30,6 +31,7 @@ export class ActivitiesFacade {
   });
   readonly visit = signal<VisitRow | null>(null);
   readonly record = signal<ActivityRecord | null>(null);
+  readonly definitions = computed(() => this.record()?.definiciones ?? activities);
   readonly draft = signal<ActivityAnswer[]>([]);
   readonly saving = signal(false);
   readonly loading = signal(false);
@@ -42,7 +44,10 @@ export class ActivitiesFacade {
       JSON.stringify(this.draft()) !== JSON.stringify(this.record()?.actividades),
   );
   readonly canSave = computed(
-    () => this.changed() && normalizeAnswers(this.draft()) !== null && !this.saving(),
+    () =>
+      this.changed() &&
+      normalizeAnswers(this.draft(), this.definitions()) !== null &&
+      !this.saving(),
   );
   private generation = 0;
   private requestId = '';
@@ -121,7 +126,7 @@ export class ActivitiesFacade {
   async save() {
     const row = this.visit(),
       record = this.record(),
-      answers = normalizeAnswers(this.draft());
+      answers = normalizeAnswers(this.draft(), this.definitions());
     if (!row || !record || !answers || !this.canSave() || !this.scope()) return;
     const current = this.capture();
     this.saving.set(true);

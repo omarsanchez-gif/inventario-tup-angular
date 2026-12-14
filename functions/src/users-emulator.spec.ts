@@ -1,3 +1,4 @@
+import { initialTemplate } from './maintenance-template.js';
 import { emptyActivities } from './maintenance-activities.js';
 import { seedMaintenance, seedMaintenanceOverview } from '../../e2e/maintenance-fixture.js';
 import { deliveryDay } from './responsiva-confirmation.js';
@@ -417,6 +418,143 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     await target.update({ activo: false });
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
+
+  it('MAN-013 MAN-014 restricts publication and freezes each visit at scheduling even across changes', async () => {
+    const f = await seedMaintenance(firestore);
+    const id = await createIdentity('plantilla-man6@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const profile = firestore.doc('usuarios/man6-admin');
+    const custody = firestore.doc('activos/' + f.assigned + '/custodias/man-entrega');
+    const admin = (data: object) => callFunction('manageMaintenanceSettings', data, id.idToken);
+    const run = (data: object) => callFunction('manageMaintenanceSchedule', data, id.idToken);
+    const create = (activoId: string) => ({
+      operation: 'save',
+      activoId,
+      visitaId: null,
+      version: 0,
+      fecha: '2099-03-01',
+      solicitudId: randomUUID(),
+    });
+    const config = firestore.doc('mantenimiento_configuracion/plantilla');
+    const versions = firestore.collection('mantenimiento_plantillas');
+    try {
+      await profile.set({ uid: id.localId, rol: 'usuario', activo: true });
+      expect((await callFunction('manageMaintenanceSettings', { operation: 'read' })).status).toBe(
+        401,
+      );
+      expect((await admin({ operation: 'read' })).status).toBe(403);
+      await profile.update({ rol: 'admin' });
+      const initial = initialTemplate();
+      expect((await (await admin({ operation: 'read' })).json()).result).toMatchObject({
+        version: 0,
+        revision: 0,
+        publicada: initial,
+      });
+      expect((await config.get()).exists).toBe(false);
+      const png =
+        'data:image/png;base64,' +
+        (
+          await sharp({ create: { width: 2, height: 2, channels: 3, background: 'white' } })
+            .png()
+            .toBuffer()
+        ).toString('base64');
+      const plantilla = {
+        ...initial,
+        logoInstitucion: png,
+        logoUnidad: png,
+        actividades: [{ id: 'pieza', label: 'Pieza de ejemplo' }, initial.actividades[0]],
+      };
+      const save = { operation: 'draft', revision: 0, plantilla };
+      for (const patch of [
+        { actividades: [] },
+        { actividades: [...plantilla.actividades, { id: 'otra', label: ' PIEZA de ejemplo ' }] },
+        { actividades: [...plantilla.actividades, { id: 'pieza', label: 'Repetida' }] },
+        { titulo: ' ' },
+        { logoUnidad: 'data:image/png;base64,QUJD' },
+        { logoInstitucion: 'data:image/svg+xml;base64,QUJD' },
+        { extra: true },
+      ]) {
+        expect((await admin({ ...save, plantilla: { ...plantilla, ...patch } })).status).toBe(400);
+      }
+      expect((await admin(save)).ok).toBe(true);
+      await custody.set({ usuarioId: 'demo', nombre: 'Persona QA', fechaEntrega: Timestamp.now() });
+      const first = (await (await run(create(f.assigned))).json()).result.visita;
+      const firstRef = firestore.doc('mantenimientos/' + first.id);
+      expect((await firstRef.get()).get('plantillaVersion')).toBe(0);
+      const publish = { ...save, operation: 'publish', revision: 1 };
+      const race = await Promise.all([admin(publish), admin(publish)]);
+      expect(race.filter((r) => r.ok)).toHaveLength(1);
+      expect((await versions.get()).size).toBe(1);
+      const request = create(f.shared);
+      const visit = (await (await run(request)).json()).result.visita;
+      const read = { operation: 'readActivities', visitaId: visit.id, areaId: f.area };
+      const answers = emptyActivities(plantilla.actividades);
+      expect((await (await run(read)).json()).result).toMatchObject({
+        plantillaVersion: 1,
+        definiciones: plantilla.actividades,
+        actividades: answers,
+      });
+      answers[0].estado = 'realizada';
+      const capture = {
+        ...read,
+        operation: 'saveActivities',
+        actividades: answers,
+        versionActividades: 0,
+        solicitudId: randomUUID(),
+      };
+      expect((await run({ ...capture, actividades: emptyActivities() })).status).toBe(400);
+      expect((await run(capture)).ok).toBe(true);
+      expect((await admin({ ...publish, revision: 2, plantilla: initial })).ok).toBe(true);
+      expect(
+        (await (await admin({ operation: 'version', version: 1 })).json()).result.plantilla
+          .actividades,
+      ).toEqual(plantilla.actividades);
+      expect((await (await admin({ operation: 'read' })).json()).result.historial).toHaveLength(2);
+      expect(
+        (
+          await run({
+            ...request,
+            visitaId: visit.id,
+            version: 1,
+            fecha: '2099-03-23',
+            solicitudId: randomUUID(),
+          })
+        ).ok,
+      ).toBe(true);
+      expect((await (await run(read)).json()).result).toMatchObject({
+        plantillaVersion: 1,
+        versionActividades: 1,
+        actividades: answers,
+      });
+      expect(
+        (await (await run({ ...read, visitaId: first.id })).json()).result.actividades,
+      ).toEqual(emptyActivities());
+      await profile.update({ activo: false });
+      expect((await admin({ ...save, revision: 3 })).status).toBe(403);
+      expect((await config.get()).get('revision')).toBe(3);
+      await profile.update({ activo: true });
+      await versions.doc('1').delete();
+      expect((await run(read)).status).not.toBe(200);
+    } finally {
+      for (const key of [f.assigned, f.shared]) {
+        const visit = (await firestore.doc('activos/' + key).get()).get(
+          'mantenimientoProgramadoId',
+        );
+        if (visit) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + visit));
+      }
+      await Promise.all([
+        config.delete(),
+        versions.doc('1').delete(),
+        versions.doc('2').delete(),
+        custody.delete(),
+        profile.delete(),
+        auth.deleteUser(id.localId),
+      ]);
+      await f.cleanup();
+    }
+  }, 90000);
 
   it('MAN-012 authorizes activity capture by current area and preserves independent schedule and activity versions', async () => {
     const fixture = await seedMaintenanceOverview(firestore);

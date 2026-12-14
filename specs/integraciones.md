@@ -274,3 +274,5 @@ manageMaintenanceSchedule incorpora candidates, que devuelve la lista autorizada
 ## Mantenimiento · Registro de actividades
 
 manageMaintenanceSchedule incorpora readActivities y saveActivities con visitaId y areaId. Guardar recibe las nueve respuestas, versionActividades y solicitudId. La respuesta contiene la versión y las respuestas canónicas. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).
+
+**[Plantilla de mantenimiento](modulo-mantenimiento/spec.md#etapa-6-plantilla-configurable).** La callable manageMaintenanceSettings permite consultar, guardar borrador, recuperar versiones y publicar desde la configuración administrativa. La vista previa se compone en el navegador.

@@ -16,7 +16,11 @@ export const activities = [
     label: 'Comprobar el arranque y la respuesta de las aplicaciones de uso habitual.',
   },
 ] as const;
-export type ActivityId = (typeof activities)[number]['id'];
+export type ActivityId = string;
+export interface ActivityDefinition {
+  id: string;
+  label: string;
+}
 export type ActivityStatus = 'pendiente' | 'realizada' | 'noAplica';
 export interface ActivityAnswer {
   id: ActivityId;
@@ -24,6 +28,8 @@ export interface ActivityAnswer {
   observacion: string;
 }
 export interface ActivityRecord {
+  definiciones?: ActivityDefinition[];
+  plantillaVersion?: number;
   versionActividades: number;
   actividades: ActivityAnswer[];
 }
@@ -34,14 +40,19 @@ interface VisitTarget {
 export type ActivityRequest =
   | (VisitTarget & { operation: 'readActivities' })
   | (VisitTarget & ActivityRecord & { operation: 'saveActivities'; solicitudId: string });
-export function emptyActivities(): ActivityAnswer[] {
-  return activities.map(({ id }) => ({ id, estado: 'pendiente', observacion: '' }));
+export function emptyActivities(
+  definitions: readonly ActivityDefinition[] = activities,
+): ActivityAnswer[] {
+  return definitions.map(({ id }) => ({ id, estado: 'pendiente', observacion: '' }));
 }
 export const maxObservationLength = 1000;
-export function normalizeAnswers(value: unknown): ActivityAnswer[] | null {
-  if (!Array.isArray(value) || value.length !== activities.length) return null;
+export function normalizeAnswers(
+  value: unknown,
+  definitions: readonly ActivityDefinition[] = activities,
+): ActivityAnswer[] | null {
+  if (!Array.isArray(value) || value.length !== definitions.length) return null;
   const answers: ActivityAnswer[] = [];
-  for (const { id } of activities) {
+  for (const { id } of definitions) {
     const answer = value.find((v) => v && v.id === id);
     if (
       !answer ||

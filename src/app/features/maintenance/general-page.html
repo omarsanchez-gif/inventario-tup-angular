@@ -155,7 +155,7 @@
       <form class="dialog-form" (submit)="$event.preventDefault(); capture.save()">
         @for (answer of capture.draft(); track answer.id; let i = $index) {
           <fieldset class="activity">
-            <legend>{{ i + 1 }}. {{ activities[i].label }}</legend>
+            <legend>{{ i + 1 }}. {{ capture.definitions()[i].label }}</legend>
             <div class="field">
               <label [for]="'estado-' + answer.id">Estado</label>
               <select

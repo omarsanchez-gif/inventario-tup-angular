@@ -255,3 +255,5 @@ En la selección múltiple cada computadora mantiene su visita individual. Las a
 ## Mantenimiento · Registro de actividades
 
 El técnico puede guardar y corregir avances por visita. No aplica requiere motivo. Reprogramar conserva la captura. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).
+
+**[Plantilla de mantenimiento](modulo-mantenimiento/spec.md#etapa-6-plantilla-configurable).** Publicar una plantilla afecta solo a visitas nuevas. La reprogramación conserva la versión y los avances.
