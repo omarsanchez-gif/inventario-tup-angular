@@ -1,3 +1,5 @@
+import { validInterval, type HoursRequest, type WindowHours } from './maintenance-hours.js';
+import { hoursOperation, reserve } from './maintenance-capacity.js';
 import { currentHolderNames } from './inventory-search.js';
 import type { VisitPdfRequest, VisitPdfResult } from './maintenance-overview.js';
 import { currentTemplateVersion, visitTemplate } from './maintenance-versions.js';
@@ -37,18 +39,32 @@ function denied(): never {
     'Se requiere el permiso de mantenimiento correspondiente.',
   );
 }
-function parse(data: unknown): ScheduleRequest | ActivityRequest | VisitPdfRequest {
+function parse(data: unknown): ScheduleRequest | ActivityRequest | VisitPdfRequest | HoursRequest {
   if (!data || typeof data !== 'object' || Array.isArray(data)) invalid();
   const fields = data as Record<string, unknown>;
   const { operation, placa, activoId, visitaId, version, fecha, solicitudId, areaId } = fields;
+  const { franja, revisionHorario, revision } = fields;
+  const count = Object.keys(fields).length;
+  if (operation === 'readHours' && count === 1) return { operation };
+  if (
+    operation === 'saveHours' &&
+    count === 3 &&
+    typeof revision === 'number' &&
+    Number.isSafeInteger(revision) &&
+    revision >= 0 &&
+    Array.isArray(fields['franjas'])
+  )
+    return { operation, revision, franjas: fields['franjas'] as WindowHours[] };
+  if (operation === 'availability' && count === 2 && validVisitDate(fecha))
+    return { operation, fecha };
   if (
     operation === 'visitPdf' &&
-    Object.keys(fields).length === 4 &&
+    (franja === undefined ? count === 4 : validInterval(franja) && count === 5) &&
     validDocumentId(visitaId) &&
     validDocumentId(areaId) &&
     validVisitDate(fecha)
   )
-    return { operation, visitaId, areaId, fecha };
+    return { operation, visitaId, areaId, fecha, ...(validInterval(franja) ? { franja } : {}) };
   if (operation === 'readActivities' || operation === 'saveActivities')
     return parseActivityRequest(fields);
   if (operation === 'candidates' && Object.keys(fields).length === 1) return { operation };
@@ -62,9 +78,14 @@ function parse(data: unknown): ScheduleRequest | ActivityRequest | VisitPdfReque
     return { operation, placa: normalizeInventoryKey(placa) };
   if (
     operation === 'save' &&
-    (areaId === undefined
-      ? Object.keys(fields).length === 6
-      : Object.keys(fields).length === 7 && validDocumentId(areaId)) &&
+    (areaId === undefined || validDocumentId(areaId)) &&
+    (franja === undefined
+      ? revisionHorario === undefined
+      : validInterval(franja) &&
+        Number.isSafeInteger(revisionHorario) &&
+        typeof revisionHorario === 'number' &&
+        revisionHorario > 0) &&
+    count === 6 + (areaId === undefined ? 0 : 1) + (franja === undefined ? 0 : 2) &&
     validDocumentId(activoId) &&
     typeof version === 'number' &&
     Number.isSafeInteger(version) &&
@@ -83,6 +104,9 @@ function parse(data: unknown): ScheduleRequest | ActivityRequest | VisitPdfReque
       fecha,
       solicitudId,
       ...(typeof areaId === 'string' ? { areaId } : {}),
+      ...(validInterval(franja) && typeof revisionHorario === 'number'
+        ? { franja, revisionHorario }
+        : {}),
     };
   return invalid();
 }
@@ -114,6 +138,18 @@ export const manageMaintenanceSchedule = onCall(
           (capturing && !canonicalPermissionFromData(profile, 'mantenimientos', 'ver'))
         )
           denied();
+        if (
+          input.operation === 'saveHours' ||
+          input.operation === 'readHours' ||
+          input.operation === 'availability'
+        ) {
+          if (
+            identity.role !== 'admin' &&
+            (input.operation !== 'availability' || !assignedAreas(profile['areaIds']).length)
+          )
+            denied();
+          return hoursOperation(tx, db, input, identity.uid);
+        }
         const categoryId = process.env['MANTENIMIENTO_CATEGORIA_ID'];
         if (!validDocumentId(categoryId))
           throw new HttpsError('failed-precondition', 'Revise la configuración de Computadora.');
@@ -176,7 +212,11 @@ export const manageMaintenanceSchedule = onCall(
           )
             unavailable();
           if (input.operation === 'visitPdf') {
-            if (input.fecha !== activityVisit.get('fechaProgramada')) conflict();
+            if (
+              input.fecha !== activityVisit.get('fechaProgramada') ||
+              input.franja !== activityVisit.get('franja')
+            )
+              conflict();
             const [edition, holders] = await Promise.all([
               visitTemplate(tx, activityVisit),
               currentHolderNames(tx, [asset]),
@@ -193,6 +233,7 @@ export const manageMaintenanceSchedule = onCall(
             return {
               sheet: {
                 ...edition,
+                franja: input.franja,
                 placa,
                 equipo: String(asset.get('nombre') ?? ''),
                 area: areaName,
@@ -232,6 +273,7 @@ export const manageMaintenanceSchedule = onCall(
             ? {
                 id: pending.id,
                 fecha: pending.get('fechaProgramada'),
+                ...(pending.get('franja') ? { franja: pending.get('franja') } : {}),
                 version: pending.get('version'),
               }
             : null,
@@ -248,6 +290,8 @@ export const manageMaintenanceSchedule = onCall(
             !pending ||
             prior.get('operadorUid') !== identity.uid ||
             prior.get('fechaNueva') !== input.fecha ||
+            prior.get('franjaNueva') !== input.franja ||
+            prior.get('revisionHorario') !== input.revisionHorario ||
             prior.get('versionAnterior') !== input.version ||
             (input.visitaId ?? newId) !== pending.id
           )
@@ -259,8 +303,13 @@ export const manageMaintenanceSchedule = onCall(
           (result.visita?.version ?? 0) !== input.version
         )
           conflict();
-        if (input.fecha < deliveryDay(new Date()) || input.fecha === result.visita?.fecha)
+        if (
+          input.fecha < deliveryDay(new Date()) ||
+          (input.fecha === result.visita?.fecha && input.franja === result.visita?.franja)
+        )
           invalid();
+        const plantillaVersion = pending ? undefined : await currentTemplateVersion(tx, db);
+        await reserve(tx, db, input, result.visita);
         const version = input.version + 1;
         const stamp = FieldValue.serverTimestamp();
         const context = {
@@ -271,13 +320,13 @@ export const manageMaintenanceSchedule = onCall(
         const update = {
           ...context,
           fechaProgramada: input.fecha,
+          ...(input.franja ? { franja: input.franja, revisionHorario: input.revisionHorario } : {}),
           version,
           actualizadoPor: identity.uid,
           fechaActualizacion: stamp,
         };
         if (pending) tx.update(visitRef, update);
         else {
-          const plantillaVersion = await currentTemplateVersion(tx, db);
           tx.create(visitRef, {
             plantillaVersion,
             ...update,
@@ -295,13 +344,30 @@ export const manageMaintenanceSchedule = onCall(
           operadorUid: identity.uid,
           fechaAnterior: result.visita?.fecha ?? null,
           fechaNueva: input.fecha,
+          ...(input.franja
+            ? {
+                franjaAnterior: result.visita?.franja ?? null,
+                franjaNueva: input.franja,
+                revisionHorario: input.revisionHorario,
+              }
+            : {}),
           versionAnterior: input.version,
           version,
           fechaRegistro: stamp,
         });
-        return { ...result, visita: { id: visitRef.id, fecha: input.fecha, version } };
+        return {
+          ...result,
+          visita: {
+            id: visitRef.id,
+            fecha: input.fecha,
+            version,
+            ...(input.franja ? { franja: input.franja } : {}),
+          },
+        };
       },
-      input.operation === 'candidates' ||
+      input.operation === 'availability' ||
+        input.operation === 'readHours' ||
+        input.operation === 'candidates' ||
         input.operation === 'readActivities' ||
         input.operation === 'visitPdf'
         ? { readOnly: true }

@@ -181,6 +181,7 @@ describe('AdminShell', () => {
       ...permissionModuleDefinitions.filter(({ id }) => id !== 'activos').map(({ label }) => label),
       'Responsivas',
       'Plantilla de mantenimiento',
+      'Horarios de mantenimiento',
     ]);
     expect(element.querySelector('a[href="/activos"]')?.textContent?.trim()).toBe('Activos');
 

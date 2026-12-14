@@ -92,7 +92,7 @@
               <tr>
                 <td>
                   <span class="visit-label" aria-hidden="true">Fecha programada</span
-                  >{{ formatDate(row.fecha) }}
+                  >{{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}
                 </td>
                 <td><span class="visit-label" aria-hidden="true">Placa</span>{{ row.placa }}</td>
                 <td><span class="visit-label" aria-hidden="true">Equipo</span>{{ row.equipo }}</td>
@@ -228,7 +228,8 @@
 @if (capture.pdfVisit(); as visit) {
   <app-dialog [wide]="true" title="PDF de mantenimiento" (dismissed)="capture.close()">
     <p class="dialog__help">
-      {{ visit.placa }} · {{ formatDate(visit.fecha) }} · {{ visit.equipo }}
+      {{ visit.placa }} · {{ formatDate(visit.fecha) }} {{ showInterval(visit.franja) }} ·
+      {{ visit.equipo }}
     </p>
     @if (capture.loading()) {
       <p role="status">Generando PDF…</p>

@@ -278,3 +278,5 @@ manageMaintenanceSchedule incorpora readActivities y saveActivities con visitaId
 **[Plantilla de mantenimiento](modulo-mantenimiento/spec.md#etapa-6-plantilla-configurable).** La callable manageMaintenanceSettings permite consultar, guardar borrador, recuperar versiones y publicar desde la configuración administrativa. La vista previa se compone en el navegador.
 
 **[PDF de mantenimiento](modulo-mantenimiento/spec.md#etapa-7-hoja-de-mantenimiento-en-pdf).** manageMaintenanceSchedule acepta la operación visitPdf con visitaId, areaId y fecha programada en formato AAAA-MM-DD. Devuelve pdfBase64, placa y plantillaVersion. La vista, descarga e impresión comparten la respuesta.
+
+**[Franjas de mantenimiento](modulo-mantenimiento/spec.md#etapa-8-horario-semanal-y-cupos).** manageMaintenanceSchedule incorpora readHours y saveHours (revision y franjas) para Administración y availability (fecha) para Programar. save incluye franja y revisionHorario tras activar el horario. listMaintenanceVisits y los equipos candidatos incluyen la franja si existe.

@@ -171,3 +171,5 @@ La captura requiere el permiso Registrar y Ver generales sobre el área actual. 
 **[Plantilla de mantenimiento](modulo-mantenimiento/spec.md#etapa-6-plantilla-configurable).** La función de configuración vuelve a comprobar el perfil administrativo en la transacción y exige revisión vigente para escribir. Los documentos carecen de acceso cliente directo. Las operaciones de captura conservan el control por área actual.
 
 **[PDF de mantenimiento](modulo-mantenimiento/spec.md#etapa-7-hoja-de-mantenimiento-en-pdf).** Solo Administración o el perfil activo con Ver generales y Registrar mantenimiento en el área actual pueden obtener la hoja. El servidor rechaza versiones rotas y referencias desactualizadas. Se revoca la URL temporal al cerrar o perder acceso.
+
+**[Franjas de mantenimiento](modulo-mantenimiento/spec.md#etapa-8-horario-semanal-y-cupos).** Solo Administración activa configura. La consulta de cupos exige Programar y cobertura para el usuario ordinario, sin exponer reservas individuales. La transacción vuelve a validar la reserva y evita sobrecupos. El cliente no accede directamente al horario ni a los contadores.

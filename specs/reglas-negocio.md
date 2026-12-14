@@ -259,3 +259,5 @@ El técnico puede guardar y corregir avances por visita. No aplica requiere moti
 **[Plantilla de mantenimiento](modulo-mantenimiento/spec.md#etapa-6-plantilla-configurable).** Publicar una plantilla afecta solo a visitas nuevas. La reprogramación conserva la versión y los avances.
 
 **[PDF de mantenimiento](modulo-mantenimiento/spec.md#etapa-7-hoja-de-mantenimiento-en-pdf).** La hoja impresa utiliza la lista de la visita. Fecha realizada, observaciones y firmas se completan a mano, independientemente de la captura digital.
+
+**[Franjas de mantenimiento](modulo-mantenimiento/spec.md#etapa-8-horario-semanal-y-cupos).** Cada computadora ocupa una plaza de la franja en la fecha elegida. La capacidad es institucional. Los cambios de horario preservan reservas anteriores y la activación exige franja para futuras operaciones.

@@ -1,3 +1,4 @@
+import { showInterval } from '../../../../functions/src/maintenance-hours';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ChangeDetectionStrategy, Component, inject, computed, signal } from '@angular/core';
 import { AppPagination } from '../../shared/ui/pagination/app-pagination';
@@ -45,4 +46,5 @@ export class GeneralMaintenancePage {
       this.capture.change(id, { estado: value });
   }
   protected readonly formatDate = formatVisitDate;
+  protected readonly showInterval = showInterval;
 }

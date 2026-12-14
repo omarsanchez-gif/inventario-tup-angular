@@ -152,3 +152,9 @@ El 14 de diciembre de 2026 se integró la rama `feat/mantenimiento-pdf-visita` d
 Hosting pasó de `50067cce7d323b33` a `d6d980eecbc82e51` a las 14:17 de Cancún. Los 28 archivos comprobados coincidieron con la compilación. La revisión `managemaintenanceschedule-00004-dal` quedó activa en us-central1 con Node.js 22 y mínimo cero. La operación visitPdf sin sesión devolvió HTTP 401 en la función y por Hosting. Las otras 49 revisiones permanecieron sin cambios.
 
 Desde una sesión administrativa se programó una computadora sintética sin custodio para el 18 de diciembre. En Ver mantenimientos generales se abrió el PDF desde Acciones y se comprobó la indicación de plantilla inicial y los controles Descargar PDF e Imprimir. El navegador integrado perdió la conexión al comprobar la descarga. El archivo descargado y la acción de impresión se verificaron en Chromium local y en CI. Firestore mantuvo la misma fecha de actualización de la visita antes y después, versión 0, un solo evento de agenda y cero capturas. Se retiraron los seis documentos sintéticos y se verificó su ausencia. La configuración institucional quedó intacta.
+
+## Etapa 8. Horario semanal y cupos
+
+- MAN-017: probar acceso administrativo, revisión concurrente, días, límites, traslapes y edición a 320 px. <!-- trace:required -->
+- MAN-018: probar fecha sola antes de activar, disponibilidad por día en Cancún, franjas obligatorias, cupos por equipo compartidos entre áreas, grupos, búsqueda y presentación en agenda y PDF. <!-- trace:required -->
+- MAN-019: disputar el último cupo, repetir solicitudes y reprogramar dentro del día y entre fechas. Verificar rechazo de revisiones obsoletas, conservación de plantilla y avances, reversión ante errores y pérdida de acceso. <!-- trace:required -->

@@ -2,7 +2,10 @@ import PDFDocument from 'pdfkit';
 import { formatVisitDate, type VisitRow } from './maintenance-overview.js';
 import type { MaintenanceTemplate } from './maintenance-template.js';
 
-export type VisitSheet = Pick<VisitRow, 'placa' | 'equipo' | 'area' | 'custodio' | 'fecha'> & {
+export type VisitSheet = Pick<
+  VisitRow,
+  'placa' | 'equipo' | 'area' | 'custodio' | 'fecha' | 'franja'
+> & {
   version: number;
   template: MaintenanceTemplate;
 };
@@ -99,6 +102,7 @@ export async function renderMaintenance(sheet: VisitSheet): Promise<Buffer> {
       'right',
     );
     y += band + 9;
+    if (sheet.franja) detail('Horario', sheet.franja.replace('-', ' – ') + ' (Cancún)');
     detail('Equipo', sheet.equipo || 'Sin nombre registrado');
     detail('Área', sheet.area);
     detail('Custodio', sheet.custodio || 'Sin custodio registrado');

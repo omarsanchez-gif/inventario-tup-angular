@@ -54,6 +54,9 @@ describe('application route permissions', () => {
   });
 
   it('LAY-024 keeps Users restricted to the admin role', async () => {
+    await expect(activate('configuraciones/horarios-mantenimiento')).resolves.toEqual({
+      commands: ['/dashboard'],
+    });
     await expect(activate('configuraciones/mantenimiento')).resolves.toEqual({
       commands: ['/dashboard'],
     });

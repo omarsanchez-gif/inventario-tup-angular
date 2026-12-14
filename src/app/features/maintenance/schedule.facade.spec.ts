@@ -38,7 +38,14 @@ it('MAN-010 retries only the unconfirmed equipment with the original request ID'
           revalidatePermissionDenial: vi.fn(),
         },
       },
-      { provide: ScheduleGateway, useValue: { candidates: async () => rows, save } },
+      {
+        provide: ScheduleGateway,
+        useValue: {
+          candidates: async () => rows,
+          availability: async () => ({ revision: 0, franjas: [] }),
+          save,
+        },
+      },
     ],
   });
   const vm = TestBed.inject(ScheduleFacade);
@@ -46,10 +53,12 @@ it('MAN-010 retries only the unconfirmed equipment with the original request ID'
   await Promise.resolve();
   vm.select(['uno', 'dos'], true);
   vm.open('programar');
+  await vm.chooseDate('2099-03-01');
   await vm.save('2099-03-01');
   expect([...vm.selected()]).toEqual(['dos']);
   expect(vm.failures()).toHaveLength(1);
   vm.open('programar');
+  await vm.chooseDate('2099-03-01');
   await vm.save('2099-03-01');
   expect(save.mock.calls.map(([input]) => input.activoId)).toEqual(['uno', 'dos', 'dos']);
   expect(save.mock.calls[1][0].solicitudId).toBe(save.mock.calls[2][0].solicitudId);
@@ -59,4 +68,62 @@ it('MAN-010 retries only the unconfirmed equipment with the original request ID'
   TestBed.tick();
   expect(vm.selected().size).toBe(0);
   expect(vm.items()).toEqual([]);
+});
+
+it('MAN-018 ignores late availability on a change of date, close or revocation', async () => {
+  const can = signal(true);
+  function deferred() {
+    type Response = { revision: number; franjas: [] };
+    let resolve!: (value: Response) => void;
+    const promise = new Promise<Response>((done) => {
+      resolve = done;
+    });
+    return { promise, resolve };
+  }
+  const first = deferred(),
+    last = deferred();
+  const availability = vi
+    .fn()
+    .mockReturnValueOnce(first.promise)
+    .mockResolvedValueOnce({ revision: 2, franjas: [] })
+    .mockReturnValue(last.promise);
+  TestBed.configureTestingModule({
+    providers: [
+      ScheduleFacade,
+      {
+        provide: AuthFacade,
+        useValue: { can, user: signal({ uid: 'u', rol: 'usuario', areaIds: ['a'] }) },
+      },
+      {
+        provide: ScheduleGateway,
+        useValue: {
+          candidates: async () => [{ id: 'uno', areaId: 'a', visita: null }],
+          availability,
+        },
+      },
+    ],
+  });
+  const vm = TestBed.inject(ScheduleFacade);
+  TestBed.tick();
+  await Promise.resolve();
+  vm.select(['uno'], true);
+  vm.open('programar');
+  const old = vm.chooseDate('2099-03-01');
+  await vm.chooseDate('2099-03-02');
+  first.resolve({ revision: 0, franjas: [] });
+  await old;
+  expect(vm.hours()?.revision).toBe(2);
+  expect(vm.ready()).toBe(false);
+  const delayed = vm.chooseDate('2099-03-03');
+  vm.close();
+  expect(vm.loadingHours()).toBe(false);
+  vm.open('programar');
+  const denied = vm.chooseDate('2099-03-04');
+  can.set(false);
+  TestBed.tick();
+  last.resolve({ revision: 0, franjas: [] });
+  await Promise.all([delayed, denied]);
+  expect(vm.hours()).toBeNull();
+  expect(vm.dialog()).toBeNull();
+  expect(vm.ready()).toBe(false);
 });
