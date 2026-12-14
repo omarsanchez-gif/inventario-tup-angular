@@ -131,3 +131,8 @@ Hosting pasó de `bd8b63dde99c689f` a `50067cce7d323b33` a las 13:21 de Cancún.
 Con sesión administrativa y configuración inicialmente vacía, el editor rechazó una actividad sin texto. Se cambió el título, se agregó una décima actividad, se subió a la novena posición y se editaron instrucciones y firma. Tras revisar la vista previa se volvió a editar, se guardó el borrador y se recuperaron los cambios al recargar. La plantilla vigente conservó las nueve actividades iniciales. La publicación se limitó a emuladores para preservar la configuración institucional.
 
 Se programó una computadora sintética para el 18 de diciembre. Ver mantenimientos generales abrió las nueve actividades vigentes sin la del borrador. Firestore confirmó versión 0, una visita, un evento de agenda y ninguna captura. Se retiraron y se comprobó la ausencia de los siete documentos sintéticos, incluido el borrador. No se emitieron documentos ni se enviaron notificaciones.
+
+## Etapa 7. Hoja de mantenimiento en PDF
+
+- MAN-015: verificar la autorización administrativa y por área, permisos incompletos, revocación, cambios de área o de fecha, integridad de la visita y versiones inicial, fijada, posterior y ausente por error. Comprobar que generar no realiza escrituras. <!-- trace:required -->
+- MAN-016: validar el PDF de una visita, campos manuales vacíos incluso con avances, equipo sin custodio, textos, logotipos, paginación y firmas. Probar vista, descarga e impresión, teclado, 320 px y descarte por cierre o pérdida de acceso. <!-- trace:required -->

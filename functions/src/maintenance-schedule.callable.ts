@@ -1,4 +1,6 @@
-import { currentTemplateVersion } from './maintenance-versions.js';
+import { currentHolderNames } from './inventory-search.js';
+import type { VisitPdfRequest, VisitPdfResult } from './maintenance-overview.js';
+import { currentTemplateVersion, visitTemplate } from './maintenance-versions.js';
 import { createHash } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -35,10 +37,18 @@ function denied(): never {
     'Se requiere el permiso de mantenimiento correspondiente.',
   );
 }
-function parse(data: unknown): ScheduleRequest | ActivityRequest {
+function parse(data: unknown): ScheduleRequest | ActivityRequest | VisitPdfRequest {
   if (!data || typeof data !== 'object' || Array.isArray(data)) invalid();
   const fields = data as Record<string, unknown>;
   const { operation, placa, activoId, visitaId, version, fecha, solicitudId, areaId } = fields;
+  if (
+    operation === 'visitPdf' &&
+    Object.keys(fields).length === 4 &&
+    validDocumentId(visitaId) &&
+    validDocumentId(areaId) &&
+    validVisitDate(fecha)
+  )
+    return { operation, visitaId, areaId, fecha };
   if (operation === 'readActivities' || operation === 'saveActivities')
     return parseActivityRequest(fields);
   if (operation === 'candidates' && Object.keys(fields).length === 1) return { operation };
@@ -83,8 +93,11 @@ export const manageMaintenanceSchedule = onCall(
     if (!identity) throw new HttpsError('unauthenticated', 'Se requiere iniciar sesión.');
     if (!identity.authorized) denied();
     const input = parse(request.data);
-    const capturing = input.operation === 'readActivities' || input.operation === 'saveActivities';
-    return db.runTransaction(
+    const capturing =
+      input.operation === 'visitPdf' ||
+      input.operation === 'readActivities' ||
+      input.operation === 'saveActivities';
+    const result = await db.runTransaction(
       async (tx) => {
         const profiles = await tx.get(
           db.collection('usuarios').where('uid', '==', identity.uid).limit(2),
@@ -162,6 +175,32 @@ export const manageMaintenanceSchedule = onCall(
             !validVisitDate(activityVisit.get('fechaProgramada'))
           )
             unavailable();
+          if (input.operation === 'visitPdf') {
+            if (input.fecha !== activityVisit.get('fechaProgramada')) conflict();
+            const [edition, holders] = await Promise.all([
+              visitTemplate(tx, activityVisit),
+              currentHolderNames(tx, [asset]),
+            ]);
+            const placa = asset.get('placa'),
+              areaName = area.get('nombre');
+            if (
+              typeof placa !== 'string' ||
+              !placa.trim() ||
+              typeof areaName !== 'string' ||
+              !areaName.trim()
+            )
+              unavailable();
+            return {
+              sheet: {
+                ...edition,
+                placa,
+                equipo: String(asset.get('nombre') ?? ''),
+                area: areaName,
+                custodio: holders.get(asset.id) ?? null,
+                fecha: input.fecha,
+              },
+            };
+          }
           return activityRecord(tx, activityVisit, input, identity.uid);
         }
         const custodyId = asset.get('custodiaId');
@@ -262,9 +301,22 @@ export const manageMaintenanceSchedule = onCall(
         });
         return { ...result, visita: { id: visitRef.id, fecha: input.fecha, version } };
       },
-      input.operation === 'candidates' || input.operation === 'readActivities'
+      input.operation === 'candidates' ||
+        input.operation === 'readActivities' ||
+        input.operation === 'visitPdf'
         ? { readOnly: true }
         : { readOnly: false },
     );
+    if ('sheet' in result && result.sheet) {
+      const { renderMaintenance } = await import('./maintenance-pdf.js');
+      const { sheet } = result;
+      const pdf = await renderMaintenance(sheet);
+      return {
+        pdfBase64: pdf.toString('base64'),
+        placa: sheet.placa,
+        plantillaVersion: sheet.version,
+      } satisfies VisitPdfResult;
+    }
+    return result;
   },
 );

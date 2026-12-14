@@ -29,6 +29,8 @@ export class ActivitiesFacade {
         ])
       : '';
   });
+  readonly pdfVisit = signal<VisitRow | null>(null);
+  readonly pdf = signal<{ url: string; filename: string; version: number } | null>(null);
   readonly visit = signal<VisitRow | null>(null);
   readonly record = signal<ActivityRecord | null>(null);
   readonly definitions = computed(() => this.record()?.definiciones ?? activities);
@@ -72,6 +74,10 @@ export class ActivitiesFacade {
   }
   private clear() {
     this.generation++;
+    this.pdfVisit.set(null);
+    const file = this.pdf();
+    if (file) URL.revokeObjectURL(file.url);
+    this.pdf.set(null);
     this.visit.set(null);
     this.record.set(null);
     this.draft.set([]);
@@ -94,6 +100,42 @@ export class ActivitiesFacade {
       scope === this.scope() &&
       n === this.generation &&
       this.session.isCapabilityCurrent(cap);
+  }
+  async openPdf(row: VisitRow) {
+    if (!this.scope() || this.saving()) return;
+    this.clear();
+    this.pdfVisit.set(row);
+    this.loading.set(true);
+    const current = this.capture();
+    try {
+      const data = await this.gateway.pdf({
+        operation: 'visitPdf',
+        visitaId: row.id,
+        areaId: row.areaId,
+        fecha: row.fecha,
+      });
+      if (!current()) return;
+      const bytes = Uint8Array.from(atob(data.pdfBase64), (c) => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      this.pdf.set({
+        url,
+        filename:
+          'Mantenimiento-' + data.placa.replace(/[^A-Za-z0-9_-]/gu, '-') + '-' + row.fecha + '.pdf',
+        version: data.plantillaVersion,
+      });
+    } catch (e) {
+      if (!current()) return;
+      const code = (e as { code?: string }).code;
+      if (code === 'functions/failed-precondition') {
+        this.clear();
+        this.notice.set(
+          'Revise la fecha de la visita y la versión de su plantilla antes de generar el PDF.',
+        );
+        this.needsRefresh.set(true);
+      } else await this.failure(e);
+    } finally {
+      if (current()) this.loading.set(false);
+    }
   }
   async open(row: VisitRow) {
     if (!this.scope() || this.saving()) return;

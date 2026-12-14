@@ -14,10 +14,10 @@ RN-ACT-014 se comprueba en ACT-019 mediante el recorrido de Chromium que abre la
 
 [RN-RESP-001 de Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se implementó en el formulario, la tabla y las tres callables. Su validación incluye [RESP-001](modulo-responsivas/pruebas.md#etapa-1-categorías) y la parte aplicable de RESP-023. El [seguimiento por etapa](modulo-responsivas/tareas.md) identifica el trabajo pendiente. La tabla recoge el diseño completo.
 
-| Alcance       | Reglas          | Implementación o propuesta                                                                              | Pruebas           |
-| ------------- | --------------- | ------------------------------------------------------------------------------------------------------- | ----------------- |
-| Mantenimiento | RN-MAN-001–014  | [Elegibilidad, permisos, programación, consulta, actividades y plantilla](modulo-mantenimiento/spec.md) | MAN-001–MAN-014   |
-| Responsivas   | RN-RESP-001–017 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                                              | RESP-001–RESP-032 |
+| Alcance       | Reglas          | Implementación o propuesta                                                                                   | Pruebas           |
+| ------------- | --------------- | ------------------------------------------------------------------------------------------------------------ | ----------------- |
+| Mantenimiento | RN-MAN-001–016  | [Elegibilidad, permisos, programación, consulta, actividades, plantilla y PDF](modulo-mantenimiento/spec.md) | MAN-001–MAN-016   |
+| Responsivas   | RN-RESP-001–017 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                                                   | RESP-001–RESP-032 |
 
 RN-RESP-011 se comprueba mediante [RESP-025 a RESP-028](modulo-responsivas/pruebas.md#configuración-de-plantilla-y-serie). [Verificación en staging de la configuración administrativa](modulo-responsivas/pruebas.md#verificación-de-la-etapa-5) desde `66349e5`.
 

@@ -573,6 +573,57 @@ test('MAN-013 MAN-014 edits and reviews the template and uses the visit edition 
   }
 });
 
+test('MAN-015 MAN-016 generates a printable field sheet with scoped access, download and revocation', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenanceOverview(firestore);
+  const visit = firestore.doc('mantenimientos/visita-' + f.shared);
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  try {
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver', 'registrar'] });
+    await profile.update({ areaIds: [f.area] });
+    await login(page);
+    await page.goto('/mantenimiento/generales');
+    await page.getByLabel('Buscar', { exact: true }).fill(f.shared);
+    await page.setViewportSize({ width: 320, height: 720 });
+    const open = page.getByRole('button', { name: 'Generar PDF de ' + f.shared, exact: true });
+    const before = await visit.get();
+    await open.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'PDF de mantenimiento' });
+    await expect(dialog).toContainText('Plantilla inicial');
+    const download = dialog.getByRole('link', { name: 'Descargar PDF' });
+    const frame = dialog.locator('iframe');
+    await expect(frame).toHaveAttribute('src', /^blob:/u);
+    await expect(download).toHaveAttribute('href', (await frame.getAttribute('src'))!);
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    const event = page.waitForEvent('download');
+    await download.click();
+    const file = await event;
+    expect(file.suggestedFilename()).toBe('Mantenimiento-' + f.shared + '-2026-01-02.pdf');
+    const parts: Buffer[] = [];
+    for await (const chunk of await file.createReadStream()) parts.push(Buffer.from(chunk));
+    expect(Buffer.concat(parts).subarray(0, 5).toString()).toBe('%PDF-');
+    const print = dialog.getByRole('button', { name: 'Imprimir', exact: true });
+    await expect(print).toBeEnabled();
+    await print.click();
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Cerrar diálogo' }).click();
+    await expect(dialog).toHaveCount(0);
+    await open.click();
+    await expect(download).toBeVisible();
+    await profile.update({ 'permisos.mantenimientos': ['ver'] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(dialog).toHaveCount(0);
+    await expect(open).toHaveCount(0);
+    expect((await visit.get()).updateTime).toEqual(before.updateTime);
+    expect((await visit.collection('eventos').get()).empty).toBe(true);
+  } finally {
+    await f.cleanup();
+  }
+});
+
 test('MAN-011 captures partial activities, explains exceptions, corrects progress and respects revocation', async ({
   page,
 }) => {

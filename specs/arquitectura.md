@@ -197,3 +197,5 @@ La pantalla mantiene en memoria la selección y los filtros durante la sesión d
 La agenda abre AppDialog y carga la captura bajo demanda mediante Fachada y Gateway. Las versiones de programación y captura son independientes. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).
 
 **[Plantilla de mantenimiento](modulo-mantenimiento/spec.md#etapa-6-plantilla-configurable).** El editor Angular de Administración y Functions comparten el contrato de la plantilla. La captura recibe únicamente las actividades correspondientes a la visita.
+
+**[PDF de mantenimiento](modulo-mantenimiento/spec.md#etapa-7-hoja-de-mantenimiento-en-pdf).** La agenda reutiliza su callable. El servidor resuelve los datos en una transacción de lectura y carga PDFKit bajo demanda para componer la hoja en memoria. Angular limita la URL local al diálogo.
