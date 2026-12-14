@@ -117,7 +117,11 @@
               </td>
               <td>
                 <span class="visit-label" aria-hidden="true">Visita programada</span
-                >{{ row.visita ? formatDate(row.visita.fecha) : 'Sin visita programada' }}
+                >{{
+                  row.visita
+                    ? formatDate(row.visita.fecha) + ' ' + showInterval(row.visita.franja)
+                    : 'Sin visita programada'
+                }}
               </td>
             </tr>
           }
@@ -176,7 +180,7 @@
             <li>
               {{ row.placa }} · {{ row.nombre }}
               @if (row.visita) {
-                · {{ formatDate(row.visita.fecha) }}
+                · {{ formatDate(row.visita.fecha) }} {{ showInterval(row.visita.franja) }}
               }
             </li>
           }
@@ -190,12 +194,62 @@
             [min]="today()"
             required
             [value]="date()"
-            (input)="date.set(day.value)"
+            (input)="vm.chooseDate(day.value)"
             [disabled]="vm.busy()"
           />
         </div>
         @if (date() && !vm.validDate(date())) {
-          <p>Elija una fecha desde hoy que sea distinta de las visitas seleccionadas.</p>
+          <p>Elija una fecha desde hoy.</p>
+        }
+        @if (vm.loadingHours()) {
+          <p role="status">Consultando cupos…</p>
+        }
+        @if (vm.hoursError()) {
+          <p role="alert">{{ vm.hoursError() }}</p>
+          <button type="button" class="button button--secondary" (click)="vm.chooseDate(date())">
+            Reintentar
+          </button>
+        }
+        @if (vm.hours(); as hours) {
+          @if (hours.revision) {
+            @if (hours.franjas.length) {
+              <div class="field">
+                <label for="visit-hours">Franja horaria (Cancún)</label>
+                <select
+                  id="visit-hours"
+                  #slot
+                  required
+                  [value]="vm.slot()"
+                  (change)="vm.slot.set(slot.value)"
+                  [disabled]="vm.busy()"
+                >
+                  <option value="">Seleccione una franja</option>
+                  @for (row of hours.franjas; track row.inicio) {
+                    <option
+                      [value]="interval(row)"
+                      [disabled]="row.pasada || row.disponibles < vm.targets().length"
+                    >
+                      {{ showInterval(interval(row)) }} ·
+                      {{
+                        row.pasada ? 'Ya inició' : row.disponibles + ' de ' + row.cupo + ' libres'
+                      }}
+                    </option>
+                  }
+                </select>
+              </div>
+              <p class="dialog__help">
+                Se requiere un cupo por equipo. Seleccionados: {{ vm.targets().length }}. Las
+                franjas sin cupo suficiente están deshabilitadas.
+              </p>
+            } @else {
+              <p role="status">No hay franjas configuradas para este día. Elija otra fecha.</p>
+            }
+          }
+          @if (vm.unchanged() && (!hours.revision || vm.slot())) {
+            <p role="status">
+              Elija una fecha u horario diferente al actual de los equipos seleccionados.
+            </p>
+          }
         }
         <div class="dialog__actions">
           <button
@@ -208,7 +262,7 @@
           ><button
             type="submit"
             class="button button--primary"
-            [disabled]="vm.busy() || !vm.validDate(date())"
+            [disabled]="vm.busy() || !vm.ready()"
           >
             {{ vm.busy() ? 'Guardando…' : 'Confirmar fecha' }}
           </button>

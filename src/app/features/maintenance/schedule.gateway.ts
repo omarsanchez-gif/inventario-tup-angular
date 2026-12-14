@@ -1,3 +1,8 @@
+import type {
+  HoursRequest,
+  WeeklyHours,
+  AvailableHours,
+} from '../../../../functions/src/maintenance-hours';
 import { inject, Injectable } from '@angular/core';
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
 import { stagingCallable } from '../../core/firebase/catalog-read-callable';
@@ -9,6 +14,22 @@ import type {
 @Injectable({ providedIn: 'root' })
 export class ScheduleGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
+  async hours(input: Exclude<HoursRequest, { operation: 'availability' }>) {
+    return (
+      await stagingCallable<typeof input, WeeklyHours>(
+        this.functions,
+        'manageMaintenanceSchedule',
+      )(input)
+    ).data;
+  }
+  async availability(fecha: string) {
+    return (
+      await stagingCallable<HoursRequest, AvailableHours>(
+        this.functions,
+        'manageMaintenanceSchedule',
+      )({ operation: 'availability', fecha })
+    ).data;
+  }
   async candidates() {
     return (
       await stagingCallable<{ operation: 'candidates' }, { items: ScheduleCandidate[] }>(

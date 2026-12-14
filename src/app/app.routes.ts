@@ -88,6 +88,12 @@ export const routes: Routes = [
         title: 'Plantilla de mantenimiento | Sistema de Inventario TUP',
       },
       {
+        path: 'configuraciones/horarios-mantenimiento',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./features/maintenance/hours-page').then((m) => m.HoursPage),
+        title: 'Horarios de mantenimiento | Sistema de Inventario TUP',
+      },
+      {
         path: 'usuarios',
         canActivate: [adminGuard],
         loadComponent: () =>

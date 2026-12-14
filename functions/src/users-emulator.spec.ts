@@ -419,6 +419,170 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
+  it('MAN-017 MAN-018 MAN-019 guards weekly edits and reserves the final institutional place once', async () => {
+    const f = await seedMaintenance(firestore);
+    const root = await createIdentity('man8-admin@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const operator = await createIdentity('man8-operador@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const admin = firestore.doc('usuarios/man8-admin'),
+      user = firestore.doc('usuarios/man8-operador');
+    const config = firestore.doc('mantenimiento_configuracion/horarios');
+    const date = '2099-03-01',
+      other = '2099-03-08',
+      a = '09:00-10:00',
+      b = '10:00-11:00';
+    const ledger = firestore.doc('mantenimiento_cupos/' + date),
+      otherLedger = firestore.doc('mantenimiento_cupos/' + other);
+    const call = (data: object, person = root) =>
+      callFunction('manageMaintenanceSchedule', data, person.idToken);
+    const save = {
+      operation: 'saveHours',
+      revision: 0,
+      franjas: [
+        { dia: 7, inicio: '09:00', fin: '10:00', cupo: 1 },
+        { dia: 7, inicio: '10:00', fin: '11:00', cupo: 1 },
+      ],
+    };
+    const availability = { operation: 'availability', fecha: date };
+    const request = (activoId: string) => ({
+      operation: 'save',
+      activoId,
+      fecha: date,
+      version: 0,
+      visitaId: null,
+      solicitudId: randomUUID(),
+    });
+    const ids = [f.shared, 'man-otra'];
+    try {
+      await admin.set({ uid: root.localId, rol: 'admin', activo: true });
+      await user.set({
+        uid: operator.localId,
+        rol: 'usuario',
+        activo: true,
+        areaIds: [f.area],
+        permisos: { mantenimientos: ['ver', 'programar'] },
+      });
+      expect((await call(save, operator)).status).toBe(403);
+      expect((await call({ operation: 'readHours' }, operator)).status).toBe(403);
+      expect((await (await call(availability, operator)).json()).result).toEqual({
+        revision: 0,
+        franjas: [],
+      });
+      expect((await call({ ...save, franjas: [] })).status).toBe(400);
+      expect((await call({ ...save, franjas: [save.franjas[0], save.franjas[0]] })).status).toBe(
+        400,
+      );
+      const edits = await Promise.all([call(save), call(save)]);
+      expect(edits.filter((r) => r.ok)).toHaveLength(1);
+      expect((await config.get()).get('revision')).toBe(1);
+      expect((await call(request(f.shared), operator)).ok).toBe(false);
+      expect(
+        (await call({ ...request(f.shared), franja: a, revisionHorario: 1, fecha: '2099-03-02' }))
+          .ok,
+      ).toBe(false);
+      const candidates = ids.map((id) => ({ ...request(id), franja: a, revisionHorario: 1 }));
+      expect((await call(candidates[1], operator)).status).toBe(404);
+      const actors = [operator, root];
+      const results = await Promise.all(candidates.map((req, i) => call(req, actors[i])));
+      expect(results.map((r) => r.status).sort()).toEqual([200, 429]);
+      const winner = results[0].ok ? 0 : 1,
+        loser = 1 - winner;
+      const current = (await results[winner].json()).result.visita;
+      const ref = firestore.doc('mantenimientos/' + current.id);
+      expect((await call(candidates[winner], actors[winner])).ok).toBe(true);
+      expect((await call({ ...candidates[winner], franja: b }, actors[winner])).ok).toBe(false);
+      expect((await ref.collection('eventos').get()).size).toBe(1);
+      expect((await ledger.get()).get('ocupados')).toEqual({ [a]: 1 });
+      const free = (await (await call(availability, operator)).json()).result;
+      expect(free.franjas[0].disponibles).toBe(0);
+      expect(JSON.stringify(free)).not.toContain('man-otra');
+      expect((await call({ ...candidates[loser], franja: b })).ok).toBe(true);
+      const move = {
+        ...candidates[winner],
+        franja: b,
+        visitaId: ref.id,
+        version: 1,
+        solicitudId: randomUUID(),
+      };
+      expect((await call(move)).status).toBe(429);
+      expect((await ref.get()).get('franja')).toBe(a);
+      expect((await ledger.get()).get('ocupados')).toEqual({ [a]: 1, [b]: 1 });
+      const capture = {
+        operation: 'saveActivities',
+        visitaId: ref.id,
+        areaId: (await ref.get()).get('areaId'),
+        solicitudId: randomUUID(),
+        versionActividades: 0,
+        actividades: emptyActivities(),
+      };
+      capture.actividades[0].estado = 'realizada';
+      expect((await call(capture)).ok).toBe(true);
+      expect(
+        (
+          await call({
+            ...save,
+            revision: 1,
+            franjas: save.franjas.map((r) => ({ ...r, cupo: 2 })),
+          })
+        ).ok,
+      ).toBe(true);
+      expect((await call(move)).ok).toBe(false);
+      expect((await call({ ...move, revisionHorario: 2 })).ok).toBe(true);
+      expect((await ledger.get()).get('ocupados')).toEqual({ [b]: 2 });
+      const next = {
+        ...move,
+        version: 2,
+        revisionHorario: 2,
+        fecha: other,
+        solicitudId: randomUUID(),
+      };
+      expect((await call(next)).ok).toBe(true);
+      expect((await call(next)).ok).toBe(true);
+      expect((await ledger.get()).get('ocupados')).toEqual({ [b]: 1 });
+      expect((await otherLedger.get()).get('ocupados')).toEqual({ [b]: 1 });
+      expect((await ref.get()).data()).toMatchObject({
+        franja: b,
+        fechaProgramada: other,
+        version: 3,
+        plantillaVersion: 0,
+        actividades: capture.actividades,
+      });
+      const pdf = {
+        operation: 'visitPdf',
+        visitaId: ref.id,
+        fecha: other,
+        areaId: capture.areaId,
+        franja: b,
+      };
+      expect((await call(pdf)).ok).toBe(true);
+      expect((await call({ ...pdf, franja: a })).ok).toBe(false);
+      await user.update({ areaIds: [] });
+      expect((await call(availability, operator)).status).toBe(403);
+      await admin.update({ activo: false });
+      expect((await call(save)).status).toBe(403);
+    } finally {
+      for (const id of ids) {
+        const visit = (await firestore.doc('activos/' + id).get()).get('mantenimientoProgramadoId');
+        if (visit) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + visit));
+      }
+      await Promise.all([
+        admin.delete(),
+        user.delete(),
+        config.delete(),
+        ledger.delete(),
+        otherLedger.delete(),
+        auth.deleteUser(root.localId),
+        auth.deleteUser(operator.localId),
+      ]);
+      await f.cleanup();
+    }
+  }, 90000);
+
   it('MAN-013 MAN-014 MAN-015 MAN-016 restricts publication and freezes each visit at scheduling even across changes', async () => {
     const f = await seedMaintenance(firestore);
     const id = await createIdentity('plantilla-man6@tecplayacar.edu.mx', {

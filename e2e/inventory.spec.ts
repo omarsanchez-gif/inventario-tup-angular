@@ -426,6 +426,75 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
   }
 });
 
+test('MAN-017 MAN-018 MAN-019 edits hours, books by computer and changes interval on the same day', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenance(firestore);
+  const ids = [f.shared, 'man-otra'];
+  const date = '2099-03-01';
+  const ledger = firestore.doc('mantenimiento_cupos/' + date);
+  const config = firestore.doc('mantenimiento_configuracion/horarios');
+  const dialog = page.getByRole('dialog');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const pick = (id: string) =>
+    page.getByRole('checkbox', { name: 'Seleccionar ' + id, exact: true });
+  const row = (i: number) => dialog.getByRole('group', { name: 'Franja ' + i });
+  const fill = async (i: number, start: string, end: string, capacity: string) => {
+    await row(i).getByLabel('Inicio').fill(start);
+    await row(i).getByLabel('Fin').fill(end);
+    await row(i).getByLabel('Cupo').fill(capacity);
+  };
+  try {
+    await setSyntheticAccess('admin');
+    await login(page);
+    await page.goto('/configuraciones/horarios-mantenimiento');
+    await page.setViewportSize({ width: 320, height: 720 });
+    await button('Editar horario de Domingo').click();
+    await fill(1, '09:00', '10:00', '1');
+    await button('Agregar franja').click();
+    await fill(2, '09:30', '11:00', '2');
+    await button('Guardar horario').click();
+    await expect(dialog.getByRole('alert')).toContainText('traslapan');
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await row(2).getByLabel('Inicio').fill('10:00');
+    await button('Guardar horario').click();
+    await expect(page.getByText(/Horario semanal guardado/u)).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 850 });
+    await page.goto('/mantenimiento/programar');
+    for (const id of ids) await pick(id).check();
+    await button('Programar (2)').click();
+    const day = dialog.getByLabel('Fecha de la visita');
+    const slot = dialog.getByLabel('Franja horaria (Cancún)');
+    await day.fill('2099-03-02');
+    await expect(dialog.getByText(/No hay franjas/u)).toBeVisible();
+    await expect(button('Confirmar fecha')).toBeDisabled();
+    await day.fill(date);
+    await expect(slot.locator('option[value="09:00-10:00"]')).toBeDisabled();
+    await slot.selectOption('10:00-11:00');
+    await button('Confirmar fecha').click();
+    await expect(page.getByText('Visitas confirmadas: 2 de 2.')).toBeVisible();
+    expect((await ledger.get()).get('ocupados')).toEqual({ '10:00-11:00': 2 });
+    await pick(f.shared).check();
+    await button('Reprogramar (1)').click();
+    await day.fill(date);
+    await slot.selectOption('09:00-10:00');
+    await button('Confirmar fecha').click();
+    await expect(page.getByText('Visitas confirmadas: 1 de 1.')).toBeVisible();
+    expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 1, '10:00-11:00': 1 });
+    await page.goto('/mantenimiento/generales');
+    await page.getByLabel('Buscar', { exact: true }).fill('09:00');
+    await expect(page.getByRole('row').filter({ hasText: f.shared })).toContainText('09:00');
+    await expect(page.getByRole('row').filter({ hasText: ids[1] })).toHaveCount(0);
+  } finally {
+    for (const id of ids) {
+      const pointer = (await firestore.doc('activos/' + id).get()).get('mantenimientoProgramadoId');
+      if (pointer) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + pointer));
+    }
+    await Promise.all([ledger.delete(), config.delete(), f.cleanup()]);
+  }
+});
+
 test('MAN-009 MAN-010 selects across pages and filters and reports a concurrent change per asset', async ({
   page,
 }) => {
