@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "plantilla-mantenimiento-b2dc690",
+      "sha": "b2dc69002962c1ca605d9026c1d3ab3b21d8ba28",
+      "status": "passed",
+      "command": "GitHub Actions 49357081946, emuladores, Chromium y visita sintética autenticada en inventario-stg",
+      "result": "Publicación concurrente y conservación de versiones en emuladores. En staging se recuperó un borrador de diez actividades y se confirmó una visita con las nueve vigentes. Se retiraron siete documentos sintéticos.",
+      "criteria": ["MAN-013", "MAN-014"]
+    },
+    {
       "id": "captura-mantenimiento-f245bd1",
       "sha": "f245bd1040ae108b25e30ea0883bfcb0a52550cd",
       "status": "passed",
@@ -946,14 +954,16 @@
         "functions/src/users-emulator.spec.ts",
         "src/app/features/maintenance-settings/settings.facade.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "plantilla-mantenimiento-b2dc690"
     },
     {
       "requirement": "RN-MAN-014",
       "criterion": "MAN-014",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts", "functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "plantilla-mantenimiento-b2dc690"
     },
     {
       "requirement": "RN-MAN-011",
