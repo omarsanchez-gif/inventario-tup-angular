@@ -184,3 +184,25 @@ La activación, la reserva con cupos y las carreras entre áreas se probaron en 
 - MAN-020: verificar titular sin áreas, custodia devuelta o sustituida, usuario inactivo o ausente, dominio, destinatario único, fecha sola, franja local y contenido de una reprogramación. <!-- trace:required -->
 - MAN-021: simular sin despacho, comprobar el transporte con datos ficticios y destinatario restringido, idempotencia ante repetición concurrente, rechazo de entradas manipuladas, conflictos y áreas ajenas. Confirmar independencia entre reserva y transporte. <!-- trace:required -->
 - MAN-022: verificar en Programar visita el resultado de un lote mixto, la reprogramación, pantalla de 320 px, retiro al perder acceso y ausencia de correos en la respuesta. <!-- trace:required -->
+
+- MAN-023: comprobar manualmente la recepción en la casilla autorizada de un aviso de programación y otro de reprogramación del mismo equipo sintético. Confirmar fechas, horario si corresponde y ausencia de duplicados. **Pendiente de conexión a Gmail.** <!-- trace:required -->
+
+## Verificación de la etapa 9 en staging
+
+El 14 de diciembre de 2026, la rama `feat/mantenimiento-aviso-programacion` partió de `84ed198`. Se integró `79f3d51` por el [PR 122 a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/122) en `d9b0d9a` y el [PR 123 a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/123) en `7891754`. La [CI de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/49405256712) aprobó las regresiones completas, incluidos 33 recorridos de Chromium.
+
+### Pruebas locales y en emuladores
+
+Pasaron 205 pruebas de Angular, 74 unitarias de Functions, cinco integraciones de mantenimiento, seis recorridos de Chromium seleccionados y ocho controles de trazabilidad y permisos. La primera integración agotó los cinco segundos predeterminados. Al aplicar el mismo límite de 60 segundos de las otras pruebas de agenda se aprobó el conjunto. Pasaron formato, lint, control visual y compilaciones. Se añadió Nodemailer 10.6.7 solo a Functions. La auditoría de ejecución conserva cinco avisos moderados, sin altos ni críticos.
+
+- MAN-020. Se construyó un mensaje MIME local con destinatario único, sin copias ni adjuntos. Se comprobó el contenido por fecha, con franja de Cancún y al reprogramar. Se verificaron perfiles sin áreas, ausentes e inactivos, cambios de titular, custodia devuelta y rechazo de direcciones externas o múltiples.
+- MAN-021. Dos solicitudes iguales concurrentes dejaron un solo evento. Al repetir se obtuvo el resultado original. Se rechazaron entradas de correo impuestas por el cliente y equipos fuera de cobertura. Un transporte simulado probó aceptación, rechazo y respuesta incierta sin reenvío automático. Se probaron los bloqueos por proyecto, lote, versión y falta de credencial.
+- MAN-022. Chromium a 320 px mostró los resultados del lote por separado, cambió el aviso al inactivar al titular y retiró la información al perder acceso.
+
+### Resultado en inventario-stg
+
+A las 17:23 de Cancún, Hosting pasó de `5dbc1d23b5b3c496` a `ddfb5c1fd491c1e2`. Los 31 archivos cotejados coincidieron con la compilación. La revisión `managemaintenanceschedule-00006-kof` quedó activa en us-central1, con Node.js 22 y mínimo cero. La solicitud anónima devolvió HTTP 401 tanto en la función como por Hosting. Las otras 49 revisiones permanecieron iguales.
+
+Desde una sesión administrativa se programaron dos equipos ficticios para el 18 de diciembre de 2026. El equipo con custodio activo sin áreas mostró «Correo simulado. No se envió». El compartido indicó «Sin custodio. No se envió correo». Al mover solo el primero al 21 de diciembre, apareció una confirmación y un solo aviso simulado. Firestore conservó dos visitas, tres eventos de agenda sin dirección de correo y cero capturas. Se retiraron los doce documentos de prueba y se confirmó su ausencia.
+
+**MAN-023 sigue abierto.** Secret Manager estaba deshabilitado y no se disponía de una credencial del remitente. No se enviaron correos externos. Para la prueba pendiente se requiere autorizar la cuenta de Inventario y seguir la [configuración de backend](../integraciones.md). Solo se permite el lote ficticio autorizado, con la misma cuenta como remitente y destino. La aceptación SMTP y la recepción deben verificarse por separado. No hay envío a custodios reales ni cambios en producción.

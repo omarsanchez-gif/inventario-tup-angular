@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "avisos-mantenimiento-7891754",
+      "sha": "78917546f675f1a9a48eb6ac980098d22024baef",
+      "status": "passed",
+      "command": "GitHub Actions validate 49405256712, emuladores, Chromium y verificación administrativa en inventario-stg sin salida SMTP",
+      "result": "33 recorridos aprobados en CI. En staging, lote de dos equipos y una reprogramación con dos avisos simulados y un equipo sin custodio. Se retiraron 12 documentos sintéticos. Hosting ddfb5c1fd491c1e2 y manageMaintenanceSchedule con mínimo cero. Recepción de Gmail pendiente en MAN-023.",
+      "criteria": ["MAN-020", "MAN-021", "MAN-022"]
+    },
+    {
       "id": "horarios-mantenimiento-6343895",
       "sha": "6343895dcbc8ad9d88b2b29f89c8e264476a9397",
       "status": "passed",
@@ -970,7 +978,8 @@
         "functions/src/users-emulator.spec.ts",
         "functions/src/maintenance-notification.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "avisos-mantenimiento-7891754"
     },
     {
       "requirement": "RN-MAN-021",
@@ -981,14 +990,22 @@
         "functions/src/users-emulator.spec.ts",
         "functions/src/maintenance-notification.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "avisos-mantenimiento-7891754"
     },
     {
       "requirement": "RN-MAN-022",
       "criterion": "MAN-022",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts", "src/app/features/maintenance/schedule.facade.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "avisos-mantenimiento-7891754"
+    },
+    {
+      "requirement": "RN-MAN-021",
+      "criterion": "MAN-023",
+      "verification": "manual",
+      "state": "pending-manual"
     },
     {
       "requirement": "RN-MAN-017",
