@@ -180,6 +180,7 @@ describe('AdminShell', () => {
     ).toEqual([
       ...permissionModuleDefinitions.filter(({ id }) => id !== 'activos').map(({ label }) => label),
       'Responsivas',
+      'Plantilla de mantenimiento',
     ]);
     expect(element.querySelector('a[href="/activos"]')?.textContent?.trim()).toBe('Activos');
 

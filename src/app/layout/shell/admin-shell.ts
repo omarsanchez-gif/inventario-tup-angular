@@ -115,7 +115,8 @@ export class AdminShell implements OnDestroy {
         if (
           !allowed &&
           (this.router.url.startsWith('/usuarios') ||
-            this.router.url.startsWith('/configuraciones/responsivas'))
+            this.router.url.startsWith('/configuraciones/responsivas') ||
+            this.router.url.startsWith('/configuraciones/mantenimiento'))
         ) {
           void this.router.navigateByUrl('/dashboard', { replaceUrl: true });
         }

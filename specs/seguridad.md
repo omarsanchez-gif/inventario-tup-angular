@@ -167,3 +167,5 @@ La lista exige Programar y cobertura vigente. Al confirmar desde el listado, el 
 ## Mantenimiento · Registro de actividades
 
 La captura requiere el permiso Registrar y Ver generales sobre el área actual. La transacción verifica perfil, área, modelo, categoría, estado del activo y vínculo de visita antes de leer o guardar respuestas. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).
+
+**[Plantilla de mantenimiento](modulo-mantenimiento/spec.md#etapa-6-plantilla-configurable).** La función de configuración vuelve a comprobar el perfil administrativo en la transacción y exige revisión vigente para escribir. Los documentos carecen de acceso cliente directo. Las operaciones de captura conservan el control por área actual.

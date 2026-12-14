@@ -1,3 +1,4 @@
+import { currentTemplateVersion } from './maintenance-versions.js';
 import { createHash } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -237,7 +238,9 @@ export const manageMaintenanceSchedule = onCall(
         };
         if (pending) tx.update(visitRef, update);
         else {
+          const plantillaVersion = await currentTemplateVersion(tx, db);
           tx.create(visitRef, {
+            plantillaVersion,
             ...update,
             activoId: asset.id,
             placa: result.placa,

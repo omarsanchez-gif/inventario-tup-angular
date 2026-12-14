@@ -7,9 +7,15 @@
 | 3     | Programar y reprogramar visitas, incluidos equipos compartidos.     |
 | 4     | Desarrollar Ver mantenimientos generales, con alcance por área.     |
 | 5     | Registrar las nueve actividades oficiales.                          |
-| 6     | Cerrar visitas y dar seguimiento a hallazgos.                       |
-| 7     | Desarrollar Mis mantenimientos para el custodio, incluso sin áreas. |
-| 8     | Integrar el historial en Activos y validar el ciclo completo.       |
+| 6     | Configurar, revisar y publicar versiones de la plantilla.           |
+| 7     | Generar e imprimir el PDF de mantenimiento para firmas.             |
+| 8     | Configurar franjas horarias y cupos.                                |
+| 9     | Notificar la programación por correo.                               |
+| 10    | Confirmar o elegir otro horario desde el enlace de la invitación.   |
+| 11    | Cerrar visitas y dar seguimiento a hallazgos.                       |
+| 12    | Notificar la conclusión y las observaciones.                        |
+| 13    | Desarrollar Mis mantenimientos para el custodio, incluso sin áreas. |
+| 14    | Integrar el historial en Activos y validar el ciclo completo.       |
 
 Cada incremento pasa por especificación, pruebas, desarrollo, main, publicación en staging y registro de resultados. La etapa 1 quedó cerrada en staging el 10 de diciembre de 2026. [Resultados](pruebas.md#verificación-de-la-etapa-1-en-staging). La etapa 2 quedó verificada en staging el 10 de diciembre. [Pruebas del editor y del menú](pruebas.md#verificación-de-la-etapa-2-en-staging). La programación de visitas corresponde a la etapa 3.
 
@@ -19,4 +25,4 @@ La etapa 4 se publicó desde `4c0fb45` y se verificó en staging. [Consulta gene
 
 El ajuste a la etapa 3 incorpora las casillas en Programar visita y una confirmación de fecha para varios equipos.
 
-La etapa 5 y el ajuste de selección múltiple quedaron verificados en staging desde `f245bd1`. [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging). Sigue la especificación del cierre y seguimiento de hallazgos de la etapa 6.
+La etapa 5 y el ajuste de selección múltiple quedaron verificados en staging desde `f245bd1`. [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging). La etapa 6 abarca exclusivamente la plantilla y su vinculación con las visitas.
