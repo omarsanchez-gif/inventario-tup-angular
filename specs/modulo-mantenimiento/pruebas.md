@@ -178,3 +178,9 @@ A las 16:17 de Cancún, Hosting pasó de `d6d980eecbc82e51` a `5dbc1d23b5b3c496`
 En sesión administrativa aparecieron los siete días sin configurar. El viernes, el editor rechazó 09:00–10:00 con tres lugares y 09:30–11:00 con uno por traslape. Se canceló la edición sin activar un horario global. Se programó una computadora sintética sin custodio para el 18 de diciembre únicamente por fecha. La consulta general devolvió una fila por placa. Firestore confirmó que seguía sin horario configurado, con una visita sin franja, plantilla inicial, un evento y cero capturas en el lote. Se retiraron los seis documentos sintéticos y se comprobó su ausencia.
 
 La activación, la reserva con cupos y las carreras entre áreas se probaron en emuladores. Para activar el horario en staging, Administración debe guardar sus franjas reales en [Horarios de mantenimiento](https://inventario-stg.web.app/configuraciones/horarios-mantenimiento). Desde el primer guardado solo se puede programar en días configurados. Las visitas previas conservan su fecha.
+
+## Etapa 9. Aviso de programación por correo
+
+- MAN-020: verificar titular sin áreas, custodia devuelta o sustituida, usuario inactivo o ausente, dominio, destinatario único, fecha sola, franja local y contenido de una reprogramación. <!-- trace:required -->
+- MAN-021: simular sin despacho, comprobar el transporte con datos ficticios y destinatario restringido, idempotencia ante repetición concurrente, rechazo de entradas manipuladas, conflictos y áreas ajenas. Confirmar independencia entre reserva y transporte. <!-- trace:required -->
+- MAN-022: verificar en Programar visita el resultado de un lote mixto, la reprogramación, pantalla de 320 px, retiro al perder acceso y ausencia de correos en la respuesta. <!-- trace:required -->

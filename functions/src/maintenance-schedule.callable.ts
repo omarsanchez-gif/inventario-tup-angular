@@ -6,7 +6,14 @@ import { currentTemplateVersion, visitTemplate } from './maintenance-versions.js
 import { createHash } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { adminIdentity, firestore as db } from './authorization-runtime.js';
+import { deliverTestMail, gmailSecret } from './maintenance-gmail.js';
+import {
+  finishNotice,
+  prepareNotice,
+  noticeMode,
+  recordedNotice,
+} from './maintenance-notification.js';
+import { adminIdentity, firestore as db, institutionalDomain } from './authorization-runtime.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import {
   assignedAreas,
@@ -111,7 +118,13 @@ function parse(data: unknown): ScheduleRequest | ActivityRequest | VisitPdfReque
   return invalid();
 }
 export const manageMaintenanceSchedule = onCall(
-  { region: 'us-central1', invoker: 'public', minInstances: 0, maxInstances: 20 },
+  {
+    region: 'us-central1',
+    invoker: 'public',
+    minInstances: 0,
+    maxInstances: 20,
+    secrets: process.env['MANTENIMIENTO_GMAIL_PRUEBA'] ? [gmailSecret] : [],
+  },
   async (request) => {
     const identity = adminIdentity(request.auth);
     if (!identity) throw new HttpsError('unauthenticated', 'Se requiere iniciar sesión.');
@@ -296,7 +309,7 @@ export const manageMaintenanceSchedule = onCall(
             (input.visitaId ?? newId) !== pending.id
           )
             conflict();
-          return result;
+          return { ...result, avisoCorreo: recordedNotice(prior.get('avisoCorreo')) };
         }
         if (
           (result.visita?.id ?? null) !== input.visitaId ||
@@ -309,6 +322,25 @@ export const manageMaintenanceSchedule = onCall(
         )
           invalid();
         const plantillaVersion = pending ? undefined : await currentTemplateVersion(tx, db);
+        const personId = holder?.['usuarioId'];
+        const hasHolder = asset.get('asignado') === true && validDocumentId(personId);
+        const recipient = hasHolder ? await tx.get(db.collection('usuarios').doc(personId)) : null;
+        const notice = prepareNotice(
+          input,
+          result,
+          hasHolder ? { activo: recipient?.get('activo'), correo: recipient?.get('correo') } : null,
+          institutionalDomain.value(),
+          noticeMode(
+            process.env,
+            {
+              assetId: asset.id,
+              assetBatch: asset.get('qaLote'),
+              userBatch: recipient?.get('qaLote'),
+              custodyBatch: holder?.['qaLote'],
+            },
+            input.version,
+          ),
+        );
         await reserve(tx, db, input, result.visita);
         const version = input.version + 1;
         const stamp = FieldValue.serverTimestamp();
@@ -340,6 +372,7 @@ export const manageMaintenanceSchedule = onCall(
         }
         tx.create(receipt, {
           ...context,
+          avisoCorreo: notice.status,
           accion: pending ? 'reprogramar' : 'programar',
           operadorUid: identity.uid,
           fechaAnterior: result.visita?.fecha ?? null,
@@ -355,8 +388,9 @@ export const manageMaintenanceSchedule = onCall(
           version,
           fechaRegistro: stamp,
         });
-        return {
+        const confirmation = {
           ...result,
+          avisoCorreo: notice.status,
           visita: {
             id: visitRef.id,
             fecha: input.fecha,
@@ -364,6 +398,9 @@ export const manageMaintenanceSchedule = onCall(
             ...(input.franja ? { franja: input.franja } : {}),
           },
         };
+        return notice.status === 'procesando'
+          ? { confirmation, mail: notice.mail, receipt }
+          : confirmation;
       },
       input.operation === 'availability' ||
         input.operation === 'readHours' ||
@@ -373,6 +410,13 @@ export const manageMaintenanceSchedule = onCall(
         ? { readOnly: true }
         : { readOnly: false },
     );
+    if ('mail' in result && result.mail) {
+      const { confirmation, receipt, mail } = result;
+      const avisoCorreo = await finishNotice(mail, deliverTestMail, async (status) => {
+        await receipt.update({ avisoCorreo: status, fechaAviso: FieldValue.serverTimestamp() });
+      });
+      return { ...confirmation, avisoCorreo };
+    }
     if ('sheet' in result && result.sheet) {
       const { renderMaintenance } = await import('./maintenance-pdf.js');
       const { sheet } = result;

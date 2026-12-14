@@ -1,10 +1,26 @@
 import { interval, type AvailableHours } from '../../../../functions/src/maintenance-hours';
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { ScheduleCandidate, validVisitDate } from '../../../../functions/src/maintenance-schedule';
+import {
+  type NoticeStatus,
+  ScheduleCandidate,
+  validVisitDate,
+} from '../../../../functions/src/maintenance-schedule';
 import { deliveryDay } from '../../../../functions/src/responsiva-confirmation';
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
 import { ScheduleGateway } from './schedule.gateway';
+
+const noticeLabels: Record<NoticeStatus, string> = {
+  simulado: 'Correo simulado. No se envió.',
+  sin_custodio: 'Sin custodio. No se envió correo.',
+  sin_destinatario: 'Sin destinatario activo con correo institucional válido. No se envió correo.',
+  deshabilitado: 'Envío de correo deshabilitado.',
+  procesando: 'Aviso en proceso.',
+  aceptado: 'Aviso aceptado por el servicio de correo.',
+  fallido: 'El servicio rechazó el aviso. La visita se conservó.',
+  incierto: 'Envío sin confirmar. La visita se conservó.',
+  sin_registro: 'Sin registro del aviso.',
+};
 
 @Injectable()
 export class ScheduleFacade {
@@ -32,7 +48,7 @@ export class ScheduleFacade {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
-  readonly confirmed = signal<string[]>([]);
+  readonly confirmed = signal<{ placa: string; aviso: string }[]>([]);
   readonly failures = signal<string[]>([]);
   readonly date = signal('');
   readonly slot = signal('');
@@ -191,7 +207,8 @@ export class ScheduleFacade {
       targets = this.targets(),
       franja = this.slot(),
       revisionHorario = this.hours()!.revision;
-    const updated = new Map<string, ScheduleCandidate>(),
+    const notifications = new Map<string, NoticeStatus>(),
+      updated = new Map<string, ScheduleCandidate>(),
       stale = new Set<string>(),
       failed: string[] = [];
     this.busy.set(true);
@@ -223,7 +240,9 @@ export class ScheduleFacade {
           visitaId: row.visita?.id ?? null,
           version: row.visita?.version ?? 0,
         });
-        updated.set(row.id, { ...row, ...saved });
+        const { avisoCorreo, ...equipment } = saved;
+        notifications.set(row.id, avisoCorreo);
+        updated.set(row.id, { ...row, ...equipment });
       } catch (error) {
         if (!current()) return;
         const code = (error as { code?: string })?.code;
@@ -259,7 +278,14 @@ export class ScheduleFacade {
       );
       for (const id of [...updated.keys(), ...stale]) this.tokens.delete(id);
       this.notice.set('Visitas confirmadas: ' + updated.size + ' de ' + targets.length + '.');
-      this.confirmed.set(targets.filter((row) => updated.has(row.id)).map((row) => row.placa));
+      this.confirmed.set(
+        targets
+          .filter((row) => updated.has(row.id))
+          .map((row) => ({
+            placa: row.placa,
+            aviso: noticeLabels[notifications.get(row.id) ?? 'sin_registro'],
+          })),
+      );
       this.failures.set(failed);
       this.dialog.set(null);
       this.resetHours();
