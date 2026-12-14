@@ -158,3 +158,23 @@ Desde una sesión administrativa se programó una computadora sintética sin cus
 - MAN-017: probar acceso administrativo, revisión concurrente, días, límites, traslapes y edición a 320 px. <!-- trace:required -->
 - MAN-018: probar fecha sola antes de activar, disponibilidad por día en Cancún, franjas obligatorias, cupos por equipo compartidos entre áreas, grupos, búsqueda y presentación en agenda y PDF. <!-- trace:required -->
 - MAN-019: disputar el último cupo, repetir solicitudes y reprogramar dentro del día y entre fechas. Verificar rechazo de revisiones obsoletas, conservación de plantilla y avances, reversión ante errores y pérdida de acceso. <!-- trace:required -->
+
+## Verificación de la etapa 8 en staging
+
+El 14 de diciembre de 2026 se integró `feat/mantenimiento-franjas-cupos` desde `36d57c7`. La implementación `bc9de46` pasó por el [PR 119 a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/119) en `0f627aa` y el [PR 120 a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/120) en `6343895`. La [CI de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/49392603941) aprobó las regresiones completas, incluidos los 32 recorridos de Chromium.
+
+### Pruebas locales y en emuladores
+
+Pasaron 205 pruebas Angular, 69 unitarias de Functions, cuatro integraciones y cinco recorridos de Chromium seleccionados con MAN-01, más ocho controles de trazabilidad y permisos. La ejecución de Angular se repitió por separado después de un tiempo de espera al iniciar Vitest. En Chromium local se amplió solo la espera de arranque de los servidores. Formato, lint, primitivas visuales y compilaciones aprobados. La auditoría de ejecución mantiene cinco avisos moderados sin altos ni críticos. No se modificaron dependencias.
+
+- MAN-017. Solo Administración activa pudo guardar. De dos ediciones simultáneas de la misma revisión se aceptó una. Se comprobaron intervalos contiguos, duplicados, traslapes y límites de día y cupo. El editor funcionó a 320 px.
+- MAN-018. Se confirmó el modo por fecha sin configuración, el bloqueo de días sin servicio y de franjas iniciadas en hora de Cancún, y el descarte de respuestas tardías. Para dos equipos, Chromium bloqueó la opción de un cupo y aceptó la de dos. Se comprobaron la búsqueda por hora, la impresión de la franja y el rechazo de un PDF con horario obsoleto.
+- MAN-019. Dos equipos de áreas distintas disputaron una plaza y solo uno obtuvo reserva. Repetir la solicitud conservó un evento y un cupo. Un destino lleno conservó la reserva de origen. Tras cambiar el cupo, la revisión anterior se rechazó y la nueva permitió mover una visita dentro del día y luego a otra fecha. La plantilla y el avance se conservaron. Se verificó la ocupación de intervalos anteriores solapados.
+
+### Resultado en inventario-stg
+
+A las 16:17 de Cancún, Hosting pasó de `d6d980eecbc82e51` a `5dbc1d23b5b3c496`. Los 31 archivos cotejados coincidieron con la compilación de main. Las revisiones `managemaintenanceschedule-00005-xuq` y `listmaintenancevisits-00002-wal` están activas en us-central1 con Node.js 22 y mínimo cero. Ambas rechazaron solicitudes anónimas con HTTP 401. Se verificó el mismo rechazo en la ruta de programación por Hosting. Las otras 48 revisiones no cambiaron.
+
+En sesión administrativa aparecieron los siete días sin configurar. El viernes, el editor rechazó 09:00–10:00 con tres lugares y 09:30–11:00 con uno por traslape. Se canceló la edición sin activar un horario global. Se programó una computadora sintética sin custodio para el 18 de diciembre únicamente por fecha. La consulta general devolvió una fila por placa. Firestore confirmó que seguía sin horario configurado, con una visita sin franja, plantilla inicial, un evento y cero capturas en el lote. Se retiraron los seis documentos sintéticos y se comprobó su ausencia.
+
+La activación, la reserva con cupos y las carreras entre áreas se probaron en emuladores. Para activar el horario en staging, Administración debe guardar sus franjas reales en [Horarios de mantenimiento](https://inventario-stg.web.app/configuraciones/horarios-mantenimiento). Desde el primer guardado solo se puede programar en días configurados. Las visitas previas conservan su fecha.

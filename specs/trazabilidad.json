@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "horarios-mantenimiento-6343895",
+      "sha": "6343895dcbc8ad9d88b2b29f89c8e264476a9397",
+      "status": "passed",
+      "command": "GitHub Actions validate 49392603941, emuladores, Chromium y comprobación autenticada de inventario-stg",
+      "result": "32 recorridos en CI. Cupos compartidos, reprogramación e idempotencia probados en emuladores. En staging se verificaron el rechazo de traslapes y una visita por fecha sin activar horario institucional. Hosting 5dbc1d23b5b3c496 y dos funciones activas con mínimo cero. Se retiró el lote sintético.",
+      "criteria": ["MAN-017", "MAN-018", "MAN-019"]
+    },
+    {
       "id": "pdf-mantenimiento-2aeb000",
       "sha": "2aeb000f1e46e7ea5905077a5e7d2c01a78dae1a",
       "status": "passed",
@@ -962,7 +970,8 @@
         "functions/src/users-emulator.spec.ts",
         "functions/src/maintenance-hours.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "horarios-mantenimiento-6343895"
     },
     {
       "requirement": "RN-MAN-018",
@@ -971,9 +980,12 @@
       "tests": [
         "e2e/inventory.spec.ts",
         "functions/src/users-emulator.spec.ts",
-        "functions/src/maintenance-hours.spec.ts"
+        "functions/src/maintenance-hours.spec.ts",
+        "functions/src/maintenance-pdf.spec.ts",
+        "src/app/features/maintenance/schedule.facade.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "horarios-mantenimiento-6343895"
     },
     {
       "requirement": "RN-MAN-019",
@@ -984,7 +996,8 @@
         "functions/src/users-emulator.spec.ts",
         "functions/src/maintenance-hours.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "horarios-mantenimiento-6343895"
     },
     {
       "requirement": "RN-MAN-015",

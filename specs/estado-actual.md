@@ -2,9 +2,9 @@
 
 ## Estado de staging al 14 de diciembre de 2026
 
-Las etapas 1 a 7 de Mantenimiento están publicadas en `inventario-stg`. Ver mantenimientos generales permite generar, descargar e imprimir la hoja de campo según la plantilla fijada al programar cada visita. Hosting `d6d980eecbc82e51` se publicó desde `2aeb000` a las 14:17 de Cancún. [Evidencia de la etapa 7](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-7-en-staging).
+Las etapas 1 a 8 de Mantenimiento están publicadas en `inventario-stg`. Administración puede configurar franjas semanales con cupos compartidos por todas las áreas. Al cierre de la prueba se mantiene la programación por fecha hasta el primer guardado. Hosting `5dbc1d23b5b3c496` se publicó desde `6343895` a las 16:17 de Cancún. [Evidencia de la etapa 8](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-8-en-staging).
 
-Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 8 de Mantenimiento, franjas horarias y cupos. [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. El siguiente incremento es la etapa 9 de Mantenimiento, aviso de programación por correo. [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
 
 ## Responsivas · etapa 9
 
