@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "pdf-mantenimiento-2aeb000",
+      "sha": "2aeb000f1e46e7ea5905077a5e7d2c01a78dae1a",
+      "status": "passed",
+      "command": "GitHub Actions 49368297915, emuladores, Chromium, Poppler y visita sintética en inventario-stg",
+      "result": "Versión fijada, control por área, paginación, descarga e impresión comprobadas en pruebas automatizadas. En staging se abrió el visor sin modificar la visita y se retiraron seis documentos de prueba.",
+      "criteria": ["MAN-015", "MAN-016"]
+    },
+    {
       "id": "plantilla-mantenimiento-b2dc690",
       "sha": "b2dc69002962c1ca605d9026c1d3ab3b21d8ba28",
       "status": "passed",
@@ -950,7 +958,8 @@
       "criterion": "MAN-015",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts", "functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "pdf-mantenimiento-2aeb000"
     },
     {
       "requirement": "RN-MAN-016",
@@ -961,7 +970,8 @@
         "functions/src/users-emulator.spec.ts",
         "functions/src/maintenance-pdf.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "pdf-mantenimiento-2aeb000"
     },
     {
       "requirement": "RN-MAN-013",
