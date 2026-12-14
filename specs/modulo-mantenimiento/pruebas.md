@@ -113,3 +113,21 @@ Hosting pasó de `085c6f316cf4b8e2` a `bd8b63dde99c689f` a las 09:32 de Cancún.
 
 - MAN-013: comprobar acceso exclusivo de Administración, dos logotipos, edición, orden, límites, vista previa adaptable, borrador, confirmación, conflicto de revisión y recuperación sin sustituir el original. <!-- trace:required -->
 - MAN-014: verificar visitas anteriores, altas con borrador y con versión publicada, captura según la lista correspondiente, rechazo de listas ajenas, cambios posteriores y reprogramación sin pérdida. <!-- trace:required -->
+
+## Verificación de la etapa 6 en staging
+
+El 14 de diciembre de 2026 se integró la rama `feat/mantenimiento-plantilla-configurable` desde `cf06b6d`. Implementación `ee9f624`, [PR 113 a desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/113) en `e3984fa`, [PR 114 a main](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/114) en `b2dc690`. La [CI de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/49357081946) pasó con los 30 recorridos de navegador.
+
+### Regresiones y publicación de prueba
+
+- Pasaron 204 pruebas de Angular, 62 unitarias de Functions, ocho controles de trazabilidad y permisos, tres integraciones y tres recorridos de Chromium seleccionados con MAN-01. Formato, lint, estándar visual, compilaciones y auditoría de runtime al umbral alto aprobados. Quedan cinco avisos moderados. Se conservaron dependencias y lockfile.
+- MAN-013. En emuladores se verificaron dos logotipos, formatos inválidos, límites, sesión revocada, borrador, revisión, publicación y recuperación de la versión inicial. Dos publicaciones con la misma revisión generaron una sola versión. La prueba a 320 px comprueba el nuevo orden antes de quitar otra fila.
+- MAN-014. En emuladores se generaron dos publicaciones. La visita de la primera conservó su lista y avances al reprogramarse tras la segunda. Las listas ajenas y referencias rotas fueron rechazadas. Se mantuvo la captura de visitas anteriores y la comprobación por área actual.
+
+### Comprobación en inventario-stg
+
+Hosting pasó de `bd8b63dde99c689f` a `50067cce7d323b33` a las 13:21 de Cancún. Los 28 archivos comprobados coincidieron con el build. Las revisiones `managemaintenancesettings-00001-pub` y `managemaintenanceschedule-00003-nin` quedaron activas en us-central1 con Node.js 22 y mínimo cero. Ambas rechazaron solicitudes anónimas con HTTP 401, incluida la ruta de agenda por Hosting. Las otras 48 revisiones permanecieron iguales.
+
+Con sesión administrativa y configuración inicialmente vacía, el editor rechazó una actividad sin texto. Se cambió el título, se agregó una décima actividad, se subió a la novena posición y se editaron instrucciones y firma. Tras revisar la vista previa se volvió a editar, se guardó el borrador y se recuperaron los cambios al recargar. La plantilla vigente conservó las nueve actividades iniciales. La publicación se limitó a emuladores para preservar la configuración institucional.
+
+Se programó una computadora sintética para el 18 de diciembre. Ver mantenimientos generales abrió las nueve actividades vigentes sin la del borrador. Firestore confirmó versión 0, una visita, un evento de agenda y ninguna captura. Se retiraron y se comprobó la ausencia de los siete documentos sintéticos, incluido el borrador. No se emitieron documentos ni se enviaron notificaciones.
