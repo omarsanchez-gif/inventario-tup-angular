@@ -439,3 +439,5 @@ La selección múltiple reutiliza la visita y el evento individual de la etapa 3
 El documento de la visita admite actividades, versionActividades, actividadesPor y actividadesActualizadasEn. Cada respuesta guarda id, estado y observacion (hasta 1000 caracteres). Su ausencia en una visita anterior equivale a la versión cero. Un evento por solicitud conserva autor, área, versión y huella del contenido. [Registro de actividades](modulo-mantenimiento/spec.md#etapa-5-registrar-las-actividades-de-una-visita).
 
 **[Plantilla de mantenimiento](modulo-mantenimiento/spec.md#etapa-6-plantilla-configurable).** mantenimiento_configuracion/plantilla guarda revisión, versión publicada y borrador. mantenimiento_plantillas/{version} guarda cada publicación inmutable con fecha y autor. plantillaVersion en la visita referencia esa publicación. La ausencia del campo equivale a la versión inicial 0.
+
+**[PDF de mantenimiento](modulo-mantenimiento/spec.md#etapa-7-hoja-de-mantenimiento-en-pdf).** La hoja de campo usa plantillaVersion y datos actuales del equipo. La operación es de lectura y no persiste PDF, folios, capturas ni eventos.

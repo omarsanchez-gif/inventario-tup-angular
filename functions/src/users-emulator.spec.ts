@@ -419,7 +419,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
-  it('MAN-013 MAN-014 restricts publication and freezes each visit at scheduling even across changes', async () => {
+  it('MAN-013 MAN-014 MAN-015 MAN-016 restricts publication and freezes each visit at scheduling even across changes', async () => {
     const f = await seedMaintenance(firestore);
     const id = await createIdentity('plantilla-man6@tecplayacar.edu.mx', {
       authorized: true,
@@ -531,11 +531,28 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect(
         (await (await run({ ...read, visitaId: first.id })).json()).result.actividades,
       ).toEqual(emptyActivities());
+      const pdf = { ...read, operation: 'visitPdf', fecha: '2099-03-23' };
+      const snapshot = await firestore.doc('mantenimientos/' + visit.id).get();
+      const response = await run(pdf);
+      expect(response.status).toBe(200);
+      const file = (await response.json()).result;
+      expect(file.plantillaVersion).toBe(1);
+      expect(Buffer.from(file.pdfBase64, 'base64').toString('latin1')).toContain('/Subtype /Image');
+      expect((await snapshot.ref.get()).updateTime).toEqual(snapshot.updateTime);
+      expect((await snapshot.ref.collection('eventos').get()).size).toBe(3);
+      expect((await run({ ...pdf, fecha: request.fecha })).status).toBe(400);
+      expect((await run({ ...pdf, plantillaVersion: 2 })).status).toBe(400);
+      expect(
+        (await (await run({ ...pdf, visitaId: first.id, fecha: request.fecha })).json()).result
+          .plantillaVersion,
+      ).toBe(0);
       await profile.update({ activo: false });
+      expect((await run(pdf)).status).toBe(403);
       expect((await admin({ ...save, revision: 3 })).status).toBe(403);
       expect((await config.get()).get('revision')).toBe(3);
       await profile.update({ activo: true });
       await versions.doc('1').delete();
+      expect((await run(pdf)).status).toBe(400);
       expect((await run(read)).status).not.toBe(200);
     } finally {
       for (const key of [f.assigned, f.shared]) {
@@ -556,7 +573,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
   }, 90000);
 
-  it('MAN-012 authorizes activity capture by current area and preserves independent schedule and activity versions', async () => {
+  it('MAN-012 MAN-015 authorizes activity capture by current area and preserves independent schedule and activity versions', async () => {
     const fixture = await seedMaintenanceOverview(firestore);
     const user = await createIdentity('captura-man5@tecplayacar.edu.mx', {
       authorized: true,
@@ -575,6 +592,12 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         areaIds: [fixture.area],
         permisos: { mantenimientos: ['ver', 'registrar'] },
       });
+      const pdf = { ...read, operation: 'visitPdf', fecha: '2026-01-02' };
+      expect((await callFunction('manageMaintenanceSchedule', pdf)).status).toBe(401);
+      const initialPdf = (await (await run(pdf)).json()).result;
+      expect(initialPdf.plantillaVersion).toBe(0);
+      expect(initialPdf.pdfBase64).toMatch(/^JVBER/u);
+      expect((await run({ ...pdf, visitaId: 'visita-' + fixture.archived })).status).toBe(404);
       const before = await run(read);
       expect(before.status).toBe(200);
       expect((await before.json()).result).toEqual({
@@ -634,6 +657,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await profile.update({ 'permisos.mantenimientos': ['ver', 'programar'] });
       expect((await run(read)).status).toBe(403);
       expect((await run(update)).status).toBe(403);
+      expect((await run(pdf)).status).toBe(403);
       expect((await run(reschedule)).ok).toBe(true);
       expect((await visit.get()).data()).toMatchObject({
         version: 2,
@@ -643,6 +667,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       });
       await profile.update({ 'permisos.mantenimientos': ['ver', 'registrar'] });
       await asset.update({ areaId: fixture.otherArea });
+      expect((await run({ ...pdf, fecha: reschedule.fecha })).status).toBe(404);
+      expect(
+        (await run({ ...pdf, areaId: fixture.otherArea, fecha: reschedule.fecha })).status,
+      ).toBe(404);
       expect((await run(read)).status).toBe(404);
       await profile.update({ areaIds: [fixture.area, fixture.otherArea] });
       expect((await run(update)).ok).toBe(false);

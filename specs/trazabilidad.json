@@ -946,6 +946,24 @@
   ],
   "entries": [
     {
+      "requirement": "RN-MAN-015",
+      "criterion": "MAN-015",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts", "functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-016",
+      "criterion": "MAN-016",
+      "verification": "browser",
+      "tests": [
+        "e2e/inventory.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-pdf.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-013",
       "criterion": "MAN-013",
       "verification": "browser",

@@ -1,6 +1,11 @@
 import type { DocumentSnapshot, Firestore, Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
-import { validDefinitions } from './maintenance-template.js';
+import {
+  initialTemplate,
+  templateProblem,
+  validDefinitions,
+  type MaintenanceTemplate,
+} from './maintenance-template.js';
 
 export const configRef = (db: Firestore) => db.doc('mantenimiento_configuracion/plantilla');
 export const versionsRef = (db: Firestore) => db.collection('mantenimiento_plantillas');
@@ -29,9 +34,21 @@ export async function currentTemplateVersion(tx: Transaction, db: Firestore) {
   if (version) await definitions(tx, db, version);
   return version;
 }
-export async function visitDefinitions(tx: Transaction, visit: DocumentSnapshot) {
+function visitVersion(visit: DocumentSnapshot) {
   const raw = visit.get('plantillaVersion');
   const version = raw === undefined ? 0 : versionNumber(raw);
+  return version;
+}
+export async function visitTemplate(tx: Transaction, visit: DocumentSnapshot) {
+  const version = visitVersion(visit);
+  if (!version) return { version, template: initialTemplate() };
+  const doc = await tx.get(versionsRef(visit.ref.firestore).doc(String(version)));
+  const template: MaintenanceTemplate = doc.get('plantilla');
+  if (!doc.exists || doc.get('version') !== version || templateProblem(template)) integrity();
+  return { version, template };
+}
+export async function visitDefinitions(tx: Transaction, visit: DocumentSnapshot) {
+  const version = visitVersion(visit);
   if (!version) return undefined;
   return {
     plantillaVersion: version,

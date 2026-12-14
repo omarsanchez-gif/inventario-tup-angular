@@ -103,16 +103,27 @@
                 </td>
                 @if (capture.allowed()) {
                   <td>
-                    <span class="visit-label" aria-hidden="true">Acciones</span
-                    ><button
-                      type="button"
-                      class="icon-button icon-button--secondary"
-                      [attr.aria-label]="'Registrar actividades de ' + row.placa"
-                      title="Registrar actividades"
-                      (click)="capture.open(row)"
-                    >
-                      <app-icon name="edit" />
-                    </button>
+                    <span class="visit-label" aria-hidden="true">Acciones</span>
+                    <div class="visit-actions">
+                      <button
+                        type="button"
+                        class="icon-button icon-button--secondary"
+                        [attr.aria-label]="'Registrar actividades de ' + row.placa"
+                        title="Registrar actividades"
+                        (click)="capture.open(row)"
+                      >
+                        <app-icon name="edit" />
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-button icon-button--secondary"
+                        [attr.aria-label]="'Generar PDF de ' + row.placa"
+                        title="Generar PDF"
+                        (click)="capture.openPdf(row)"
+                      >
+                        <app-icon name="document" />
+                      </button>
+                    </div>
                   </td>
                 }
               </tr>
@@ -210,6 +221,51 @@
       <button type="button" class="button button--secondary" (click)="capture.open(visit)">
         Volver a consultar
       </button>
+    }
+  </app-dialog>
+}
+
+@if (capture.pdfVisit(); as visit) {
+  <app-dialog [wide]="true" title="PDF de mantenimiento" (dismissed)="capture.close()">
+    <p class="dialog__help">
+      {{ visit.placa }} · {{ formatDate(visit.fecha) }} · {{ visit.equipo }}
+    </p>
+    @if (capture.loading()) {
+      <p role="status">Generando PDF…</p>
+    }
+    @if (capture.pdf(); as file) {
+      <p>
+        {{ file.version ? 'Plantilla versión ' + file.version : 'Plantilla inicial' }} · Complete a
+        mano la fecha realizada, las observaciones y las firmas.
+      </p>
+      <iframe
+        #preview
+        class="sheet-preview"
+        title="Vista previa del PDF de mantenimiento"
+        [src]="pdfSource()"
+        (load)="loaded.set(file.url)"
+      ></iframe>
+      <div class="dialog__actions">
+        <a class="button button--secondary" [href]="file.url" [download]="file.filename"
+          >Descargar PDF</a
+        >
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="loaded() !== file.url"
+          (click)="print(preview)"
+        >
+          Imprimir
+        </button>
+      </div>
+    }
+    @if (capture.error()) {
+      <p class="alert alert--error" role="alert">{{ capture.error() }}</p>
+      @if (!capture.pdf()) {
+        <button type="button" class="button button--secondary" (click)="capture.openPdf(visit)">
+          Reintentar
+        </button>
+      }
     }
   </app-dialog>
 }
