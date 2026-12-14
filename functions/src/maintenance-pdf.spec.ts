@@ -30,6 +30,11 @@ function textPages(data: Buffer) {
   });
 }
 describe('Hoja de mantenimiento', () => {
+  it('MAN-018 displays only the booked interval in local time when present', async () => {
+    const [page] = textPages(await renderMaintenance({ ...fixture(), franja: '09:00-10:00' }));
+    expect(page).toMatch(/Horario.*09:00.*10:00.*Cancún/u);
+    expect(textPages(await renderMaintenance(fixture()))[0]).not.toContain('Horario');
+  });
   it('MAN-016 keeps the initial list on a single sheet and separates the scheduled date from manual fields', async () => {
     const sheet = fixture();
     const pages = textPages(await renderMaintenance(sheet));

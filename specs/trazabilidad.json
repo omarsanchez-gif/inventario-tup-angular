@@ -954,6 +954,39 @@
   ],
   "entries": [
     {
+      "requirement": "RN-MAN-017",
+      "criterion": "MAN-017",
+      "verification": "browser",
+      "tests": [
+        "e2e/inventory.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-hours.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-018",
+      "criterion": "MAN-018",
+      "verification": "browser",
+      "tests": [
+        "e2e/inventory.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-hours.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-019",
+      "criterion": "MAN-019",
+      "verification": "browser",
+      "tests": [
+        "e2e/inventory.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-hours.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-015",
       "criterion": "MAN-015",
       "verification": "browser",

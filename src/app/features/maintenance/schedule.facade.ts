@@ -1,3 +1,4 @@
+import { interval, type AvailableHours } from '../../../../functions/src/maintenance-hours';
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { ScheduleCandidate, validVisitDate } from '../../../../functions/src/maintenance-schedule';
 import { deliveryDay } from '../../../../functions/src/responsiva-confirmation';
@@ -33,6 +34,12 @@ export class ScheduleFacade {
   readonly notice = signal('');
   readonly confirmed = signal<string[]>([]);
   readonly failures = signal<string[]>([]);
+  readonly date = signal('');
+  readonly slot = signal('');
+  readonly hours = signal<AvailableHours | null>(null);
+  readonly loadingHours = signal(false);
+  readonly hoursError = signal('');
+  private check = 0;
   private revision = 0;
   private readonly tokens = new Map<string, { key: string; uuid: string }>();
   constructor() {
@@ -54,6 +61,7 @@ export class ScheduleFacade {
   }
   private clear() {
     this.revision++;
+    this.resetHours();
     this.items.set([]);
     this.selected.set(new Set());
     this.tokens.clear();
@@ -116,23 +124,73 @@ export class ScheduleFacade {
     this.selected.set(next);
   }
   open(mode: 'programar' | 'reprogramar') {
-    if (!this.busy() && (mode === 'programar' ? this.free() : this.booked()).length)
-      this.dialog.set(mode);
+    if (this.busy()) return;
+    this.resetHours();
+    if ((mode === 'programar' ? this.free() : this.booked()).length) this.dialog.set(mode);
   }
   close() {
-    if (!this.busy()) this.dialog.set(null);
+    if (!this.busy()) {
+      this.dialog.set(null);
+      this.resetHours();
+    }
+  }
+  private resetHours() {
+    this.check++;
+    this.hours.set(null);
+    this.loadingHours.set(false);
+    this.hoursError.set('');
+    this.slot.set('');
+    this.date.set('');
   }
   validDate(date: string) {
-    return (
-      validVisitDate(date) &&
-      date >= deliveryDay(new Date()) &&
-      this.targets().every((row) => row.visita?.fecha !== date)
-    );
+    return validVisitDate(date) && date >= deliveryDay(new Date());
   }
+  async chooseDate(date: string) {
+    if (this.busy() || !this.scope() || !this.dialog()) return;
+    this.resetHours();
+    this.date.set(date);
+    if (!this.validDate(date)) return;
+    const check = this.check,
+      current = this.capture();
+    this.loadingHours.set(true);
+    try {
+      const hours = await this.gateway.availability(date);
+      if (check === this.check && current()) this.hours.set(hours);
+    } catch (error) {
+      if (check !== this.check || !current()) return;
+      this.hoursError.set('No se pudo consultar la disponibilidad.');
+      await this.auth.revalidatePermissionDenial(error);
+    } finally {
+      if (check === this.check && current()) this.loadingHours.set(false);
+    }
+  }
+  readonly unchanged = computed(() =>
+    this.targets().some(
+      (row) => row.visita?.fecha === this.date() && (row.visita?.franja ?? '') === this.slot(),
+    ),
+  );
+  readonly ready = computed(() => {
+    const hours = this.hours();
+    if (!hours || this.unchanged() || !this.targets().length) return false;
+    if (!hours.revision) return true;
+    return hours.franjas.some(
+      (r) => interval(r) === this.slot() && !r.pasada && r.disponibles >= this.targets().length,
+    );
+  });
   async save(date: string) {
-    if (this.busy() || !this.scope() || !this.dialog() || !this.validDate(date)) return;
+    if (
+      this.busy() ||
+      !this.scope() ||
+      !this.dialog() ||
+      !this.validDate(date) ||
+      date !== this.date() ||
+      !this.ready()
+    )
+      return;
     const current = this.capture(),
-      targets = this.targets();
+      targets = this.targets(),
+      franja = this.slot(),
+      revisionHorario = this.hours()!.revision;
     const updated = new Map<string, ScheduleCandidate>(),
       stale = new Set<string>(),
       failed: string[] = [];
@@ -141,7 +199,14 @@ export class ScheduleFacade {
     this.notice.set('');
     this.confirmed.set([]);
     const write = async (row: ScheduleCandidate) => {
-      const key = JSON.stringify([date, row.areaId, row.visita?.id, row.visita?.version]);
+      const key = JSON.stringify([
+        date,
+        franja,
+        revisionHorario,
+        row.areaId,
+        row.visita?.id,
+        row.visita?.version,
+      ]);
       let token = this.tokens.get(row.id);
       if (token?.key !== key) {
         token = { key, uuid: crypto.randomUUID() };
@@ -153,6 +218,7 @@ export class ScheduleFacade {
           activoId: row.id,
           areaId: row.areaId,
           fecha: date,
+          ...(franja ? { franja, revisionHorario } : {}),
           solicitudId: token.uuid,
           visitaId: row.visita?.id ?? null,
           version: row.visita?.version ?? 0,
@@ -161,7 +227,11 @@ export class ScheduleFacade {
       } catch (error) {
         if (!current()) return;
         const code = (error as { code?: string })?.code;
-        if (
+        if (code === 'functions/resource-exhausted' || code === 'functions/aborted') {
+          failed.push(
+            row.placa + ' · La disponibilidad cambió. Elija otra franja o consulte de nuevo.',
+          );
+        } else if (
           [
             'functions/not-found',
             'functions/permission-denied',
@@ -192,6 +262,7 @@ export class ScheduleFacade {
       this.confirmed.set(targets.filter((row) => updated.has(row.id)).map((row) => row.placa));
       this.failures.set(failed);
       this.dialog.set(null);
+      this.resetHours();
     } finally {
       if (current()) this.busy.set(false);
     }

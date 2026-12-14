@@ -1,3 +1,4 @@
+import { interval, showInterval } from '../../../../functions/src/maintenance-hours';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AppDialog } from '../../shared/ui/dialog/app-dialog';
@@ -42,6 +43,8 @@ export class SchedulePage {
               row.nombre,
               row.area,
               row.custodio ?? 'Sin custodio registrado',
+              showInterval(row.visita?.franja),
+              row.visita?.franja ?? '',
               row.visita ? formatVisitDate(row.visita.fecha) : 'Sin visita programada',
             ].join(' '),
           ).includes(term),
@@ -57,11 +60,12 @@ export class SchedulePage {
   protected readonly marked = computed(
     () => this.visibleIds().filter((id) => this.vm.selected().has(id)).length,
   );
-  protected readonly date = signal('');
+  protected readonly date = this.vm.date;
+  protected readonly interval = interval;
+  protected readonly showInterval = showInterval;
   protected readonly today = () => deliveryDay(new Date());
   protected readonly formatDate = formatVisitDate;
   protected open(mode: 'programar' | 'reprogramar') {
-    this.date.set('');
     this.vm.open(mode);
   }
   protected clearSelection() {

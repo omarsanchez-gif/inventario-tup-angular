@@ -1,0 +1,157 @@
+<section aria-labelledby="hours-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Configuraciones</p>
+      <h1 class="page-title" id="hours-title">Horarios de mantenimiento</h1>
+    </div>
+  </header>
+  <p>Hora de Cancún. Cada computadora ocupa un cupo, compartido entre todas las áreas.</p>
+  @if (vm.message()) {
+    <p class="alert alert--success" role="status">{{ vm.message() }}</p>
+  }
+  @if (vm.busy() && !vm.day()) {
+    <p role="status">Cargando horario semanal…</p>
+  }
+  @if (vm.error() && !vm.day()) {
+    <p role="alert" class="alert alert--error">{{ vm.error() }}</p>
+    <button
+      type="button"
+      class="button button--secondary"
+      (click)="vm.load()"
+      [disabled]="vm.busy()"
+    >
+      Volver a cargar
+    </button>
+  }
+  @if (vm.state(); as state) {
+    @if (!state.revision) {
+      <p role="status" class="card helper">
+        La agenda admite solo fecha. Al guardar el primer horario se exigirá una franja para
+        programar o reprogramar. Los días sin franjas quedarán cerrados.
+      </p>
+    }
+    <div class="week">
+      @for (day of days(); track day.day) {
+        <article class="card day">
+          <div class="day-heading">
+            <h2 class="section-title">{{ day.name }}</h2>
+            <button
+              type="button"
+              class="icon-button icon-button--secondary"
+              [attr.aria-label]="'Editar horario de ' + day.name"
+              title="Editar horario"
+              (click)="vm.open(day.day)"
+            >
+              <app-icon name="edit" />
+            </button>
+          </div>
+          @for (row of day.rows; track row.inicio) {
+            <div class="hours-row">
+              <strong>{{ row.inicio }} – {{ row.fin }}</strong
+              ><span>{{ row.cupo }} {{ row.cupo === 1 ? 'cupo' : 'cupos' }}</span>
+            </div>
+          } @empty {
+            <p class="empty">{{ state.revision ? 'Sin servicio' : 'Sin configurar' }}</p>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>
+@if (vm.day(); as day) {
+  <app-dialog
+    [title]="'Horario de ' + names[day - 1]"
+    [dismissible]="!vm.busy()"
+    (dismissed)="vm.close()"
+  >
+    <form class="dialog-form" (submit)="$event.preventDefault(); vm.save()">
+      <p class="dialog__help">Hora de Cancún. Las visitas ya programadas conservarán su horario.</p>
+      @if (!vm.state()?.revision) {
+        <p>
+          El primer guardado activará las franjas obligatorias para toda la semana. Solo se podrá
+          reservar en los días configurados.
+        </p>
+      }
+      @for (row of vm.draft(); track $index; let i = $index) {
+        <fieldset class="slot" [disabled]="vm.busy()">
+          <legend>Franja {{ i + 1 }}</legend>
+          <div class="slot-fields">
+            <div class="field">
+              <label [for]="'start-' + i">Inicio</label
+              ><input
+                #start
+                type="time"
+                required
+                [id]="'start-' + i"
+                [value]="row.inicio"
+                (input)="vm.change(i, { inicio: start.value })"
+              />
+            </div>
+            <div class="field">
+              <label [for]="'end-' + i">Fin</label
+              ><input
+                #end
+                type="time"
+                required
+                [id]="'end-' + i"
+                [value]="row.fin"
+                (input)="vm.change(i, { fin: end.value })"
+              />
+            </div>
+            <div class="field">
+              <label [for]="'capacity-' + i">Cupo</label
+              ><input
+                #capacity
+                type="number"
+                min="1"
+                max="9999"
+                step="1"
+                required
+                [id]="'capacity-' + i"
+                [value]="row.cupo"
+                (input)="vm.change(i, { cupo: capacity.valueAsNumber })"
+              />
+            </div>
+            <button
+              type="button"
+              class="icon-button icon-button--secondary"
+              [attr.aria-label]="'Quitar franja ' + (i + 1)"
+              title="Quitar franja"
+              (click)="vm.remove(i)"
+            >
+              <app-icon name="delete" />
+            </button>
+          </div>
+        </fieldset>
+      } @empty {
+        <p>Al guardar, este día quedará sin servicio. Conserve al menos una franja en la semana.</p>
+      }
+      <div>
+        <button
+          type="button"
+          class="button button--secondary"
+          [disabled]="vm.busy()"
+          (click)="vm.add()"
+        >
+          Agregar franja
+        </button>
+      </div>
+      @if (vm.error()) {
+        <p class="alert alert--error" role="alert">{{ vm.error() }}</p>
+      }
+      <div class="dialog__actions">
+        <button
+          type="button"
+          class="button button--secondary"
+          [disabled]="vm.busy()"
+          (click)="vm.close()"
+        >
+          Cancelar
+        </button>
+        <button type="submit" class="button button--primary" [disabled]="vm.busy()">
+          {{ vm.busy() ? 'Guardando…' : 'Guardar horario' }}
+        </button>
+      </div>
+    </form>
+  </app-dialog>
+}

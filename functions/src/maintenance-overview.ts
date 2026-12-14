@@ -4,6 +4,7 @@ export interface VisitFilters {
   areaId: string;
 }
 export interface VisitRow {
+  franja?: string;
   id: string;
   fecha: string;
   placa: string;
@@ -24,6 +25,7 @@ export function formatVisitDate(iso: string): string {
 }
 
 export interface VisitPdfRequest {
+  franja?: string;
   operation: 'visitPdf';
   visitaId: string;
   areaId: string;

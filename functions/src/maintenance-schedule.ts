@@ -1,4 +1,5 @@
 export interface ScheduledVisit {
+  franja?: string;
   id: string;
   fecha: string;
   version: number;
@@ -22,6 +23,8 @@ export type ScheduleRequest =
       visitaId: string | null;
       version: number;
       fecha: string;
+      franja?: string;
+      revisionHorario?: number;
       solicitudId: string;
     };
 

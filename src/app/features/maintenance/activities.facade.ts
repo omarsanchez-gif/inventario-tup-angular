@@ -113,6 +113,7 @@ export class ActivitiesFacade {
         visitaId: row.id,
         areaId: row.areaId,
         fecha: row.fecha,
+        ...(row.franja ? { franja: row.franja } : {}),
       });
       if (!current()) return;
       const bytes = Uint8Array.from(atob(data.pdfBase64), (c) => c.charCodeAt(0));

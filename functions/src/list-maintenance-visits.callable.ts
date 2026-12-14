@@ -89,7 +89,7 @@ async function rows(
       tx,
       'mantenimientos',
       assets.map((a) => a.get('mantenimientoProgramadoId')),
-      ['activoId', 'estado', 'fechaProgramada'],
+      ['activoId', 'estado', 'fechaProgramada', 'franja'],
     ),
     tx.get(db.collection('categorias').doc(category)),
   ]);
@@ -121,6 +121,7 @@ async function rows(
     return [
       {
         id: visit.id,
+        ...(visit.get('franja') ? { franja: visit.get('franja') } : {}),
         fecha,
         placa: asset.get('placa') ?? '',
         equipo: asset.get('nombre') ?? '',
@@ -147,6 +148,8 @@ function list(items: VisitRow[], input: VisitFilters, sinAreas: boolean): VisitL
         [
           r.fecha,
           formatVisitDate(r.fecha),
+          r.franja ?? '',
+          r.franja?.replace('-', ' – ') ?? '',
           r.placa,
           r.equipo,
           r.area,
@@ -156,6 +159,7 @@ function list(items: VisitRow[], input: VisitFilters, sinAreas: boolean): VisitL
   found.sort(
     (a, b) =>
       a.fecha.localeCompare(b.fecha) ||
+      (a.franja ?? '').localeCompare(b.franja ?? '') ||
       a.placa.localeCompare(b.placa, 'es') ||
       a.id.localeCompare(b.id),
   );

@@ -55,7 +55,7 @@ export async function listScheduleCandidates(
       tx,
       'mantenimientos',
       assets.map((asset) => asset.get('mantenimientoProgramadoId')),
-      ['activoId', 'estado', 'version', 'fechaProgramada'],
+      ['activoId', 'estado', 'version', 'fechaProgramada', 'franja'],
     ),
     currentHolderNames(tx, assets),
   ]);
@@ -85,7 +85,12 @@ export async function listScheduleCandidates(
       area: areaNames.get(areaId),
       custodio: holders.get(asset.id) ?? null,
       visita: record
-        ? { id: record.id, fecha: record.get('fechaProgramada'), version: record.get('version') }
+        ? {
+            id: record.id,
+            fecha: record.get('fechaProgramada'),
+            ...(record.get('franja') ? { franja: record.get('franja') } : {}),
+            version: record.get('version'),
+          }
         : null,
     });
   }
