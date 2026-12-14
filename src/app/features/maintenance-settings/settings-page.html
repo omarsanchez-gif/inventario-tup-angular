@@ -1,0 +1,294 @@
+@let state = view.state();
+<section aria-labelledby="maintenance-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Configuraciones</p>
+      <h1 class="page-title" id="maintenance-title">Plantilla de mantenimiento</h1>
+    </div>
+    @if (state) {
+      <button
+        type="button"
+        class="button button--primary"
+        [disabled]="view.busy()"
+        (click)="edit()"
+      >
+        {{ state.borrador ? 'Continuar borrador' : 'Editar plantilla' }}
+      </button>
+    }
+  </header>
+  @if (view.message()) {
+    <p role="status" class="alert alert--success">{{ view.message() }}</p>
+  }
+  @if (!view.editing() && view.error()) {
+    <p class="alert alert--error" role="alert">{{ view.error() }}</p>
+    <button type="button" class="button button--secondary" (click)="view.load()">
+      Volver a cargar
+    </button>
+  }
+  @if (view.busy() && !view.editing()) {
+    <p role="status">Consultando configuración…</p>
+  }
+  @if (state) {
+    <div class="overview">
+      <article class="card summary">
+        <p class="eyebrow">Plantilla vigente</p>
+        <h2 class="section-title">
+          {{ state.version ? 'Versión ' + state.version : 'Versión inicial' }} ·
+          {{ state.publicada.actividades.length }} actividades
+        </h2>
+        <p>Las visitas conservan la plantilla que tenían al programarse.</p>
+        @if (state.borrador) {
+          <p role="status">
+            Hay un borrador guardado con {{ state.borrador.actividades.length }} actividades.
+          </p>
+        }
+        <app-maintenance-sample [template]="state.publicada" />
+      </article>
+      <section class="card summary" aria-label="Historial de versiones">
+        <h2 class="section-title">Historial de versiones</h2>
+        <p>Usa una copia para preparar cambios. Al guardarla, sustituirá el borrador compartido.</p>
+        @for (entry of state.historial; track entry.version) {
+          <div class="version">
+            <div>
+              <strong>Versión {{ entry.version }}</strong>
+              <div>{{ entry.autor }} · {{ entry.fecha | date: 'dd/MM/yyyy HH:mm' : '-0500' }}</div>
+            </div>
+            <button
+              class="button button--secondary"
+              type="button"
+              (click)="edit(entry.version)"
+              [disabled]="view.busy()"
+              [attr.aria-label]="'Usar versión ' + entry.version + ' como borrador'"
+            >
+              Usar como borrador
+            </button>
+          </div>
+        }
+        <div class="version">
+          <div>
+            <strong>Versión inicial</strong>
+            <div>Nueve actividades oficiales</div>
+          </div>
+          <button
+            class="button button--secondary"
+            type="button"
+            (click)="edit(0)"
+            [disabled]="view.busy()"
+            aria-label="Usar versión inicial como borrador"
+          >
+            Usar como borrador
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+</section>
+@if (view.editing(); as t) {
+  <app-dialog
+    [wide]="true"
+    [title]="view.review() ? 'Revisar publicación' : 'Editar plantilla de mantenimiento'"
+    [dismissible]="!view.busy()"
+    (dismissed)="view.close()"
+  >
+    <div class="workspace" [class.review]="view.review()">
+      @if (!view.review()) {
+        <div>
+          <nav class="row" aria-label="Secciones de la plantilla">
+            @for (tab of tabs; track tab; let i = $index) {
+              <button
+                type="button"
+                class="button"
+                [class.button--primary]="panel() === i"
+                [class.button--secondary]="panel() !== i"
+                [attr.aria-pressed]="panel() === i"
+                (click)="panel.set(i)"
+              >
+                {{ tab }}
+              </button>
+            }
+          </nav>
+          <fieldset [disabled]="view.busy()">
+            <legend class="eyebrow">{{ tabs[panel()] }}</legend>
+            @if (panel() === 1) {
+              <p>
+                Ordena las actividades como deben aparecer en la visita. Puedes incluir hasta
+                {{ maxActivities }}.
+              </p>
+              @for (item of t.actividades; track item.id; let i = $index) {
+                <div class="activity">
+                  <div class="field">
+                    <label [for]="'activity-' + i">Actividad {{ i + 1 }}</label>
+                    <textarea
+                      [id]="'activity-' + i"
+                      #label
+                      [value]="item.label"
+                      rows="2"
+                      [maxLength]="maxLabelLength"
+                      (input)="change(i, label.value)"
+                      required
+                    ></textarea>
+                  </div>
+                  <div class="row">
+                    <button
+                      type="button"
+                      class="button button--secondary"
+                      [disabled]="$first"
+                      [attr.aria-label]="'Subir actividad ' + (i + 1)"
+                      (click)="move(i, -1)"
+                    >
+                      Subir
+                    </button>
+                    <button
+                      type="button"
+                      class="button button--secondary"
+                      [disabled]="$last"
+                      [attr.aria-label]="'Bajar actividad ' + (i + 1)"
+                      (click)="move(i, 1)"
+                    >
+                      Bajar
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-button"
+                      [attr.aria-label]="'Quitar actividad ' + (i + 1)"
+                      title="Quitar actividad"
+                      [disabled]="t.actividades.length === 1"
+                      (click)="remove(i)"
+                    >
+                      <app-icon name="delete" />
+                    </button>
+                  </div>
+                </div>
+              }
+              <button
+                type="button"
+                class="button button--secondary"
+                [disabled]="t.actividades.length >= maxActivities"
+                (click)="add()"
+              >
+                Agregar actividad
+              </button>
+            } @else {
+              @for (field of fields; track field.key; let i = $index) {
+                @if (panel() === 0 ? i < 3 : i >= 3) {
+                  <div class="field">
+                    <label [for]="field.key"
+                      >{{ field.label }}{{ field.required ? '' : ' (opcional)' }}</label
+                    >
+                    @if (field.limit > 240) {
+                      <textarea
+                        #area
+                        [id]="field.key"
+                        [value]="t[field.key]"
+                        [maxLength]="field.limit"
+                        rows="3"
+                        (input)="view.field(field.key, area.value)"
+                      ></textarea>
+                    } @else {
+                      <input
+                        #control
+                        [id]="field.key"
+                        [required]="field.required"
+                        [value]="t[field.key]"
+                        [maxLength]="field.limit"
+                        (input)="view.field(field.key, control.value)"
+                      />
+                    }
+                  </div>
+                }
+              }
+              @if (panel() === 0) {
+                <p>
+                  Logotipos opcionales en PNG, JPEG o WebP estático. Máximo de 1 MiB y 12
+                  megapíxeles por archivo.
+                </p>
+                @for (logo of logos; track logo.key) {
+                  <div class="field">
+                    <label [for]="logo.key">{{ logo.label }}</label>
+                    <input
+                      #file
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      [id]="logo.key"
+                      (change)="view.file(logo.key, file)"
+                    />
+                  </div>
+                  @if (t[logo.key]) {
+                    <button
+                      type="button"
+                      class="button button--secondary"
+                      (click)="view.field(logo.key, '')"
+                    >
+                      Quitar {{ logo.label.toLowerCase() }}
+                    </button>
+                  }
+                }
+              }
+            }
+          </fieldset>
+        </div>
+      }
+      <div class="preview">
+        <h2 class="section-title">Vista previa</h2>
+        <p>Datos de ejemplo · {{ t.actividades.length }} actividades</p>
+        <app-maintenance-sample [template]="t" />
+      </div>
+    </div>
+    <footer>
+      @if (view.error()) {
+        <p role="alert" class="alert alert--error">{{ view.error() }}</p>
+      }
+      @if (view.review()) {
+        <p role="status">
+          Al confirmar, esta versión se aplicará a las nuevas visitas. Las visitas programadas
+          conservarán su versión.
+        </p>
+      }
+      <div class="dialog__actions">
+        @if (view.review()) {
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="view.busy()"
+            (click)="view.review.set(false)"
+          >
+            Volver a editar
+          </button>
+          <button
+            type="button"
+            class="button button--primary"
+            [disabled]="view.busy()"
+            (click)="view.save(true)"
+          >
+            Confirmar publicación
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="view.busy()"
+            (click)="view.close()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="view.busy()"
+            (click)="view.save(false)"
+          >
+            Guardar borrador
+          </button>
+          <button
+            type="button"
+            class="button button--primary"
+            [disabled]="view.busy()"
+            (click)="view.save(true)"
+          >
+            Publicar plantilla
+          </button>
+        }
+      </div>
+    </footer>
+  </app-dialog>
+}

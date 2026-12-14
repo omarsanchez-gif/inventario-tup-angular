@@ -337,3 +337,5 @@ export { manageResponsivaPdf } from './responsiva-pdf.callable.js';
 export { manageMaintenanceSchedule } from './maintenance-schedule.callable.js';
 
 export { listMaintenanceVisits } from './list-maintenance-visits.callable.js';
+
+export { manageMaintenanceSettings } from './maintenance-settings.callable.js';

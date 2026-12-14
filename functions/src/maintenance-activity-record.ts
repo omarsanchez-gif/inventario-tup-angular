@@ -1,3 +1,4 @@
+import { visitDefinitions } from './maintenance-versions.js';
 import { createHash } from 'node:crypto';
 import { FieldValue, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
@@ -16,11 +17,12 @@ export function parseActivityRequest(fields: Record<string, unknown>): ActivityR
   if (!validDocumentId(visitaId) || !validDocumentId(areaId)) throw invalid();
   if (operation === 'readActivities' && Object.keys(fields).length === 3)
     return { operation, visitaId, areaId };
-  const actividades = normalizeAnswers(fields['actividades']);
+  const actividades = fields['actividades'];
   if (
     operation !== 'saveActivities' ||
     Object.keys(fields).length !== 6 ||
-    !actividades ||
+    !Array.isArray(actividades) ||
+    actividades.length > 30 ||
     typeof versionActividades !== 'number' ||
     !Number.isSafeInteger(versionActividades) ||
     versionActividades < 0 ||
@@ -39,15 +41,25 @@ export async function activityRecord(
   const version = visit.get('versionActividades'),
     stored = visit.get('actividades');
   const legacy = version === undefined && stored === undefined;
-  const answers = legacy ? emptyActivities() : normalizeAnswers(stored);
+  const template = await visitDefinitions(tx, visit);
+  const answers = legacy
+    ? emptyActivities(template?.definiciones)
+    : normalizeAnswers(stored, template?.definiciones);
   if (!answers || (!legacy && (!Number.isSafeInteger(version) || version < 1)))
     throw new HttpsError('failed-precondition', 'Revise la integridad del registro.');
-  const record = { versionActividades: legacy ? 0 : (version as number), actividades: answers };
+  const record = {
+    ...template,
+    versionActividades: legacy ? 0 : (version as number),
+    actividades: answers,
+  };
   if (input.operation === 'readActivities') return record;
+  const submitted = normalizeAnswers(input.actividades, template?.definiciones);
+  if (!submitted)
+    throw new HttpsError('invalid-argument', 'Revise las actividades y el motivo de No aplica.');
   const ref = visit.ref.collection('eventos').doc('actividades-' + input.solicitudId);
   const receipt = await tx.get(ref);
   const hash = createHash('sha256')
-    .update(JSON.stringify([input.areaId, input.versionActividades, input.actividades]))
+    .update(JSON.stringify([input.areaId, input.versionActividades, submitted]))
     .digest('hex');
   const conflict = () =>
     new HttpsError('failed-precondition', 'El registro cambió. Consulte la visita de nuevo.');
@@ -58,7 +70,7 @@ export async function activityRecord(
   if (record.versionActividades !== input.versionActividades) throw conflict();
   const next = {
     versionActividades: record.versionActividades + 1,
-    actividades: input.actividades,
+    actividades: submitted,
   };
   const now = FieldValue.serverTimestamp();
   tx.update(visit.ref, { ...next, actividadesPor: uid, actividadesActualizadasEn: now });
@@ -70,5 +82,5 @@ export async function activityRecord(
     huella: hash,
     fechaRegistro: now,
   });
-  return next;
+  return { ...next, ...template };
 }

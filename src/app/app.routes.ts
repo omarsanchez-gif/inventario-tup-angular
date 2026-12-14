@@ -79,6 +79,15 @@ export const routes: Routes = [
         title: 'Plantilla de responsivas | Sistema de Inventario TUP',
       },
       {
+        path: 'configuraciones/mantenimiento',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/maintenance-settings/settings-page').then(
+            (m) => m.MaintenanceSettingsPage,
+          ),
+        title: 'Plantilla de mantenimiento | Sistema de Inventario TUP',
+      },
+      {
         path: 'usuarios',
         canActivate: [adminGuard],
         loadComponent: () =>

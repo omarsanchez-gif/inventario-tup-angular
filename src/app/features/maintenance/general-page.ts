@@ -6,7 +6,6 @@ import { ActivitiesFacade } from './activities.facade';
 import { AppDialog } from '../../shared/ui/dialog/app-dialog';
 import { AppIcon } from '../../shared/ui/icon/app-icon';
 import {
-  activities,
   maxObservationLength,
   type ActivityId,
 } from '../../../../functions/src/maintenance-activities';
@@ -20,7 +19,6 @@ import {
 export class GeneralMaintenancePage {
   protected readonly vm = inject(GeneralMaintenanceFacade);
   protected readonly capture = inject(ActivitiesFacade);
-  protected readonly activities = activities;
   protected readonly maxLength = maxObservationLength;
   protected setStatus(id: ActivityId, value: string) {
     if (value === 'pendiente' || value === 'realizada' || value === 'noAplica')
