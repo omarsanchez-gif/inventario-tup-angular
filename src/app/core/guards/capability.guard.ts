@@ -7,6 +7,7 @@ import type { PermissionAction } from '../../shared/models/catalog-permissions';
 
 const navigationRounds = {
   mantenimientos: 'standard',
+  misMantenimientos: 'standard',
   misResponsivas: 'responsivas',
   responsivas: 'responsivas',
   activos: 'inventory',

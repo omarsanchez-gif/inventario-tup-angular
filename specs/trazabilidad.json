@@ -1070,6 +1070,38 @@
       "evidenceId": "aviso-conclusion-e46118f"
     },
     {
+      "requirement": "RN-MAN-032",
+      "criterion": "MAN-033",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-033",
+      "criterion": "MAN-034",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-034",
+      "criterion": "MAN-035",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-035",
+      "criterion": "MAN-036",
+      "verification": "browser",
+      "tests": [
+        "e2e/inventory.spec.ts",
+        "src/app/features/maintenance/personal.facade.spec.ts",
+        "src/app/core/guards/capability.guard.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-028",
       "criterion": "MAN-029",
       "verification": "browser",

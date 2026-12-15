@@ -31,8 +31,16 @@ export const responsivaModuleDefinitions = [
   { id: 'responsivas', label: 'Ver responsivas', route: '/responsivas/generales' },
 ] as const;
 export const maintenanceModuleDefinitions = [
-  { id: 'misMantenimientos', label: 'Mis mantenimientos' },
-  { id: 'mantenimientos', label: 'Ver mantenimientos generales' },
+  {
+    id: 'misMantenimientos',
+    label: 'Mis mantenimientos',
+    route: '/mantenimiento/mis-mantenimientos',
+  },
+  {
+    id: 'mantenimientos',
+    label: 'Ver mantenimientos generales',
+    route: '/mantenimiento/generales',
+  },
 ] as const;
 const allModules = [
   ...permissionModuleDefinitions,

@@ -279,3 +279,10 @@ El 15 de diciembre de 2026 se publicó `e46118f` en `inventario-stg` tras los PR
 **Prueba en staging.** Se confirmó una sola vez el cierre de `QA-MAN12-GMAIL`, con un custodio ficticio activo sin áreas y una observación general. Gmail aceptó un único aviso para la casilla autorizada. La recepción en bandeja quedó sin verificar. En Realizadas se comprobó el estado al consultar y al resolver un hallazgo. Se verificaron dos eventos, un cierre y una solución. Solo el cierre registró aviso, con la misma hora que la visita. Se retiraron y comprobaron ausentes los nueve documentos sintéticos.
 
 Hosting pasó de `7139bae6446860e7` a `b499696e09d7e942`. Se cotejaron 33 archivos con la compilación. La revisión de prueba `managemaintenanceschedule-00012-bec` de `manageMaintenanceSchedule` se sustituyó por `managemaintenanceschedule-00013-duc` con simulación, mínimo cero, sin vínculo con el secreto y sin acceso temporal de la cuenta de ejecución. Se comprobó HTTP 401 anónimo directo y por Hosting. Las otras 49 funciones conservaron sus revisiones. Sin cambios en datos reales ni producción.
+
+## Etapa 13. Mis mantenimientos
+
+- MAN-033: verificar sesión, perfil único, rol, Ver propios sin áreas, administración limitada a sí misma, rechazo de filtros de terceros y separación de la consulta general. <!-- trace:required -->
+- MAN-034: probar entrega vigente, devolución, reasignación, visitas sin invitación, invitación ajena, vencida o respondida y apertura de la propia sin confirmar ni consumir cupos. <!-- trace:required -->
+- MAN-035: comprobar identidad al cierre distinta de la cita, conservación tras devolución o reasignación, exclusión de homónimos y registros sin evidencia, proyección mínima y sin notas internas. <!-- trace:required -->
+- MAN-036: verificar guard, menú, vistas, búsqueda, orden, paginación, vacío, reintento, revocación, respuestas tardías y navegación a 320 px. Comprobar en staging aislamiento de datos ficticios y simulación sin correo. <!-- trace:required -->
