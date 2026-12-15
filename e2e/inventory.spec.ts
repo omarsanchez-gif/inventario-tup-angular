@@ -427,7 +427,7 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
   }
 });
 
-test('MAN-029 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
+test('MAN-029 MAN-032 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
   page,
 }) => {
   test.slow();
@@ -459,6 +459,9 @@ test('MAN-029 closes a complete visit at 320px, follows findings and withdraws e
     await button('Cancelar').click();
     expect((await visit.get()).get('estado')).toBe('programada');
     await close.click();
+    await expect(dialog.getByLabel('Observaciones (opcional)')).toHaveAccessibleDescription(
+      /El aviso al custodio incluye estas observaciones.*Los hallazgos y las notas por actividad quedan internos/u,
+    );
     await dialog.getByLabel('Observaciones (opcional)').fill('Revisión de laboratorio');
     await button('Agregar hallazgo').click();
     await expect(button('Confirmar cierre')).toBeDisabled();
@@ -470,13 +473,16 @@ test('MAN-029 closes a complete visit at 320px, follows findings and withdraws e
     await button('Confirmar cierre').click();
     await expect(
       page.getByText(
-        'Mantenimiento realizado para ' + f.shared + '. Consulte el detalle en Realizadas.',
+        'Mantenimiento realizado para ' +
+          f.shared +
+          '. Consulte el detalle en Realizadas. Sin custodio. No se envió correo.',
       ),
     ).toBeVisible();
     await mode.selectOption('pendientes');
     await expect(page.getByRole('table')).toContainText('1 de 1 pendiente');
     await view.click();
     await expect(dialog).toContainText('Revisión de laboratorio');
+    await expect(dialog).toContainText('Sin custodio. No se envió correo.');
     await button('Resolver hallazgo 1').click();
     await expect(button('Confirmar solución')).toBeDisabled();
     await dialog.getByLabel('Nota de solución').fill('Puerto reparado');
@@ -491,6 +497,7 @@ test('MAN-029 closes a complete visit at 320px, follows findings and withdraws e
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(dialog).toHaveCount(0);
     await view.click();
+    await expect(dialog).toContainText('Sin custodio. No se envió correo.');
     await expect(dialog).toContainText('Puerto reparado');
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await profile.update({ areaIds: [] });
