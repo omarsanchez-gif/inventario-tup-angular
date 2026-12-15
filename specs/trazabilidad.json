@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "invitaciones-mantenimiento-276d217",
+      "sha": "276d21742f2754aa1d1099cde75787c7325afb8d",
+      "status": "passed",
+      "command": "GitHub Actions validate 49581411109, emuladores, Chromium y comprobación de una invitación sintética en inventario-stg",
+      "result": "El custodio sin áreas puede aceptar o cambiar una vez en emuladores. Staging registró un aviso aceptado por Gmail y denegó el acceso de otra sesión. Se retiraron los ocho documentos ficticios y se restableció la simulación. Hosting 3b5a1e3eaaff5f40.",
+      "criteria": ["MAN-024", "MAN-025", "MAN-026"]
+    },
+    {
       "id": "man-023-gmail-af706d0",
       "sha": "af706d08cb4d4331a1b90574f40511c4ee823356",
       "status": "passed",
@@ -985,7 +993,8 @@
         "functions/src/users-emulator.spec.ts",
         "functions/src/maintenance-notification.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "invitaciones-mantenimiento-276d217"
     },
     {
       "requirement": "RN-MAN-024",
@@ -995,14 +1004,16 @@
         "functions/src/users-emulator.spec.ts",
         "functions/src/maintenance-notification.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "invitaciones-mantenimiento-276d217"
     },
     {
       "requirement": "RN-MAN-025",
       "criterion": "MAN-026",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts", "src/app/features/maintenance/invitation.facade.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "invitaciones-mantenimiento-276d217"
     },
     {
       "requirement": "RN-MAN-020",
