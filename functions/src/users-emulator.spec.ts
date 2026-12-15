@@ -419,6 +419,250 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
+  it('MAN-027 invalidates a pending invitation when closing without findings or optional notes', async () => {
+    const f = await seedMaintenanceOverview(firestore);
+    const email = 'operador-man11@tecplayacar.edu.mx';
+    const actor = await createIdentity(email, { authorized: true, role: 'admin' });
+    const profile = firestore.doc('usuarios/man11-admin');
+    const visit = firestore.doc('mantenimientos/visita-' + f.assigned);
+    const custody = firestore.doc('activos/' + f.assigned + '/custodias/man-entrega');
+    const invitacionId = 'd'.repeat(48);
+    const run = (data: object) => callFunction('manageMaintenanceSchedule', data, actor.idToken);
+    try {
+      await profile.create({
+        uid: actor.localId,
+        activo: true,
+        rol: 'admin',
+        correo: email,
+        nombre: 'Operador QA',
+      });
+      await custody.update({ usuarioId: profile.id });
+      await visit.update({
+        fechaProgramada: '2099-03-12',
+        usuarioCustodioId: profile.id,
+        custodiaId: custody.id,
+        invitacionId,
+        respuestaInvitacion: null,
+        versionActividades: 1,
+        actividades: emptyActivities().map((answer) => ({ ...answer, estado: 'realizada' })),
+      });
+      expect((await run({ operation: 'viewInvitation', invitacionId })).ok).toBe(true);
+      const result = await run({
+        operation: 'closeVisit',
+        visitaId: visit.id,
+        areaId: f.area,
+        solicitudId: randomUUID(),
+        version: 1,
+        versionActividades: 1,
+        fechaRealizada: deliveryDay(new Date()),
+        observaciones: '',
+        hallazgos: [],
+      });
+      expect(result.ok).toBe(true);
+      expect((await result.json()).result).toMatchObject({
+        version: 2,
+        observaciones: '',
+        hallazgos: [],
+      });
+      expect((await run({ operation: 'acceptInvitation', invitacionId })).status).toBe(404);
+      const response = await callFunction(
+        'listMaintenanceVisits',
+        { vista: 'realizadas', search: 'sin hallazgos' },
+        actor.idToken,
+      );
+      expect((await response.json()).result).toMatchObject({
+        total: 1,
+        items: [{ placa: f.assigned, custodio: 'Técnica de prueba' }],
+      });
+      expect((await visit.collection('eventos').get()).size).toBe(1);
+    } finally {
+      await firestore.recursiveDelete(visit);
+      await profile.delete();
+      await auth.deleteUser(actor.localId);
+      await f.cleanup();
+    }
+  }, 60000);
+
+  it('MAN-027 MAN-028 MAN-029 closes once, releases one place and tracks findings in the original area', async () => {
+    const f = await seedMaintenanceOverview(firestore);
+    const actor = await createIdentity('tecnico-man11@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/man11-tecnico'),
+      asset = firestore.doc('activos/' + f.shared);
+    const visit = firestore.doc('mantenimientos/visita-' + f.shared);
+    const ledger = firestore.doc('mantenimiento_cupos/2026-01-02');
+    const run = (data: object) => callFunction('manageMaintenanceSchedule', data, actor.idToken);
+    const list = async (data: object) =>
+      (await (await callFunction('listMaintenanceVisits', data, actor.idToken)).json()).result;
+    const target = { visitaId: visit.id, areaId: f.area };
+    const read = { ...target, operation: 'readClosure' };
+    const close = {
+      ...target,
+      operation: 'closeVisit',
+      version: 1,
+      versionActividades: 1,
+      solicitudId: randomUUID(),
+      fechaRealizada: deliveryDay(new Date()),
+      observaciones: '',
+      hallazgos: ['Tecla suelta', 'Cable dañado'],
+    };
+    const solution = {
+      ...target,
+      operation: 'resolveFinding',
+      version: 2,
+      indice: 0,
+      solicitudId: randomUUID(),
+      solucion: 'Tecla reemplazada',
+    };
+    let next = '';
+    try {
+      await profile.create({
+        uid: actor.localId,
+        nombre: 'Técnico QA',
+        activo: true,
+        rol: 'usuario',
+        areaIds: [f.area],
+        permisos: { mantenimientos: ['ver', 'registrar'] },
+      });
+      await ledger.create({ ocupados: { '09:00-10:00': 2 } });
+      await visit.update({
+        franja: '09:00-10:00',
+        invitacionId: 'e'.repeat(48),
+        respuestaInvitacion: null,
+      });
+      expect((await callFunction('manageMaintenanceSchedule', close)).status).toBe(401);
+      expect((await run({ ...close, versionActividades: 0 })).ok).toBe(false);
+      const answers = emptyActivities().map((a) => ({ ...a, estado: 'realizada' }));
+      answers[0].estado = 'noAplica';
+      await visit.update({ versionActividades: 1, actividades: answers });
+      expect((await run(close)).ok).toBe(false);
+      answers[0].observacion = 'Dispositivo no instalado';
+      await visit.update({ actividades: answers });
+      for (const change of [
+        { fechaRealizada: '2099-02-20' },
+        { fechaRealizada: '2026-02-30' },
+        { hallazgos: [' '] },
+        { hallazgos: Array(31).fill('x') },
+        { observaciones: 'x'.repeat(1001) },
+        { tecnico: 'otro' },
+        { version: 2 },
+        { versionActividades: 0 },
+        { areaId: f.otherArea },
+      ]) {
+        expect((await run({ ...close, ...change })).ok).toBe(false);
+      }
+      await profile.update({ 'permisos.mantenimientos': ['ver', 'programar'] });
+      expect((await run(close)).status).toBe(403);
+      await profile.update({ 'permisos.mantenimientos': ['ver', 'registrar'] });
+      expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 2 });
+      const rival = { ...close, solicitudId: randomUUID(), observaciones: 'Otro cierre' };
+      const race = await Promise.all([run(close), run(rival)]);
+      expect(race.filter((r) => r.ok)).toHaveLength(1);
+      const winner = race[0].ok ? close : rival;
+      expect((await run(winner)).ok).toBe(true);
+      expect((await run({ ...winner, hallazgos: [] })).ok).toBe(false);
+      expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 1 });
+      expect((await asset.get()).get('mantenimientoProgramadoId')).toBeUndefined();
+      expect((await visit.get()).data()).toMatchObject({
+        estado: 'realizada',
+        version: 2,
+        actividades: answers,
+        cerradoPor: actor.localId,
+        cierre: {
+          areaId: f.area,
+          tecnico: 'Técnico QA',
+          pendientes: 2,
+          custodio: null,
+          observaciones: winner.observaciones,
+        },
+      });
+      expect((await run({ ...target, operation: 'readActivities' })).status).toBe(404);
+      expect(
+        (
+          await run({
+            ...target,
+            operation: 'saveActivities',
+            versionActividades: 1,
+            actividades: answers,
+            solicitudId: randomUUID(),
+          })
+        ).status,
+      ).toBe(404);
+      expect((await list({ search: f.shared })).total).toBe(0);
+      const summary = await list({ vista: 'pendientes', search: '2 de 2' });
+      expect(summary.total).toBe(1);
+      expect(summary.items[0].cierre).toEqual({
+        fechaRealizada: close.fechaRealizada,
+        pendientes: 2,
+        total: 2,
+      });
+      await profile.update({ 'permisos.mantenimientos': ['ver', 'programar'] });
+      const booked = await run({
+        operation: 'save',
+        activoId: f.shared,
+        areaId: f.area,
+        visitaId: null,
+        version: 0,
+        fecha: '2099-05-04',
+        solicitudId: randomUUID(),
+      });
+      expect(booked.ok).toBe(true);
+      next = (await booked.json()).result.visita.id;
+      expect(next).not.toBe(visit.id);
+      await asset.update({ areaId: f.otherArea });
+      expect((await run(read)).ok).toBe(true);
+      expect((await run(solution)).status).toBe(403);
+      await profile.update({
+        areaIds: [f.otherArea],
+        'permisos.mantenimientos': ['ver', 'registrar'],
+      });
+      expect((await run(read)).status).toBe(404);
+      expect((await run({ ...solution, areaId: f.otherArea })).status).toBe(404);
+      expect((await list({ vista: 'realizadas' })).total).toBe(0);
+      await profile.update({ areaIds: [f.area] });
+      expect((await run({ ...solution, solucion: '  ' })).status).toBe(400);
+      expect((await run({ ...solution, indice: 9 })).ok).toBe(false);
+      const alternate = { ...solution, solicitudId: randomUUID(), solucion: 'Teclado nuevo' };
+      const solved = await Promise.all([run(solution), run(alternate)]);
+      expect(solved.filter((s) => s.ok)).toHaveLength(1);
+      const accepted = solved[0].ok ? solution : alternate;
+      expect((await run(accepted)).ok).toBe(true);
+      expect((await run({ ...solution, indice: 1, solicitudId: randomUUID() })).ok).toBe(false);
+      expect((await run({ ...solution, version: 3, solicitudId: randomUUID() })).ok).toBe(false);
+      const detail = (await (await run(read)).json()).result;
+      expect(detail.hallazgos).toMatchObject([
+        { solucion: accepted.solucion, resueltoPor: 'Técnico QA' },
+        { solucion: null },
+      ]);
+      expect(
+        (
+          await run({
+            ...solution,
+            version: 3,
+            indice: 1,
+            solicitudId: randomUUID(),
+            solucion: 'Cable nuevo',
+          })
+        ).ok,
+      ).toBe(true);
+      expect((await list({ vista: 'pendientes' })).total).toBe(0);
+      expect((await list({ vista: 'realizadas', search: 'todos resueltos' })).total).toBe(1);
+      expect((await visit.collection('eventos').get()).size).toBe(3);
+      expect((await asset.get()).get('mantenimientoProgramadoId')).toBe(next);
+      await profile.update({ activo: false });
+      expect((await run(read)).status).toBe(403);
+    } finally {
+      if (next) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + next));
+      await firestore.recursiveDelete(visit);
+      await ledger.delete();
+      await profile.delete();
+      await auth.deleteUser(actor.localId);
+      await f.cleanup();
+    }
+  }, 90000);
+
   it('MAN-024 MAN-025 limits one response to the current holder and transfers the last place atomically', async () => {
     const f = await seedMaintenance(firestore);
     const holderEmail = 'holder10@tecplayacar.edu.mx';

@@ -1,5 +1,6 @@
 @let result = vm.result();
 @let filters = vm.filters();
+@let completed = filters.vista === 'realizadas' || filters.vista === 'pendientes';
 <section aria-labelledby="general-title">
   <header class="page-header">
     <div>
@@ -9,6 +10,19 @@
   </header>
   @if (!result?.sinAreas) {
     <div class="table-toolbar visit-filters">
+      <div class="field">
+        <label for="visit-mode">Visitas</label>
+        <select
+          #mode
+          id="visit-mode"
+          [value]="filters.vista ?? 'programadas'"
+          (change)="changeMode(mode.value)"
+        >
+          <option value="programadas">Programadas</option>
+          <option value="realizadas">Realizadas</option>
+          <option value="pendientes">Con hallazgos pendientes</option>
+        </select>
+      </div>
       <div class="field table-search">
         <label for="maintenance-search">Buscar</label>
         <input
@@ -17,7 +31,11 @@
           type="search"
           maxlength="150"
           autocomplete="off"
-          placeholder="Fecha, placa, equipo, área, custodio o respuesta"
+          [placeholder]="
+            completed
+              ? 'Fecha, placa, equipo, área, custodio o hallazgos'
+              : 'Fecha, placa, equipo, área, custodio o respuesta'
+          "
           [value]="filters.search"
           (input)="vm.change({ search: search.value }, true)"
         />
@@ -50,6 +68,9 @@
       }
     </div>
   }
+  @if (closure.notice() && !closure.row()) {
+    <p role="status">{{ closure.notice() }}</p>
+  }
   @if (capture.notice()) {
     <p role="status">{{ capture.notice() }}</p>
     @if (capture.needsRefresh()) {
@@ -74,16 +95,19 @@
       <p role="status">No tiene áreas asignadas para consultar mantenimientos generales.</p>
     } @else if (result.items.length) {
       <div class="card data-table-region">
-        <table class="data-table" aria-label="Visitas programadas">
+        <table
+          class="data-table"
+          [attr.aria-label]="completed ? 'Visitas realizadas' : 'Visitas programadas'"
+        >
           <thead>
             <tr>
-              <th scope="col">Fecha programada</th>
+              <th scope="col">{{ completed ? 'Fecha realizada' : 'Fecha programada' }}</th>
               <th scope="col">Placa</th>
               <th scope="col">Equipo</th>
               <th scope="col">Área</th>
               <th scope="col">Custodio</th>
-              <th scope="col">Respuesta</th>
-              @if (capture.allowed()) {
+              <th scope="col">{{ completed ? 'Hallazgos' : 'Respuesta' }}</th>
+              @if (completed || capture.allowed()) {
                 <th scope="col">Acciones</th>
               }
             </tr>
@@ -92,8 +116,13 @@
             @for (row of result.items; track row.id) {
               <tr>
                 <td>
-                  <span class="visit-label" aria-hidden="true">Fecha programada</span
-                  >{{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}
+                  @if (row.cierre) {
+                    <span class="visit-label" aria-hidden="true">Fecha realizada</span
+                    >{{ formatDate(row.cierre.fechaRealizada) }}
+                  } @else {
+                    <span class="visit-label" aria-hidden="true">Fecha programada</span
+                    >{{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}
+                  }
                 </td>
                 <td><span class="visit-label" aria-hidden="true">Placa</span>{{ row.placa }}</td>
                 <td><span class="visit-label" aria-hidden="true">Equipo</span>{{ row.equipo }}</td>
@@ -103,10 +132,30 @@
                   >{{ row.custodio || 'Sin custodio registrado' }}
                 </td>
                 <td>
-                  <span class="visit-label" aria-hidden="true">Respuesta</span
-                  >{{ replyLabels[row.respuesta ?? 'ninguna'] }}
+                  @if (row.cierre) {
+                    <span class="visit-label" aria-hidden="true">Hallazgos</span
+                    >{{ findingSummary(row.cierre.pendientes, row.cierre.total) }}
+                  } @else {
+                    <span class="visit-label" aria-hidden="true">Respuesta</span
+                    >{{ replyLabels[row.respuesta ?? 'ninguna'] }}
+                  }
                 </td>
-                @if (capture.allowed()) {
+                @if (row.cierre) {
+                  <td>
+                    <span class="visit-label" aria-hidden="true">Acciones</span>
+                    <div class="visit-actions">
+                      <button
+                        type="button"
+                        class="icon-button icon-button--secondary"
+                        [attr.aria-label]="'Ver mantenimiento de ' + row.placa"
+                        title="Ver mantenimiento y hallazgos"
+                        (click)="capture.close(); closure.open(row)"
+                      >
+                        <app-icon name="view" />
+                      </button>
+                    </div>
+                  </td>
+                } @else if (capture.allowed()) {
                   <td>
                     <span class="visit-label" aria-hidden="true">Acciones</span>
                     <div class="visit-actions">
@@ -128,6 +177,15 @@
                       >
                         <app-icon name="document" />
                       </button>
+                      <button
+                        type="button"
+                        class="icon-button icon-button--secondary"
+                        [attr.aria-label]="'Mantenimiento realizado de ' + row.placa"
+                        title="Mantenimiento realizado"
+                        (click)="capture.close(); closure.open(row)"
+                      >
+                        <app-icon name="activate" />
+                      </button>
                     </div>
                   </td>
                 }
@@ -146,7 +204,11 @@
         {{
           filters.search || filters.areaId
             ? 'No hay visitas que coincidan con los filtros.'
-            : 'No hay visitas programadas.'
+            : filters.vista === 'pendientes'
+              ? 'No hay hallazgos pendientes.'
+              : completed
+                ? 'No hay visitas realizadas.'
+                : 'No hay visitas programadas.'
         }}
       </p>
     }
@@ -272,6 +334,227 @@
           Reintentar
         </button>
       }
+    }
+  </app-dialog>
+}
+
+@if (closure.row(); as row) {
+  <app-dialog
+    [title]="row.cierre ? 'Detalle del mantenimiento' : 'Mantenimiento realizado'"
+    [wide]="true"
+    [dismissible]="!closure.saving()"
+    (dismissed)="closure.dismiss()"
+  >
+    <p class="dialog__help">{{ row.placa }} · {{ row.equipo }} · {{ row.area }}</p>
+    <p>Fecha programada · {{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}</p>
+    @if (closure.loading()) {
+      <p role="status">Consultando mantenimiento…</p>
+    }
+    @if (closure.error()) {
+      <p role="alert" class="alert alert--error">{{ closure.error() }}</p>
+    }
+    @if (closure.notice()) {
+      <p role="status">{{ closure.notice() }}</p>
+    }
+    @if (closure.record(); as record) {
+      @if (closure.detail(); as detail) {
+        <div class="dialog-form visit-summary">
+          <p>
+            Realizado el <strong>{{ formatDate(detail.fechaRealizada) }}</strong> por
+            {{ detail.tecnico }}.
+          </p>
+          <p>
+            <strong>Observaciones</strong><br />{{ detail.observaciones || 'Sin observaciones' }}
+          </p>
+          <details>
+            <summary>Actividades registradas ({{ record.actividades.length }})</summary>
+            <ol>
+              @for (answer of record.actividades; track answer.id; let i = $index) {
+                <li>
+                  {{ closure.definitions()[i].label }}
+                  <strong>{{ answer.estado === 'realizada' ? 'Realizada' : 'No aplica' }}</strong>
+                  @if (answer.observacion) {
+                    <p>{{ answer.observacion }}</p>
+                  }
+                </li>
+              }
+            </ol>
+          </details>
+          <h3>Hallazgos</h3>
+          @for (item of detail.hallazgos; track $index; let i = $index) {
+            <section class="activity">
+              <strong>{{ i + 1 }}. {{ item.solucion ? 'Resuelto' : 'Pendiente' }}</strong>
+              <p>{{ item.descripcion }}</p>
+              @if (item.solucion) {
+                <p><strong>Solución</strong><br />{{ item.solucion }}</p>
+                <p class="dialog__help">
+                  {{ item.resueltoPor }} · {{ formatDate(item.fechaResolucion ?? '') }}
+                </p>
+              } @else if (closure.canEdit()) {
+                @if (closure.selected() === i) {
+                  <form class="dialog-form" (submit)="$event.preventDefault(); closure.submit()">
+                    <div class="field">
+                      <label for="finding-answer">Nota de solución</label>
+                      <textarea
+                        #solution
+                        id="finding-answer"
+                        rows="3"
+                        required
+                        [maxLength]="maxLength"
+                        [value]="closure.solution()"
+                        [disabled]="closure.saving()"
+                        (input)="closure.solution.set(solution.value)"
+                      ></textarea>
+                    </div>
+                    <div class="dialog__actions">
+                      <button
+                        type="button"
+                        class="button button--secondary"
+                        [disabled]="closure.saving()"
+                        (click)="closure.select(null)"
+                      >
+                        Cancelar
+                      </button>
+                      <button
+                        type="submit"
+                        class="button button--primary"
+                        [disabled]="!closure.solution().trim() || closure.saving()"
+                      >
+                        {{ closure.saving() ? 'Guardando…' : 'Confirmar solución' }}
+                      </button>
+                    </div>
+                  </form>
+                } @else {
+                  <button
+                    type="button"
+                    class="button button--secondary"
+                    [attr.aria-label]="'Resolver hallazgo ' + (i + 1)"
+                    [disabled]="closure.selected() !== null"
+                    (click)="closure.select(i)"
+                  >
+                    Resolver hallazgo
+                  </button>
+                }
+              }
+            </section>
+          } @empty {
+            <p>Sin hallazgos</p>
+          }
+          <div class="dialog__actions">
+            <button
+              class="button button--secondary"
+              type="button"
+              [disabled]="closure.saving()"
+              (click)="closure.dismiss()"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      } @else if (closure.pending()) {
+        <p role="status">
+          Actividades pendientes: {{ closure.pending() }} de {{ record.actividades.length }}.
+          Complete la lista o justifique las que no apliquen antes de cerrar.
+        </p>
+        <div class="dialog__actions">
+          <button type="button" class="button button--secondary" (click)="closure.dismiss()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="button button--primary"
+            (click)="closure.dismiss(); capture.open(row)"
+          >
+            Registrar actividades
+          </button>
+        </div>
+      } @else {
+        <form class="dialog-form" (submit)="$event.preventDefault(); closure.submit()">
+          <p>
+            {{ record.actividades.length }} actividades registradas. Al confirmar se cerrará la
+            visita y las actividades quedarán en solo lectura.
+          </p>
+          <div class="field">
+            <label for="actual-day">Fecha de realización</label>
+            <input
+              #day
+              type="date"
+              id="actual-day"
+              required
+              [value]="closure.date()"
+              [max]="closure.today()"
+              [disabled]="closure.saving()"
+              (input)="closure.date.set(day.value)"
+            />
+          </div>
+          <div class="field">
+            <label for="final-notes">Observaciones (opcional)</label>
+            <textarea
+              #notes
+              id="final-notes"
+              rows="3"
+              [maxLength]="maxLength"
+              [value]="closure.observations()"
+              [disabled]="closure.saving()"
+              (input)="closure.observations.set(notes.value)"
+            ></textarea>
+          </div>
+          <h3>Hallazgos</h3>
+          <p class="dialog__help">
+            Agregue solo los problemas que requieren seguimiento. Podrá resolverlos en Realizadas.
+          </p>
+          @for (value of closure.findings(); track $index; let i = $index) {
+            <div class="field">
+              <label [for]="'finding-' + i">Hallazgo {{ i + 1 }}</label>
+              <textarea
+                #finding
+                rows="2"
+                required
+                [id]="'finding-' + i"
+                [maxLength]="maxLength"
+                [value]="value"
+                [disabled]="closure.saving()"
+                (input)="closure.changeFinding(i, finding.value)"
+              ></textarea>
+              <button
+                type="button"
+                class="button button--secondary"
+                [disabled]="closure.saving()"
+                (click)="closure.changeFinding(i, null)"
+              >
+                Quitar hallazgo {{ i + 1 }}
+              </button>
+            </div>
+          }
+          @if (closure.findings().length < closure.limit) {
+            <button
+              type="button"
+              class="button button--secondary"
+              [disabled]="closure.saving()"
+              (click)="closure.changeFinding(closure.findings().length, '')"
+            >
+              Agregar hallazgo
+            </button>
+          }
+          <div class="dialog__actions">
+            <button
+              type="button"
+              class="button button--secondary"
+              [disabled]="closure.saving()"
+              (click)="closure.dismiss()"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="button button--primary" [disabled]="!closure.canClose()">
+              {{ closure.saving() ? 'Guardando…' : 'Confirmar cierre' }}
+            </button>
+          </div>
+        </form>
+      }
+    } @else if (!closure.loading()) {
+      <button class="button button--secondary" type="button" (click)="closure.open(row)">
+        Reintentar
+      </button>
     }
   </app-dialog>
 }

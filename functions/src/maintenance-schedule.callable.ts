@@ -28,6 +28,8 @@ import {
   type ScheduleEquipment,
   type ScheduleRequest,
 } from './maintenance-schedule.js';
+import type { ClosureRequest } from './maintenance-closure.js';
+import { parseClosure, closeVisit, closedVisit } from './maintenance-closure-record.js';
 import { activityRecord, parseActivityRequest } from './maintenance-activity-record.js';
 import type { ActivityRequest } from './maintenance-activities.js';
 import { listScheduleCandidates } from './maintenance-candidates.js';
@@ -48,12 +50,16 @@ function denied(): never {
     'Se requiere el permiso de mantenimiento correspondiente.',
   );
 }
-function parse(data: unknown): ScheduleRequest | ActivityRequest | VisitPdfRequest | HoursRequest {
+function parse(
+  data: unknown,
+): ScheduleRequest | ActivityRequest | VisitPdfRequest | HoursRequest | ClosureRequest {
   if (!data || typeof data !== 'object' || Array.isArray(data)) invalid();
   const fields = data as Record<string, unknown>;
   const { operation, placa, activoId, visitaId, version, fecha, solicitudId, areaId } = fields;
   const { franja, revisionHorario, revision } = fields;
   const count = Object.keys(fields).length;
+  if (operation === 'readClosure' || operation === 'closeVisit' || operation === 'resolveFinding')
+    return parseClosure(fields);
   if (operation === 'readHours' && count === 1) return { operation };
   if (
     operation === 'saveHours' &&
@@ -144,7 +150,12 @@ export const manageMaintenanceSchedule = onCall(
       );
     }
     const input = parse(request.data);
+    const closing =
+      input.operation === 'closeVisit' ||
+      input.operation === 'resolveFinding' ||
+      input.operation === 'readClosure';
     const capturing =
+      closing ||
       input.operation === 'visitPdf' ||
       input.operation === 'readActivities' ||
       input.operation === 'saveActivities';
@@ -160,7 +171,7 @@ export const manageMaintenanceSchedule = onCall(
           !canonicalPermissionFromData(
             profile,
             'mantenimientos',
-            capturing ? 'registrar' : 'programar',
+            input.operation === 'readClosure' ? 'ver' : capturing ? 'registrar' : 'programar',
           ) ||
           (capturing && !canonicalPermissionFromData(profile, 'mantenimientos', 'ver'))
         )
@@ -197,6 +208,23 @@ export const manageMaintenanceSchedule = onCall(
         const activityVisit = capturing
           ? await tx.get(db.collection('mantenimientos').doc(input.visitaId))
           : null;
+        const name = profile['nombre'];
+        const operator =
+          typeof name === 'string' && name.trim() ? name.trim() : 'Personal de Sistemas';
+        if (
+          closing &&
+          (input.operation !== 'closeVisit' || activityVisit?.get('estado') === 'realizada')
+        ) {
+          if (!activityVisit?.exists) unavailable();
+          return closedVisit(
+            tx,
+            activityVisit,
+            input,
+            identity.uid,
+            operator,
+            identity.role === 'admin' ? null : assignedAreas(profile['areaIds']),
+          );
+        }
         const linkedAsset = activityVisit?.get('activoId');
         if (capturing && !validDocumentId(linkedAsset)) unavailable();
         const asset = capturing
@@ -269,6 +297,16 @@ export const manageMaintenanceSchedule = onCall(
               },
             };
           }
+          if (input.operation === 'closeVisit')
+            return closeVisit(
+              tx,
+              activityVisit,
+              asset,
+              area.get('nombre'),
+              input,
+              identity.uid,
+              operator,
+            );
           return activityRecord(tx, activityVisit, input, identity.uid);
         }
         const custodyId = asset.get('custodiaId');
@@ -424,6 +462,7 @@ export const manageMaintenanceSchedule = onCall(
       input.operation === 'availability' ||
         input.operation === 'readHours' ||
         input.operation === 'candidates' ||
+        input.operation === 'readClosure' ||
         input.operation === 'readActivities' ||
         input.operation === 'visitPdf'
         ? { readOnly: true }

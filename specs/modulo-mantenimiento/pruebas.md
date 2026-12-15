@@ -241,3 +241,11 @@ En local pasaron 206 pruebas Angular, 76 unitarias de Functions, 6 integraciones
 Hosting pasó de `ddfb5c1fd491c1e2` a `3b5a1e3eaaff5f40` con 33 archivos verificados contra la compilación de main. Quedaron activas `listmaintenancevisits-00003-pif` y `managemaintenanceschedule-00010-ted`. La revisión temporal de envío fue `managemaintenanceschedule-00009-fuy`. Ambas funciones mantuvieron el mínimo de instancias en cero y rechazaron solicitudes anónimas con HTTP 401 por URL directa y Hosting. Las otras 48 funciones conservaron sus revisiones.
 
 Se retiraron los ocho documentos sintéticos y se comprobó su ausencia. La agenda volvió a simulación, sin indicador de lote, vínculo al secreto ni permiso directo temporal. La versión 1 del secreto sigue habilitada. Se conservaron los usuarios y horarios reales. Producción quedó intacta.
+
+## Etapa 11. Cierre y hallazgos
+
+- MAN-027: comprobar fecha, plantilla, actividades completas, motivo de No aplica, observaciones opcionales, cierre sin respuesta ni custodio, invalidación de invitación y nueva programación. <!-- trace:required -->
+- MAN-028: comprobar varios hallazgos, nota obligatoria, resolución individual, filtros, lectura sin Registrar y conservación del área de realización tras trasladar el activo. <!-- trace:required -->
+- MAN-029: probar cierres y soluciones concurrentes, reintentos, cupos, versiones, revocación, cancelación y recorrido a 320 px. <!-- trace:required -->
+
+En staging usar solo una visita sintética, verificar los resultados y retirar sus documentos. Sin correos, cambios de usuarios, horarios o datos institucionales.

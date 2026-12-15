@@ -4,6 +4,8 @@ import { ChangeDetectionStrategy, Component, inject, computed, signal } from '@a
 import { AppPagination } from '../../shared/ui/pagination/app-pagination';
 import { formatVisitDate, replyLabels } from '../../../../functions/src/maintenance-overview';
 import { GeneralMaintenanceFacade } from './general.facade';
+import { ClosureFacade } from './closure.facade';
+import { findingSummary } from '../../../../functions/src/maintenance-closure';
 import { ActivitiesFacade } from './activities.facade';
 import { AppDialog } from '../../shared/ui/dialog/app-dialog';
 import { AppIcon } from '../../shared/ui/icon/app-icon';
@@ -13,12 +15,21 @@ import {
 } from '../../../../functions/src/maintenance-activities';
 @Component({
   imports: [AppPagination, AppDialog, AppIcon],
-  providers: [GeneralMaintenanceFacade, ActivitiesFacade],
+  providers: [GeneralMaintenanceFacade, ActivitiesFacade, ClosureFacade],
   templateUrl: './general-page.html',
   styleUrl: './general-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GeneralMaintenancePage {
+  protected readonly closure = inject(ClosureFacade);
+  protected readonly findingSummary = findingSummary;
+  protected changeMode(value: string) {
+    if (value === 'realizadas' || value === 'programadas' || value === 'pendientes') {
+      this.capture.close();
+      this.closure.dismiss();
+      this.vm.change({ vista: value, areaId: '', search: '' });
+    }
+  }
   protected readonly vm = inject(GeneralMaintenanceFacade);
   protected readonly capture = inject(ActivitiesFacade);
   private readonly sanitizer = inject(DomSanitizer);

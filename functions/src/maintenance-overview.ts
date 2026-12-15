@@ -1,4 +1,6 @@
+export type VisitMode = 'programadas' | 'realizadas' | 'pendientes';
 export interface VisitFilters {
+  vista?: VisitMode;
   page: number;
   search: string;
   areaId: string;
@@ -10,6 +12,8 @@ export const replyLabels = {
   cambiada: 'Cambio confirmado',
 } as const;
 export interface VisitRow {
+  version?: number;
+  cierre?: { fechaRealizada: string; pendientes: number; total: number };
   respuesta?: keyof typeof replyLabels;
   franja?: string;
   id: string;
