@@ -2,11 +2,11 @@
 
 ## Estado
 
-Al 10 de diciembre de 2026, las etapas 1 a 9 de Responsivas están publicadas en `inventario-stg` para la operación con nuevas entregas. La etapa 10, preparación de la migración de Google Sheets, queda diferida. [Estado publicado](estado-actual.md#estado-de-staging-al-10-de-diciembre-de-2026) · [Seguimiento de Responsivas](modulo-responsivas/tareas.md).
+Al 10 de diciembre de 2026, las etapas 1 a 9 de Responsivas están publicadas en `inventario-stg` para la operación con nuevas entregas. La etapa 10, preparación de la migración de Google Sheets, queda diferida. [Estado publicado](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9) · [Seguimiento de Responsivas](modulo-responsivas/tareas.md).
 
 ## Mantenimiento de equipos
 
-La etapa 1 se verificó en staging desde `dbdd228`. Permite identificar los equipos de la categoría institucional Computadora. La etapa 2 incorporó permisos y navegación. La etapa 3 habilitó la programación y reprogramación de visitas en staging. La etapa 4 habilitó la consulta general por área actual. La etapa 5 incorporó el registro de las nueve actividades. La etapa 6 incorporó la plantilla configurable. La etapa 7 incorporó la generación e impresión del PDF por visita. La etapa 8 habilitó horarios y cupos institucionales. La etapa 9 muestra avisos de programación en simulación. Falta comprobar la entrega con Gmail antes de cerrar la etapa. La etapa 10 permanece sin iniciar. La [spec](modulo-mantenimiento/spec.md) recoge la regla y el [plan de catorce etapas](modulo-mantenimiento/tareas.md) delimita los incrementos siguientes.
+La etapa 1 se verificó en staging desde `dbdd228`. Permite identificar los equipos de la categoría institucional Computadora. La etapa 2 incorporó permisos y navegación. La etapa 3 habilitó la programación y reprogramación de visitas en staging. La etapa 4 habilitó la consulta general por área actual. La etapa 5 incorporó el registro de las nueve actividades. La etapa 6 incorporó la plantilla configurable. La etapa 7 incorporó la generación e impresión del PDF por visita. La etapa 8 habilitó horarios y cupos institucionales. La etapa 9 se cerró con la [recepción de los dos avisos de prueba](modulo-mantenimiento/pruebas.md#recepción-en-gmail). La etapa 10 permanece sin iniciar. La [spec](modulo-mantenimiento/spec.md) recoge la regla y el [plan de catorce etapas](modulo-mantenimiento/tareas.md) delimita los incrementos siguientes.
 
 La migración de las responsivas anteriores y la carga de activos desde Snipe-IT tienen seguimiento independiente.
 

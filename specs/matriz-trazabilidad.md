@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+RN-MAN-021 incluye la [aceptación manual de MAN-023](modulo-mantenimiento/pruebas.md#recepción-en-gmail) para los dos avisos a la casilla de prueba.
+
 RN-MAN-005 y RN-MAN-006 se verificaron en emuladores, Chromium e inventario-stg. [Programación de visitas](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-3-en-staging).
 
 RN-MAN-003 y RN-MAN-004 se verificaron en emuladores, Chromium y staging. [Permisos y navegación](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-2-en-staging).
