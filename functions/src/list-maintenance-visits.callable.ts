@@ -4,6 +4,7 @@ import { adminIdentity, firestore as db } from './authorization-runtime.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, inventoryViewTypes, validDocumentId } from './inventory-scope.js';
 import { currentHolderNames, readLabels } from './inventory-search.js';
+import { findingSummary } from './maintenance-closure.js';
 import { validVisitDate } from './maintenance-schedule.js';
 import {
   replyLabels,
@@ -16,9 +17,15 @@ import {
 function filters(data: unknown): VisitFilters {
   const invalid = () => new HttpsError('invalid-argument', 'Revise los filtros de mantenimiento.');
   if (!data || typeof data !== 'object' || Array.isArray(data)) throw invalid();
-  const { page = 1, search = '', areaId = '' } = data as Record<string, unknown>;
+  const {
+    page = 1,
+    search = '',
+    areaId = '',
+    vista = 'programadas',
+  } = data as Record<string, unknown>;
   if (
-    Object.keys(data).some((k) => !['page', 'search', 'areaId'].includes(k)) ||
+    Object.keys(data).some((k) => !['page', 'search', 'areaId', 'vista'].includes(k)) ||
+    (vista !== 'programadas' && vista !== 'realizadas' && vista !== 'pendientes') ||
     typeof page !== 'number' ||
     !Number.isSafeInteger(page) ||
     page < 1 ||
@@ -27,7 +34,7 @@ function filters(data: unknown): VisitFilters {
     (areaId !== '' && !validDocumentId(areaId))
   )
     throw invalid();
-  return { page, search, areaId };
+  return { page, search, areaId, vista };
 }
 
 async function scheduledAssets(tx: Transaction, areas: string[] | null) {
@@ -93,6 +100,7 @@ async function rows(
       assets.map((a) => a.get('mantenimientoProgramadoId')),
       [
         'activoId',
+        'version',
         'estado',
         'fechaProgramada',
         'franja',
@@ -131,6 +139,7 @@ async function rows(
     return [
       {
         id: visit.id,
+        version: visit.get('version'),
         respuesta:
           visit.get('invitacionId') &&
           asset.get('asignado') === true &&
@@ -152,6 +161,64 @@ async function rows(
     ];
   });
 }
+async function completedRows(
+  tx: Transaction,
+  areas: string[] | null,
+  pending: boolean,
+): Promise<VisitRow[]> {
+  const visits = db.collection('mantenimientos');
+  const queries: Query[] = [];
+  if (areas === null) queries.push(visits.where('cierre.areaId', '>', ''));
+  else
+    for (let i = 0; i < areas.length; i += 30)
+      queries.push(visits.where('cierre.areaId', 'in', areas.slice(i, i + 30)));
+  const snapshots = await Promise.all(
+    queries.map((q) =>
+      tx.get(
+        q.select(
+          'estado',
+          'fechaProgramada',
+          'franja',
+          'version',
+          'cierre.areaId',
+          'cierre.area',
+          'cierre.placa',
+          'cierre.equipo',
+          'cierre.custodio',
+          'cierre.fechaRealizada',
+          'cierre.pendientes',
+          'cierre.total',
+        ),
+      ),
+    ),
+  );
+  return snapshots
+    .flatMap((s) => s.docs)
+    .flatMap((visit) => {
+      const c = visit.get('cierre');
+      if (
+        visit.get('estado') !== 'realizada' ||
+        !validDocumentId(c?.areaId) ||
+        !validVisitDate(c.fechaRealizada) ||
+        (pending && !c.pendientes)
+      )
+        return [];
+      return [
+        {
+          id: visit.id,
+          version: visit.get('version'),
+          fecha: visit.get('fechaProgramada'),
+          ...(visit.get('franja') ? { franja: visit.get('franja') } : {}),
+          placa: c.placa,
+          equipo: c.equipo,
+          areaId: c.areaId,
+          area: c.area,
+          custodio: c.custodio,
+          cierre: { fechaRealizada: c.fechaRealizada, pendientes: c.pendientes, total: c.total },
+        },
+      ];
+    });
+}
 function normalized(value: string) {
   return value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
@@ -170,7 +237,13 @@ function list(items: VisitRow[], input: VisitFilters, sinAreas: boolean): VisitL
           formatVisitDate(r.fecha),
           r.franja ?? '',
           r.franja?.replace('-', ' – ') ?? '',
-          replyLabels[r.respuesta ?? 'ninguna'],
+          ...(r.cierre
+            ? [
+                r.cierre.fechaRealizada,
+                formatVisitDate(r.cierre.fechaRealizada),
+                findingSummary(r.cierre.pendientes, r.cierre.total),
+              ]
+            : [replyLabels[r.respuesta ?? 'ninguna']]),
           r.placa,
           r.equipo,
           r.area,
@@ -179,6 +252,7 @@ function list(items: VisitRow[], input: VisitFilters, sinAreas: boolean): VisitL
   );
   found.sort(
     (a, b) =>
+      (b.cierre?.fechaRealizada ?? '').localeCompare(a.cierre?.fechaRealizada ?? '') ||
       a.fecha.localeCompare(b.fecha) ||
       (a.franja ?? '').localeCompare(b.franja ?? '') ||
       a.placa.localeCompare(b.placa, 'es') ||
@@ -216,6 +290,12 @@ export const listMaintenanceVisits = onCall(
         )
           throw denied();
         const areas = identity.role === 'admin' ? null : assignedAreas(profile['areaIds']);
+        if (input.vista === 'realizadas' || input.vista === 'pendientes')
+          return list(
+            await completedRows(tx, areas, input.vista === 'pendientes'),
+            input,
+            areas?.length === 0,
+          );
         const category = process.env['MANTENIMIENTO_CATEGORIA_ID'];
         if (!validDocumentId(category))
           throw new HttpsError('failed-precondition', 'Revise la configuración de Computadora.');
