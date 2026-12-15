@@ -31,4 +31,4 @@ La etapa 10 se publicó desde `276d217`. [Pruebas de la invitación y la respues
 
 ## Etapa 12. Aviso de conclusión
 
-Aplicar RN-MAN-029 a RN-MAN-031 al cierre existente, comunicar el resultado al operador y comprobar MAN-030 a MAN-032. Pendientes la verificación, la integración y la prueba acotada en staging.
+La etapa 12 se publicó desde `e46118f`. [Verificación del aviso al custodio y retorno a simulación](pruebas.md#verificación-de-la-etapa-12-en-staging).

@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "aviso-conclusion-e46118f",
+      "sha": "e46118fcfa6c5f53289b9c00f93a6d8ff073bbed",
+      "status": "passed",
+      "command": "GitHub Actions validate 49630928173, emuladores, Chromium y cierre sintético de prueba en inventario-stg",
+      "result": "Cierre de QA-MAN12-GMAIL con custodio sin áreas. Un aviso aceptado por Gmail, solución sin reenvío, nueve documentos retirados, simulación restablecida y sin acceso temporal al secreto.",
+      "criteria": ["MAN-030", "MAN-031", "MAN-032"]
+    },
+    {
       "id": "cierre-mantenimiento-f24f3cc",
       "sha": "f24f3cca1bd50d699c2a5c3a9f792af8490c345d",
       "status": "passed",
@@ -1039,7 +1047,8 @@
         "functions/src/maintenance-notification.spec.ts",
         "functions/src/users-emulator.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-conclusion-e46118f"
     },
     {
       "requirement": "RN-MAN-030",
@@ -1049,14 +1058,16 @@
         "functions/src/users-emulator.spec.ts",
         "functions/src/maintenance-notification.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-conclusion-e46118f"
     },
     {
       "requirement": "RN-MAN-031",
       "criterion": "MAN-032",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts", "functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-conclusion-e46118f"
     },
     {
       "requirement": "RN-MAN-028",
