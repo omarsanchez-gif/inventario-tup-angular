@@ -1,3 +1,5 @@
+import { visitCanBeAnswered } from './maintenance-hours.js';
+import { invitationRoute } from './maintenance-invitation.js';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { deliverTestMail, gmailSecret } from './maintenance-gmail.js';
 import {
@@ -24,6 +26,7 @@ const domain = 'tecplayacar.edu.mx',
   to = 'inventario@' + domain;
 const recipient = { activo: true, correo: 'persona@' + domain };
 const batch = 'qa-man9-e2e';
+const invitationId = 'a'.repeat(48);
 const context = { assetId: batch + '-E', assetBatch: batch, userBatch: batch, custodyBatch: batch };
 const env = { GCLOUD_PROJECT: 'inventario-stg', MANTENIMIENTO_GMAIL_PRUEBA: batch };
 afterEach(() => {
@@ -62,7 +65,9 @@ describe('Avisos de mantenimiento', () => {
     expect(next.text).not.toContain('01/03/2099');
   });
   it('MAN-020 excludes inactive, external, malformed and multiple recipients', () => {
-    expect(prepareNotice(input, pc, null, domain, 'prueba').status).toBe('sin_custodio');
+    expect(prepareNotice(input, pc, null, domain, 'prueba', invitationId).status).toBe(
+      'sin_custodio',
+    );
     for (const correo of [
       undefined,
       '',
@@ -73,15 +78,20 @@ describe('Avisos de mantenimiento', () => {
       '<test@' + domain + '>',
       'x..y@' + domain,
     ]) {
-      expect(prepareNotice(input, pc, { activo: true, correo }, domain, 'prueba')).toEqual({
+      expect(
+        prepareNotice(input, pc, { activo: true, correo }, domain, 'prueba', invitationId),
+      ).toEqual({
         status: 'sin_destinatario',
       });
     }
-    expect(prepareNotice(input, pc, { ...recipient, activo: false }, domain, 'prueba').status).toBe(
-      'sin_destinatario',
-    );
-    expect(prepareNotice(input, pc, recipient, domain, 'simulado')).toEqual({ status: 'simulado' });
-    const result = prepareNotice(input, pc, recipient, domain, 'prueba');
+    expect(
+      prepareNotice(input, pc, { ...recipient, activo: false }, domain, 'prueba', invitationId)
+        .status,
+    ).toBe('sin_destinatario');
+    expect(prepareNotice(input, pc, recipient, domain, 'simulado', invitationId)).toEqual({
+      status: 'simulado',
+    });
+    const result = prepareNotice(input, pc, recipient, domain, 'prueba', invitationId);
     expect(result).toMatchObject({
       status: 'procesando',
       mail: { to, subject: expect.stringContaining('[Prueba TUP]') },
@@ -98,6 +108,39 @@ describe('Avisos de mantenimiento', () => {
     expect(noticeMode({ GCLOUD_PROJECT: 'inventario-stg' }, context, 0)).toBe('simulado');
     expect(recordedNotice(undefined)).toBe('sin_registro');
     expect(recordedNotice('no-conocido')).toBe('sin_registro');
+  });
+  it('MAN-024 provides one same-origin, read-only invitation in both formats and prevents a second staging send', () => {
+    const key = 'qa-man10-invitation',
+      c = { assetId: key + '-E', assetBatch: key, userBatch: key, custodyBatch: key };
+    const testEnv = { ...env, MANTENIMIENTO_GMAIL_PRUEBA: key };
+    expect(noticeMode(testEnv, c, 0)).toBe('prueba');
+    expect(noticeMode(testEnv, c, 1)).toBe('deshabilitado');
+    expect(noticeMode(testEnv, { ...c, userBatch: null }, 0)).toBe('deshabilitado');
+    const notice = prepareNotice(
+      input,
+      { ...pc, nombre: '<a href="other">Ejemplo</a>' },
+      recipient,
+      domain,
+      'prueba',
+      invitationId,
+    );
+    if (notice.status !== 'procesando') throw Error('Expected a single invitation');
+    const url = 'https://inventario-stg.web.app/mantenimiento/invitacion/' + invitationId;
+    expect(notice.mail.to).toBe(to);
+    expect(notice.mail.text).toContain(url);
+    expect(notice.mail.html).toContain('href="' + url + '"');
+    expect(notice.mail.html?.match(/<a /gu)).toHaveLength(1);
+    expect(notice.mail.html).toContain('Revisar y responder');
+    expect(invitationRoute('//otro.example')).toBe('/dashboard');
+    expect(invitationRoute(invitationId + '?next=/usuarios')).toBe('/dashboard');
+  });
+  it('MAN-025 expires at the start of the interval or at local midnight when only a date exists', () => {
+    const now = new Date('2026-12-16T04:00:00Z'),
+      today = '2026-12-15';
+    expect(visitCanBeAnswered(today, undefined, today, now)).toBe(true);
+    expect(visitCanBeAnswered('2026-12-14', undefined, today, now)).toBe(false);
+    expect(visitCanBeAnswered(today, '23:00-23:30', today, now)).toBe(false);
+    expect(visitCanBeAnswered(today, '23:01-23:45', today, now)).toBe(true);
   });
   it('MAN-021 sends only to the test mailbox and never retries rejected or uncertain responses', async () => {
     const mail = { to, ...noticeMessage(input, pc) };

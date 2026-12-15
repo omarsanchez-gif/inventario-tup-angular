@@ -3,7 +3,14 @@ export interface VisitFilters {
   search: string;
   areaId: string;
 }
+export const replyLabels = {
+  ninguna: 'Sin invitación',
+  pendiente: 'Pendiente',
+  aceptada: 'Aceptada',
+  cambiada: 'Cambio confirmado',
+} as const;
 export interface VisitRow {
+  respuesta?: keyof typeof replyLabels;
   franja?: string;
   id: string;
   fecha: string;

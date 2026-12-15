@@ -263,3 +263,5 @@ El técnico puede guardar y corregir avances por visita. No aplica requiere moti
 **[Franjas de mantenimiento](modulo-mantenimiento/spec.md#etapa-8-horario-semanal-y-cupos).** Cada computadora ocupa una plaza de la franja en la fecha elegida. La capacidad es institucional. Los cambios de horario preservan reservas anteriores y la activación exige franja para futuras operaciones.
 
 **[Aviso de mantenimiento](modulo-mantenimiento/spec.md#etapa-9-aviso-de-programación-por-correo).** Cada equipo confirmado origina como máximo un aviso al custodio activo de ese momento. La agenda se mantiene si no hay a quién notificar.
+
+**[Respuesta de mantenimiento](modulo-mantenimiento/spec.md#etapa-10-responder-a-la-invitación).** El custodio vigente responde una sola vez por invitación. El cambio confirmado sustituye la cita sin aprobación adicional de Sistemas.

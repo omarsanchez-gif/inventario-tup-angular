@@ -426,6 +426,100 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
   }
 });
 
+test('MAN-026 returns from login, requires confirmation and shows the reply without granting general access', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenance(firestore);
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  const asset = firestore.doc('activos/' + f.assigned);
+  const custody = asset.collection('custodias').doc('man-entrega');
+  const visit = firestore.doc('mantenimientos/man10-browser');
+  const config = firestore.doc('mantenimiento_configuracion/horarios');
+  const key = 'a'.repeat(48),
+    next = 'b'.repeat(48),
+    prefix = '/mantenimiento/invitacion/';
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const narrow = async () =>
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+  try {
+    await setSyntheticAccess('usuario', {});
+    await profile.update({ areaIds: [] });
+    await custody.create({ usuarioId: profile.id, nombre: 'Prueba', fechaEntrega: new Date() });
+    await asset.update({ mantenimientoProgramadoId: visit.id });
+    await visit.create({
+      invitacionId: key,
+      respuestaInvitacion: null,
+      estado: 'programada',
+      activoId: f.assigned,
+      areaId: f.area,
+      version: 1,
+      fechaProgramada: '2099-02-12',
+      custodiaId: custody.id,
+      usuarioCustodioId: profile.id,
+    });
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(prefix + key);
+    await expect(page).toHaveURL(new RegExp('/login\\?invitacion=' + key + '$'));
+    await button('Iniciar sesión con Google').click();
+    await expect(page).toHaveURL(new RegExp(prefix + key + '$'));
+    await expect(button('Aceptar visita')).toBeVisible();
+    await expect(button('Mantenimiento')).toHaveCount(0);
+    await narrow();
+    await button('Aceptar visita').click();
+    await button('Cancelar').click();
+    expect((await visit.collection('eventos').get()).size).toBe(0);
+    await button('Aceptar visita').click();
+    await button('Confirmar aceptación').click();
+    await expect(page.getByText(/Visita aceptada/)).toBeVisible();
+    await page.reload();
+    await expect(page.getByText(/Visita aceptada/)).toBeVisible();
+    await expect(button('Cambiar horario')).toHaveCount(0);
+    await visit.update({
+      invitacionId: next,
+      respuestaInvitacion: null,
+      version: 3,
+      fechaProgramada: '2099-02-15',
+    });
+    await page.reload();
+    await expect(page.getByRole('alert')).toContainText('Invitación no disponible');
+    await expect(page.getByText(f.assigned, { exact: true })).toHaveCount(0);
+    await config.create({
+      revision: 1,
+      franjas: [{ dia: 7, inicio: '09:00', fin: '10:00', cupo: 1 }],
+    });
+    await page.goto(prefix + next);
+    await button('Cambiar horario').click();
+    await page.getByLabel('Nueva fecha').fill('2099-03-01');
+    await page.getByLabel('Horario disponible (Cancún)').selectOption('09:00-10:00');
+    await narrow();
+    await button('Confirmar cambio').click();
+    await expect(page.getByText(/Cambio de horario confirmado/)).toBeVisible();
+    await expect(page.getByText('01/03/2099')).toBeVisible();
+    await narrow();
+    await custody.update({ fechaDevolucion: new Date() });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByRole('alert')).toContainText('Invitación no disponible');
+    await custody.update({ fechaDevolucion: FieldValue.delete() });
+    await profile.update({ areaIds: [f.area], permisos: { mantenimientos: ['ver'] } });
+    await page.goto('/mantenimiento/generales');
+    await expect(page.getByRole('table')).toContainText('Cambio confirmado');
+  } finally {
+    await firestore.recursiveDelete(visit);
+    await Promise.all([
+      config.delete(),
+      firestore.doc('mantenimiento_cupos/2099-03-01').delete(),
+      custody.delete(),
+      profile.update({ areaIds: [] }),
+    ]);
+    await f.cleanup();
+  }
+});
+
 test('MAN-020 MAN-021 MAN-022 distinguishes simulated mail and unassigned computers across a batch and reschedule', async ({
   page,
 }) => {

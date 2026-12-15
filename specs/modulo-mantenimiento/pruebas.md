@@ -219,3 +219,11 @@ Desde Programar visita se seleccionó solo `QA-MAN9-GMAIL`, con custodia activa 
 La interfaz mostró la aceptación del servicio en ambos casos. Firestore registró una visita, dos eventos con estado `aceptado` y cero capturas. Ningún evento incluyó una dirección de correo. El responsable de la casilla confirmó por separado la recepción de ambos mensajes con las fechas correctas y sin duplicados. **Prueba MAN-023 aceptada.**
 
 Se retiraron los nueve documentos ficticios y se verificó su ausencia. La revisión `managemaintenanceschedule-00008-tix` quedó activa en simulación, sin indicador de prueba ni vínculo al secreto. Se retiró el permiso temporal de acceso al secreto y se conservó su versión 1 habilitada en Secret Manager. Ambas revisiones mantuvieron el mínimo de instancias en cero y rechazaron solicitudes anónimas con HTTP 401 por función y por Hosting. Hosting y las otras 49 funciones conservaron sus versiones. No se envió correo a custodios reales ni se modificó producción.
+
+## Etapa 10. Respuesta del custodio
+
+- MAN-024: verificar el enlace de origen fijo, texto y botón, acceso institucional y retorno seguro. Probar sesión ajena, falta de sesión, perfil inactivo, custodia sustituida o cerrada, enlace antiguo y equipo no elegible. <!-- trace:required -->
+- MAN-025: verificar aceptación, cambio por fecha o franja, límites de Cancún, última plaza concurrente, revisión obsoleta, reintentos y conservación de la cita, plantilla y actividades. <!-- trace:required -->
+- MAN-026: comprobar en navegador desde 320 px el retorno del acceso institucional, confirmación explícita sin permisos ni áreas, cancelación, reapertura, respuesta visible en la agenda y descarte de respuestas tardías. <!-- trace:required -->
+
+En staging se autoriza una invitación adicional a la casilla de Inventario con una computadora ficticia. Comprobar que otra sesión no pueda responder, retirar el lote y restaurar la simulación. Los cambios de cupo y las respuestas del titular se prueban en emuladores.
