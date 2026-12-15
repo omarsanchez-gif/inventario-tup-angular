@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "cierre-mantenimiento-f24f3cc",
+      "sha": "f24f3cca1bd50d699c2a5c3a9f792af8490c345d",
+      "status": "passed",
+      "command": "GitHub Actions validate 49613433903, emuladores, Chromium y visita sintética en inventario-stg",
+      "result": "Cierre bloqueado con pendientes, visita cerrada con dos hallazgos, resolución individual con nota y consulta en Realizadas. Se verificaron cuatro eventos y la retirada de nueve documentos ficticios. Hosting 7139bae6446860e7 y mínimo de instancias en cero.",
+      "criteria": ["MAN-027", "MAN-028", "MAN-029"]
+    },
+    {
       "id": "invitaciones-mantenimiento-276d217",
       "sha": "276d21742f2754aa1d1099cde75787c7325afb8d",
       "status": "passed",
@@ -1012,14 +1020,16 @@
       "criterion": "MAN-027",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "cierre-mantenimiento-f24f3cc"
     },
     {
       "requirement": "RN-MAN-027",
       "criterion": "MAN-028",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "cierre-mantenimiento-f24f3cc"
     },
     {
       "requirement": "RN-MAN-028",
@@ -1030,7 +1040,8 @@
         "src/app/features/maintenance/closure.facade.spec.ts",
         "functions/src/users-emulator.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "cierre-mantenimiento-f24f3cc"
     },
     {
       "requirement": "RN-MAN-025",

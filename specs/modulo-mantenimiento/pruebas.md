@@ -249,3 +249,15 @@ Se retiraron los ocho documentos sintéticos y se comprobó su ausencia. La agen
 - MAN-029: probar cierres y soluciones concurrentes, reintentos, cupos, versiones, revocación, cancelación y recorrido a 320 px. <!-- trace:required -->
 
 En staging usar solo una visita sintética, verificar los resultados y retirar sus documentos. Sin correos, cambios de usuarios, horarios o datos institucionales.
+
+## Verificación de la etapa 11 en staging
+
+El 15 de diciembre de 2026 se publicó `f24f3cc` en `inventario-stg` tras los PR [#129](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/129) y [#130](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/130). [Validación de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/49613433903).
+
+**Controles.** Pasaron formato, lint, guardia visual, compilaciones, 76 pruebas unitarias de Functions, 8 de trazabilidad y permisos y 9 recorridos locales de Mantenimiento en Chromium. Tras un SIGTERM de un proceso de pruebas, las 207 pruebas Angular pasaron en serie. La auditoría local de runtime registró cinco moderadas y ninguna alta o crítica. El primer intento de CI de main falló en MOD-036 al limpiar una imagen de Modelo. Al repetir sobre el mismo commit pasaron las 85 integraciones y los 35 recorridos de navegador, además de las compilaciones y la auditoría de runtime.
+
+**MAN-027 a MAN-029 en emuladores y Chromium.** Se verificó el cierre de equipos compartidos y asignados, con o sin hallazgos, la invalidación de una invitación sin respuesta y la posibilidad de programar otra visita. Se rechazaron fechas futuras, actividades pendientes, motivos vacíos, versiones obsoletas y permisos insuficientes. En dos cierres concurrentes se liberó un solo cupo. Dos soluciones simultáneas del mismo hallazgo dejaron un único evento. La nueva área no obtuvo acceso al registro cerrado. A 320 px se probaron cancelación, cierre, seguimiento, retiro de permisos y consulta en lectura.
+
+**Prueba en staging.** La sesión administrativa abrió QA-MAN11, una computadora ficticia sin custodio. La visita indicaba una actividad pendiente de nueve y el cierre estaba bloqueado. Se guardó la novena y se confirmó el 15/12/2026 con observación y dos hallazgos. El equipo salió de Programadas. La solución exigió nota y el recuento pasó de dos a uno y luego a cero. La visita salió de Con hallazgos pendientes y quedó en Realizadas. La búsqueda «Todos resueltos» devolvió la fila. Al reabrir se conservaron las nueve actividades, la observación y ambas soluciones. Se confirmó versión de agenda 4, captura 2 y cuatro eventos (captura, cierre y dos soluciones), sin correo. Se retiraron los nueve documentos ficticios y se confirmó su ausencia.
+
+Hosting pasó de `3b5a1e3eaaff5f40` a `7139bae6446860e7`. Se cotejaron 32 archivos con la compilación. Quedaron activas `listmaintenancevisits-00004-wih` y `managemaintenanceschedule-00011-vom`, con mínimo cero y HTTP 401 anónimo por URL directa y Hosting. Las otras 48 funciones conservaron sus revisiones. No se activó el correo ni se modificaron usuarios, horarios, datos reales o producción.
