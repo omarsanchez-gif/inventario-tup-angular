@@ -68,6 +68,15 @@ function release(occupied: Occupancy, slot: string) {
   if (count === 1) delete occupied[slot];
   else occupied[slot] = count - 1;
 }
+export async function releaseVisit(tx: Transaction, db: Firestore, fecha: string, slot: unknown) {
+  if (slot === undefined) return;
+  if (!validInterval(slot)) inconsistent();
+  const occupied = await occupancy(tx, db, fecha);
+  release(occupied, slot);
+  const ref = ledger(db, fecha);
+  if (Object.keys(occupied).length) tx.set(ref, { ocupados: occupied });
+  else tx.delete(ref);
+}
 export async function invitationSlots(
   tx: Transaction,
   db: Firestore,

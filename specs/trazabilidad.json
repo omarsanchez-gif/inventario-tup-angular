@@ -1008,6 +1008,31 @@
       "evidenceId": "invitaciones-mantenimiento-276d217"
     },
     {
+      "requirement": "RN-MAN-026",
+      "criterion": "MAN-027",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-027",
+      "criterion": "MAN-028",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-028",
+      "criterion": "MAN-029",
+      "verification": "browser",
+      "tests": [
+        "e2e/inventory.spec.ts",
+        "src/app/features/maintenance/closure.facade.spec.ts",
+        "functions/src/users-emulator.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-025",
       "criterion": "MAN-026",
       "verification": "browser",

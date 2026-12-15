@@ -1,3 +1,4 @@
+import { emptyActivities } from '../functions/src/maintenance-activities';
 import { seedMaintenance, seedMaintenanceOverview } from './maintenance-fixture';
 import { seedPdfTemplate } from './responsiva-pdf-fixture';
 import { seedPersonal } from './personal-responsivas-fixture';
@@ -423,6 +424,82 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
     const id = asset.get('mantenimientoProgramadoId');
     if (id) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + id));
     await fixture.cleanup();
+  }
+});
+
+test('MAN-029 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenanceOverview(firestore);
+  const visit = firestore.doc('mantenimientos/visita-' + f.shared);
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const mode = page.getByLabel('Visitas', { exact: true });
+  const dialog = page.getByRole('dialog');
+  const close = button('Mantenimiento realizado de ' + f.shared);
+  const view = button('Ver mantenimiento de ' + f.shared);
+  try {
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver', 'registrar'] });
+    await profile.update({ areaIds: [f.area] });
+    await login(page);
+    await page.goto('/mantenimiento/generales');
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.getByLabel('Buscar', { exact: true }).fill(f.shared);
+    await close.click();
+    await expect(dialog).toContainText('Actividades pendientes: 9');
+    await expect(button('Confirmar cierre')).toHaveCount(0);
+    await button('Cancelar').click();
+    await visit.update({
+      versionActividades: 1,
+      actividades: emptyActivities().map((row) => ({ ...row, estado: 'realizada' })),
+    });
+    await close.click();
+    await expect(button('Confirmar cierre')).toBeEnabled();
+    await button('Cancelar').click();
+    expect((await visit.get()).get('estado')).toBe('programada');
+    await close.click();
+    await dialog.getByLabel('Observaciones (opcional)').fill('Revisión de laboratorio');
+    await button('Agregar hallazgo').click();
+    await expect(button('Confirmar cierre')).toBeDisabled();
+    await dialog.getByLabel('Hallazgo 1', { exact: true }).fill('Puerto pendiente de revisión');
+    await button('Agregar hallazgo').click();
+    await dialog.getByLabel('Hallazgo 2', { exact: true }).fill('Revisar cable');
+    await button('Quitar hallazgo 2').click();
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await button('Confirmar cierre').click();
+    await expect(
+      page.getByText(
+        'Mantenimiento realizado para ' + f.shared + '. Consulte el detalle en Realizadas.',
+      ),
+    ).toBeVisible();
+    await mode.selectOption('pendientes');
+    await expect(page.getByRole('table')).toContainText('1 de 1 pendiente');
+    await view.click();
+    await expect(dialog).toContainText('Revisión de laboratorio');
+    await button('Resolver hallazgo 1').click();
+    await expect(button('Confirmar solución')).toBeDisabled();
+    await dialog.getByLabel('Nota de solución').fill('Puerto reparado');
+    await button('Confirmar solución').click();
+    await expect(dialog).toContainText('Puerto reparado');
+    await button('Cerrar').click();
+    await expect(page.getByText('No hay hallazgos pendientes.')).toBeVisible();
+    await mode.selectOption('realizadas');
+    await expect(page.getByRole('table')).toContainText('Todos resueltos');
+    await view.click();
+    await profile.update({ 'permisos.mantenimientos': ['ver'] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(dialog).toHaveCount(0);
+    await view.click();
+    await expect(dialog).toContainText('Puerto reparado');
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await profile.update({ areaIds: [] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(dialog).toHaveCount(0);
+    await expect(view).toHaveCount(0);
+  } finally {
+    await firestore.recursiveDelete(visit);
+    await f.cleanup();
   }
 });
 
