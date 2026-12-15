@@ -1,3 +1,4 @@
+import type { NoticeStatus } from './maintenance-schedule.js';
 import type { ActivityRecord } from './maintenance-activities.js';
 
 export const maxFindings = 30;
@@ -11,6 +12,7 @@ export interface ClosureDetails extends ActivityRecord {
   version: number;
   fechaRealizada: string;
   tecnico: string;
+  avisoCorreo?: NoticeStatus;
   observaciones: string;
   hallazgos: Finding[];
 }

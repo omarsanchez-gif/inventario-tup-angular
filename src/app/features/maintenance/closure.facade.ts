@@ -1,6 +1,7 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
+import { noticeLabels } from './notice-labels';
 import { GeneralMaintenanceGateway } from './general.gateway';
 import { GeneralMaintenanceFacade } from './general.facade';
 import type { VisitRow } from '../../../../functions/src/maintenance-overview';
@@ -37,6 +38,7 @@ export class ClosureFacade {
   readonly row = signal<VisitRow | null>(null);
   readonly record = signal<ActivityRecord | null>(null);
   readonly detail = signal<ClosureDetails | null>(null);
+  readonly emailStatus = computed(() => noticeLabels[this.detail()?.avisoCorreo ?? 'sin_registro']);
   readonly definitions = computed(() => this.record()?.definiciones ?? activities);
   readonly pending = computed(
     () => this.record()?.actividades.filter((a) => a.estado === 'pendiente').length ?? 0,
@@ -204,7 +206,10 @@ export class ClosureFacade {
       } else {
         this.clear();
         this.notice.set(
-          'Mantenimiento realizado para ' + row.placa + '. Consulte el detalle en Realizadas.',
+          'Mantenimiento realizado para ' +
+            row.placa +
+            '. Consulte el detalle en Realizadas. ' +
+            noticeLabels[result.avisoCorreo ?? 'sin_registro'],
         );
       }
       this.general.refresh();

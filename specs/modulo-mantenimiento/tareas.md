@@ -27,4 +27,8 @@ El ajuste a la etapa 3 incorpora las casillas en Programar visita y una confirma
 
 La etapa 5 y el ajuste de selección múltiple quedaron verificados en staging desde `f245bd1`. [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging). La etapa 6 quedó verificada en staging desde `b2dc690`. [Plantilla y vinculación con las visitas](pruebas.md#verificación-de-la-etapa-6-en-staging). La etapa 7 quedó publicada desde `2aeb000`. [Pruebas de la hoja de campo](pruebas.md#verificación-de-la-etapa-7-en-staging). La etapa 8 se publicó desde `6343895`. [Verificación de horarios y cupos](pruebas.md#verificación-de-la-etapa-8-en-staging). La etapa 9 se publicó desde `7891754`. El 15 de diciembre se confirmó la [recepción de ambos avisos en Gmail](pruebas.md#recepción-en-gmail) y se cerró MAN-023.
 
-La etapa 10 se publicó desde `276d217`. [Pruebas de la invitación y la respuesta](pruebas.md#verificación-de-la-etapa-10-en-staging). La etapa 11 se publicó desde `f24f3cc`. [Verificación del cierre y seguimiento](pruebas.md#verificación-de-la-etapa-11-en-staging). La notificación de conclusión pertenece a la etapa 12 y sigue pendiente.
+La etapa 10 se publicó desde `276d217`. [Pruebas de la invitación y la respuesta](pruebas.md#verificación-de-la-etapa-10-en-staging). La etapa 11 se publicó desde `f24f3cc`. [Verificación del cierre y seguimiento](pruebas.md#verificación-de-la-etapa-11-en-staging).
+
+## Etapa 12. Aviso de conclusión
+
+Aplicar RN-MAN-029 a RN-MAN-031 al cierre existente, comunicar el resultado al operador y comprobar MAN-030 a MAN-032. Pendientes la verificación, la integración y la prueba acotada en staging.

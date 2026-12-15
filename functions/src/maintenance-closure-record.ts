@@ -2,7 +2,12 @@ import { createHash } from 'node:crypto';
 import { FieldValue, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { validDocumentId } from './inventory-scope.js';
-import { currentHolderNames } from './inventory-search.js';
+import {
+  completionForHolder,
+  noticeMode,
+  prepareCompletionNotice,
+  recordedNotice,
+} from './maintenance-notification.js';
 import { maxObservationLength } from './maintenance-activities.js';
 import { activityRecord } from './maintenance-activity-record.js';
 import { releaseVisit } from './maintenance-capacity.js';
@@ -12,7 +17,7 @@ import {
   type ClosureRequest,
   type Finding,
 } from './maintenance-closure.js';
-import { validVisitDate } from './maintenance-schedule.js';
+import { validVisitDate, type NoticeStatus } from './maintenance-schedule.js';
 import { deliveryDay } from './responsiva-confirmation.js';
 
 type Write = Exclude<ClosureRequest, { operation: 'readClosure' }>;
@@ -107,7 +112,8 @@ async function receipt(tx: Transaction, visit: DocumentSnapshot, input: Write, u
   return {
     version,
     stamp,
-    write() {
+    ref,
+    write(avisoCorreo?: NoticeStatus) {
       tx.create(ref, {
         accion: closing ? 'cerrarVisita' : 'resolverHallazgo',
         operadorUid: uid,
@@ -116,7 +122,7 @@ async function receipt(tx: Transaction, visit: DocumentSnapshot, input: Write, u
         fechaRegistro: stamp,
         versionAnterior: input.version,
         version,
-        ...(closing ? {} : { indice: input.indice }),
+        ...(closing ? { avisoCorreo } : { indice: input.indice }),
       });
     },
   };
@@ -133,7 +139,8 @@ export async function closeVisit(
   input: Extract<ClosureRequest, { operation: 'closeVisit' }>,
   uid: string,
   tecnico: string,
-): Promise<ClosureDetails> {
+  domain: string,
+) {
   const capture = await record(tx, visit, input.areaId);
   if (
     capture.versionActividades !== input.versionActividades ||
@@ -142,13 +149,46 @@ export async function closeVisit(
     conflict();
   const event = await receipt(tx, visit, input, uid);
   if (!event || !area || !asset.get('placa')) conflict();
-  const names = await currentHolderNames(tx, [asset]);
+  // Resolve the open custody at commit time, independently of the invitation.
+  const custodyId = asset.get('custodiaId');
+  const custody =
+    asset.get('asignado') === true && validDocumentId(custodyId)
+      ? await tx.get(asset.ref.collection('custodias').doc(custodyId))
+      : null;
+  const holder = custody?.exists && !custody.get('fechaDevolucion') ? custody : null;
+  const personId = holder?.get('usuarioId');
+  const user = validDocumentId(personId)
+    ? await tx.get(visit.ref.firestore.collection('usuarios').doc(personId))
+    : null;
+  const recipient = holder ? { activo: user?.get('activo'), correo: user?.get('correo') } : null;
+  const notice = prepareCompletionNotice(
+    completionForHolder(
+      input,
+      { placa: asset.get('placa'), nombre: asset.get('nombre') ?? '' },
+      recipient,
+      domain,
+    ),
+    domain,
+    noticeMode(
+      process.env,
+      {
+        visitId: visit.id,
+        visitBatch: visit.get('qaLote'),
+        assetId: asset.id,
+        assetBatch: asset.get('qaLote'),
+        userBatch: user?.get('qaLote'),
+        custodyBatch: holder?.get('qaLote'),
+      },
+      'cierre',
+    ),
+  );
   const hallazgos: Finding[] = input.hallazgos.map((descripcion) => ({
     descripcion,
     solucion: null,
   }));
   const details = {
     fechaRealizada: input.fechaRealizada,
+    avisoCorreo: notice.status,
     tecnico,
     observaciones: input.observaciones,
     hallazgos,
@@ -159,7 +199,7 @@ export async function closeVisit(
     area,
     placa: asset.get('placa'),
     equipo: asset.get('nombre') ?? '',
-    custodio: names.get(asset.id) ?? null,
+    custodio: holder ? holder.get('nombre') || asset.get('responsableNombre') || null : null,
     pendientes: hallazgos.length,
     total: hallazgos.length,
   };
@@ -174,8 +214,11 @@ export async function closeVisit(
     actualizadoPor: uid,
     fechaActualizacion: event.stamp,
   });
-  event.write();
-  return { ...details, ...capture, version: event.version };
+  event.write(notice.status);
+  const confirmation: ClosureDetails = { ...details, ...capture, version: event.version };
+  return notice.status === 'procesando'
+    ? { confirmation, mail: notice.mail, receipt: event.ref, closureRef: visit.ref }
+    : confirmation;
 }
 
 // The area and identity at completion stay fixed, even if the equipment moves later.
@@ -199,6 +242,7 @@ export async function closedVisit(
     ...capture,
     version: visit.get('version'),
     tecnico: c.tecnico,
+    avisoCorreo: recordedNotice(c.avisoCorreo),
     fechaRealizada: c.fechaRealizada,
     observaciones: c.observaciones,
     hallazgos: c.hallazgos,

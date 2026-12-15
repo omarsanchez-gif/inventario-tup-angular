@@ -306,6 +306,7 @@ export const manageMaintenanceSchedule = onCall(
               input,
               identity.uid,
               operator,
+              institutionalDomain.value(),
             );
           return activityRecord(tx, activityVisit, input, identity.uid);
         }
@@ -471,7 +472,16 @@ export const manageMaintenanceSchedule = onCall(
     if ('mail' in result && result.mail) {
       const { confirmation, receipt, mail } = result;
       const avisoCorreo = await finishNotice(mail, deliverTestMail, async (status) => {
-        await receipt.update({ avisoCorreo: status, fechaAviso: FieldValue.serverTimestamp() });
+        const stamp = FieldValue.serverTimestamp();
+        const batch = db.batch();
+        batch.update(receipt, { avisoCorreo: status, fechaAviso: stamp });
+        if ('closureRef' in result && result.closureRef) {
+          batch.update(result.closureRef, {
+            'cierre.avisoCorreo': status,
+            'cierre.fechaAviso': stamp,
+          });
+        }
+        await batch.commit();
       });
       return { ...confirmation, avisoCorreo };
     }

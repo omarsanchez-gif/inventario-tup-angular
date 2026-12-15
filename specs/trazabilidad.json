@@ -1032,6 +1032,33 @@
       "evidenceId": "cierre-mantenimiento-f24f3cc"
     },
     {
+      "requirement": "RN-MAN-029",
+      "criterion": "MAN-030",
+      "verification": "emulator",
+      "tests": [
+        "functions/src/maintenance-notification.spec.ts",
+        "functions/src/users-emulator.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-030",
+      "criterion": "MAN-031",
+      "verification": "emulator",
+      "tests": [
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-notification.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-031",
+      "criterion": "MAN-032",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts", "functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-028",
       "criterion": "MAN-029",
       "verification": "browser",
