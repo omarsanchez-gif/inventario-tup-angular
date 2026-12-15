@@ -5,6 +5,30 @@ import { AuthFacade } from '../auth/auth.facade';
 import { capabilityGuard } from './capability.guard';
 
 describe('capabilityGuard', () => {
+  it('MAN-036 revalidates only personal maintenance access and denies a revoked grant', async () => {
+    const auth = {
+      refreshAuthorization: vi.fn().mockResolvedValue(true),
+      can: vi.fn().mockReturnValueOnce(true).mockReturnValue(false),
+    };
+    const router = { createUrlTree: vi.fn((commands) => ({ commands })) };
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthFacade, useValue: auth },
+        { provide: Router, useValue: router },
+      ],
+    });
+    const check = () =>
+      TestBed.runInInjectionContext(() =>
+        capabilityGuard('misMantenimientos')({} as never, {} as never),
+      );
+    expect(await check()).toBe(true);
+    expect(await check()).toEqual({ commands: ['/dashboard'] });
+    expect(auth.refreshAuthorization.mock.calls).toEqual([['standard'], ['standard']]);
+    expect(auth.can.mock.calls).toEqual([
+      ['misMantenimientos', 'ver'],
+      ['misMantenimientos', 'ver'],
+    ]);
+  });
   it('LAY-024 CAT-029 revalidates before allowing the pilot route', async () => {
     const auth = {
       refreshAuthorization: vi.fn().mockResolvedValue(true),

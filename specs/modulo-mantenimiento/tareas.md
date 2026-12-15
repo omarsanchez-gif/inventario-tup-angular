@@ -32,3 +32,7 @@ La etapa 10 se publicó desde `276d217`. [Pruebas de la invitación y la respues
 ## Etapa 12. Aviso de conclusión
 
 La etapa 12 se publicó desde `e46118f`. [Verificación del aviso al custodio y retorno a simulación](pruebas.md#verificación-de-la-etapa-12-en-staging).
+
+## Etapa 13. Mis mantenimientos
+
+Aplicar [RN-MAN-032 a RN-MAN-035](spec.md#etapa-13-mis-mantenimientos), habilitar la ruta personal y registrar la identidad de custodia al cerrar. Pendientes validación, integración y pruebas en staging.

@@ -419,6 +419,194 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
+  it('MAN-033 MAN-034 MAN-035 MAN-036 scopes appointments and completed visits to different deliveries without areas', async () => {
+    const f = await seedMaintenanceOverview(firestore);
+    const email = 'actual-man13@tecplayacar.edu.mx';
+    const actor = await createIdentity(email, { authorized: true, role: 'usuario' });
+    const admin = await createIdentity('admin-man13@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const person = firestore.doc('usuarios/man13-persona'),
+      other = firestore.doc('usuarios/man13-admin');
+    const duplicate = firestore.doc('usuarios/man13-duplicado');
+    const asset = firestore.doc('activos/' + f.assigned),
+      visit = firestore.doc('mantenimientos/visita-' + f.assigned);
+    const custody = asset.collection('custodias').doc('man-entrega'),
+      next = asset.collection('custodias').doc('nueva');
+    const invitation = '3'.repeat(48);
+    const query = { operation: 'listMine', vista: 'programadas', page: 1, search: '' };
+    const call = (data: object, token = actor.idToken) =>
+      callFunction('listMaintenanceVisits', data, token);
+    const mine = async (patch: object = {}, token = actor.idToken) => {
+      const response = await call({ ...query, ...patch }, token);
+      expect(response.status).toBe(200);
+      return (await response.json()).result;
+    };
+    const closed = { vista: 'realizadas' };
+    const grant = { misMantenimientos: ['ver'] };
+    const legacy = firestore.doc('mantenimientos/man13-anterior');
+    const extra = Array.from({ length: 10 }, (_, i) =>
+      firestore.doc('mantenimientos/man13-extra-' + i),
+    );
+    try {
+      const data = {
+        uid: actor.localId,
+        correo: email,
+        rol: 'usuario',
+        activo: true,
+        nombre: 'Nombre repetido',
+        areaIds: [],
+        permisos: grant,
+      };
+      await person.create(data);
+      await other.create({ uid: admin.localId, rol: 'admin', activo: true, nombre: data.nombre });
+      await custody.update({ usuarioId: person.id, nombre: data.nombre });
+      const fecha = '2099-05-01';
+      const row = { fecha, placa: f.assigned, equipo: f.assigned };
+      await visit.update({
+        fechaProgramada: fecha,
+        invitacionId: invitation,
+        usuarioCustodioId: person.id,
+        custodiaId: custody.id,
+        respuestaInvitacion: null,
+      });
+      expect((await callFunction('listMaintenanceVisits', query)).status).toBe(401);
+      expect((await call({})).status).toBe(403);
+      for (const change of [
+        { usuarioId: other.id },
+        { areaId: f.area },
+        { activoId: asset.id },
+        { visitaId: visit.id },
+        { vista: 'pendientes' },
+        { search: 'x'.repeat(151) },
+        { page: 0 },
+      ]) {
+        expect((await call({ ...query, ...change })).status).toBe(400);
+      }
+      expect(await mine()).toEqual({
+        page: 1,
+        total: 1,
+        items: [{ ...row, respuesta: 'pendiente', invitacionId: invitation }],
+      });
+      expect((await mine({}, admin.idToken)).total).toBe(0);
+      expect((await mine({ search: f.shared })).total).toBe(0);
+      await visit.update({ respuestaInvitacion: 'aceptada' });
+      expect((await mine()).items).toEqual([{ ...row, respuesta: 'aceptada' }]);
+      await visit.update({ fechaProgramada: '2000-01-01', respuestaInvitacion: null });
+      expect((await mine()).items).toEqual([{ ...row, fecha: '2000-01-01', respuesta: 'vencida' }]);
+      await visit.update({ fechaProgramada: fecha, custodiaId: 'otra' });
+      expect((await mine()).items).toEqual([{ ...row, respuesta: 'ninguna' }]);
+      await visit.update({ custodiaId: custody.id, usuarioCustodioId: other.id });
+      expect((await mine()).items).toEqual([{ ...row, respuesta: 'ninguna' }]);
+      await asset.update({ tipoEstado: 'archived' });
+      expect((await mine()).total).toBe(0);
+      await asset.update({ tipoEstado: 'deployable' });
+      await custody.update({ fechaDevolucion: new Date() });
+      expect((await mine()).total).toBe(0);
+      await next.create({ usuarioId: person.id, nombre: data.nombre, fechaEntrega: new Date() });
+      await asset.update({ custodiaId: next.id });
+      await visit.update({
+        versionActividades: 1,
+        actividades: emptyActivities().map((a) => ({
+          ...a,
+          estado: 'realizada',
+          observacion: 'Solo técnico',
+        })),
+      });
+      const day = deliveryDay(new Date());
+      const close = {
+        operation: 'closeVisit',
+        visitaId: visit.id,
+        areaId: f.area,
+        version: 1,
+        versionActividades: 1,
+        solicitudId: randomUUID(),
+        fechaRealizada: day,
+        observaciones: 'Revisión completa',
+        hallazgos: ['Detalle interno'],
+      };
+      expect((await callFunction('manageMaintenanceSchedule', close, actor.idToken)).status).toBe(
+        403,
+      );
+      expect((await callFunction('manageMaintenanceSchedule', close, admin.idToken)).ok).toBe(true);
+      const saved = await visit.get();
+      expect(saved.get('cierre')).toMatchObject({
+        usuarioCustodioId: person.id,
+        custodiaId: next.id,
+      });
+      await next.update({ fechaDevolucion: FieldValue.serverTimestamp() });
+      await asset.update({ areaId: f.otherArea, custodiaId: custody.id });
+      await custody.update({ fechaDevolucion: FieldValue.delete(), usuarioId: other.id });
+      await legacy.create({
+        estado: 'realizada',
+        activoId: asset.id,
+        usuarioCustodioId: person.id,
+        fechaCierre: saved.get('fechaCierre'),
+        cierre: {
+          custodio: data.nombre,
+          placa: 'ANTERIOR',
+          fechaRealizada: day,
+          observaciones: 'Oculto',
+        },
+      });
+      const result = {
+        fecha: day,
+        placa: f.assigned,
+        equipo: f.assigned,
+        observaciones: close.observaciones,
+      };
+      expect(await mine(closed)).toEqual({ items: [result], total: 1, page: 1 });
+      expect((await mine(closed, admin.idToken)).total).toBe(0);
+      expect((await mine({ ...closed, search: 'interno' })).total).toBe(0);
+      expect((await mine({ ...closed, search: 'revision' })).total).toBe(1);
+      expect((await mine()).total).toBe(0);
+      await next.update({ usuarioId: other.id });
+      expect((await mine(closed)).total).toBe(0);
+      await next.update({ usuarioId: person.id });
+      const batch = firestore.batch();
+      extra.forEach((ref, i) =>
+        batch.create(ref, {
+          estado: 'realizada',
+          activoId: asset.id,
+          fechaCierre: saved.get('fechaCierre'),
+          cierre: {
+            ...saved.get('cierre'),
+            fechaRealizada: '2001-01-0' + ((i % 9) + 1),
+            observaciones: '',
+          },
+        }),
+      );
+      await batch.commit();
+      const first = await mine(closed);
+      expect(first.total).toBe(11);
+      expect(first.items).toHaveLength(10);
+      expect(first.items[0]).toEqual(result);
+      const last = await mine({ ...closed, page: 5 });
+      expect(last.page).toBe(2);
+      expect(last.items).toEqual([
+        { ...result, fecha: '2001-01-01', observaciones: 'Sin observaciones' },
+      ]);
+      await duplicate.create(data);
+      expect((await call(query)).status).toBe(403);
+      await duplicate.delete();
+      await person.update({ rol: 'admin' });
+      expect((await call(query)).status).toBe(403);
+      await person.update({ rol: 'usuario', activo: false });
+      expect((await call(query)).status).toBe(403);
+      await person.update({ activo: true, permisos: { mantenimientos: ['ver'] } });
+      expect((await call({ ...query, ...closed })).status).toBe(403);
+    } finally {
+      await firestore.recursiveDelete(visit);
+      await Promise.all(
+        [person, other, duplicate, next, legacy, ...extra].map((ref) => ref.delete()),
+      );
+      await auth.deleteUser(actor.localId);
+      await auth.deleteUser(admin.localId);
+      await f.cleanup();
+    }
+  }, 90000);
+
   it('MAN-030 MAN-031 MAN-032 uses only the current custody, preserves closure and never recreates a notice', async () => {
     const f = await seedMaintenanceOverview(firestore);
     const actor = await createIdentity('operador-man12@tecplayacar.edu.mx', {

@@ -113,21 +113,14 @@
               >
             }
             @for (option of maintenanceOptions(); track option.id) {
-              @if (option.id === 'mantenimientos') {
-                <a
-                  class="navigation__sublink"
-                  routerLink="/mantenimiento/generales"
-                  routerLinkActive="navigation__sublink--active"
-                  ariaCurrentWhenActive="page"
-                  (click)="closeNavigationOnMobile()"
-                  >{{ option.label }}</a
-                >
-              } @else {
-                <button class="navigation__sublink navigation__pending" type="button" disabled>
-                  <span>{{ option.label }}</span
-                  ><small>Próximamente</small>
-                </button>
-              }
+              <a
+                class="navigation__sublink"
+                [routerLink]="option.route"
+                routerLinkActive="navigation__sublink--active"
+                ariaCurrentWhenActive="page"
+                (click)="closeNavigationOnMobile()"
+                >{{ option.label }}</a
+              >
             }
           </div>
         </div>

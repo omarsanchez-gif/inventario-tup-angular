@@ -24,7 +24,7 @@
 
 **RN-MAN-003. Permisos en Usuarios.** El administrador gestiona cuatro permisos en el apartado Mantenimiento. «Ver propios» corresponde al custodio, incluso sin áreas. «Ver generales» usa las áreas ya asignadas al usuario. «Programar» y «Registrar mantenimiento» son independientes entre sí y requieren Ver generales. Registrar comprende en las etapas siguientes la captura de las actividades y el cierre de la visita. Al quitar Ver generales se retiran ambas acciones y se conserva Ver propios. El administrador tiene acceso por rol. Un usuario ordinario parte sin acceso.
 
-**RN-MAN-004. Menú.** El grupo Mantenimiento del sidebar muestra «Mis mantenimientos» y «Ver mantenimientos generales» según el permiso de lectura de cada opción. Al revalidar la sesión se retiran las opciones revocadas y se oculta un grupo vacío. En esta etapa las opciones indican «Próximamente» y se presentan deshabilitadas. Las consultas se habilitarán al entregar las etapas 4 y 13.
+**RN-MAN-004. Menú.** El grupo Mantenimiento del sidebar muestra «Mis mantenimientos» y «Ver mantenimientos generales» según el permiso de lectura de cada opción. Al revalidar la sesión se retiran las opciones revocadas y se oculta un grupo vacío. Las opciones se habilitan al entregar las etapas 4 y 13 respectivamente para la consulta general y personal.
 
 ## Etapa 3. Programar y reprogramar visitas
 
@@ -100,4 +100,14 @@
 
 **RN-MAN-030. Un solo intento.** El cierre conserva sus garantías de RN-MAN-028. Solo la operación que lo confirma puede iniciar un envío después del commit. Consultar, repetir la solicitud, resolver hallazgos o perder una carrera de versiones no origina otro intento. La ausencia de custodia o correo válido y el fallo o incertidumbre del servicio conservan el cierre. La aceptación del proveedor no acredita la recepción. Rige la restricción de pruebas de [Integraciones](../integraciones.md).
 
-**RN-MAN-031. Información al operador.** Antes de confirmar, el diálogo advierte qué observaciones recibe el custodio. Al cerrar y en el detalle de Realizadas se comunica el resultado del aviso sin exponer la dirección, bajo los mismos permisos y área del cierre. Cierres anteriores sin estado muestran «Sin registro del aviso» y no se reenvían. Las etapas 13 y 14 quedan pendientes.
+**RN-MAN-031. Información al operador.** Antes de confirmar, el diálogo advierte qué observaciones recibe el custodio. Al cerrar y en el detalle de Realizadas se comunica el resultado del aviso sin exponer la dirección, bajo los mismos permisos y área del cierre. Cierres anteriores sin estado muestran «Sin registro del aviso» y no se reenvían. La consulta personal corresponde a la etapa 13.
+
+## Etapa 13. Mis mantenimientos
+
+**RN-MAN-032. Consulta personal.** En Mantenimiento → Mis mantenimientos el servidor exige sesión institucional autorizada y un único perfil activo vinculado al UID con rol coincidente y Ver propios (`misMantenimientos.ver`, incluido por rol para Administración). Siempre se limita a la persona autenticada, incluso para administradores. No se necesitan áreas, Ver generales ni Activos. Ver generales por sí solo no habilita la consulta personal. El cliente no elige persona, visita, activo o área.
+
+**RN-MAN-033. Programadas.** La cita corresponde al custodio actual de la computadora elegible con visita vinculada y entrega abierta. Tras devolución deja de aparecer y tras reasignación la ve el nuevo custodio. Se muestran fecha, franja en hora de Cancún cuando exista, placa, equipo y respuesta propia. Solo una invitación pendiente, vigente y dirigida a esa misma persona y entrega ofrece «Revisar y responder». Se reutiliza el flujo de RN-MAN-023 a RN-MAN-025 con validación independiente al abrir y confirmar. Sin invitación válida se conserva la cita sin enlace ni respuesta de otra custodia.
+
+**RN-MAN-034. Realizadas.** Se conserva la identidad del custodio y su entrega en la transacción de cierre, aunque sean distintas a las de programación. Solo esa persona conserva la consulta después de una devolución, traslado o reasignación. Se muestran placa, equipo, fecha realizada y observaciones generales del cierre o «Sin observaciones». Los cierres sin titular verificable, incluidos los anteriores con solo nombre o datos de la cita, se omiten. No se reconstruye ni migra el pasado.
+
+**RN-MAN-035. Presentación y privacidad.** Vista inicial Programadas por fecha ascendente y Realizadas por fecha real descendente. Búsqueda dinámica de datos visibles, páginas de diez, estados de carga, vacío y reintento, navegación accesible desde 320 px. Al perder sesión o permiso se limpian los resultados y se descartan respuestas tardías. No se exponen áreas, identidades, notas por actividad, hallazgos, datos técnicos, acciones administrativas ni PDF de campo. La consulta no modifica reservas, respuestas ni avisos. El historial en Activos queda para la etapa 14.

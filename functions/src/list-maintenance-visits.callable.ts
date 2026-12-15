@@ -1,6 +1,13 @@
 import { type Query, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { adminIdentity, firestore as db } from './authorization-runtime.js';
+import { adminIdentity, firestore as db, institutionalDomain } from './authorization-runtime.js';
+import { address } from './maintenance-notification.js';
+import {
+  personalAppointments,
+  personalCompletions,
+  personalFilters,
+  personalPage,
+} from './personal-maintenance.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, inventoryViewTypes, validDocumentId } from './inventory-scope.js';
 import { currentHolderNames, readLabels } from './inventory-search.js';
@@ -273,22 +280,50 @@ export const listMaintenanceVisits = onCall(
   async (request) => {
     const identity = adminIdentity(request.auth);
     if (!identity) throw new HttpsError('unauthenticated', 'Se requiere iniciar sesión.');
+    const mine = request.data?.operation === 'listMine';
     const denied = () =>
-      new HttpsError('permission-denied', 'Se requiere Ver mantenimientos generales.');
+      new HttpsError(
+        'permission-denied',
+        mine ? 'Se requiere Ver propios.' : 'Se requiere Ver mantenimientos generales.',
+      );
     if (!identity.authorized) throw denied();
-    const input = filters(request.data);
+    const input = mine ? personalFilters(request.data) : filters(request.data);
     return db.runTransaction(
       async (tx) => {
         const profiles = await tx.get(
           db.collection('usuarios').where('uid', '==', identity.uid).limit(2),
         );
-        const profile = profiles.size === 1 ? profiles.docs[0]?.data() : undefined;
+        const person = profiles.size === 1 ? profiles.docs[0] : undefined;
+        const profile = person?.data();
         if (
+          !person ||
           !profile ||
           profile['rol'] !== identity.role ||
-          !canonicalPermissionFromData(profile, 'mantenimientos', 'ver')
+          !canonicalPermissionFromData(
+            profile,
+            mine ? 'misMantenimientos' : 'mantenimientos',
+            'ver',
+          )
         )
           throw denied();
+        if ('operation' in input) {
+          if (input.vista === 'realizadas')
+            return personalPage(await personalCompletions(tx, person.id), input);
+          const domain = institutionalDomain.value(),
+            token = request.auth?.token;
+          const email = token?.email_verified === true ? address(token.email, domain) : null;
+          const category = process.env['MANTENIMIENTO_CATEGORIA_ID'];
+          if (!validDocumentId(category))
+            throw new HttpsError('failed-precondition', 'Revise la configuración de Computadora.');
+          const own = await personalAppointments(
+            tx,
+            await scheduledAssets(tx, null),
+            category,
+            person.id,
+            !!email && address(profile['correo'], domain) === email,
+          );
+          return personalPage(own, input);
+        }
         const areas = identity.role === 'admin' ? null : assignedAreas(profile['areaIds']);
         if (input.vista === 'realizadas' || input.vista === 'pendientes')
           return list(
