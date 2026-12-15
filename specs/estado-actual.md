@@ -2,9 +2,9 @@
 
 ## Estado de staging al 15 de diciembre de 2026
 
-Las etapas 1 a 12 de Mantenimiento están verificadas en `inventario-stg`. Hosting publicó la versión `b499696e09d7e942` desde `e46118f`. El cierre informa del aviso al custodio vigente con las observaciones generales. El correo volvió a simulación y el mínimo de instancias sigue en cero. [Verificación de MAN-030 a MAN-032](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-12-en-staging).
+Las etapas 1 a 13 de Mantenimiento están verificadas en `inventario-stg`. Hosting publicó la versión `724603e84364e940` desde `86e8fe8`. Mis mantenimientos muestra citas de la entrega vigente y cierres del titular acreditado, incluso sin áreas. Los cierres anteriores sin identidad comprobable permanecen solo en la consulta general. El correo sigue en simulación y el mínimo de instancias en cero. [Verificación de MAN-033 a MAN-036](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-13-en-staging).
 
-Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. La etapa 13 de Mantenimiento, Mis mantenimientos para el custodio, sigue pendiente. [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. Queda pendiente la etapa 14 de Mantenimiento, historial en Activos y validación del ciclo completo. [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
 
 ## Responsivas · etapa 9
 

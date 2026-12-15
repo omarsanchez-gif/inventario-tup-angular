@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "mis-mantenimientos-86e8fe8",
+      "sha": "86e8fe8c75d88eda6f241b389b8f385f67476ffc",
+      "status": "passed",
+      "command": "GitHub Actions validate 49649515285, emuladores, Chromium y visita sintética en inventario-stg",
+      "result": "El custodio sin áreas consultó sus visitas y abrió la invitación en emuladores. En staging, Administración no vio en su lista personal una cita ni el cierre de otro titular. Ocho documentos retirados. Correo simulado y mínimo cero.",
+      "criteria": ["MAN-033", "MAN-034", "MAN-035", "MAN-036"]
+    },
+    {
       "id": "aviso-conclusion-e46118f",
       "sha": "e46118fcfa6c5f53289b9c00f93a6d8ff073bbed",
       "status": "passed",
@@ -1074,21 +1082,24 @@
       "criterion": "MAN-033",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "mis-mantenimientos-86e8fe8"
     },
     {
       "requirement": "RN-MAN-033",
       "criterion": "MAN-034",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "mis-mantenimientos-86e8fe8"
     },
     {
       "requirement": "RN-MAN-034",
       "criterion": "MAN-035",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "mis-mantenimientos-86e8fe8"
     },
     {
       "requirement": "RN-MAN-035",
@@ -1099,7 +1110,8 @@
         "src/app/features/maintenance/personal.facade.spec.ts",
         "src/app/core/guards/capability.guard.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "mis-mantenimientos-86e8fe8"
     },
     {
       "requirement": "RN-MAN-028",
