@@ -1,0 +1,129 @@
+@let filters = vm.filters();
+@let completed = filters.vista === 'realizadas';
+<section aria-labelledby="personal-maintenance-title">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Mantenimiento</p>
+      <h1 class="page-title" id="personal-maintenance-title">Mis mantenimientos</h1>
+    </div>
+  </header>
+  <div class="table-toolbar visit-filters">
+    <div class="field">
+      <label for="personal-mode">Visitas</label>
+      <select #mode id="personal-mode" [value]="filters.vista" (change)="changeMode(mode.value)">
+        <option value="programadas">Programadas</option>
+        <option value="realizadas">Realizadas</option>
+      </select>
+    </div>
+    <div class="field table-search">
+      <label for="personal-search">Buscar</label>
+      <input
+        #search
+        type="search"
+        id="personal-search"
+        maxlength="150"
+        autocomplete="off"
+        [placeholder]="
+          completed
+            ? 'Fecha, placa, equipo u observaciones'
+            : 'Fecha, horario, placa, equipo o respuesta'
+        "
+        [value]="filters.search"
+        (input)="vm.change({ search: search.value }, true)"
+      />
+    </div>
+    @if (filters.search) {
+      <button class="button button--secondary" type="button" (click)="vm.change({ search: '' })">
+        Limpiar búsqueda
+      </button>
+    }
+  </div>
+  @if (vm.loading()) {
+    <p role="status">Consultando sus mantenimientos…</p>
+  } @else if (vm.error()) {
+    <p role="alert" class="alert alert--error">{{ vm.error() }}</p>
+    <button class="button button--secondary" type="button" (click)="vm.refresh()">
+      Reintentar
+    </button>
+  } @else if (vm.result(); as result) {
+    @if (result.items.length) {
+      <div class="card data-table-region">
+        <table
+          class="data-table"
+          [attr.aria-label]="completed ? 'Mis visitas realizadas' : 'Mis visitas programadas'"
+        >
+          <thead>
+            <tr>
+              <th scope="col">{{ completed ? 'Fecha realizada' : 'Fecha programada' }}</th>
+              @if (!completed) {
+                <th scope="col">Horario (Cancún)</th>
+              }
+              <th scope="col">Placa</th>
+              <th scope="col">Equipo</th>
+              <th scope="col">{{ completed ? 'Observaciones' : 'Respuesta' }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of result.items; track $index) {
+              <tr>
+                <td>
+                  <span class="visit-label" aria-hidden="true">{{
+                    completed ? 'Fecha realizada' : 'Fecha programada'
+                  }}</span
+                  >{{ formatDate(row.fecha) }}
+                </td>
+                @if (!completed) {
+                  <td>
+                    <span class="visit-label" aria-hidden="true">Horario (Cancún)</span
+                    >{{ interval(row.franja) || 'Sin franja definida' }}
+                  </td>
+                }
+                <td><span class="visit-label" aria-hidden="true">Placa</span>{{ row.placa }}</td>
+                <td>
+                  <span class="visit-label" aria-hidden="true">Equipo</span
+                  >{{ row.equipo || 'Computadora' }}
+                </td>
+                @if (completed) {
+                  <td>
+                    <span class="visit-label" aria-hidden="true">Observaciones</span
+                    ><span class="observations">{{ row.observaciones }}</span>
+                  </td>
+                } @else {
+                  <td>
+                    <span class="visit-label" aria-hidden="true">Respuesta</span>
+                    <span
+                      >{{ responses[row.respuesta ?? 'ninguna'] }}
+                      @if (row.invitacionId) {
+                        <a
+                          class="reply-link"
+                          [routerLink]="invitationRoute(row.invitacionId)"
+                          [attr.aria-label]="'Revisar y responder a la visita de ' + row.placa"
+                          >Revisar y responder</a
+                        >
+                      }
+                    </span>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-pagination
+        [page]="result.page"
+        [totalItems]="result.total"
+        (pageChange)="vm.change({ page: $event })"
+      />
+    } @else {
+      <p role="status">
+        {{
+          filters.search
+            ? 'No hay resultados para esta búsqueda.'
+            : completed
+              ? 'No tiene mantenimientos realizados.'
+              : 'No tiene visitas programadas.'
+        }}
+      </p>
+    }
+  }
+</section>

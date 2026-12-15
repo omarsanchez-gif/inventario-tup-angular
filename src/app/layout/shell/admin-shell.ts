@@ -103,9 +103,8 @@ export class AdminShell implements OnDestroy {
       this.sessionScope.registerCapabilityListener('mantenimientos', (change) => {
         if (
           !change.allowed &&
-          ((change.action === 'programar' &&
-            this.router.url.startsWith('/mantenimiento/programar')) ||
-            (change.action === 'ver' && this.router.url.startsWith('/mantenimiento/generales')))
+          change.action === 'programar' &&
+          this.router.url.startsWith('/mantenimiento/programar')
         )
           void this.router.navigateByUrl('/dashboard', { replaceUrl: true });
       }),
@@ -135,7 +134,11 @@ export class AdminShell implements OnDestroy {
         if (this.responsivasActive()) this.responsivasOpen.set(true);
         if (event.urlAfterRedirects.startsWith('/configuraciones/')) this.settingsOpen.set(true);
       });
-    for (const { id: module } of [...permissionModuleDefinitions, ...responsivaModuleDefinitions]) {
+    for (const { id: module } of [
+      ...permissionModuleDefinitions,
+      ...responsivaModuleDefinitions,
+      ...maintenanceModuleDefinitions,
+    ]) {
       this.unregisterCapabilityListeners.push(
         this.sessionScope.registerCapabilityListener(module, (change) => {
           if (change.action === 'ver' && !change.allowed && this.routeUsesModule(module)) {
@@ -180,9 +183,11 @@ export class AdminShell implements OnDestroy {
   }
 
   private routeUsesModule(module: PermissionModule): boolean {
-    const definition = [...permissionModuleDefinitions, ...responsivaModuleDefinitions].find(
-      ({ id }) => id === module,
-    );
+    const definition = [
+      ...permissionModuleDefinitions,
+      ...responsivaModuleDefinitions,
+      ...maintenanceModuleDefinitions,
+    ].find(({ id }) => id === module);
     return definition ? this.router.url.startsWith(definition.route) : false;
   }
 }

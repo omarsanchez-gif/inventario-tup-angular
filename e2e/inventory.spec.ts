@@ -1050,6 +1050,92 @@ test('MAN-007 MAN-008 lists maintenance by current area, searches, paginates and
   }
 });
 
+test('MAN-034 MAN-036 presents personal visits only, opens a current invitation without accepting and revokes access at 320px', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenanceOverview(firestore);
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  const custody = firestore.doc('activos/' + f.assigned + '/custodias/man-entrega');
+  const visit = firestore.doc('mantenimientos/visita-' + f.assigned);
+  const done = firestore.doc('mantenimientos/man13-realizada');
+  const key = '8'.repeat(48),
+    url = '/mantenimiento/mis-mantenimientos';
+  const table = page.getByRole('table');
+  const mode = page.getByLabel('Visitas', { exact: true });
+  const search = page.getByLabel('Buscar', { exact: true });
+  const narrow = async () =>
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
+  try {
+    await setSyntheticAccess('usuario', { misMantenimientos: ['ver'] });
+    await profile.update({ areaIds: [] });
+    await custody.update({
+      usuarioId: profile.id,
+      fechaEntrega: Timestamp.fromDate(new Date('2025-01-01')),
+    });
+    await visit.update({
+      fechaProgramada: '2099-06-12',
+      franja: '09:00-10:00',
+      invitacionId: key,
+      respuestaInvitacion: null,
+      usuarioCustodioId: profile.id,
+      custodiaId: custody.id,
+    });
+    await done.create({
+      activoId: f.assigned,
+      estado: 'realizada',
+      fechaCierre: Timestamp.fromDate(new Date('2026-01-12')),
+      cierre: {
+        usuarioCustodioId: profile.id,
+        custodiaId: custody.id,
+        fechaRealizada: '2026-01-11',
+        placa: f.assigned,
+        equipo: 'Portátil',
+        observaciones: 'Revisión completa',
+        tecnico: 'Privado',
+        hallazgos: [{ descripcion: 'Privado' }],
+      },
+    });
+    await login(page);
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.getByRole('button', { name: 'Mostrar menú principal' }).click();
+    await page.getByRole('button', { name: 'Mantenimiento', exact: true }).click();
+    await page.getByRole('link', { name: 'Mis mantenimientos', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Mis mantenimientos' })).toBeVisible();
+    await expect(table).toContainText('09:00 – 10:00');
+    await expect(table).not.toContainText(f.shared);
+    await expect(page.getByLabel('Filtrar por área')).toHaveCount(0);
+    await narrow();
+    await page.getByRole('link', { name: /Revisar y responder/ }).click();
+    await expect(page.getByRole('button', { name: 'Aceptar visita' })).toBeVisible();
+    expect((await visit.get()).get('respuestaInvitacion')).toBeNull();
+    expect((await visit.collection('eventos').get()).empty).toBe(true);
+    await page.goto(url);
+    await mode.selectOption('realizadas');
+    await expect(table).toContainText('Revisión completa');
+    await expect(table).toContainText('11/01/2026');
+    await expect(table).not.toContainText('Privado');
+    await expect(table.getByRole('link')).toHaveCount(0);
+    await search.fill('Privado');
+    await expect(page.getByText('No hay resultados para esta búsqueda.')).toBeVisible();
+    await search.fill('revision');
+    await expect(table).toContainText('Portátil');
+    await narrow();
+    await profile.update({ 'permisos.misMantenimientos': [] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page).toHaveURL(/\/dashboard$/u);
+    await page.goto(url);
+    await expect(page).toHaveURL(/\/dashboard$/u);
+  } finally {
+    await done.delete();
+    await f.cleanup();
+  }
+});
+
 test('MAN-004 shows each permitted maintenance option at 320px and removes the revoked group', async ({
   page,
 }) => {
@@ -1064,9 +1150,9 @@ test('MAN-004 shows each permitted maintenance option at 320px and removes the r
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const group = page.locator('#maintenance-navigation');
-  const own = group.getByRole('button', { name: /Mis mantenimientos.*Próximamente/u });
+  const own = group.getByRole('link', { name: 'Mis mantenimientos', exact: true });
   const general = group.getByRole('link', { name: 'Ver mantenimientos generales' });
-  await expect(own).toBeDisabled();
+  await expect(own).toHaveAttribute('href', '/mantenimiento/mis-mantenimientos');
   await expect(general).toHaveCount(0);
   const refresh = () => page.evaluate(() => window.dispatchEvent(new Event('focus')));
   await profile.update({ 'permisos.mantenimientos': ['ver'] });

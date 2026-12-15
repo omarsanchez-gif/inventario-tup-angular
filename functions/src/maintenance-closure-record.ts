@@ -1,5 +1,10 @@
 import { createHash } from 'node:crypto';
-import { FieldValue, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
+import {
+  FieldValue,
+  Timestamp,
+  type DocumentSnapshot,
+  type Transaction,
+} from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { validDocumentId } from './inventory-scope.js';
 import {
@@ -193,7 +198,10 @@ export async function closeVisit(
     observaciones: input.observaciones,
     hallazgos,
   };
+  const identified = user?.exists && holder?.get('fechaEntrega') instanceof Timestamp;
   const cierre = {
+    usuarioCustodioId: identified ? user.id : null,
+    custodiaId: identified ? custodyId : null,
     ...details,
     areaId: input.areaId,
     area,

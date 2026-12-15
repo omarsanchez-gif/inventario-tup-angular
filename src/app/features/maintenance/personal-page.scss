@@ -1,0 +1,24 @@
+@use 'visit-table';
+.visit-filters {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+}
+.visit-filters > * {
+  min-width: 0;
+}
+@media (min-width: 48rem) {
+  .visit-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  }
+}
+.data-table td {
+  overflow-wrap: anywhere;
+}
+.observations {
+  white-space: pre-wrap;
+}
+.reply-link {
+  display: block;
+  margin-top: var(--space-1);
+}

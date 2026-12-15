@@ -48,6 +48,13 @@ export const routes: Routes = [
         title: 'Invitación de mantenimiento | Sistema de Inventario TUP',
       },
       {
+        path: 'mantenimiento/mis-mantenimientos',
+        canActivate: [capabilityGuard('misMantenimientos')],
+        loadComponent: () =>
+          import('./features/maintenance/personal-page').then((m) => m.PersonalMaintenancePage),
+        title: 'Mis mantenimientos | Sistema de Inventario TUP',
+      },
+      {
         path: 'mantenimiento/generales',
         canActivate: [capabilityGuard('mantenimientos')],
         loadComponent: () =>

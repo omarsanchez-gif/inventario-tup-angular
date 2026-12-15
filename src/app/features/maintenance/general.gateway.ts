@@ -3,6 +3,8 @@ import type { ClosureRequest, ClosureDetails } from '../../../../functions/src/m
 import { FIREBASE_FUNCTIONS } from '../../core/firebase/firebase.tokens';
 import { stagingCallable } from '../../core/firebase/catalog-read-callable';
 import type {
+  PersonalVisitFilters,
+  PersonalVisitList,
   VisitFilters,
   VisitList,
   VisitPdfRequest,
@@ -37,6 +39,14 @@ export class GeneralMaintenanceGateway {
         this.functions,
         'manageMaintenanceSchedule',
       )(input)
+    ).data;
+  }
+  async mine(filters: PersonalVisitFilters) {
+    return (
+      await stagingCallable<PersonalVisitFilters, PersonalVisitList>(
+        this.functions,
+        'listMaintenanceVisits',
+      )(filters)
     ).data;
   }
   async list(filters: VisitFilters) {

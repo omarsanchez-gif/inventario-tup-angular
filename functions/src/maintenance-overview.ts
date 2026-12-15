@@ -47,3 +47,25 @@ export interface VisitPdfResult {
   placa: string;
   plantillaVersion: number;
 }
+
+export const personalReplyLabels = { ...replyLabels, vencida: 'Plazo vencido' } as const;
+export interface PersonalVisitFilters {
+  operation: 'listMine';
+  vista: 'programadas' | 'realizadas';
+  page: number;
+  search: string;
+}
+export interface PersonalVisit {
+  fecha: string;
+  placa: string;
+  equipo: string;
+  franja?: string;
+  respuesta?: keyof typeof personalReplyLabels;
+  invitacionId?: string;
+  observaciones?: string;
+}
+export interface PersonalVisitList {
+  items: PersonalVisit[];
+  page: number;
+  total: number;
+}
