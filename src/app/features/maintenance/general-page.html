@@ -363,6 +363,7 @@
             Realizado el <strong>{{ formatDate(detail.fechaRealizada) }}</strong> por
             {{ detail.tecnico }}.
           </p>
+          <p><strong>Aviso de conclusión</strong><br />{{ closure.emailStatus() }}</p>
           <p>
             <strong>Observaciones</strong><br />{{ detail.observaciones || 'Sin observaciones' }}
           </p>
@@ -489,9 +490,14 @@
           </div>
           <div class="field">
             <label for="final-notes">Observaciones (opcional)</label>
+            <p class="dialog__help" id="final-notes-help">
+              El aviso al custodio incluye estas observaciones junto con la placa, el equipo y la
+              fecha real. Los hallazgos y las notas por actividad quedan internos.
+            </p>
             <textarea
               #notes
               id="final-notes"
+              aria-describedby="final-notes-help"
               rows="3"
               [maxLength]="maxLength"
               [value]="closure.observations()"

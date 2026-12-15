@@ -419,6 +419,103 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
+  it('MAN-030 MAN-031 MAN-032 uses only the current custody, preserves closure and never recreates a notice', async () => {
+    const f = await seedMaintenanceOverview(firestore);
+    const actor = await createIdentity('operador-man12@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const profile = firestore.doc('usuarios/man12-admin');
+    const person = firestore.doc('usuarios/man12-actual');
+    const asset = firestore.doc('activos/' + f.assigned);
+    const custody = asset.collection('custodias').doc('man-entrega');
+    const run = (data: object) => callFunction('manageMaintenanceSchedule', data, actor.idToken);
+    const email = 'actual@tecplayacar.edu.mx';
+    const cases = [
+      { activo: true, correo: email, status: 'simulado' },
+      { activo: false, correo: email, status: 'sin_destinatario' },
+      { activo: true, correo: 'usuario@example.org', status: 'sin_destinatario' },
+      { activo: true, correo: email, status: 'sin_custodio', returned: true },
+    ];
+    const visits = cases.map((_, i) => firestore.doc('mantenimientos/qa-man12-' + i));
+    try {
+      await profile.create({
+        uid: actor.localId,
+        rol: 'admin',
+        activo: true,
+        nombre: 'Administrador',
+      });
+      await custody.update({ usuarioId: person.id });
+      for (const [i, visit] of visits.entries()) {
+        const scenario = cases[i];
+        await person.set({
+          activo: scenario.activo,
+          correo: scenario.correo,
+          areaIds: [],
+          rol: 'usuario',
+        });
+        if (scenario.returned) await custody.update({ fechaDevolucion: new Date() });
+        await asset.update({ mantenimientoProgramadoId: visit.id });
+        await visit.create({
+          activoId: f.assigned,
+          areaId: f.area,
+          fechaProgramada: '2026-01-01',
+          estado: 'programada',
+          usuarioCustodioId: 'anterior',
+          custodiaId: 'anterior',
+          version: 1,
+          versionActividades: 1,
+          actividades: emptyActivities().map((a) => ({
+            ...a,
+            estado: 'realizada',
+            observacion: 'Interna',
+          })),
+        });
+        const target = { areaId: f.area, visitaId: visit.id };
+        const request = {
+          operation: 'closeVisit',
+          ...target,
+          version: 1,
+          versionActividades: 1,
+          solicitudId: randomUUID(),
+          fechaRealizada: deliveryDay(new Date()),
+          observaciones: 'Equipo listo',
+          hallazgos: ['Interno'],
+        };
+        expect((await run({ ...request, correo: email })).ok).toBe(false);
+        const result = (await (await run(request)).json()).result;
+        expect(result).toMatchObject({ avisoCorreo: scenario.status, version: 2 });
+        expect(JSON.stringify(result)).not.toContain(email);
+        await person.delete();
+        expect((await (await run(request)).json()).result).toEqual(result);
+        const event = (await visit.collection('eventos').get()).docs;
+        expect(event).toHaveLength(1);
+        expect(event[0].get('avisoCorreo')).toBe(scenario.status);
+        expect(JSON.stringify(event[0].data())).not.toMatch(/@|Equipo listo|Interno/u);
+        const solution = await run({
+          ...target,
+          operation: 'resolveFinding',
+          version: 2,
+          indice: 0,
+          solicitudId: randomUUID(),
+          solucion: 'Listo',
+        });
+        expect((await solution.json()).result.avisoCorreo).toBe(scenario.status);
+        const events = await visit.collection('eventos').get();
+        expect(events.docs.filter((d) => d.get('avisoCorreo'))).toHaveLength(1);
+        await visit.update({ 'cierre.avisoCorreo': FieldValue.delete() });
+        const old = await run({ ...target, operation: 'readClosure' });
+        expect((await old.json()).result.avisoCorreo).toBe('sin_registro');
+      }
+    } finally {
+      for (const visit of visits) await firestore.recursiveDelete(visit);
+      await profile.delete();
+      await person.delete();
+      await auth.deleteUser(actor.localId);
+      await f.cleanup();
+    }
+  }, 60000);
+
   it('MAN-027 invalidates a pending invitation when closing without findings or optional notes', async () => {
     const f = await seedMaintenanceOverview(firestore);
     const email = 'operador-man11@tecplayacar.edu.mx';
@@ -483,7 +580,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
   }, 60000);
 
-  it('MAN-027 MAN-028 MAN-029 closes once, releases one place and tracks findings in the original area', async () => {
+  it('MAN-027 MAN-028 MAN-029 MAN-031 closes once, releases one place and tracks findings in the original area', async () => {
     const f = await seedMaintenanceOverview(firestore);
     const actor = await createIdentity('tecnico-man11@tecplayacar.edu.mx', {
       authorized: true,
@@ -576,6 +673,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
           pendientes: 2,
           custodio: null,
           observaciones: winner.observaciones,
+          avisoCorreo: 'sin_custodio',
         },
       });
       expect((await run({ ...target, operation: 'readActivities' })).status).toBe(404);

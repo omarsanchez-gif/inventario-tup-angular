@@ -12,6 +12,8 @@ type RecipientContext = {
   assetBatch: unknown;
   userBatch: unknown;
   custodyBatch: unknown;
+  visitId?: string;
+  visitBatch?: unknown;
 };
 type Channel = 'simulado' | 'prueba' | 'deshabilitado';
 export type Mail = { to: string; subject: string; text: string; html?: string };
@@ -23,7 +25,7 @@ type Notice =
 export function noticeMode(
   env: NodeJS.ProcessEnv,
   context: RecipientContext,
-  version: number,
+  version: number | 'cierre',
 ): Channel {
   const project = env['GCLOUD_PROJECT'] ?? env['GOOGLE_CLOUD_PROJECT'];
   if (env['FUNCTIONS_EMULATOR'] === 'true' || project === 'demo-inventario-tup') return 'simulado';
@@ -32,7 +34,11 @@ export function noticeMode(
   if (!batch) return 'simulado';
   const eligible =
     (/^qa-man9-[a-z0-9-]{1,40}$/u.test(batch) && (version === 0 || version === 1)) ||
-    (/^qa-man10-[a-z0-9-]{1,40}$/u.test(batch) && version === 0);
+    (/^qa-man10-[a-z0-9-]{1,40}$/u.test(batch) && version === 0) ||
+    (version === 'cierre' &&
+      /^qa-man12-[a-z0-9-]{1,40}$/u.test(batch) &&
+      context.visitId === batch &&
+      context.visitBatch === batch);
   return eligible &&
     context.assetId === batch + '-E' &&
     context.assetBatch === batch &&
@@ -68,9 +74,10 @@ export function address(value: unknown, domain: string) {
   return local.length <= 64 && /^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*$/u.test(local) ? email : null;
 }
 
+const clean = (v: string) => String(v).replace(/\s+/gu, ' ').trim();
+
 export function noticeMessage(input: Booking, asset: Pick<ScheduleEquipment, 'placa' | 'nombre'>) {
   const action = input.visitaId ? 'reprogramado' : 'programado';
-  const clean = (v: string) => String(v).replace(/\s+/gu, ' ').trim();
   const when = input.franja
     ? 'Horario estimado: ' + showInterval(input.franja) + ' (hora de Cancún).'
     : 'La visita aún no tiene una franja horaria definida.';
@@ -91,16 +98,62 @@ export function noticeMessage(input: Booking, asset: Pick<ScheduleEquipment, 'pl
   };
 }
 
+function holderAddress(
+  recipient: Recipient | null,
+  domain: string,
+): { to: string } | { status: 'sin_custodio' | 'sin_destinatario' } {
+  if (!recipient) return { status: 'sin_custodio' } as const;
+  const to = recipient.activo === true ? address(recipient.correo, domain) : null;
+  if (!to) return { status: 'sin_destinatario' } as const;
+  return { to } as const;
+}
+
+export function completionForHolder(
+  closure: { fechaRealizada: string; observaciones: string },
+  asset: Equipment,
+  recipient: Recipient | null,
+  domain: string,
+): Mail | { status: 'sin_custodio' | 'sin_destinatario' } {
+  const destination = holderAddress(recipient, domain);
+  if ('status' in destination) return destination;
+  return {
+    to: destination.to,
+    subject: 'Mantenimiento preventivo concluido',
+    text: [
+      'Placa: ' + clean(asset.placa),
+      'Equipo: ' + (clean(asset.nombre) || 'Computadora'),
+      'Fecha de realización: ' + formatVisitDate(closure.fechaRealizada),
+      'Observaciones: ' + (closure.observaciones.trim() || 'Sin observaciones'),
+    ].join('\n'),
+  };
+}
+
+export function prepareCompletionNotice(
+  message: ReturnType<typeof completionForHolder>,
+  domain: string,
+  mode: Channel,
+): Notice {
+  if ('status' in message) return message;
+  if (mode !== 'prueba') return { status: mode };
+  return {
+    status: 'procesando',
+    mail: {
+      to: 'inventario@' + domain,
+      subject: '[Prueba TUP] ' + message.subject,
+      text: message.text,
+    },
+  };
+}
+
 export function noticeForHolder(
   input: Booking,
   asset: Equipment,
   recipient: Recipient | null,
   domain: string,
 ): Mail | { status: 'sin_custodio' | 'sin_destinatario' } {
-  if (!recipient) return { status: 'sin_custodio' };
-  const to = recipient.activo === true ? address(recipient.correo, domain) : null;
-  if (!to) return { status: 'sin_destinatario' };
-  return { to, ...noticeMessage(input, asset) };
+  const destination = holderAddress(recipient, domain);
+  if ('status' in destination) return destination;
+  return { ...destination, ...noticeMessage(input, asset) };
 }
 
 export function prepareNotice(

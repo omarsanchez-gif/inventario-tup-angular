@@ -3,6 +3,8 @@ import { invitationRoute } from './maintenance-invitation.js';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { deliverTestMail, gmailSecret } from './maintenance-gmail.js';
 import {
+  completionForHolder,
+  prepareCompletionNotice,
   finishNotice,
   noticeMessage,
   noticeForHolder,
@@ -35,6 +37,63 @@ afterEach(() => {
 });
 
 describe('Avisos de mantenimiento', () => {
+  it('MAN-030 uses the real date and general observations only, with a single active institutional recipient', () => {
+    const closure = {
+      fechaRealizada: '2026-12-14',
+      observaciones: '  Equipo listo.\nRevisión completa. ',
+      hallazgos: ['Interno'],
+      tecnico: 'Personal',
+      actividades: [{ observacion: 'Interna' }],
+    };
+    expect(completionForHolder(closure, pc, recipient, domain)).toEqual({
+      to: recipient.correo,
+      subject: 'Mantenimiento preventivo concluido',
+      text: 'Placa: QA-1\nEquipo: Equipo de prueba\nFecha de realización: 14/12/2026\nObservaciones: Equipo listo.\nRevisión completa.',
+    });
+    const message = completionForHolder({ ...closure, observaciones: '  ' }, pc, recipient, domain);
+    expect(prepareCompletionNotice(message, domain, 'simulado')).toEqual({ status: 'simulado' });
+    expect(prepareCompletionNotice(message, domain, 'deshabilitado')).toEqual({
+      status: 'deshabilitado',
+    });
+    const test = prepareCompletionNotice(message, domain, 'prueba');
+    expect(test).toEqual({
+      status: 'procesando',
+      mail: {
+        to,
+        subject: '[Prueba TUP] Mantenimiento preventivo concluido',
+        text: expect.stringContaining('Observaciones: Sin observaciones'),
+      },
+    });
+    for (const address of [
+      null,
+      { ...recipient, activo: false },
+      { activo: true, correo: to + ',otra@' + domain },
+    ]) {
+      const invalid = completionForHolder(closure, pc, address, domain);
+      expect(prepareCompletionNotice(invalid, domain, 'prueba')).toEqual({
+        status: address ? 'sin_destinatario' : 'sin_custodio',
+      });
+    }
+  });
+  it('MAN-030 MAN-031 isolates the closure batch from every invitation and other visits', () => {
+    const key = 'qa-man12-gmail-20261215';
+    const testEnv = { ...env, MANTENIMIENTO_GMAIL_PRUEBA: key };
+    const c = {
+      assetId: key + '-E',
+      assetBatch: key,
+      userBatch: key,
+      custodyBatch: key,
+      visitId: key,
+      visitBatch: key,
+    };
+    expect(noticeMode(testEnv, c, 'cierre')).toBe('prueba');
+    for (const field of Object.keys(c))
+      expect(noticeMode(testEnv, { ...c, [field]: 'otro' }, 'cierre')).toBe('deshabilitado');
+    for (const v of [0, 1, 2]) expect(noticeMode(testEnv, c, v)).toBe('deshabilitado');
+    expect(noticeMode(env, context, 'cierre')).toBe('deshabilitado');
+    expect(noticeMode({ ...testEnv, FUNCTIONS_EMULATOR: 'true' }, c, 'cierre')).toBe('simulado');
+    expect(noticeMode({ GCLOUD_PROJECT: 'inventario-stg' }, c, 'cierre')).toBe('simulado');
+  });
   it('MAN-020 produces a single-recipient MIME message locally before applying the staging restriction', async () => {
     const mail = noticeForHolder(input, pc, recipient, domain);
     if ('status' in mail) throw Error('Missing holder');
@@ -142,7 +201,7 @@ describe('Avisos de mantenimiento', () => {
     expect(visitCanBeAnswered(today, '23:00-23:30', today, now)).toBe(false);
     expect(visitCanBeAnswered(today, '23:01-23:45', today, now)).toBe(true);
   });
-  it('MAN-021 sends only to the test mailbox and never retries rejected or uncertain responses', async () => {
+  it('MAN-021 MAN-031 sends only to the test mailbox and never retries rejected or uncertain responses', async () => {
     const mail = { to, ...noticeMessage(input, pc) };
     for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
     vi.stubEnv('FUNCTIONS_EMULATOR', 'false');
