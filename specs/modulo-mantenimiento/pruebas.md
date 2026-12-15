@@ -185,7 +185,7 @@ La activación, la reserva con cupos y las carreras entre áreas se probaron en 
 - MAN-021: simular sin despacho, comprobar el transporte con datos ficticios y destinatario restringido, idempotencia ante repetición concurrente, rechazo de entradas manipuladas, conflictos y áreas ajenas. Confirmar independencia entre reserva y transporte. <!-- trace:required -->
 - MAN-022: verificar en Programar visita el resultado de un lote mixto, la reprogramación, pantalla de 320 px, retiro al perder acceso y ausencia de correos en la respuesta. <!-- trace:required -->
 
-- MAN-023: comprobar manualmente la recepción en la casilla autorizada de un aviso de programación y otro de reprogramación del mismo equipo sintético. Confirmar fechas, horario si corresponde y ausencia de duplicados. **Pendiente de conexión a Gmail.** <!-- trace:required -->
+- MAN-023: comprobar manualmente la recepción en la casilla autorizada de un aviso de programación y otro de reprogramación del mismo equipo sintético. Confirmar fechas, horario si corresponde y ausencia de duplicados. [Aceptada el 15 de diciembre de 2026](#recepción-en-gmail). <!-- trace:required -->
 
 ## Verificación de la etapa 9 en staging
 
@@ -205,4 +205,17 @@ A las 17:23 de Cancún, Hosting pasó de `5dbc1d23b5b3c496` a `ddfb5c1fd491c1e2`
 
 Desde una sesión administrativa se programaron dos equipos ficticios para el 18 de diciembre de 2026. El equipo con custodio activo sin áreas mostró «Correo simulado. No se envió». El compartido indicó «Sin custodio. No se envió correo». Al mover solo el primero al 21 de diciembre, apareció una confirmación y un solo aviso simulado. Firestore conservó dos visitas, tres eventos de agenda sin dirección de correo y cero capturas. Se retiraron los doce documentos de prueba y se confirmó su ausencia.
 
-**MAN-023 sigue abierto.** Secret Manager estaba deshabilitado y no se disponía de una credencial del remitente. No se enviaron correos externos. Para la prueba pendiente se requiere autorizar la cuenta de Inventario y seguir la [configuración de backend](../integraciones.md). Solo se permite el lote ficticio autorizado, con la misma cuenta como remitente y destino. La aceptación SMTP y la recepción deben verificarse por separado. No hay envío a custodios reales ni cambios en producción.
+### Recepción en Gmail
+
+El 15 de diciembre de 2026 se ejecutó MAN-023 desde `main` en `af706d0` ([CI aprobada](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/49411278107)). Pasaron las cinco pruebas de `maintenance-notification.spec.ts` y la compilación de Functions. Se activó temporalmente el [canal de prueba](../integraciones.md) en `manageMaintenanceSchedule`, revisión `managemaintenanceschedule-00007-xuk`, con la versión 1 del secreto. La única casilla autorizada fue la de Inventario, como remitente y destinataria.
+
+Desde Programar visita se seleccionó solo `QA-MAN9-GMAIL`, con custodia activa de un usuario ficticio sin áreas. El horario institucional seguía sin configurar. Ambos mensajes indicaron que aún no había franja definida.
+
+| Operación   | Fecha de visita | Aceptación SMTP registrada en hora de Cancún |
+| ----------- | --------------- | -------------------------------------------- |
+| Programar   | 18/12/2026      | 09:34:11                                     |
+| Reprogramar | 21/12/2026      | 09:34:53                                     |
+
+La interfaz mostró la aceptación del servicio en ambos casos. Firestore registró una visita, dos eventos con estado `aceptado` y cero capturas. Ningún evento incluyó una dirección de correo. El responsable de la casilla confirmó por separado la recepción de ambos mensajes con las fechas correctas y sin duplicados. **Prueba MAN-023 aceptada.**
+
+Se retiraron los nueve documentos ficticios y se verificó su ausencia. La revisión `managemaintenanceschedule-00008-tix` quedó activa en simulación, sin indicador de prueba ni vínculo al secreto. Se retiró el permiso temporal de acceso al secreto y se conservó su versión 1 habilitada en Secret Manager. Ambas revisiones mantuvieron el mínimo de instancias en cero y rechazaron solicitudes anónimas con HTTP 401 por función y por Hosting. Hosting y las otras 49 funciones conservaron sus versiones. No se envió correo a custodios reales ni se modificó producción.

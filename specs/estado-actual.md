@@ -1,8 +1,8 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Estado de staging al 14 de diciembre de 2026
+## Estado de staging al 15 de diciembre de 2026
 
-Las etapas 1 a 9 de Mantenimiento están publicadas en `inventario-stg`. Programar visita muestra el resultado del aviso por placa al programar y reprogramar. Los correos se simulan. La entrega real a la casilla de prueba sigue pendiente de conexión a Gmail (MAN-023). Hosting `ddfb5c1fd491c1e2` se publicó desde `7891754` a las 17:23 de Cancún. [Evidencia de la etapa 9](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-9-en-staging).
+Las etapas 1 a 9 de Mantenimiento están verificadas en `inventario-stg`. El 15 de diciembre se confirmó la recepción de los dos avisos de prueba en Gmail. La agenda volvió a simulación y conserva el mínimo de cero instancias. Hosting sigue en `ddfb5c1fd491c1e2` desde `7891754`. [Cierre de MAN-023](modulo-mantenimiento/pruebas.md#recepción-en-gmail).
 
 Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. La etapa 10 de Mantenimiento, confirmación o cambio de horario por enlace, sigue pendiente. [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
 
@@ -142,7 +142,7 @@ La rama `fix/websocket-driver-0.8.1` corrigió esa alta en `32b80ea` (CAL-008). 
 - `desarrollo` local y remoto: `179e79863e2a6c940c9a24165b219bfb8ce59cc1`.
 - La rama de trabajo permanece por delante de `desarrollo` y todavía no está integrada.
 
-Las secciones que siguen conservan el alcance, el despliegue y los pendientes del corte de noviembre. El [estado de staging del 10 de diciembre](#estado-de-staging-al-10-de-diciembre-de-2026) recoge los avances posteriores. Las reglas completas permanecen en las [fuentes de verdad](../AGENTS.md#fuente-de-verdad) y la evidencia fechada en las specs de cada módulo, [integraciones](integraciones.md) y la [matriz](matriz-trazabilidad.md).
+Las secciones que siguen conservan el alcance, el despliegue y los pendientes del corte de noviembre. El [estado de staging del 15 de diciembre](#estado-de-staging-al-15-de-diciembre-de-2026) recoge los avances posteriores. Las reglas completas permanecen en las [fuentes de verdad](../AGENTS.md#fuente-de-verdad) y la evidencia fechada en las specs de cada módulo, [integraciones](integraciones.md) y la [matriz](matriz-trazabilidad.md).
 
 ## Alcance aprobado e implementado
 

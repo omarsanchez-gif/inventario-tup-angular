@@ -62,11 +62,19 @@
   ],
   "executionEvidence": [
     {
+      "id": "man-023-gmail-af706d0",
+      "sha": "af706d08cb4d4331a1b90574f40511c4ee823356",
+      "status": "passed",
+      "command": "Programar visita y reprogramar en inventario-stg, verificar eventos y confirmar manualmente la recepción en la casilla de Inventario",
+      "result": "Dos avisos aceptados y recibidos sin duplicados, con fechas 18 y 21 de diciembre de 2026. Se retiraron los nueve documentos ficticios y se restableció la simulación.",
+      "criteria": ["MAN-023"]
+    },
+    {
       "id": "avisos-mantenimiento-7891754",
       "sha": "78917546f675f1a9a48eb6ac980098d22024baef",
       "status": "passed",
       "command": "GitHub Actions validate 49405256712, emuladores, Chromium y verificación administrativa en inventario-stg sin salida SMTP",
-      "result": "33 recorridos aprobados en CI. En staging, lote de dos equipos y una reprogramación con dos avisos simulados y un equipo sin custodio. Se retiraron 12 documentos sintéticos. Hosting ddfb5c1fd491c1e2 y manageMaintenanceSchedule con mínimo cero. Recepción de Gmail pendiente en MAN-023.",
+      "result": "33 recorridos aprobados en CI. En staging, lote de dos equipos y una reprogramación con dos avisos simulados y un equipo sin custodio. Se retiraron 12 documentos sintéticos. Hosting ddfb5c1fd491c1e2 y manageMaintenanceSchedule con mínimo cero.",
       "criteria": ["MAN-020", "MAN-021", "MAN-022"]
     },
     {
@@ -1005,7 +1013,8 @@
       "requirement": "RN-MAN-021",
       "criterion": "MAN-023",
       "verification": "manual",
-      "state": "pending-manual"
+      "state": "accepted-manual",
+      "evidenceId": "man-023-gmail-af706d0"
     },
     {
       "requirement": "RN-MAN-017",
