@@ -203,3 +203,5 @@ La agenda abre AppDialog y carga la captura bajo demanda mediante Fachada y Gate
 **[Franjas de mantenimiento](modulo-mantenimiento/spec.md#etapa-8-horario-semanal-y-cupos).** El editor de horarios sigue Page → Facade → Gateway con AppDialog y guard administrativo en /configuraciones/horarios-mantenimiento. La agenda consulta la disponibilidad al elegir fecha y descarta respuestas fuera de contexto.
 
 **[Aviso de mantenimiento](modulo-mantenimiento/spec.md#etapa-9-aviso-de-programación-por-correo).** manageMaintenanceSchedule vincula el intento a la solicitud de agenda y entrega al transporte tras el commit. La fachada de Programar visita presenta el resultado por placa con Signals. Se mantienen rutas, permisos y mínimo de instancias en cero.
+
+**[Respuesta de mantenimiento](modulo-mantenimiento/spec.md#etapa-10-responder-a-la-invitación).** La ruta privada y diferida `mantenimiento/invitacion/:id` utiliza página, fachada y gateway de agenda. Comparte el control de sesión y los diálogos institucionales. La autorización personal de respuesta no concede acceso al módulo general.

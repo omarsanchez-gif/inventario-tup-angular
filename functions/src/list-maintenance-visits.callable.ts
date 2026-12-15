@@ -6,6 +6,7 @@ import { assignedAreas, inventoryViewTypes, validDocumentId } from './inventory-
 import { currentHolderNames, readLabels } from './inventory-search.js';
 import { validVisitDate } from './maintenance-schedule.js';
 import {
+  replyLabels,
   formatVisitDate,
   type VisitFilters,
   type VisitList,
@@ -47,6 +48,7 @@ async function scheduledAssets(tx: Transaction, areas: string[] | null) {
           'placa',
           'nombre',
           'custodiaId',
+          'asignado',
           'responsableNombre',
         ),
       ),
@@ -89,7 +91,15 @@ async function rows(
       tx,
       'mantenimientos',
       assets.map((a) => a.get('mantenimientoProgramadoId')),
-      ['activoId', 'estado', 'fechaProgramada', 'franja'],
+      [
+        'activoId',
+        'estado',
+        'fechaProgramada',
+        'franja',
+        'invitacionId',
+        'respuestaInvitacion',
+        'custodiaId',
+      ],
     ),
     tx.get(db.collection('categorias').doc(category)),
   ]);
@@ -121,6 +131,16 @@ async function rows(
     return [
       {
         id: visit.id,
+        respuesta:
+          visit.get('invitacionId') &&
+          asset.get('asignado') === true &&
+          visit.get('custodiaId') === asset.get('custodiaId')
+            ? visit.get('respuestaInvitacion') === 'aceptada'
+              ? 'aceptada'
+              : visit.get('respuestaInvitacion') === 'cambiada'
+                ? 'cambiada'
+                : 'pendiente'
+            : 'ninguna',
         ...(visit.get('franja') ? { franja: visit.get('franja') } : {}),
         fecha,
         placa: asset.get('placa') ?? '',
@@ -150,6 +170,7 @@ function list(items: VisitRow[], input: VisitFilters, sinAreas: boolean): VisitL
           formatVisitDate(r.fecha),
           r.franja ?? '',
           r.franja?.replace('-', ' – ') ?? '',
+          replyLabels[r.respuesta ?? 'ninguna'],
           r.placa,
           r.equipo,
           r.area,

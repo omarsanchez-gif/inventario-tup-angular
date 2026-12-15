@@ -42,6 +42,12 @@ export const routes: Routes = [
         }),
       ),
       {
+        path: 'mantenimiento/invitacion/:id',
+        loadComponent: () =>
+          import('./features/maintenance/invitation-page').then((m) => m.InvitationPage),
+        title: 'Invitación de mantenimiento | Sistema de Inventario TUP',
+      },
+      {
         path: 'mantenimiento/generales',
         canActivate: [capabilityGuard('mantenimientos')],
         loadComponent: () =>

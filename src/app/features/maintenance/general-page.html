@@ -17,7 +17,7 @@
           type="search"
           maxlength="150"
           autocomplete="off"
-          placeholder="Fecha, placa, equipo, área o custodio"
+          placeholder="Fecha, placa, equipo, área, custodio o respuesta"
           [value]="filters.search"
           (input)="vm.change({ search: search.value }, true)"
         />
@@ -82,6 +82,7 @@
               <th scope="col">Equipo</th>
               <th scope="col">Área</th>
               <th scope="col">Custodio</th>
+              <th scope="col">Respuesta</th>
               @if (capture.allowed()) {
                 <th scope="col">Acciones</th>
               }
@@ -100,6 +101,10 @@
                 <td>
                   <span class="visit-label" aria-hidden="true">Custodio</span
                   >{{ row.custodio || 'Sin custodio registrado' }}
+                </td>
+                <td>
+                  <span class="visit-label" aria-hidden="true">Respuesta</span
+                  >{{ replyLabels[row.respuesta ?? 'ninguna'] }}
                 </td>
                 @if (capture.allowed()) {
                   <td>

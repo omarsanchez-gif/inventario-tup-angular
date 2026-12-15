@@ -1,0 +1,155 @@
+<section aria-labelledby="invitation-title" class="invitation">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Mantenimiento preventivo</p>
+      <h1 id="invitation-title" class="page-title">Invitación de mantenimiento</h1>
+    </div>
+  </header>
+  @if (vm.view(); as visit) {
+    <article class="card appointment">
+      <div>
+        <p class="eyebrow">{{ visit.placa }}</p>
+        <h2>{{ visit.equipo || 'Computadora' }}</h2>
+      </div>
+      <div class="when">
+        <strong>{{ format(visit.fecha) }}</strong>
+        <span>{{
+          visit.franja
+            ? interval(visit.franja) + ' · Hora de Cancún'
+            : 'Sin franja horaria definida'
+        }}</span>
+      </div>
+      @if (visit.respuesta) {
+        <p role="status">
+          {{
+            visit.respuesta === 'aceptada' ? 'Visita aceptada.' : 'Cambio de horario confirmado.'
+          }}
+          Tu respuesta quedó registrada.
+        </p>
+      } @else {
+        <p>Confirma tu disponibilidad o elige otra cita. Puedes responder una sola vez.</p>
+        <div class="choices">
+          <button
+            type="button"
+            class="button button--primary"
+            [disabled]="vm.busy()"
+            (click)="vm.open('accept')"
+          >
+            Aceptar visita
+          </button>
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="vm.busy()"
+            (click)="vm.open('move')"
+          >
+            Cambiar horario
+          </button>
+        </div>
+      }
+    </article>
+    @if (vm.dialog(); as action) {
+      <app-dialog
+        [title]="action === 'accept' ? 'Aceptar visita' : 'Cambiar horario'"
+        [dismissible]="!vm.busy()"
+        (dismissed)="vm.close()"
+      >
+        <p>{{ visit.placa }} · {{ visit.equipo }}</p>
+        <p>Cita actual del {{ format(visit.fecha) }} {{ interval(visit.franja) }}</p>
+        <form class="dialog-form" (submit)="$event.preventDefault(); vm.confirm()">
+          @if (action === 'move') {
+            <div class="field">
+              <label for="new-day">Nueva fecha</label>
+              <input
+                type="date"
+                id="new-day"
+                #day
+                required
+                [min]="visit.hoy"
+                [disabled]="vm.busy()"
+                [value]="vm.date()"
+                (change)="vm.chooseDate(day.value)"
+              />
+            </div>
+            @if (vm.checking()) {
+              <p role="status">Consultando horarios…</p>
+            }
+            @if (vm.options(); as options) {
+              @if (options.revision) {
+                @if (options.franjas.length) {
+                  <div class="field">
+                    <label for="new-slot">Horario disponible (Cancún)</label>
+                    <select
+                      id="new-slot"
+                      #slot
+                      required
+                      [value]="vm.slot()"
+                      [disabled]="vm.busy()"
+                      (change)="vm.slot.set(slot.value)"
+                    >
+                      <option value="">Selecciona una franja</option>
+                      @for (key of options.franjas; track key) {
+                        <option [value]="key">{{ interval(key) }}</option>
+                      }
+                    </select>
+                  </div>
+                } @else {
+                  <p role="status">No hay otros horarios disponibles. Elige otra fecha.</p>
+                }
+              } @else {
+                <p role="status">
+                  {{
+                    visit.fecha === vm.date()
+                      ? 'Elige una fecha diferente a la actual.'
+                      : 'La nueva cita se confirmará sin franja horaria.'
+                  }}
+                </p>
+              }
+            }
+            <p class="dialog__help">Al confirmar se sustituirá la cita anterior.</p>
+          } @else {
+            <p>Al confirmar se conservará la cita actual y se registrará tu aceptación.</p>
+          }
+          @if (vm.error()) {
+            <p class="alert alert--error" role="alert">{{ vm.error() }}</p>
+            <button
+              type="button"
+              class="button button--secondary"
+              (click)="vm.chooseDate(vm.date())"
+            >
+              Consultar de nuevo
+            </button>
+          }
+          <div class="dialog__actions">
+            <button
+              type="button"
+              class="button button--secondary"
+              [disabled]="vm.busy()"
+              (click)="vm.close()"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="button button--primary" [disabled]="!vm.ready()">
+              {{
+                vm.busy()
+                  ? 'Verificando…'
+                  : action === 'accept'
+                    ? 'Confirmar aceptación'
+                    : 'Confirmar cambio'
+              }}
+            </button>
+          </div>
+        </form>
+      </app-dialog>
+    }
+  } @else if (vm.busy()) {
+    <p role="status">Consultando la invitación…</p>
+  } @else if (vm.error()) {
+    <p role="alert" class="alert alert--error">{{ vm.error() }}</p>
+    @if (vm.canRetry()) {
+      <button type="button" class="button button--secondary" (click)="vm.refresh()">
+        Actualizar
+      </button>
+    }
+  }
+</section>
