@@ -2,7 +2,7 @@ import { showInterval } from '../../../../functions/src/maintenance-hours';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ChangeDetectionStrategy, Component, inject, computed, signal } from '@angular/core';
 import { AppPagination } from '../../shared/ui/pagination/app-pagination';
-import { formatVisitDate } from '../../../../functions/src/maintenance-overview';
+import { formatVisitDate, replyLabels } from '../../../../functions/src/maintenance-overview';
 import { GeneralMaintenanceFacade } from './general.facade';
 import { ActivitiesFacade } from './activities.facade';
 import { AppDialog } from '../../shared/ui/dialog/app-dialog';
@@ -45,6 +45,7 @@ export class GeneralMaintenancePage {
     if (value === 'pendiente' || value === 'realizada' || value === 'noAplica')
       this.capture.change(id, { estado: value });
   }
+  protected readonly replyLabels = replyLabels;
   protected readonly formatDate = formatVisitDate;
   protected readonly showInterval = showInterval;
 }

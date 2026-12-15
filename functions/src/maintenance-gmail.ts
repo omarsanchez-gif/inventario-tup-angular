@@ -32,6 +32,7 @@ export async function deliverTestMail(mail: Mail): Promise<DeliveryStatus> {
       to: sender,
       subject: mail.subject,
       text: mail.text,
+      html: mail.html,
     });
     return response.accepted.includes(sender) ? 'aceptado' : 'fallido';
   } catch (error) {

@@ -61,10 +61,47 @@ export async function hoursOperation(
   });
   return next;
 }
+// A move can reuse the current computer's own place in a newly overlapping slot.
+function release(occupied: Occupancy, slot: string) {
+  const count = occupied[slot];
+  if (!count) inconsistent();
+  if (count === 1) delete occupied[slot];
+  else occupied[slot] = count - 1;
+}
+export async function invitationSlots(
+  tx: Transaction,
+  db: Firestore,
+  fecha: string,
+  prior: ScheduledVisit,
+  now: Date,
+) {
+  const hours = await weekly(tx, db);
+  const today = deliveryDay(now);
+  if (fecha < today || (!hours.revision && fecha === today))
+    throw new HttpsError('invalid-argument', 'Seleccione una fecha futura.');
+  const occupied = hours.revision ? await occupancy(tx, db, fecha) : {};
+  if (prior.fecha === fecha && prior.franja) release(occupied, prior.franja);
+  const rows = dailyHours(hours, fecha, occupied, today, now).franjas;
+  return {
+    revision: hours.revision,
+    franjas: rows
+      .filter(
+        (row) =>
+          !row.pasada &&
+          row.disponibles > 0 &&
+          !(prior.fecha === fecha && prior.franja === interval(row)),
+      )
+      .map(interval),
+  };
+}
+
 export async function reserve(
   tx: Transaction,
   db: Firestore,
-  input: Extract<ScheduleRequest, { operation: 'save' }>,
+  input: Pick<
+    Extract<ScheduleRequest, { operation: 'save' }>,
+    'fecha' | 'franja' | 'revisionHorario'
+  >,
   prior: ScheduledVisit | null,
 ) {
   const hours = await weekly(tx, db);
@@ -79,10 +116,7 @@ export async function reserve(
   let source: Occupancy | undefined;
   if (prior?.franja) {
     source = prior.fecha === input.fecha ? target : await occupancy(tx, db, prior.fecha);
-    const count = source[prior.franja];
-    if (!count) inconsistent();
-    if (count === 1) delete source[prior.franja];
-    else source[prior.franja] = count - 1;
+    release(source, prior.franja);
   }
   const now = new Date();
   const selected = dailyHours(hours, input.fecha, target, deliveryDay(now), now).franjas.find(

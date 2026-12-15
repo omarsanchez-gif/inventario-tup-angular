@@ -1,3 +1,4 @@
+import { invitationRoute, validInvitationId } from './maintenance-invitation.js';
 import { showInterval } from './maintenance-hours.js';
 import { formatVisitDate } from './maintenance-overview.js';
 import type { NoticeStatus, ScheduleEquipment, ScheduleRequest } from './maintenance-schedule.js';
@@ -13,7 +14,7 @@ type RecipientContext = {
   custodyBatch: unknown;
 };
 type Channel = 'simulado' | 'prueba' | 'deshabilitado';
-export type Mail = { to: string; subject: string; text: string };
+export type Mail = { to: string; subject: string; text: string; html?: string };
 export type DeliveryStatus = 'aceptado' | 'fallido' | 'incierto' | 'deshabilitado';
 type Notice =
   | { status: 'procesando'; mail: Mail }
@@ -29,12 +30,14 @@ export function noticeMode(
   if (project !== 'inventario-stg') return 'deshabilitado';
   const batch = env['MANTENIMIENTO_GMAIL_PRUEBA'];
   if (!batch) return 'simulado';
-  return /^qa-man9-[a-z0-9-]{1,40}$/u.test(batch) &&
+  const eligible =
+    (/^qa-man9-[a-z0-9-]{1,40}$/u.test(batch) && (version === 0 || version === 1)) ||
+    (/^qa-man10-[a-z0-9-]{1,40}$/u.test(batch) && version === 0);
+  return eligible &&
     context.assetId === batch + '-E' &&
     context.assetBatch === batch &&
     context.userBatch === batch &&
-    context.custodyBatch === batch &&
-    (version === 0 || version === 1)
+    context.custodyBatch === batch
     ? 'prueba'
     : 'deshabilitado';
 }
@@ -55,7 +58,7 @@ export function recordedNotice(status: unknown): NoticeStatus {
   }
 }
 
-function address(value: unknown, domain: string) {
+export function address(value: unknown, domain: string) {
   if (typeof value !== 'string' || value.length > 254) return null;
   const email = value.trim().toLowerCase();
   const [local, host, ...rest] = email.split('@');
@@ -106,17 +109,35 @@ export function prepareNotice(
   recipient: Recipient | null,
   domain: string,
   mode: Channel,
+  invitationId: string,
 ): Notice {
   const message = noticeForHolder(input, asset, recipient, domain);
   if ('status' in message) return message;
   if (mode !== 'prueba') return { status: mode };
+  if (!validInvitationId(invitationId)) return { status: 'deshabilitado' };
+  const url = 'https://inventario-stg.web.app' + invitationRoute(invitationId);
+  const prompt =
+    'Inicia sesión con tu cuenta institucional para aceptar la visita o elegir otro horario. Solo puedes responder una vez.';
+  const body = message.text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('\n', '<br>');
   // Staging always redirects this synthetic batch to the authorized mailbox.
   return {
     status: 'procesando',
     mail: {
       to: 'inventario@' + domain,
       subject: '[Prueba TUP] ' + message.subject,
-      text: message.text,
+      text: message.text + '\n\n' + prompt + '\nRevisar y responder: ' + url,
+      html:
+        '<div lang="es" style="font:16px/1.5 Arial,sans-serif;color:#162b43"><p>' +
+        body +
+        '</p><p>' +
+        prompt +
+        '</p><a style="display:inline-block;background:#1569ae;color:white;padding:12px 18px;border-radius:6px" href="' +
+        url +
+        '">Revisar y responder</a></div>',
     },
   };
 }

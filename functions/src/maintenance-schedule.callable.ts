@@ -3,11 +3,13 @@ import { hoursOperation, reserve } from './maintenance-capacity.js';
 import { currentHolderNames } from './inventory-search.js';
 import type { VisitPdfRequest, VisitPdfResult } from './maintenance-overview.js';
 import { currentTemplateVersion, visitTemplate } from './maintenance-versions.js';
-import { createHash } from 'node:crypto';
+import { parseInvitation, respondToInvitation } from './maintenance-invitation-record.js';
+import { createHash, randomBytes } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { deliverTestMail, gmailSecret } from './maintenance-gmail.js';
 import {
+  address,
   finishNotice,
   prepareNotice,
   noticeMode,
@@ -129,6 +131,18 @@ export const manageMaintenanceSchedule = onCall(
     const identity = adminIdentity(request.auth);
     if (!identity) throw new HttpsError('unauthenticated', 'Se requiere iniciar sesión.');
     if (!identity.authorized) denied();
+    const invitation = parseInvitation(request.data);
+    if (invitation) {
+      const token = request.auth?.token,
+        domain = institutionalDomain.value();
+      return respondToInvitation(
+        db,
+        invitation,
+        identity,
+        token?.email_verified === true ? address(token.email, domain) : null,
+        domain,
+      );
+    }
     const input = parse(request.data);
     const capturing =
       input.operation === 'visitPdf' ||
@@ -325,6 +339,7 @@ export const manageMaintenanceSchedule = onCall(
         const personId = holder?.['usuarioId'];
         const hasHolder = asset.get('asignado') === true && validDocumentId(personId);
         const recipient = hasHolder ? await tx.get(db.collection('usuarios').doc(personId)) : null;
+        const invitationId = randomBytes(24).toString('hex');
         const notice = prepareNotice(
           input,
           result,
@@ -340,6 +355,7 @@ export const manageMaintenanceSchedule = onCall(
             },
             input.version,
           ),
+          invitationId,
         );
         await reserve(tx, db, input, result.visita);
         const version = input.version + 1;
@@ -351,6 +367,9 @@ export const manageMaintenanceSchedule = onCall(
         };
         const update = {
           ...context,
+          invitacionId:
+            notice.status === 'procesando' || notice.status === 'simulado' ? invitationId : null,
+          respuestaInvitacion: null,
           fechaProgramada: input.fecha,
           ...(input.franja ? { franja: input.franja, revisionHorario: input.revisionHorario } : {}),
           version,

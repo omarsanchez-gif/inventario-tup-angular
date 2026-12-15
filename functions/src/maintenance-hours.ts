@@ -90,6 +90,14 @@ const localTime = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
   timeZone: 'America/Cancun',
 });
+export function visitCanBeAnswered(
+  date: string,
+  slot: string | undefined,
+  today: string,
+  now: Date,
+) {
+  return date > today || (date === today && (!slot || slot.slice(0, 5) > localTime.format(now)));
+}
 export function dailyHours(
   hours: WeeklyHours,
   date: string,

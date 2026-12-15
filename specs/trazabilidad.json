@@ -978,6 +978,33 @@
   ],
   "entries": [
     {
+      "requirement": "RN-MAN-023",
+      "criterion": "MAN-024",
+      "verification": "emulator",
+      "tests": [
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-notification.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-024",
+      "criterion": "MAN-025",
+      "verification": "emulator",
+      "tests": [
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-notification.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-025",
+      "criterion": "MAN-026",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts", "src/app/features/maintenance/invitation.facade.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-020",
       "criterion": "MAN-020",
       "verification": "browser",

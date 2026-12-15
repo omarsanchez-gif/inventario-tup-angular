@@ -17,6 +17,8 @@ import {
   type PermissionModule,
 } from '../../shared/models/catalog-permissions';
 
+import { invitationRoute } from '../../../../functions/src/maintenance-invitation';
+
 class StaleSessionError extends Error {}
 
 const catalogTargets = {
@@ -169,7 +171,7 @@ export class AuthFacade {
     return this.initializationPromise;
   }
 
-  async login(): Promise<void> {
+  async login(invitation?: string | null): Promise<void> {
     await this.initialize();
     let operationUid = this.sessionUid;
     let operationGeneration = this.authorizationGeneration;
@@ -185,7 +187,7 @@ export class AuthFacade {
       operationAttempt = this.authorizationAttempt;
       await authorization;
       this.requireCurrentAuthorization(user.uid, operationGeneration, operationAttempt);
-      await this.router.navigateByUrl('/dashboard', { replaceUrl: true });
+      await this.router.navigateByUrl(invitationRoute(invitation), { replaceUrl: true });
     } catch (error) {
       if (
         error instanceof StaleSessionError ||

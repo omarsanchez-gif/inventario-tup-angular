@@ -419,6 +419,203 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
+  it('MAN-024 MAN-025 limits one response to the current holder and transfers the last place atomically', async () => {
+    const f = await seedMaintenance(firestore);
+    const holderEmail = 'holder10@tecplayacar.edu.mx';
+    const holder = await createIdentity(holderEmail, { authorized: true, role: 'usuario' });
+    const operator = await createIdentity('operator10@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const user = firestore.doc('usuarios/man10-holder'),
+      admin = firestore.doc('usuarios/man10-admin');
+    const pc = firestore.doc('activos/' + f.assigned),
+      second = firestore.doc('activos/' + f.shared);
+    const contact = pc.collection('custodias').doc('man-entrega'),
+      another = second.collection('custodias').doc('man-otra');
+    const hours = firestore.doc('mantenimiento_configuracion/horarios');
+    const day = '2099-03-01',
+      other = '2099-03-08';
+    const source = firestore.doc('mantenimiento_cupos/' + day),
+      target = firestore.doc('mantenimiento_cupos/' + other);
+    const run = (data: object, as = holder) =>
+      callFunction('manageMaintenanceSchedule', data, as.idToken);
+    const book = async (
+      activoId: string,
+      fecha: string,
+      version = 0,
+      visitaId: string | null = null,
+      slot?: string,
+    ) => {
+      const result = await run(
+        {
+          operation: 'save',
+          activoId,
+          fecha,
+          version,
+          visitaId,
+          solicitudId: randomUUID(),
+          ...(slot ? { franja: slot, revisionHorario: 1 } : {}),
+        },
+        operator,
+      );
+      expect(result.status).toBe(200);
+      const data = (await result.json()).result;
+      expect(data.invitacionId).toBeUndefined();
+      const ref = firestore.doc('mantenimientos/' + data.visita.id);
+      const invitacionId = (await ref.get()).get('invitacionId');
+      expect(invitacionId).toMatch(/^[a-f0-9]{48}$/u);
+      return { ref, invitacionId };
+    };
+    const date = '2099-01-01';
+    try {
+      await admin.create({
+        uid: operator.localId,
+        rol: 'admin',
+        activo: true,
+        correo: 'operator10@tecplayacar.edu.mx',
+      });
+      await user.create({
+        uid: holder.localId,
+        rol: 'usuario',
+        activo: true,
+        correo: holderEmail,
+        areaIds: [],
+        permisos: {},
+      });
+      await second.update({ asignado: true, custodiaId: another.id });
+      for (const custody of [contact, another])
+        await custody.create({
+          usuarioId: user.id,
+          nombre: 'Prueba',
+          fechaEntrega: Timestamp.now(),
+        });
+      const { ref, invitacionId } = await book(pc.id, date);
+      const view = { operation: 'viewInvitation', invitacionId },
+        accept = { ...view, operation: 'acceptInvitation' };
+      expect((await callFunction('manageMaintenanceSchedule', view)).status).toBe(401);
+      for (const op of [
+        'viewInvitation',
+        'acceptInvitation',
+        'invitationSlots',
+        'moveInvitation',
+      ]) {
+        const request = {
+          operation: op,
+          invitacionId,
+          ...(op === 'moveInvitation' || op === 'invitationSlots' ? { fecha: other } : {}),
+        };
+        expect((await run(request, operator)).status).toBe(404);
+      }
+      expect((await run({ ...view, invitacionId: '0'.repeat(48) })).status).toBe(404);
+      expect((await run({ ...view, usuarioCustodioId: user.id })).status).toBe(400);
+      expect((await run({ operation: 'candidates' })).status).toBe(403);
+      await user.update({ activo: false });
+      expect((await run(view)).status).toBe(403);
+      await user.update({ activo: true });
+      await contact.update({ fechaDevolucion: Timestamp.now() });
+      expect((await run(accept)).status).toBe(404);
+      await contact.update({ fechaDevolucion: FieldValue.delete() });
+      await pc.update({ custodiaId: 'renovada' });
+      expect((await run(view)).status).toBe(404);
+      await pc.update({ custodiaId: contact.id, tipoEstado: 'archived' });
+      expect((await run(view)).status).toBe(404);
+      await pc.update({ tipoEstado: 'deployable' });
+      await ref.update({ fechaProgramada: '2021-02-02' });
+      expect((await run(accept)).status).toBe(404);
+      await ref.update({ fechaProgramada: date });
+      expect((await (await run(view)).json()).result).toEqual({
+        placa: pc.id,
+        equipo: pc.id,
+        fecha: date,
+        hoy: deliveryDay(new Date()),
+        respuesta: null,
+      });
+      expect((await ref.collection('eventos').get()).size).toBe(1);
+      for (const response of await Promise.all([run(accept), run(accept)])) {
+        expect(response.status).toBe(200);
+        expect((await response.json()).result.respuesta).toBe('aceptada');
+      }
+      expect((await ref.collection('eventos').get()).size).toBe(2);
+      expect((await ref.get()).get('version')).toBe(2);
+      expect((await run({ operation: 'moveInvitation', invitacionId, fecha: other })).status).toBe(
+        409,
+      );
+      const fresh = await book(pc.id, '2099-02-05', 2, ref.id);
+      expect((await run(view)).status).toBe(404);
+      const change = {
+        operation: 'moveInvitation',
+        invitacionId: fresh.invitacionId,
+        fecha: '2099-02-06',
+      };
+      expect((await run({ ...change, fecha: '2000-01-01' })).status).toBe(400);
+      expect((await run(change)).status).toBe(200);
+      expect((await run(change)).status).toBe(200);
+      expect((await ref.get()).get('version')).toBe(4);
+      expect((await ref.get()).get('fechaProgramada')).toBe(change.fecha);
+      await hours.create({
+        revision: 1,
+        franjas: [
+          { dia: 7, inicio: '09:00', fin: '10:00', cupo: 1 },
+          { dia: 7, inicio: '10:00', fin: '11:00', cupo: 1 },
+        ],
+      });
+      const a = await book(pc.id, day, 4, ref.id, '09:00-10:00');
+      const b = await book(second.id, day, 0, null, '10:00-11:00');
+      await ref.update({ versionActividades: 2 });
+      const edition = (await ref.get()).get('plantillaVersion');
+      for (const inv of [a, b]) {
+        const slots = await run({
+          operation: 'invitationSlots',
+          invitacionId: inv.invitacionId,
+          fecha: day,
+        });
+        expect((await slots.json()).result).toEqual({ revision: 1, franjas: [] });
+      }
+      const move = (id: string, revisionHorario = 1) =>
+        run({
+          operation: 'moveInvitation',
+          invitacionId: id,
+          fecha: other,
+          franja: '09:00-10:00',
+          revisionHorario,
+        });
+      expect((await move(a.invitacionId, 2)).ok).toBe(false);
+      const race = await Promise.all([move(a.invitacionId), move(b.invitacionId)]);
+      expect(race.map((r) => r.status).sort()).toEqual([200, 429]);
+      const winner = race[0]?.ok ? a : b,
+        loser = winner === a ? b : a;
+      expect((await move(winner.invitacionId)).status).toBe(200);
+      expect((await target.get()).get('ocupados')).toEqual({ '09:00-10:00': 1 });
+      const previous = await loser.ref.get();
+      expect(previous.get('fechaProgramada')).toBe(day);
+      expect(previous.get('respuestaInvitacion')).toBeNull();
+      expect((await source.get()).get('ocupados')).toEqual({ [previous.get('franja')]: 1 });
+      expect(
+        (await run({ operation: 'acceptInvitation', invitacionId: loser.invitacionId })).ok,
+      ).toBe(true);
+      expect((await source.get()).get('ocupados')).toEqual({ [previous.get('franja')]: 1 });
+      expect((await ref.get()).get('versionActividades')).toBe(2);
+      expect((await ref.get()).get('plantillaVersion')).toBe(edition);
+      const general = await callFunction(
+        'listMaintenanceVisits',
+        { search: 'cambio confirmado' },
+        operator.idToken,
+      );
+      const listing = (await general.json()).result;
+      expect(listing.items).toHaveLength(1);
+      expect(listing.items[0].respuesta).toBe('cambiada');
+      expect(JSON.stringify(listing)).not.toContain(winner.invitacionId);
+    } finally {
+      for (const asset of [pc, second]) {
+        const id = (await asset.get()).get('mantenimientoProgramadoId');
+        if (id) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + id));
+      }
+      for (const doc of [contact, another, admin, user, source, target, hours]) await doc.delete();
+      await f.cleanup();
+    }
+  }, 90000);
+
   it('MAN-020 MAN-021 validates the current holder, shares one notice per request and never trusts client mail data', async () => {
     const f = await seedMaintenance(firestore);
     const person = await createIdentity('man9-operator@tecplayacar.edu.mx', {
