@@ -1,6 +1,6 @@
 # Matriz de trazabilidad
 
-RN-MAN-021 incluye la [aceptación manual de MAN-023](modulo-mantenimiento/pruebas.md#recepción-en-gmail) para los dos avisos a la casilla de prueba.
+RN-MAN-021 incluye la [aceptación manual de MAN-023](modulo-mantenimiento/pruebas.md#recepción-en-gmail) para los dos avisos a la casilla de prueba. RN-MAN-023 a RN-MAN-025 se verificaron en [MAN-024 a MAN-026](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-10-en-staging).
 
 RN-MAN-005 y RN-MAN-006 se verificaron en emuladores, Chromium e inventario-stg. [Programación de visitas](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-3-en-staging).
 
@@ -16,10 +16,10 @@ RN-ACT-014 se comprueba en ACT-019 mediante el recorrido de Chromium que abre la
 
 [RN-RESP-001 de Categorías](modulo-categorias/spec.md#etapa-1-de-responsivas) se implementó en el formulario, la tabla y las tres callables. Su validación incluye [RESP-001](modulo-responsivas/pruebas.md#etapa-1-categorías) y la parte aplicable de RESP-023. El [seguimiento por etapa](modulo-responsivas/tareas.md) identifica el trabajo pendiente. La tabla recoge el diseño completo.
 
-| Alcance       | Reglas          | Implementación o propuesta                                                                                                     | Pruebas           |
-| ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
-| Mantenimiento | RN-MAN-001–025  | [Elegibilidad, permisos, programación, consulta, actividades, plantilla, PDF, horarios y avisos](modulo-mantenimiento/spec.md) | MAN-001–MAN-026   |
-| Responsivas   | RN-RESP-001–017 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                                                                     | RESP-001–RESP-032 |
+| Alcance       | Reglas          | Implementación o propuesta                                                                                                                 | Pruebas           |
+| ------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| Mantenimiento | RN-MAN-001–025  | [Elegibilidad, permisos, programación, consulta, actividades, plantilla, PDF, horarios, avisos y respuestas](modulo-mantenimiento/spec.md) | MAN-001–MAN-026   |
+| Responsivas   | RN-RESP-001–017 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                                                                                 | RESP-001–RESP-032 |
 
 RN-RESP-011 se comprueba mediante [RESP-025 a RESP-028](modulo-responsivas/pruebas.md#configuración-de-plantilla-y-serie). [Verificación en staging de la configuración administrativa](modulo-responsivas/pruebas.md#verificación-de-la-etapa-5) desde `66349e5`.
 

@@ -2,9 +2,9 @@
 
 ## Estado de staging al 15 de diciembre de 2026
 
-Las etapas 1 a 9 de Mantenimiento están verificadas en `inventario-stg`. El 15 de diciembre se confirmó la recepción de los dos avisos de prueba en Gmail. La agenda volvió a simulación y conserva el mínimo de cero instancias. Hosting sigue en `ddfb5c1fd491c1e2` desde `7891754`. [Cierre de MAN-023](modulo-mantenimiento/pruebas.md#recepción-en-gmail).
+Las etapas 1 a 10 de Mantenimiento están verificadas en `inventario-stg`. Hosting publicó la versión `3b5a1e3eaaff5f40` desde `276d217`. La invitación permite confirmar o cambiar la cita con sesión institucional. El correo volvió a simulación y las funciones mantienen el mínimo de cero instancias. [Verificación de MAN-024 a MAN-026](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-10-en-staging).
 
-Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. La etapa 10 de Mantenimiento, confirmación o cambio de horario por enlace, sigue pendiente. [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. La etapa 11 de Mantenimiento, cierre de visitas y seguimiento de hallazgos, sigue pendiente. [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
 
 ## Responsivas · etapa 9
 
