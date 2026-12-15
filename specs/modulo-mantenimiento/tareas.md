@@ -35,4 +35,4 @@ La etapa 12 se publicó desde `e46118f`. [Verificación del aviso al custodio y 
 
 ## Etapa 13. Mis mantenimientos
 
-Aplicar [RN-MAN-032 a RN-MAN-035](spec.md#etapa-13-mis-mantenimientos), habilitar la ruta personal y registrar la identidad de custodia al cerrar. Pendientes validación, integración y pruebas en staging.
+La etapa 13 se publicó desde `86e8fe8`. [Verificación de Mis mantenimientos y aislamiento por custodia](pruebas.md#verificación-de-la-etapa-13-en-staging).
