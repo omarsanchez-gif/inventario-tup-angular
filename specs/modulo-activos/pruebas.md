@@ -409,3 +409,5 @@ El 5 de diciembre de 2026, desarrollo se integró en main mediante el [PR #45](h
 La primera publicación recibió un 401 de Cloud Run en la búsqueda autenticada. El PR #46 la encaminó por Hosting y añadió revalidación de sesión. La ruta de Hosting rechaza las solicitudes anónimas. La validación inicial de desarrollo también requirió repetir las pruebas de imágenes de Modelos y el tiempo límite de Fabricantes. Los checks se repitieron sobre el mismo código.
 
 Las pruebas de permisos de operador ordinario se realizaron en emuladores. Cubrieron la entrega sin Editar ni Crear, la revocación con el diálogo abierto, los límites por área, el traslado con custodia vigente, la desactivación del destinatario, la protección del historial ante eliminación, las solicitudes simultáneas y los reintentos. Chromium verificó la cancelación, la entrega y la devolución. La comprobación autenticada de staging usó el perfil administrador.
+
+La cobertura del historial de la ficha corresponde a [MAN-037 a MAN-040](../modulo-mantenimiento/pruebas.md#etapa-14-historial-en-activos).

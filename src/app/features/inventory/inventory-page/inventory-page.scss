@@ -30,3 +30,20 @@
 .inventory-detail dt {
   color: var(--color-muted);
 }
+
+.inventory-detail dt,
+.inventory-detail .section-title {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 39rem) {
+  .inventory-detail {
+    padding: var(--space-3);
+  }
+  .inventory-detail dl {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+  .inventory-detail dd {
+    margin-bottom: var(--space-2);
+  }
+}

@@ -1,0 +1,84 @@
+@if (history.available()) {
+  <section aria-labelledby="history-title">
+    <header class="page-header">
+      <h3 class="section-title" id="history-title">Historial de mantenimiento</h3>
+      <button
+        type="button"
+        class="button button--secondary"
+        [attr.aria-expanded]="history.expanded()"
+        aria-controls="maintenance-history"
+        (click)="history.expanded() ? history.close() : history.load()"
+      >
+        <app-icon name="maintenance" />
+        {{ history.expanded() ? 'Ocultar historial' : 'Ver historial' }}
+      </button>
+    </header>
+    <div id="maintenance-history" [hidden]="!history.expanded()">
+      @if (history.loading()) {
+        <p role="status">Consultando historial…</p>
+      } @else if (history.error()) {
+        <p role="alert" class="alert alert--error">
+          No se pudo consultar el historial de mantenimiento.
+        </p>
+        <button type="button" class="button button--secondary" (click)="history.load()">
+          Reintentar
+        </button>
+      } @else if (history.result(); as result) {
+        @if (result.programada; as next) {
+          <p>
+            <strong>Visita programada</strong> · {{ visitDate(next.fecha) }}
+            @if (next.franja) {
+              · {{ interval(next.franja) }} (Cancún)
+            }
+          </p>
+        }
+        @if (result.items.length) {
+          <div class="data-table-region">
+            <table class="data-table" aria-label="Mantenimientos realizados">
+              <thead>
+                <tr>
+                  <th scope="col">Fecha realizada</th>
+                  <th scope="col">Técnico</th>
+                  <th scope="col">Área</th>
+                  <th scope="col">Observaciones</th>
+                  <th scope="col">Hallazgos</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of result.items; track $index) {
+                  <tr>
+                    <td>
+                      <span class="visit-label" aria-hidden="true">Fecha realizada</span
+                      >{{ visitDate(row.fechaRealizada) }}
+                    </td>
+                    <td>
+                      <span class="visit-label" aria-hidden="true">Técnico</span>{{ row.tecnico }}
+                    </td>
+                    <td><span class="visit-label" aria-hidden="true">Área</span>{{ row.area }}</td>
+                    <td>
+                      <span class="visit-label" aria-hidden="true">Observaciones</span
+                      ><span class="observations">{{
+                        row.observaciones || 'Sin observaciones'
+                      }}</span>
+                    </td>
+                    <td>
+                      <span class="visit-label" aria-hidden="true">Hallazgos</span
+                      >{{ findings(row.pendientes, row.total) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <app-pagination
+            [page]="result.page"
+            [totalItems]="result.total"
+            (pageChange)="history.load($event)"
+          />
+        } @else {
+          <p role="status">No hay mantenimientos realizados para mostrar.</p>
+        }
+      }
+    </div>
+  </section>
+}

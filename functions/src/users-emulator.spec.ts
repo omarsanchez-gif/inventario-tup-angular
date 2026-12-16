@@ -419,6 +419,274 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await callFunction('bootstrapAuthorization', {}, user)).ok).toBe(false);
   }, 60000);
 
+  it('MAN-037 MAN-038 intersects asset and closure scopes before counting, including archived and reclassified equipment', async () => {
+    const f = await seedMaintenanceOverview(firestore);
+    const viewer = await createIdentity('lector-man14@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/man14-lector');
+    const pc = firestore.doc('activos/' + f.shared);
+    const grant = { activos: ['ver'], mantenimientos: ['ver'] };
+    const request = { operation: 'assetHistory', view: 'activo', activoId: pc.id, page: 1 };
+    const call = (patch: object = {}) =>
+      callFunction('listMaintenanceVisits', { ...request, ...patch }, viewer.idToken);
+    const history = async (patch: object = {}) => {
+      const response = await call(patch);
+      expect(response.status).toBe(200);
+      return (await response.json()).result;
+    };
+    const visits = Array.from({ length: 12 }, (_, i) =>
+      firestore.doc('mantenimientos/man14-cierre-' + i),
+    );
+    const summary = {
+      area: 'Laboratorio MAN',
+      tecnico: 'Técnico QA',
+      observaciones: '',
+      pendientes: 1,
+      total: 2,
+    };
+    try {
+      await profile.create({
+        uid: viewer.localId,
+        activo: true,
+        rol: 'usuario',
+        areaIds: [f.area],
+        permisos: grant,
+      });
+      const batch = firestore.batch();
+      visits.forEach((ref, i) =>
+        batch.create(ref, {
+          activoId: pc.id,
+          estado: 'realizada',
+          invitacionId: 'privada',
+          cierre: {
+            ...summary,
+            fechaRealizada: '2026-01-' + String(i + 1).padStart(2, '0'),
+            areaId: i === 11 ? f.otherArea : f.area,
+            custodio: 'Persona',
+            hallazgos: [{ descripcion: 'Interna' }],
+            observaciones: i === 11 ? 'Otra área' : '',
+          },
+        }),
+      );
+      batch.update(firestore.doc('mantenimientos/visita-' + pc.id), { franja: '09:00-10:00' });
+      await batch.commit();
+      expect((await callFunction('listMaintenanceVisits', request)).status).toBe(401);
+      for (const patch of [
+        { areaId: f.otherArea },
+        { usuarioId: viewer.localId },
+        { view: 'todos' },
+        { page: 0 },
+        { page: 1.1 },
+        { activoId: 'a/b' },
+      ])
+        expect((await call(patch)).status).toBe(400);
+      for (const permisos of [
+        { activos: ['ver'] },
+        { mantenimientos: ['ver'] },
+        { activos: ['ver'], misMantenimientos: ['ver'] },
+      ]) {
+        await profile.update({ permisos });
+        expect((await call()).status).toBe(403);
+      }
+      await profile.update({ permisos: grant, activo: false });
+      expect((await call()).status).toBe(403);
+      await profile.update({ activo: true });
+      const programada = { fecha: '2026-01-02', franja: '09:00-10:00' };
+      const first = await history();
+      expect(first).toMatchObject({ page: 1, total: 11, programada });
+      expect(first.items).toHaveLength(10);
+      expect(first.items[0]).toEqual({ ...summary, fechaRealizada: '2026-01-11' });
+      expect(await history({ page: 99 })).toEqual({
+        page: 2,
+        total: 11,
+        programada,
+        items: [{ ...summary, fechaRealizada: '2026-01-01' }],
+      });
+      expect(await history({ activoId: f.projector })).toEqual({
+        page: 1,
+        total: 0,
+        programada: null,
+        items: [],
+      });
+      expect((await call({ view: 'historico' })).status).toBe(404);
+      await pc.update({ areaId: f.otherArea });
+      expect((await call()).status).toBe(404);
+      expect((await call({ activoId: 'man14-inexistente' })).status).toBe(404);
+      await profile.update({ areaIds: [f.otherArea] });
+      expect(await history()).toEqual({
+        programada,
+        page: 1,
+        total: 1,
+        items: [{ ...summary, fechaRealizada: '2026-01-12', observaciones: 'Otra área' }],
+      });
+      await profile.update({ areaIds: [f.area, f.otherArea] });
+      await pc.update({ mantenimientoProgramadoId: 'visita-man-otra' });
+      expect((await history()).programada).toBeNull();
+      await pc.update({
+        mantenimientoProgramadoId: 'visita-' + pc.id,
+        modeloId: 'man-modelo-proyector',
+      });
+      expect(await history()).toMatchObject({ total: 12, programada: null });
+      await pc.update({ tipoEstado: 'archived', modeloId: f.pcModel });
+      expect((await call()).status).toBe(404);
+      expect(await history({ view: 'historico' })).toMatchObject({ total: 12, programada: null });
+      await profile.update({ areaIds: [] });
+      expect((await call({ view: 'historico' })).status).toBe(404);
+    } finally {
+      await Promise.all([profile, ...visits].map((ref) => ref.delete()));
+      await auth.deleteUser(viewer.localId);
+      await f.cleanup();
+    }
+  }, 60_000);
+
+  it('MAN-039 follows one maintenance cycle through invitation, PDF, activities, closure and resolution to the next visit', async () => {
+    const f = await seedMaintenance(firestore);
+    const email = 'custodio-man14@tecplayacar.edu.mx';
+    const holder = await createIdentity(email, { authorized: true, role: 'usuario' });
+    const operator = await createIdentity('tecnico-man14@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'admin',
+    });
+    const tech = firestore.doc('usuarios/man14-tecnico'),
+      person = firestore.doc('usuarios/man14-persona');
+    const pc = firestore.doc('activos/' + f.assigned),
+      custody = pc.collection('custodias').doc('man-entrega');
+    const invoke = async (data: object, who = operator, fn = 'manageMaintenanceSchedule') => {
+      const response = await callFunction(fn, data, who.idToken);
+      const body = await response.json();
+      expect(response.status, JSON.stringify(body.error)).toBe(200);
+      return body.result;
+    };
+    const history = () =>
+      invoke(
+        { operation: 'assetHistory', view: 'activo', activoId: pc.id, page: 1 },
+        operator,
+        'listMaintenanceVisits',
+      );
+    const mine = (vista: string) =>
+      invoke(
+        { operation: 'listMine', vista, search: '', page: 1 },
+        holder,
+        'listMaintenanceVisits',
+      );
+    const book = (fecha: string) =>
+      invoke({
+        operation: 'save',
+        activoId: pc.id,
+        version: 0,
+        visitaId: null,
+        solicitudId: randomUUID(),
+        fecha,
+      });
+    try {
+      await tech.create({
+        uid: operator.localId,
+        rol: 'admin',
+        activo: true,
+        nombre: 'Técnico MAN14',
+      });
+      await person.create({
+        uid: holder.localId,
+        rol: 'usuario',
+        activo: true,
+        correo: email,
+        areaIds: [],
+        permisos: { misMantenimientos: ['ver'] },
+      });
+      await custody.create({
+        usuarioId: person.id,
+        nombre: 'Custodio QA',
+        fechaEntrega: Timestamp.now(),
+      });
+      expect(await history()).toEqual({ page: 1, total: 0, programada: null, items: [] });
+      const booked = await book('2099-03-01');
+      const ref = firestore.doc('mantenimientos/' + booked.visita.id);
+      expect((await history()).programada).toEqual({ fecha: '2099-03-01' });
+      const invitacionId = (await mine('programadas')).items[0].invitacionId;
+      expect(invitacionId).toBeTruthy();
+      await invoke({ operation: 'moveInvitation', invitacionId, fecha: '2099-03-02' }, holder);
+      expect((await history()).programada).toEqual({ fecha: '2099-03-02' });
+      const target = { visitaId: ref.id, areaId: f.area };
+      expect(
+        (await invoke({ ...target, operation: 'visitPdf', fecha: '2099-03-02' })).pdfBase64,
+      ).toMatch(/^JVBER/u);
+      const actividades = emptyActivities().map((a) => ({
+        ...a,
+        estado: 'realizada',
+        observacion: 'Nota interna',
+      }));
+      expect(actividades).toHaveLength(9);
+      await invoke({
+        ...target,
+        operation: 'saveActivities',
+        versionActividades: 0,
+        actividades,
+        solicitudId: randomUUID(),
+      });
+      const fechaRealizada = deliveryDay(new Date());
+      const close = {
+        ...target,
+        operation: 'closeVisit',
+        version: 2,
+        versionActividades: 1,
+        fechaRealizada,
+        observaciones: 'Equipo revisado',
+        hallazgos: ['Revisar cable'],
+        solicitudId: randomUUID(),
+      };
+      await invoke(close);
+      await invoke(close);
+      const saved = await ref.get(),
+        count = (await ref.collection('eventos').get()).size;
+      expect(saved.get('cierre.avisoCorreo')).toBe('simulado');
+      const item = {
+        fechaRealizada,
+        observaciones: close.observaciones,
+        area: 'Laboratorio MAN',
+        tecnico: 'Técnico MAN14',
+        pendientes: 1,
+        total: 1,
+      };
+      expect(await history()).toEqual({ page: 1, total: 1, programada: null, items: [item] });
+      expect((await mine('programadas')).total).toBe(0);
+      expect((await mine('realizadas')).items).toEqual([
+        { fecha: fechaRealizada, equipo: pc.id, placa: pc.id, observaciones: close.observaciones },
+      ]);
+      expect((await ref.get()).updateTime).toEqual(saved.updateTime);
+      expect((await ref.collection('eventos').get()).size).toBe(count);
+      await invoke({
+        ...target,
+        operation: 'resolveFinding',
+        version: 3,
+        solicitudId: randomUUID(),
+        indice: 0,
+        solucion: 'Sustituido',
+      });
+      await custody.update({ fechaDevolucion: Timestamp.now() });
+      await pc.update({ asignado: false, custodiaId: FieldValue.delete() });
+      await book('2099-04-01');
+      expect(await history()).toEqual({
+        page: 1,
+        total: 1,
+        programada: { fecha: '2099-04-01' },
+        items: [{ ...item, pendientes: 0 }],
+      });
+      expect((await mine('realizadas')).total).toBe(1);
+    } finally {
+      const visits = await firestore
+        .collection('mantenimientos')
+        .where('activoId', '==', pc.id)
+        .get();
+      for (const v of visits.docs) await firestore.recursiveDelete(v.ref);
+      await Promise.all([custody, tech, person].map((ref) => ref.delete()));
+      await auth.deleteUser(holder.localId);
+      await auth.deleteUser(operator.localId);
+      await f.cleanup();
+    }
+  }, 60_000);
+
   it('MAN-033 MAN-034 MAN-035 MAN-036 scopes appointments and completed visits to different deliveries without areas', async () => {
     const f = await seedMaintenanceOverview(firestore);
     const email = 'actual-man13@tecplayacar.edu.mx';

@@ -225,3 +225,7 @@ La futura migración podrá vincular las asignaciones vigentes de Snipe-IT a est
 ## Mantenimiento preventivo
 
 La tabla de inventario activo incorpora el filtro de equipos elegibles y la ficha muestra el resultado de la comprobación del servidor. [Reglas y casos del módulo](../modulo-mantenimiento/spec.md).
+
+## Historial de mantenimiento
+
+Las fichas activa e histórica ofrecen la consulta de [RN-MAN-036 a RN-MAN-039](../modulo-mantenimiento/spec.md#etapa-14-historial-en-activos). La elegibilidad para programar una visita es independiente de la conservación de los cierres.

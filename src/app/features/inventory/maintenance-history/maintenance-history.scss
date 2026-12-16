@@ -1,0 +1,8 @@
+@use '../../maintenance/visit-table';
+section {
+  margin-top: var(--space-5);
+  overflow-wrap: anywhere;
+}
+.observations {
+  white-space: pre-wrap;
+}
