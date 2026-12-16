@@ -264,7 +264,7 @@ El técnico puede guardar y corregir avances por visita. No aplica requiere moti
 
 **[Aviso de mantenimiento](modulo-mantenimiento/spec.md#etapa-9-aviso-de-programación-por-correo).** Cada equipo confirmado origina como máximo un aviso al custodio activo de ese momento. La agenda se mantiene si no hay a quién notificar.
 
-**[Respuesta de mantenimiento](modulo-mantenimiento/spec.md#etapa-10-responder-a-la-invitación).** El custodio vigente responde una sola vez por invitación. El cambio confirmado sustituye la cita sin aprobación adicional de Sistemas.
+**[Respuesta de mantenimiento](modulo-mantenimiento/spec.md#etapa-10-responder-a-la-invitación).** El custodio vigente responde una sola vez por invitación. El cambio confirmado sustituye la cita sin aprobación adicional de Sistemas. La notificación de respuesta se rige por [RN-MAN-040 y RN-MAN-041](modulo-mantenimiento/spec.md#integración-de-los-avisos-de-invitación-y-respuesta).
 
 [Cierre y hallazgos](modulo-mantenimiento/spec.md#etapa-11-cierre-y-seguimiento-de-hallazgos). El área actual rige hasta el cierre. El seguimiento permanece en el área de realización. Los hallazgos pendientes permiten cerrar, las actividades pendientes lo impiden.
 

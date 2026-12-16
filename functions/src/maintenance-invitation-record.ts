@@ -1,7 +1,8 @@
-import { FieldValue, type Firestore } from 'firebase-admin/firestore';
+import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import type { AdminIdentity } from './admin-users.js';
-import { inventoryViewTypes, validDocumentId } from './inventory-scope.js';
+import { canonicalPermissionFromData } from './catalog-permissions.js';
+import { assignedAreas, inventoryViewTypes, validDocumentId } from './inventory-scope.js';
 import { invitationSlots, reserve } from './maintenance-capacity.js';
 import { validInterval, visitCanBeAnswered } from './maintenance-hours.js';
 import {
@@ -9,7 +10,7 @@ import {
   type InvitationRequest,
   type InvitationView,
 } from './maintenance-invitation.js';
-import { address } from './maintenance-notification.js';
+import { address, noticeMode, prepareReplyNotice } from './maintenance-notification.js';
 import { validVisitDate } from './maintenance-schedule.js';
 import { deliveryDay } from './responsiva-confirmation.js';
 
@@ -50,6 +51,27 @@ export function parseInvitation(data: unknown): InvitationRequest | null {
   )
     return { operation, invitacionId, fecha, franja, revisionHorario };
   return invalid();
+}
+
+async function schedulerAddress(
+  tx: Transaction,
+  db: Firestore,
+  uid: unknown,
+  areaId: string,
+  domain: string,
+) {
+  if (typeof uid !== 'string' || !uid.trim()) return null;
+  const users = await tx.get(db.collection('usuarios').where('uid', '==', uid).limit(2));
+  const user = users.size === 1 ? users.docs[0]?.data() : undefined;
+  if (
+    !user ||
+    user['qaLote'] != null ||
+    !canonicalPermissionFromData(user, 'mantenimientos', 'ver') ||
+    !canonicalPermissionFromData(user, 'mantenimientos', 'programar') ||
+    (user['rol'] !== 'admin' && !assignedAreas(user['areaIds']).includes(areaId))
+  )
+    return null;
+  return address(user['correo'], domain);
 }
 
 // The reference locates one invitation. It never substitutes for the current holder's identity.
@@ -165,7 +187,6 @@ export async function respondToInvitation(
           (input.fecha === fecha && input.franja === franja)
         )
           invalid();
-        await reserve(tx, db, input, prior);
       }
       const next: InvitationView = { ...view, respuesta: moving ? 'cambiada' : 'aceptada' };
       if (moving) {
@@ -173,6 +194,26 @@ export async function respondToInvitation(
         if (input.franja) next.franja = input.franja;
         else delete next.franja;
       }
+      // While a reply is pending, the last schedule writer issued this invitation.
+      // Read the canonical profile before reserve() writes the capacity documents.
+      const notice = prepareReplyNotice(
+        next,
+        await schedulerAddress(tx, db, visit.get('actualizadoPor'), areaId, domain),
+        domain,
+        noticeMode(
+          process.env,
+          {
+            assetId: asset.id,
+            assetBatch: asset.get('qaLote'),
+            userBatch: profile.get('qaLote'),
+            ownBooking: visit.get('actualizadoPor') === identity.uid,
+            custodyBatch: custody.get('qaLote'),
+          },
+          moving ? 'cambiada' : 'aceptada',
+        ),
+        moving ? view : undefined,
+      );
+      if (moving) await reserve(tx, db, input, prior);
       const stamp = FieldValue.serverTimestamp();
       tx.update(visit.ref, {
         respuestaInvitacion: next.respuesta,
@@ -187,7 +228,9 @@ export async function respondToInvitation(
             }
           : {}),
       });
-      tx.create(visit.ref.collection('eventos').doc('respuesta-' + invitacionId), {
+      const receipt = visit.ref.collection('eventos').doc('respuesta-' + invitacionId);
+      tx.create(receipt, {
+        avisoCorreo: notice.status,
         accion: moving ? 'cambiarHorario' : 'aceptarVisita',
         operadorUid: identity.uid,
         usuarioCustodioId: profile.id,
@@ -202,7 +245,9 @@ export async function respondToInvitation(
         version: version + 1,
         fechaRegistro: stamp,
       });
-      return next;
+      return notice.status === 'procesando'
+        ? { confirmation: next, mail: notice.mail, receipt }
+        : next;
     },
     readOnly ? { readOnly: true } : { readOnly: false },
   );

@@ -1217,7 +1217,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
   }, 90000);
 
-  it('MAN-024 MAN-025 limits one response to the current holder and transfers the last place atomically', async () => {
+  it('MAN-024 MAN-025 MAN-042 limits one response to the current holder and transfers the last place atomically', async () => {
     const f = await seedMaintenance(firestore);
     const holderEmail = 'holder10@tecplayacar.edu.mx';
     const holder = await createIdentity(holderEmail, { authorized: true, role: 'usuario' });
@@ -1330,10 +1330,26 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         respuesta: null,
       });
       expect((await ref.collection('eventos').get()).size).toBe(1);
+      expect((await run({ ...accept, correo: 'otro@tecplayacar.edu.mx' })).status).toBe(400);
+      const event = (id: string) =>
+        ref
+          .collection('eventos')
+          .doc('respuesta-' + id)
+          .get();
+      expect((await event(invitacionId)).exists).toBe(false);
       for (const response of await Promise.all([run(accept), run(accept)])) {
         expect(response.status).toBe(200);
-        expect((await response.json()).result.respuesta).toBe('aceptada');
+        expect((await response.json()).result).toEqual({
+          placa: pc.id,
+          equipo: pc.id,
+          fecha: date,
+          hoy: deliveryDay(new Date()),
+          respuesta: 'aceptada',
+        });
       }
+      const receipt = await event(invitacionId);
+      expect(receipt.get('avisoCorreo')).toBe('simulado');
+      expect(JSON.stringify(receipt.data())).not.toContain('@');
       expect((await ref.collection('eventos').get()).size).toBe(2);
       expect((await ref.get()).get('version')).toBe(2);
       expect((await run({ operation: 'moveInvitation', invitacionId, fecha: other })).status).toBe(
@@ -1351,6 +1367,13 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect((await run(change)).status).toBe(200);
       expect((await ref.get()).get('version')).toBe(4);
       expect((await ref.get()).get('fechaProgramada')).toBe(change.fecha);
+      expect((await event(fresh.invitacionId)).data()).toMatchObject({
+        avisoCorreo: 'simulado',
+        fechaAnterior: '2099-02-05',
+        fechaNueva: change.fecha,
+        accion: 'cambiarHorario',
+      });
+      expect((await event(invitacionId)).updateTime).toEqual(receipt.updateTime);
       await hours.create({
         revision: 1,
         franjas: [
@@ -1384,6 +1407,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       const winner = race[0]?.ok ? a : b,
         loser = winner === a ? b : a;
       expect((await move(winner.invitacionId)).status).toBe(200);
+      const replyRef = (booking: typeof a) =>
+        booking.ref.collection('eventos').doc('respuesta-' + booking.invitacionId);
+      expect((await replyRef(winner).get()).get('avisoCorreo')).toBe('simulado');
+      expect((await replyRef(loser).get()).exists).toBe(false);
       expect((await target.get()).get('ocupados')).toEqual({ '09:00-10:00': 1 });
       const previous = await loser.ref.get();
       expect(previous.get('fechaProgramada')).toBe(day);
@@ -1410,6 +1437,107 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         if (id) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + id));
       }
       for (const doc of [contact, another, admin, user, source, target, hours]) await doc.delete();
+      await f.cleanup();
+    }
+  }, 90000);
+
+  it('MAN-042 resolves only the latest scheduler with current area access without blocking the holder', async () => {
+    const f = await seedMaintenance(firestore);
+    const make = (name: string, role = 'usuario') =>
+      createIdentity(name + '@tecplayacar.edu.mx', { authorized: true, role });
+    const [owner, first, latest] = await Promise.all([
+      make('custodio42'),
+      make('admin42', 'admin'),
+      make('tecnico42'),
+    ]);
+    const pc = firestore.doc('activos/' + f.assigned),
+      contact = pc.collection('custodias').doc('man-entrega');
+    const user = firestore.doc('usuarios/user42'),
+      admin = firestore.doc('usuarios/admin42'),
+      tech = firestore.doc('usuarios/tech42'),
+      duplicate = firestore.doc('usuarios/copy42');
+    const profile = {
+      uid: latest.localId,
+      activo: true,
+      rol: 'usuario',
+      areaIds: [f.area],
+      permisos: { mantenimientos: ['ver', 'programar'] },
+      correo: 'tecnico42@tecplayacar.edu.mx',
+    };
+    const run = (data: object, as: SignInResult) =>
+      callFunction('manageMaintenanceSchedule', data, as.idToken);
+    try {
+      await user.create({
+        uid: owner.localId,
+        rol: 'usuario',
+        activo: true,
+        correo: 'custodio42@tecplayacar.edu.mx',
+        areaIds: [],
+      });
+      await admin.create({
+        uid: first.localId,
+        rol: 'admin',
+        activo: true,
+        correo: 'admin42@tecplayacar.edu.mx',
+      });
+      await contact.create({ usuarioId: user.id, nombre: 'Prueba', fechaEntrega: Timestamp.now() });
+      const save = (fecha: string, as: SignInResult, version = 0, visitaId: string | null = null) =>
+        run(
+          {
+            operation: 'save',
+            fecha,
+            visitaId,
+            version,
+            solicitudId: randomUUID(),
+            activoId: pc.id,
+          },
+          as,
+        );
+      const booked = await save('2099-05-01', first);
+      expect(booked.status).toBe(200);
+      const ref = firestore.doc('mantenimientos/' + (await booked.json()).result.visita.id);
+      const cases = [
+        'inactive',
+        'no-permission',
+        'different-area',
+        'synthetic',
+        'external',
+        'missing',
+        'duplicate',
+        'valid',
+      ];
+      for (const [index, key] of cases.entries()) {
+        await tech.set(profile);
+        await duplicate.delete();
+        const refreshed = await save('2099-06-0' + (index + 1), latest, index * 2 + 1, ref.id);
+        expect(refreshed.status).toBe(200);
+        const visit = await ref.get(),
+          invitacionId = visit.get('invitacionId');
+        expect(visit.get('actualizadoPor')).toBe(latest.localId);
+        expect(visit.get('creadoPor')).toBe(first.localId);
+        if (key === 'inactive') await tech.update({ activo: false });
+        if (key === 'no-permission') await tech.update({ permisos: { mantenimientos: ['ver'] } });
+        if (key === 'different-area') await pc.update({ areaId: f.otherArea });
+        if (key === 'synthetic') await tech.update({ qaLote: 'prueba' });
+        if (key === 'external') await tech.update({ correo: 'fuera@example.org' });
+        if (key === 'missing') await tech.delete();
+        if (key === 'duplicate') await duplicate.create(profile);
+        if (key === 'valid') await admin.update({ activo: false });
+        const reply = await run({ operation: 'acceptInvitation', invitacionId }, owner);
+        expect(reply.status).toBe(200);
+        expect((await reply.json()).result.respuesta).toBe('aceptada');
+        const receipt = await ref
+          .collection('eventos')
+          .doc('respuesta-' + invitacionId)
+          .get();
+        expect(receipt.get('avisoCorreo')).toBe(key === 'valid' ? 'simulado' : 'sin_destinatario');
+        expect(JSON.stringify(receipt.data())).not.toContain('@');
+        if (key === 'different-area') await pc.update({ areaId: f.area });
+      }
+    } finally {
+      const id = (await pc.get()).get('mantenimientoProgramadoId');
+      if (id) await firestore.recursiveDelete(firestore.doc('mantenimientos/' + id));
+      for (const doc of [contact, admin, user, tech, duplicate]) await doc.delete();
       await f.cleanup();
     }
   }, 90000);
