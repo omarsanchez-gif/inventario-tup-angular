@@ -9,6 +9,7 @@ import { deliveryDay } from '../../../../functions/src/responsiva-confirmation';
 import { validVisitDate } from '../../../../functions/src/maintenance-schedule';
 import { activities, type ActivityRecord } from '../../../../functions/src/maintenance-activities';
 import {
+  canConfirmAll,
   maxFindings,
   type ClosureDetails,
   type ClosureRequest,
@@ -43,6 +44,11 @@ export class ClosureFacade {
   readonly pending = computed(
     () => this.record()?.actividades.filter((a) => a.estado === 'pendiente').length ?? 0,
   );
+  readonly quick = computed(() => {
+    const record = this.record();
+    return !!record && !this.detail() && canConfirmAll(record);
+  });
+  readonly confirmedAll = signal(false);
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
@@ -59,7 +65,7 @@ export class ClosureFacade {
       this.canEdit() &&
       !!this.record() &&
       !this.detail() &&
-      !this.pending() &&
+      (this.quick() ? this.confirmedAll() && this.findings().length === 0 : !this.pending()) &&
       !this.saving() &&
       validVisitDate(this.date()) &&
       this.date() <= this.today() &&
@@ -95,6 +101,7 @@ export class ClosureFacade {
     this.saving.set(false);
     this.selected.set(null);
     this.solution.set('');
+    this.confirmedAll.set(false);
     this.observations.set('');
     this.findings.set([]);
     this.notice.set('');
@@ -143,7 +150,7 @@ export class ClosureFacade {
     }
   }
   changeFinding(i: number, value: string | null) {
-    if (this.saving()) return;
+    if (this.saving() || this.quick()) return;
     const next = this.findings().slice();
     if (value === null) next.splice(i, 1);
     else if (i < this.limit) next[i] = value;
@@ -181,6 +188,7 @@ export class ClosureFacade {
         operation: 'closeVisit',
         version: row.version,
         versionActividades: record.versionActividades,
+        ...(this.quick() ? { sinAnomalias: true as const } : {}),
         fechaRealizada: this.date(),
         observaciones: this.observations(),
         hallazgos: this.findings(),

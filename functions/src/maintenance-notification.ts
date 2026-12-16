@@ -1,8 +1,9 @@
 import {
-  invitationRoute,
-  validInvitationId,
-  type InvitationView,
-} from './maintenance-invitation.js';
+  invitationUrl,
+  maintenanceMailHtml,
+  maintenanceSignature,
+} from './maintenance-mail-html.js';
+import { validInvitationId, type InvitationView } from './maintenance-invitation.js';
 import { showInterval } from './maintenance-hours.js';
 import { formatVisitDate } from './maintenance-overview.js';
 import type { NoticeStatus, ScheduleEquipment, ScheduleRequest } from './maintenance-schedule.js';
@@ -39,7 +40,22 @@ export function noticeMode(
   if (!batch) {
     if (
       env['MANTENIMIENTO_GMAIL_INSTITUCIONAL'] !== 'invitaciones' ||
-      version === 'cierre' ||
+      (version === 'cierre' && env['MANTENIMIENTO_GMAIL_CONCLUSION'] !== 'activo')
+    )
+      return 'simulado';
+    const sample = env['MANTENIMIENTO_GMAIL_MUESTRA'];
+    if (
+      sample &&
+      /^qa-man-html-[a-z0-9-]{1,40}$/u.test(sample) &&
+      context.assetId === sample + '-E' &&
+      context.assetBatch === sample &&
+      context.custodyBatch === sample &&
+      context.ownBooking === true &&
+      (version === 0 || version === 'aceptada' || version === 'cierre')
+    )
+      return 'prueba';
+    if (
+      context.visitBatch != null ||
       context.assetBatch != null ||
       context.custodyBatch != null ||
       context.userBatch != null
@@ -139,14 +155,27 @@ export function completionForHolder(
 ): Mail | { status: 'sin_custodio' | 'sin_destinatario' } {
   const destination = holderAddress(recipient, domain);
   if ('status' in destination) return destination;
+  const subject = 'Mantenimiento preventivo concluido';
+  const placa = clean(asset.placa),
+    equipo = clean(asset.nombre) || 'Computadora';
+  const observations = closure.observaciones.trim() || 'Sin observaciones';
   return {
     to: destination.to,
-    subject: 'Mantenimiento preventivo concluido',
+    subject,
+    html: maintenanceMailHtml({
+      kind: 'completion',
+      title: subject,
+      introduction: 'El equipo de Sistemas terminó el mantenimiento de tu computadora.',
+      placa,
+      equipo,
+      date: closure.fechaRealizada,
+      observations,
+    }),
     text: [
-      'Placa: ' + clean(asset.placa),
-      'Equipo: ' + (clean(asset.nombre) || 'Computadora'),
+      'Placa: ' + placa,
+      'Equipo: ' + equipo,
       'Fecha de realización: ' + formatVisitDate(closure.fechaRealizada),
-      'Observaciones: ' + (closure.observaciones.trim() || 'Sin observaciones'),
+      'Observaciones: ' + observations,
     ].join('\n'),
   };
 }
@@ -157,7 +186,7 @@ export function prepareCompletionNotice(
   mode: Channel,
 ): Notice {
   if ('status' in message) return message;
-  if (mode === 'institucional') return { status: 'simulado' };
+  if (mode === 'institucional') return { status: 'procesando', mail: message };
   if (mode !== 'prueba') return { status: mode };
   return {
     status: 'procesando',
@@ -165,6 +194,7 @@ export function prepareCompletionNotice(
       to: 'inventario@' + domain,
       subject: '[Prueba TUP] ' + message.subject,
       text: message.text,
+      html: message.html,
     },
   };
 }
@@ -192,16 +222,13 @@ export function prepareNotice(
   if ('status' in message) return message;
   if (mode !== 'prueba' && mode !== 'institucional') return { status: mode };
   if (!validInvitationId(invitationId)) return { status: 'deshabilitado' };
-  const url = 'https://inventario-stg.web.app' + invitationRoute(invitationId);
+  const url = invitationUrl(invitationId);
   const prompt =
     'Para aceptar la visita o cambiar el horario, entra al Sistema de Inventario TUP con tu cuenta institucional. ' +
     'Elige «Aceptar visita» o «Cambiar horario» y confirma tu respuesta en el sistema. Solo puedes responder una vez.';
-  const signature = 'Coordinación de Sistemas · Tecnológico Universitario Playacar';
-  const body = message.text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('\n', '<br>');
+  const introduction = input.visitaId
+    ? 'Sistemas actualizó la fecha de tu mantenimiento preventivo. Revisa la nueva cita.'
+    : 'Sistemas programó una visita para el mantenimiento preventivo de tu computadora.';
   return {
     status: 'procesando',
     mail: {
@@ -216,19 +243,18 @@ export function prepareNotice(
         '\nRevisar y responder: ' +
         url +
         '\n\n' +
-        signature,
-      html:
-        '<div lang="es" style="font:16px/1.5 Arial,sans-serif;color:#162b43"><h1 style="font-size:22px">' +
-        invitationTitle +
-        '</h1><p>' +
-        body +
-        '</p><p>' +
-        prompt +
-        '</p><a style="display:inline-block;background:#1569ae;color:white;padding:12px 18px;border-radius:6px" href="' +
-        url +
-        '">Revisar y responder</a><p>' +
-        signature +
-        '</p></div>',
+        maintenanceSignature,
+      html: maintenanceMailHtml({
+        kind: 'invitation',
+        title: invitationTitle,
+        introduction,
+        prompt,
+        invitationId,
+        rescheduled: !!input.visitaId,
+        current: input,
+        placa: clean(asset.placa),
+        equipo: clean(asset.nombre) || 'Computadora',
+      }),
     },
   };
 }
@@ -247,20 +273,33 @@ export function prepareReplyNotice(
     formatVisitDate(v.fecha) +
     ' · ' +
     (v.franja ? showInterval(v.franja) + ' (hora de Cancún)' : 'Sin franja horaria definida');
+  const title = previous
+    ? 'Cambio de horario de mantenimiento confirmado'
+    : 'Mantenimiento aceptado';
+  const introduction = previous
+    ? 'El custodio cambió y confirmó la cita de mantenimiento que programaste.'
+    : 'El custodio aceptó la visita de mantenimiento que programaste.';
+  const placa = clean(visit.placa),
+    equipo = clean(visit.equipo) || 'Computadora';
   return {
     status: 'procesando',
     mail: {
       to: mode === 'prueba' ? 'inventario@' + domain : to,
-      subject:
-        (mode === 'prueba' ? '[Prueba TUP] ' : '') +
-        (previous ? 'Cambio de horario de mantenimiento confirmado' : 'Mantenimiento aceptado'),
+      subject: (mode === 'prueba' ? '[Prueba TUP] ' : '') + title,
+      html: maintenanceMailHtml({
+        kind: 'reply',
+        title,
+        introduction,
+        placa,
+        equipo,
+        current: visit,
+        previous,
+      }),
       text: [
-        previous
-          ? 'El custodio cambió y confirmó la cita de mantenimiento que programaste.'
-          : 'El custodio aceptó la visita de mantenimiento que programaste.',
+        introduction,
         '',
-        'Placa: ' + clean(visit.placa),
-        'Equipo: ' + (clean(visit.equipo) || 'Computadora'),
+        'Placa: ' + placa,
+        'Equipo: ' + equipo,
         ...(previous
           ? ['Cita anterior: ' + when(previous), 'Nueva cita confirmada: ' + when(visit)]
           : ['Cita confirmada: ' + when(visit)]),

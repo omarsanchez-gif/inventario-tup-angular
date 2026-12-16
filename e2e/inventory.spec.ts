@@ -427,6 +427,63 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
   }
 });
 
+test('MAN-043 confirms a clean visit only after explicit consent and keeps manual entry at 320px', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenanceOverview(firestore);
+  const visit = firestore.doc('mantenimientos/visita-' + f.shared);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const dialog = page.getByRole('dialog');
+  const confirm = button('Confirmar mantenimiento');
+  const attestation = dialog.getByRole('checkbox', { name: /Confirmo que realicé/ });
+  const open = button('Mantenimiento realizado de ' + f.shared);
+  try {
+    await setSyntheticAccess('admin', {});
+    await login(page);
+    await page.goto('/mantenimiento/generales');
+    await page.getByLabel('Buscar', { exact: true }).fill(f.shared);
+    await open.click();
+    await expect(confirm).toBeDisabled();
+    await expect(button('Registrar actividades')).toBeVisible();
+    await expect(button('Agregar hallazgo')).toHaveCount(0);
+    await dialog.getByText('Ver lista de actividades', { exact: false }).click();
+    await expect(dialog.getByRole('listitem')).toHaveCount(9);
+    await attestation.check();
+    await expect(confirm).toBeEnabled();
+    await button('Cancelar').click();
+    expect((await visit.get()).get('actividades')).toBeUndefined();
+    await page.setViewportSize({ width: 320, height: 720 });
+    await open.click();
+    await expect(attestation).not.toBeChecked();
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await button('Registrar actividades').click();
+    await expect(dialog.getByRole('heading', { name: 'Registrar actividades' })).toBeVisible();
+    await button('Cancelar').click();
+    await open.click();
+    await attestation.check();
+    const day = dialog.getByLabel('Fecha de realización');
+    await day.fill('2099-01-01');
+    await expect(confirm).toBeDisabled();
+    await day.fill('2026-01-02');
+    await dialog.getByLabel('Observaciones (opcional)').fill('Mantenimiento sin incidencias');
+    await confirm.click();
+    await expect(
+      page.getByText('Mantenimiento realizado para ' + f.shared + '.', { exact: false }),
+    ).toBeVisible();
+    await page.getByLabel('Visitas', { exact: true }).selectOption('realizadas');
+    await button('Ver mantenimiento de ' + f.shared).click();
+    await expect(dialog).toContainText('Actividades registradas (9)');
+    await expect(dialog).toContainText('Sin hallazgos');
+    await expect(dialog).toContainText('Mantenimiento sin incidencias');
+    await expect(confirm).toHaveCount(0);
+    expect((await visit.collection('eventos').get()).size).toBe(1);
+  } finally {
+    await firestore.recursiveDelete(visit);
+    await f.cleanup();
+  }
+});
+
 test('MAN-029 MAN-032 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
   page,
 }) => {
@@ -449,6 +506,11 @@ test('MAN-029 MAN-032 closes a complete visit at 320px, follows findings and wit
     await close.click();
     await expect(dialog).toContainText('Actividades pendientes: 9');
     await expect(button('Confirmar cierre')).toHaveCount(0);
+    await button('Cancelar').click();
+    await visit.update({ versionActividades: 1, actividades: emptyActivities() });
+    await close.click();
+    await expect(button('Registrar actividades')).toBeVisible();
+    await expect(button('Confirmar mantenimiento')).toHaveCount(0);
     await button('Cancelar').click();
     await visit.update({
       versionActividades: 1,

@@ -24,10 +24,19 @@ export type ClosureRequest =
       operation: 'closeVisit';
       fechaRealizada: string;
       versionActividades: number;
+      sinAnomalias?: true;
       observaciones: string;
       hallazgos: string[];
     })
   | (Write & { operation: 'resolveFinding'; indice: number; solucion: string });
+
+export function canConfirmAll(record: ActivityRecord): boolean {
+  return (
+    record.versionActividades === 0 &&
+    record.actividades.length > 0 &&
+    record.actividades.every((a) => a.estado === 'pendiente' && !a.observacion)
+  );
+}
 
 export function findingSummary(pending: number, total: number) {
   if (!total) return 'Sin hallazgos';

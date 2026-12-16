@@ -266,7 +266,7 @@ El técnico puede guardar y corregir avances por visita. No aplica requiere moti
 
 **[Respuesta de mantenimiento](modulo-mantenimiento/spec.md#etapa-10-responder-a-la-invitación).** El custodio vigente responde una sola vez por invitación. El cambio confirmado sustituye la cita sin aprobación adicional de Sistemas. La notificación de respuesta se rige por [RN-MAN-040 y RN-MAN-041](modulo-mantenimiento/spec.md#integración-de-los-avisos-de-invitación-y-respuesta).
 
-[Cierre y hallazgos](modulo-mantenimiento/spec.md#etapa-11-cierre-y-seguimiento-de-hallazgos). El área actual rige hasta el cierre. El seguimiento permanece en el área de realización. Los hallazgos pendientes permiten cerrar, las actividades pendientes lo impiden.
+[Cierre y hallazgos](modulo-mantenimiento/spec.md#etapa-11-cierre-y-seguimiento-de-hallazgos). El área actual rige hasta el cierre. El seguimiento permanece en el área de realización. Los hallazgos pendientes permiten cerrar. Todas las actividades deben quedar realizadas o justificadas al cierre. El [cierre sin anomalías](modulo-mantenimiento/spec.md#cierre-sin-anomalías-y-correos-institucionales) registra la lista completa únicamente si no había captura.
 
 **Mantenimiento, etapa 12.** La notificación de conclusión se rige por [RN-MAN-029 a RN-MAN-031](modulo-mantenimiento/spec.md#etapa-12-aviso-de-conclusión). La respuesta a la invitación y la existencia de hallazgos no condicionan este aviso.
 
