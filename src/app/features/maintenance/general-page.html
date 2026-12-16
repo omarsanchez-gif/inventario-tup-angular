@@ -452,7 +452,7 @@
             </button>
           </div>
         </div>
-      } @else if (closure.pending()) {
+      } @else if (closure.pending() && !closure.quick()) {
         <p role="status">
           Actividades pendientes: {{ closure.pending() }} de {{ record.actividades.length }}.
           Complete la lista o justifique las que no apliquen antes de cerrar.
@@ -471,10 +471,30 @@
         </div>
       } @else {
         <form class="dialog-form" (submit)="$event.preventDefault(); closure.submit()">
-          <p>
-            {{ record.actividades.length }} actividades registradas. Al confirmar se cerrará la
-            visita y las actividades quedarán en solo lectura.
-          </p>
+          @if (closure.quick()) {
+            <div class="visit-summary">
+              <p role="status">
+                Actividades pendientes: {{ closure.pending() }} de {{ record.actividades.length }}.
+              </p>
+              <p>
+                Si encontró anomalías o alguna actividad quedó sin realizar, elija «Registrar
+                actividades».
+              </p>
+              <details>
+                <summary>Ver lista de actividades ({{ record.actividades.length }})</summary>
+                <ol>
+                  @for (item of closure.definitions(); track item.id) {
+                    <li>{{ item.label }}</li>
+                  }
+                </ol>
+              </details>
+            </div>
+          } @else {
+            <p>
+              {{ record.actividades.length }} actividades registradas. Al confirmar se cerrará la
+              visita y las actividades quedarán en solo lectura.
+            </p>
+          }
           <div class="field">
             <label for="actual-day">Fecha de realización</label>
             <input
@@ -505,42 +525,56 @@
               (input)="closure.observations.set(notes.value)"
             ></textarea>
           </div>
-          <h3>Hallazgos</h3>
-          <p class="dialog__help">
-            Agregue solo los problemas que requieren seguimiento. Podrá resolverlos en Realizadas.
-          </p>
-          @for (value of closure.findings(); track $index; let i = $index) {
-            <div class="field">
-              <label [for]="'finding-' + i">Hallazgo {{ i + 1 }}</label>
-              <textarea
-                #finding
-                rows="2"
+          @if (closure.quick()) {
+            <label class="checkbox-field">
+              <input
+                #done
+                type="checkbox"
                 required
-                [id]="'finding-' + i"
-                [maxLength]="maxLength"
-                [value]="value"
+                [checked]="closure.confirmedAll()"
                 [disabled]="closure.saving()"
-                (input)="closure.changeFinding(i, finding.value)"
-              ></textarea>
+                (change)="closure.confirmedAll.set(done.checked)"
+              />
+              <span>Confirmo que realicé todas las actividades sin detectar anomalías.</span>
+            </label>
+          } @else {
+            <h3>Hallazgos</h3>
+            <p class="dialog__help">
+              Agregue solo los problemas que requieren seguimiento. Podrá resolverlos en Realizadas.
+            </p>
+            @for (value of closure.findings(); track $index; let i = $index) {
+              <div class="field">
+                <label [for]="'finding-' + i">Hallazgo {{ i + 1 }}</label>
+                <textarea
+                  #finding
+                  rows="2"
+                  required
+                  [id]="'finding-' + i"
+                  [maxLength]="maxLength"
+                  [value]="value"
+                  [disabled]="closure.saving()"
+                  (input)="closure.changeFinding(i, finding.value)"
+                ></textarea>
+                <button
+                  type="button"
+                  class="button button--secondary"
+                  [disabled]="closure.saving()"
+                  (click)="closure.changeFinding(i, null)"
+                >
+                  Quitar hallazgo {{ i + 1 }}
+                </button>
+              </div>
+            }
+            @if (closure.findings().length < closure.limit) {
               <button
                 type="button"
                 class="button button--secondary"
                 [disabled]="closure.saving()"
-                (click)="closure.changeFinding(i, null)"
+                (click)="closure.changeFinding(closure.findings().length, '')"
               >
-                Quitar hallazgo {{ i + 1 }}
+                Agregar hallazgo
               </button>
-            </div>
-          }
-          @if (closure.findings().length < closure.limit) {
-            <button
-              type="button"
-              class="button button--secondary"
-              [disabled]="closure.saving()"
-              (click)="closure.changeFinding(closure.findings().length, '')"
-            >
-              Agregar hallazgo
-            </button>
+            }
           }
           <div class="dialog__actions">
             <button
@@ -551,8 +585,24 @@
             >
               Cancelar
             </button>
+            @if (closure.quick()) {
+              <button
+                type="button"
+                class="button button--secondary"
+                [disabled]="closure.saving()"
+                (click)="closure.dismiss(); capture.open(row)"
+              >
+                Registrar actividades
+              </button>
+            }
             <button type="submit" class="button button--primary" [disabled]="!closure.canClose()">
-              {{ closure.saving() ? 'Guardando…' : 'Confirmar cierre' }}
+              {{
+                closure.saving()
+                  ? 'Guardando…'
+                  : closure.quick()
+                    ? 'Confirmar mantenimiento'
+                    : 'Confirmar cierre'
+              }}
             </button>
           </div>
         </form>

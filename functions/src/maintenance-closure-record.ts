@@ -17,6 +17,7 @@ import { maxObservationLength } from './maintenance-activities.js';
 import { activityRecord } from './maintenance-activity-record.js';
 import { releaseVisit } from './maintenance-capacity.js';
 import {
+  canConfirmAll,
   maxFindings,
   type ClosureDetails,
   type ClosureRequest,
@@ -76,7 +77,13 @@ export function parseClosure(fields: Record<string, unknown>): ClosureRequest {
     return { ...target, operation, indice, solucion: solucion.trim() };
   if (
     operation === 'closeVisit' &&
-    count === 9 &&
+    (Object.hasOwn(fields, 'sinAnomalias')
+      ? count === 10 &&
+        fields['sinAnomalias'] === true &&
+        versionActividades === 0 &&
+        Array.isArray(hallazgos) &&
+        hallazgos.length === 0
+      : count === 9) &&
     validVisitDate(fechaRealizada) &&
     fechaRealizada >= '0001-01-01' &&
     fechaRealizada <= deliveryDay(new Date()) &&
@@ -94,6 +101,7 @@ export function parseClosure(fields: Record<string, unknown>): ClosureRequest {
       operation,
       versionActividades,
       fechaRealizada,
+      ...(fields['sinAnomalias'] === true ? { sinAnomalias: true as const } : {}),
       observaciones: observaciones.trim(),
       hallazgos: hallazgos.map((item: string) => item.trim()),
     };
@@ -127,7 +135,9 @@ async function receipt(tx: Transaction, visit: DocumentSnapshot, input: Write, u
         fechaRegistro: stamp,
         versionAnterior: input.version,
         version,
-        ...(closing ? { avisoCorreo } : { indice: input.indice }),
+        ...(closing
+          ? { avisoCorreo, ...(input.sinAnomalias ? { sinAnomalias: true } : {}) }
+          : { indice: input.indice }),
       });
     },
   };
@@ -146,12 +156,17 @@ export async function closeVisit(
   tecnico: string,
   domain: string,
 ) {
-  const capture = await record(tx, visit, input.areaId);
-  if (
-    capture.versionActividades !== input.versionActividades ||
-    capture.actividades.some((a) => a.estado === 'pendiente')
-  )
-    conflict();
+  const current = await record(tx, visit, input.areaId);
+  if (current.versionActividades !== input.versionActividades) conflict();
+  if (input.sinAnomalias && (!canConfirmAll(current) || input.hallazgos.length)) conflict();
+  const capture = input.sinAnomalias
+    ? {
+        ...current,
+        versionActividades: 1,
+        actividades: current.actividades.map((a) => ({ ...a, estado: 'realizada' as const })),
+      }
+    : current;
+  if (capture.actividades.some((a) => a.estado === 'pendiente')) conflict();
   const event = await receipt(tx, visit, input, uid);
   if (!event || !area || !asset.get('placa')) conflict();
   // Resolve the open custody at commit time, independently of the invitation.
@@ -179,6 +194,11 @@ export async function closeVisit(
       {
         visitId: visit.id,
         visitBatch: visit.get('qaLote'),
+        ownBooking:
+          user?.get('uid') === uid &&
+          visit.get('creadoPor') === uid &&
+          visit.get('custodiaId') === custodyId &&
+          visit.get('usuarioCustodioId') === personId,
         assetId: asset.id,
         assetBatch: asset.get('qaLote'),
         userBatch: user?.get('qaLote'),
@@ -215,6 +235,14 @@ export async function closeVisit(
   tx.update(asset.ref, { mantenimientoProgramadoId: FieldValue.delete() });
   tx.update(visit.ref, {
     estado: 'realizada',
+    ...(input.sinAnomalias
+      ? {
+          actividades: capture.actividades,
+          versionActividades: capture.versionActividades,
+          actividadesPor: uid,
+          actividadesActualizadasEn: event.stamp,
+        }
+      : {}),
     cierre,
     cerradoPor: uid,
     fechaCierre: event.stamp,

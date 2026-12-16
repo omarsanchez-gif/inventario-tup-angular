@@ -81,3 +81,77 @@ it('MAN-029 retains a retry id and ignores a late closure response after losing 
   expect(vm.notice()).toBe('');
   expect(refresh).not.toHaveBeenCalled();
 });
+
+it('MAN-043 requires an explicit declaration for a fresh visit, resets on cancel and never replaces saved answers', async () => {
+  const record: ActivityRecord = { versionActividades: 0, actividades: emptyActivities() };
+  const closure = vi.fn(async (request: ClosureRequest) => {
+    if (request.operation !== 'closeVisit') throw Error();
+    return {
+      ...record,
+      version: 2,
+      versionActividades: 1,
+      hallazgos: [],
+      observaciones: '',
+      tecnico: 'QA',
+      fechaRealizada: request.fechaRealizada,
+    };
+  });
+  const refresh = vi.fn();
+  TestBed.configureTestingModule({
+    providers: [
+      ClosureFacade,
+      {
+        provide: AuthFacade,
+        useValue: { user: signal({ uid: 'qa', rol: 'admin' }), can: () => true },
+      },
+      { provide: GeneralMaintenanceFacade, useValue: { refresh } },
+      {
+        provide: GeneralMaintenanceGateway,
+        useValue: { activities: async () => ({ ...record }), closure },
+      },
+    ],
+  });
+  const vm = TestBed.inject(ClosureFacade),
+    row = {
+      id: 'v',
+      placa: 'QA',
+      fecha: '2026-01-01',
+      areaId: 'area',
+      area: 'Área',
+      equipo: 'Lab',
+      version: 1,
+      custodio: null,
+    };
+  await vm.open(row);
+  expect(vm.quick()).toBe(true);
+  expect(vm.canClose()).toBe(false);
+  await vm.submit();
+  vm.confirmedAll.set(true);
+  vm.date.set('2099-01-01');
+  await vm.submit();
+  vm.dismiss();
+  await vm.open(row);
+  expect(vm.confirmedAll()).toBe(false);
+  expect(closure).not.toHaveBeenCalled();
+  vm.confirmedAll.set(true);
+  vm.observations.set('Equipo listo');
+  vm.changeFinding(0, 'hallazgo');
+  expect(vm.findings()).toEqual([]);
+  await vm.submit();
+  expect(closure).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      operation: 'closeVisit',
+      sinAnomalias: true,
+      versionActividades: 0,
+      hallazgos: [],
+      observaciones: 'Equipo listo',
+    }),
+  );
+  expect(refresh).toHaveBeenCalledTimes(1);
+  record.versionActividades = 1;
+  await vm.open(row);
+  expect(vm.quick()).toBe(false);
+  vm.confirmedAll.set(true);
+  await vm.submit();
+  expect(closure).toHaveBeenCalledTimes(1);
+});

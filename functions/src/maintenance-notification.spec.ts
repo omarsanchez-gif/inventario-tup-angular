@@ -49,6 +49,7 @@ describe('Avisos de mantenimiento', () => {
     expect(completionForHolder(closure, pc, recipient, domain)).toEqual({
       to: recipient.correo,
       subject: 'Mantenimiento preventivo concluido',
+      html: expect.stringContaining('Equipo listo.<br>Revisión completa.'),
       text: 'Placa: QA-1\nEquipo: Equipo de prueba\nFecha de realización: 14/12/2026\nObservaciones: Equipo listo.\nRevisión completa.',
     });
     const message = completionForHolder({ ...closure, observaciones: '  ' }, pc, recipient, domain);
@@ -62,6 +63,7 @@ describe('Avisos de mantenimiento', () => {
       mail: {
         to,
         subject: '[Prueba TUP] Mantenimiento preventivo concluido',
+        html: expect.stringContaining('Sin observaciones'),
         text: expect.stringContaining('Observaciones: Sin observaciones'),
       },
     });
@@ -191,7 +193,7 @@ describe('Avisos de mantenimiento', () => {
     expect(notice.mail.html).toContain('href="' + url + '"');
     expect(notice.mail.html?.match(/<a /gu)).toHaveLength(1);
     expect(notice.mail.html).toContain('Revisar y responder');
-    expect(notice.mail.html).toContain('&lt;a href="other"&gt;Ejemplo&lt;/a&gt;');
+    expect(notice.mail.html).toContain('&lt;a href=&quot;other&quot;&gt;Ejemplo&lt;/a&gt;');
     for (const booking of [input, { ...input, visitaId: 'cita', version: 1 }]) {
       const result = prepareNotice(booking, pc, recipient, domain, 'prueba', invitationId);
       if (result.status !== 'procesando') throw Error('Missing invitation');
@@ -367,5 +369,142 @@ describe('Avisos de mantenimiento', () => {
       }),
     ).toBe('incierto');
     expect(send).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('MAN-045 institutional mail layout and delivery', () => {
+  it('MAN-045 renders five equivalent, safe HTML messages with a single invitation action', async () => {
+    const asset = { placa: 'QA & <Z>', nombre: 'PC <img src="x"> "A"' },
+      confirmed = {
+        placa: asset.placa,
+        equipo: asset.nombre,
+        fecha: input.fecha,
+        franja: '10:00-11:00',
+        hoy: '2098-03-01',
+        respuesta: 'aceptada' as const,
+      },
+      closed = {
+        fechaRealizada: input.fecha,
+        observaciones: 'Listo.\n<script>alert(1)</script> & café',
+        tecnico: 'INTERNO',
+        hallazgos: ['INTERNO'],
+      };
+    const notices = [
+      prepareNotice(input, asset, recipient, domain, 'institucional', invitationId),
+      prepareNotice(
+        { ...input, visitaId: 'v', version: 1, franja: confirmed.franja },
+        asset,
+        recipient,
+        domain,
+        'institucional',
+        invitationId,
+      ),
+      prepareReplyNotice(confirmed, to, domain, 'institucional'),
+      prepareReplyNotice({ ...confirmed, respuesta: 'cambiada' }, to, domain, 'institucional', {
+        fecha: '2099-02-28',
+        franja: '13:00-14:00',
+      }),
+      prepareCompletionNotice(
+        completionForHolder(closed, asset, recipient, domain),
+        domain,
+        'institucional',
+      ),
+    ];
+    const { createTransport } = await vi.importActual<typeof import('nodemailer')>('nodemailer');
+    const stream = createTransport({ streamTransport: true, buffer: true });
+    for (const [i, result] of notices.entries()) {
+      if (result.status !== 'procesando') throw Error('Missing notice');
+      const mail = result.mail,
+        html = mail.html ?? '';
+      expect(mail.to).toBe(i === 2 || i === 3 ? to : recipient.correo);
+      expect(html).toContain('Coordinación de Sistemas');
+      expect(html).toContain('QA &amp; &lt;Z&gt;');
+      expect(html).toContain('01/03/2099');
+      expect(html).toContain('viewport');
+      expect(html).not.toMatch(/INTERNO|<img|<script|<iframe|<form|@tecplayacar|url\(/iu);
+      expect(mail.text).toContain(asset.placa);
+      expect(mail.text).toContain('01/03/2099');
+      expect(mail.text).not.toContain('INTERNO');
+      expect(html.match(/href=/gu) ?? []).toHaveLength(i < 2 ? 1 : 0);
+      expect(html.includes(invitationId)).toBe(i < 2);
+      if (i === 0) expect(html).toContain('Sin franja horaria definida');
+      if (i === 1) expect(html).toContain('Visita reprogramada');
+      if (i === 3)
+        for (const v of [
+          'Cita anterior',
+          'Nueva cita confirmada',
+          '28/02/2099',
+          '13:00 – 14:00',
+          '10:00 – 11:00',
+        ])
+          expect(html).toContain(v);
+      if (i === 4)
+        expect(html).toContain('Listo.<br>&lt;script&gt;alert(1)&lt;/script&gt; &amp; café');
+      const mime = await stream.sendMail({ ...mail, from: to });
+      expect(mime.envelope.to).toEqual([mail.to]);
+      const source = mime.message.toString();
+      for (const v of ['multipart/alternative', 'text/plain', 'text/html'])
+        expect(source).toContain(v);
+      expect(source).not.toMatch(/^Bcc:|^Cc:|Content-Disposition: attachment/imu);
+    }
+  }, 20000);
+  it('MAN-045 enables completion independently and isolates the three test messages', async () => {
+    const live = {
+      GCLOUD_PROJECT: 'inventario-stg',
+      MANTENIMIENTO_GMAIL_INSTITUCIONAL: 'invitaciones',
+      MANTENIMIENTO_GMAIL_CONCLUSION: 'activo',
+    };
+    const normal = {
+      assetId: 'pc',
+      assetBatch: undefined,
+      userBatch: undefined,
+      custodyBatch: undefined,
+    };
+    expect(noticeMode(live, normal, 'cierre')).toBe('institucional');
+    for (const field of ['MANTENIMIENTO_GMAIL_CONCLUSION', 'MANTENIMIENTO_GMAIL_INSTITUCIONAL'])
+      expect(noticeMode({ ...live, [field]: '' }, normal, 'cierre')).toBe('simulado');
+    expect(noticeMode({ ...live, FUNCTIONS_EMULATOR: 'true' }, normal, 'cierre')).toBe('simulado');
+    expect(noticeMode({ ...live, GCLOUD_PROJECT: 'otro' }, normal, 'cierre')).toBe('deshabilitado');
+    const key = 'qa-man-html-test',
+      trial = { ...live, MANTENIMIENTO_GMAIL_MUESTRA: key };
+    const qa = {
+      ...normal,
+      assetId: key + '-E',
+      assetBatch: key,
+      custodyBatch: key,
+      ownBooking: true,
+    };
+    for (const action of [0, 'aceptada', 'cierre'] as const) {
+      expect(noticeMode(trial, qa, action)).toBe('prueba');
+      expect(noticeMode(trial, normal, action)).toBe('institucional');
+      expect(noticeMode(live, qa, action)).toBe('simulado');
+      for (const field of ['assetId', 'assetBatch', 'custodyBatch', 'ownBooking'])
+        expect(noticeMode(trial, { ...qa, [field]: undefined }, action)).toBe('simulado');
+    }
+    for (const action of [1, 'cambiada'] as const)
+      expect(noticeMode(trial, qa, action)).toBe('simulado');
+    const result = prepareCompletionNotice(
+      completionForHolder(
+        { fechaRealizada: input.fecha, observaciones: '' },
+        pc,
+        recipient,
+        domain,
+      ),
+      domain,
+      noticeMode(live, normal, 'cierre'),
+    );
+    if (result.status !== 'procesando') throw Error('Missing completion');
+    for (const [key, value] of Object.entries(live)) vi.stubEnv(key, value);
+    vi.stubEnv('FUNCTIONS_EMULATOR', 'false');
+    vi.stubEnv('MANTENIMIENTO_GMAIL_PRUEBA', undefined);
+    vi.stubEnv(gmailSecret, 'ficticia');
+    smtp.sendMail.mockResolvedValueOnce({ accepted: [recipient.correo] });
+    expect(await deliverMaintenanceMail(result.mail)).toBe('aceptado');
+    expect(smtp.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: recipient.correo,
+        html: expect.stringContaining('Sin observaciones'),
+      }),
+    );
   });
 });
