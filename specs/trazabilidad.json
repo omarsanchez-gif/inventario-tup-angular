@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "avisos-mantenimiento-ce3776d",
+      "sha": "ce3776d36d32ec1f719a147a100f2a854a23ab67",
+      "status": "passed",
+      "command": "GitHub Actions validate 49867255258, emuladores, Chromium y prueba con Gmail en inventario-stg",
+      "result": "Invitación y aceptación de una visita ficticia, dos mensajes aceptados por el servicio y un cupo. Cambio confirmado y permisos con emuladores. Nueve documentos retirados. Canal institucional de invitaciones y respuestas activo con mínimo cero.",
+      "criteria": ["MAN-041", "MAN-042"]
+    },
+    {
       "id": "historial-mantenimiento-5d6f488",
       "sha": "5d6f4881a2a49e486b06259d2ae060fe1848e9e6",
       "status": "passed",
@@ -1090,7 +1098,8 @@
       "criterion": "MAN-041",
       "verification": "automated",
       "tests": ["functions/src/maintenance-notification.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "avisos-mantenimiento-ce3776d"
     },
     {
       "requirement": "RN-MAN-041",
@@ -1100,7 +1109,8 @@
         "functions/src/users-emulator.spec.ts",
         "functions/src/maintenance-notification.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "avisos-mantenimiento-ce3776d"
     },
     {
       "requirement": "RN-MAN-036",
