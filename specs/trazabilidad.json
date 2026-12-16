@@ -66,7 +66,7 @@
       "sha": "ce3776d36d32ec1f719a147a100f2a854a23ab67",
       "status": "passed",
       "command": "GitHub Actions validate 49867255258, emuladores, Chromium y prueba con Gmail en inventario-stg",
-      "result": "Invitación y aceptación de una visita ficticia, dos mensajes aceptados por el servicio y un cupo. Cambio confirmado y permisos con emuladores. Nueve documentos retirados. Canal institucional de invitaciones y respuestas activo con mínimo cero.",
+      "result": "Invitación y aceptación de una visita ficticia, recepción confirmada de los dos mensajes sin duplicados y un cupo. Cambio confirmado y permisos con emuladores. Nueve documentos retirados. Canal institucional de invitaciones y respuestas activo con mínimo cero.",
       "criteria": ["MAN-041", "MAN-042"]
     },
     {
