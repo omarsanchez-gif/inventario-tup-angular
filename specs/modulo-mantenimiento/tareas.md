@@ -40,3 +40,9 @@ La etapa 13 se publicó desde `86e8fe8`. [Verificación de Mis mantenimientos y 
 ## Etapa 14. Historial en Activos
 
 La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en staging. [Historial en ambas fichas y validación del ciclo de mantenimiento](pruebas.md#verificación-de-la-etapa-14-en-staging).
+
+## Integración de los avisos de invitación y respuesta
+
+- [x] Identificar la invitación en el asunto y el cuerpo. Exigir sesión y confirmación en Inventario para cambiar el horario.
+- [x] Notificar a quien programó la visita tras la aceptación o el cambio confirmado, con cita anterior y nueva al cambiar. Verificar el envío sin duplicados.
+- [ ] Verificar en staging una invitación y una aceptación ficticias únicamente a la casilla autorizada y dejar activo el canal institucional de invitaciones y respuestas.
