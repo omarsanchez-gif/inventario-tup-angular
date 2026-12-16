@@ -2,7 +2,7 @@
 
 ## Estado de staging al 16 de diciembre de 2026
 
-Las catorce etapas de Mantenimiento están verificadas en `inventario-stg`. Hosting publicó la versión `789f658bb520deec` desde `5d6f488`. Activos e Histórico ofrecen el historial en la ficha con Ver Activos y Ver generales o por rol administrativo. Cada cierre conserva su área de realización. Mis mantenimientos mantiene el alcance personal, incluso sin áreas. El correo sigue en simulación y el mínimo de instancias en cero. [Resultados de MAN-037 a MAN-040](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-14-en-staging) · [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
+Las catorce etapas de Mantenimiento están verificadas en `inventario-stg`. Hosting publicó la versión `789f658bb520deec` desde `5d6f488`. Activos e Histórico ofrecen el historial en la ficha con Ver Activos y Ver generales o por rol administrativo. Cada cierre conserva su área de realización. Mis mantenimientos mantiene el alcance personal, incluso sin áreas. Desde `ce3776d`, `manageMaintenanceSchedule` envía invitaciones al custodio y avisos de aceptación o cambio de horario a quien programó la cita vigente. Solo el aviso de conclusión sigue en simulación. El mínimo de instancias permanece en cero. [Resultados de MAN-041 y MAN-042](modulo-mantenimiento/pruebas.md#verificación-de-invitaciones-y-respuestas-en-staging). [Resultados de MAN-037 a MAN-040](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-14-en-staging) · [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
 
 Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida.
 

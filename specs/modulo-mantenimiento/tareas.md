@@ -45,4 +45,6 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 
 - [x] Identificar la invitación en el asunto y el cuerpo. Exigir sesión y confirmación en Inventario para cambiar el horario.
 - [x] Notificar a quien programó la visita tras la aceptación o el cambio confirmado, con cita anterior y nueva al cambiar. Verificar el envío sin duplicados.
-- [ ] Verificar en staging una invitación y una aceptación ficticias únicamente a la casilla autorizada y dejar activo el canal institucional de invitaciones y respuestas.
+- [x] Verificar en staging una invitación y una aceptación ficticias únicamente a la casilla autorizada y dejar activo el canal institucional de invitaciones y respuestas.
+
+[Publicación y pruebas de MAN-041 y MAN-042](pruebas.md#verificación-de-invitaciones-y-respuestas-en-staging).
