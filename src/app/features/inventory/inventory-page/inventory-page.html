@@ -250,6 +250,7 @@
         <dt>Última verificación física</dt>
         <dd>{{ item.fechaVerificacion ?? '—' }}</dd>
       </dl>
+      <app-maintenance-history />
       @if (item.historial.length) {
         <h3 class="section-title">Historial de asignaciones</h3>
         <ul>

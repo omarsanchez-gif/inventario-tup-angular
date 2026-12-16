@@ -298,3 +298,10 @@ El 15 de diciembre de 2026 se publicó `86e8fe8` en `inventario-stg` tras los PR
 **Prueba en staging.** Se abrió la ruta personal desde el menú y por URL con la sesión administrativa. Se buscó `QA-MAN13-PERSONAL`, asignada a un perfil ficticio distinto sin áreas. La cita y luego su cierre aparecieron en la consulta general. La misma búsqueda personal no devolvió coincidencias en Programadas ni en Realizadas. Se comprobaron el titular y la entrega persistidos, un único evento de cierre y el aviso simulado. Se retiraron los ocho documentos de prueba y se comprobó su ausencia. El acceso positivo del custodio sin áreas y su invitación se probaron en emuladores con Chromium. No se usó una segunda identidad institucional en staging.
 
 Hosting pasó de `b499696e09d7e942` a `724603e84364e940`. Se cotejaron 36 archivos con la compilación. Quedaron activas `listmaintenancevisits-00005-pej` y `managemaintenanceschedule-00014-qus` con mínimo cero. Ambas devolvieron HTTP 401 sin sesión por URL directa y Hosting. Las otras 48 funciones conservaron sus revisiones. El correo siguió en simulación sin secreto vinculado. Sin cambios de reglas, índices, dependencias, datos reales ni producción.
+
+## Etapa 14. Historial en Activos
+
+- MAN-037: comprobar sesión, permisos combinados, administración, cobertura actual y de cada cierre, traslados, revocación y rechazo de filtros ajenos. <!-- trace:required -->
+- MAN-038: verificar referencia de visita vigente, cambio de categoría, archivo, proyección mínima, orden y páginas sin filtrar totales de otras áreas. <!-- trace:required -->
+- MAN-039: validar programación, respuesta del custodio, actividades, cierre, Mis mantenimientos, resolución de hallazgos y nueva visita sin duplicados. Comprobar que consultar no escribe ni notifica. <!-- trace:required -->
+- MAN-040: probar la ficha con y sin permisos, apertura a demanda, vacío, paginación, error y reintento, cambio de contexto, respuesta tardía, revocación y 320 px. Comprobar el historial en staging con datos sintéticos y correo simulado. <!-- trace:required -->

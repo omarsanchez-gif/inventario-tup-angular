@@ -1772,6 +1772,84 @@ test('ACT-023 restores direct Activos once and rejects a revoked user before rea
   expect(calls).toEqual(['authorizeNavigation']);
 });
 
+test('MAN-040 shows authorized history on demand from active and archived assets at 320px', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenanceOverview(firestore);
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  const visits = Array.from({ length: 12 }, (_, i) =>
+    firestore.doc('mantenimientos/e2e-man14-' + i),
+  );
+  const open = page.getByRole('button', { name: 'Ver historial', exact: true });
+  const table = page.getByRole('table', { name: 'Mantenimientos realizados' });
+  try {
+    const batch = firestore.batch();
+    visits.forEach((ref, i) =>
+      batch.create(ref, {
+        activoId: i === 11 ? f.archived : f.shared,
+        estado: 'realizada',
+        cierre: {
+          areaId: f.area,
+          area: 'Laboratorio MAN',
+          tecnico: 'Técnico de prueba',
+          pendientes: 0,
+          total: 1,
+          fechaRealizada: '2026-01-' + String(i + 1).padStart(2, '0'),
+          observaciones: i === 11 ? 'Activo archivado' : i ? 'Revisión ' + i : '',
+          hallazgos: [{ descripcion: 'Solo en generales' }],
+        },
+      }),
+    );
+    await batch.commit();
+    await setSyntheticAccess('usuario', { activos: ['ver'], mantenimientos: ['ver'] });
+    await profile.update({ areaIds: [f.area] });
+    await login(page);
+    await page.goto('/activos/ficha/' + f.shared);
+    await expect(open).toHaveAttribute('aria-expanded', 'false');
+    await expect(table).toHaveCount(0);
+    await open.press('Enter');
+    await expect(page.getByText(/Visita programada.*02\/01\/2026/u)).toBeVisible();
+    await expect(table).toContainText('Técnico de prueba');
+    await expect(table).toContainText('Todos resueltos');
+    await expect(table).not.toContainText('Solo en generales');
+    await expect(table.locator('tbody tr').first()).toContainText('11/01/2026');
+    await page.setViewportSize({ width: 320, height: 720 });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const root = document.documentElement;
+          const region = document.querySelector('#maintenance-history .data-table-region');
+          return [
+            root.scrollWidth - root.clientWidth,
+            region && region.scrollWidth - region.clientWidth,
+          ];
+        }),
+      )
+      .toEqual([0, 0]);
+    await page.getByRole('button', { name: 'Página siguiente' }).click();
+    await expect(table).toContainText('Sin observaciones');
+    await page.getByRole('button', { name: 'Ocultar historial' }).click();
+    await expect(table).toHaveCount(0);
+    await page.goto('/activos/ficha/' + f.projector);
+    await open.click();
+    await expect(page.getByText('No hay mantenimientos realizados para mostrar.')).toBeVisible();
+    await page.goto('/activos/historico/ficha/' + f.archived);
+    await open.click();
+    await expect(table).toContainText('Activo archivado');
+    await expect(page.getByText('Visita programada')).toHaveCount(0);
+    await profile.update({ 'permisos.mantenimientos': [] });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByRole('heading', { name: 'Historial de mantenimiento' })).toHaveCount(0);
+    await expect(page.getByText('No elegible', { exact: true })).toBeVisible();
+    await expect(open).toHaveCount(0);
+    await expect(table).toHaveCount(0);
+  } finally {
+    await Promise.all(visits.map((ref) => ref.delete()));
+    await f.cleanup();
+  }
+});
+
 test('MAN-001 MAN-002 filters maintenance computers and displays their eligibility', async ({
   page,
 }) => {

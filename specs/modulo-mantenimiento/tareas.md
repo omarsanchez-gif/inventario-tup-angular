@@ -36,3 +36,8 @@ La etapa 12 se publicó desde `e46118f`. [Verificación del aviso al custodio y 
 ## Etapa 13. Mis mantenimientos
 
 La etapa 13 se publicó desde `86e8fe8`. [Verificación de Mis mantenimientos y aislamiento por custodia](pruebas.md#verificación-de-la-etapa-13-en-staging).
+
+## Etapa 14. Historial en Activos
+
+- [ ] Habilitar la consulta autorizada desde la ficha de Activos e Histórico.
+- [ ] Verificar el ciclo con datos sintéticos, integrar por desarrollo y main, publicar en staging y registrar la evidencia de MAN-037 a MAN-040.

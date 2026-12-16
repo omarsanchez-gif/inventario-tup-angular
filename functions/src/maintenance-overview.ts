@@ -69,3 +69,24 @@ export interface PersonalVisitList {
   page: number;
   total: number;
 }
+
+export interface AssetHistoryRequest {
+  operation: 'assetHistory';
+  activoId: string;
+  view: 'activo' | 'historico';
+  page: number;
+}
+
+export interface AssetMaintenanceHistory {
+  programada: { fecha: string; franja?: string } | null;
+  items: {
+    fechaRealizada: string;
+    tecnico: string;
+    area: string;
+    observaciones: string;
+    pendientes: number;
+    total: number;
+  }[];
+  total: number;
+  page: number;
+}

@@ -1,6 +1,7 @@
 import { type Query, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { adminIdentity, firestore as db, institutionalDomain } from './authorization-runtime.js';
+import { assetHistory, historyFilters } from './asset-maintenance-history.js';
 import { address } from './maintenance-notification.js';
 import {
   personalAppointments,
@@ -287,7 +288,11 @@ export const listMaintenanceVisits = onCall(
         mine ? 'Se requiere Ver propios.' : 'Se requiere Ver mantenimientos generales.',
       );
     if (!identity.authorized) throw denied();
-    const input = mine ? personalFilters(request.data) : filters(request.data);
+    const input = mine
+      ? personalFilters(request.data)
+      : request.data?.operation === 'assetHistory'
+        ? historyFilters(request.data)
+        : filters(request.data);
     return db.runTransaction(
       async (tx) => {
         const profiles = await tx.get(
@@ -307,6 +312,15 @@ export const listMaintenanceVisits = onCall(
         )
           throw denied();
         if ('operation' in input) {
+          if (input.operation === 'assetHistory') {
+            if (!canonicalPermissionFromData(profile, 'activos', 'ver'))
+              throw new HttpsError('permission-denied', 'Se requiere Ver Activos.');
+            return assetHistory(
+              tx,
+              input,
+              identity.role === 'admin' ? null : assignedAreas(profile['areaIds']),
+            );
+          }
           if (input.vista === 'realizadas')
             return personalPage(await personalCompletions(tx, person.id), input);
           const domain = institutionalDomain.value(),

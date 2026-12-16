@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { AppDialog } from '../../../shared/ui/dialog/app-dialog';
+import { MaintenanceHistory } from '../maintenance-history/maintenance-history';
 import { InventoryCustodyFacade } from '../inventory-custody.facade';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -23,6 +24,7 @@ import { AppPagination } from '../../../shared/ui/pagination/app-pagination';
 
 @Component({
   imports: [
+    MaintenanceHistory,
     AppDialog,
     DatePipe,
     RouterLink,
