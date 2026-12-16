@@ -1086,6 +1086,23 @@
       "evidenceId": "aviso-conclusion-e46118f"
     },
     {
+      "requirement": "RN-MAN-040",
+      "criterion": "MAN-041",
+      "verification": "automated",
+      "tests": ["functions/src/maintenance-notification.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-MAN-041",
+      "criterion": "MAN-042",
+      "verification": "emulator",
+      "tests": [
+        "functions/src/users-emulator.spec.ts",
+        "functions/src/maintenance-notification.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-036",
       "criterion": "MAN-037",
       "verification": "emulator",

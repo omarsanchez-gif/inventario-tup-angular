@@ -1,4 +1,8 @@
-import { invitationRoute, validInvitationId } from './maintenance-invitation.js';
+import {
+  invitationRoute,
+  validInvitationId,
+  type InvitationView,
+} from './maintenance-invitation.js';
 import { showInterval } from './maintenance-hours.js';
 import { formatVisitDate } from './maintenance-overview.js';
 import type { NoticeStatus, ScheduleEquipment, ScheduleRequest } from './maintenance-schedule.js';
@@ -11,11 +15,12 @@ type RecipientContext = {
   assetId: string;
   assetBatch: unknown;
   userBatch: unknown;
+  ownBooking?: boolean;
   custodyBatch: unknown;
   visitId?: string;
   visitBatch?: unknown;
 };
-type Channel = 'simulado' | 'prueba' | 'deshabilitado';
+type Channel = 'simulado' | 'prueba' | 'institucional' | 'deshabilitado';
 export type Mail = { to: string; subject: string; text: string; html?: string };
 export type DeliveryStatus = 'aceptado' | 'fallido' | 'incierto' | 'deshabilitado';
 type Notice =
@@ -25,13 +30,32 @@ type Notice =
 export function noticeMode(
   env: NodeJS.ProcessEnv,
   context: RecipientContext,
-  version: number | 'cierre',
+  version: number | 'cierre' | 'aceptada' | 'cambiada',
 ): Channel {
   const project = env['GCLOUD_PROJECT'] ?? env['GOOGLE_CLOUD_PROJECT'];
   if (env['FUNCTIONS_EMULATOR'] === 'true' || project === 'demo-inventario-tup') return 'simulado';
   if (project !== 'inventario-stg') return 'deshabilitado';
   const batch = env['MANTENIMIENTO_GMAIL_PRUEBA'];
-  if (!batch) return 'simulado';
+  if (!batch) {
+    if (
+      env['MANTENIMIENTO_GMAIL_INSTITUCIONAL'] !== 'invitaciones' ||
+      version === 'cierre' ||
+      context.assetBatch != null ||
+      context.custodyBatch != null ||
+      context.userBatch != null
+    )
+      return 'simulado';
+    return 'institucional';
+  }
+  if (batch === 'qa-man-respuesta-20261216') {
+    return context.assetId === batch + '-E' &&
+      context.assetBatch === batch &&
+      context.custodyBatch === batch &&
+      context.ownBooking === true &&
+      (version === 0 || version === 'aceptada')
+      ? 'prueba'
+      : 'deshabilitado';
+  }
   const eligible =
     (/^qa-man9-[a-z0-9-]{1,40}$/u.test(batch) && (version === 0 || version === 1)) ||
     (/^qa-man10-[a-z0-9-]{1,40}$/u.test(batch) && version === 0) ||
@@ -74,17 +98,18 @@ export function address(value: unknown, domain: string) {
   return local.length <= 64 && /^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*$/u.test(local) ? email : null;
 }
 
+const invitationTitle = 'Invitación de mantenimiento';
 const clean = (v: string) => String(v).replace(/\s+/gu, ' ').trim();
 
 export function noticeMessage(input: Booking, asset: Pick<ScheduleEquipment, 'placa' | 'nombre'>) {
-  const action = input.visitaId ? 'reprogramado' : 'programado';
+  const action = input.visitaId ? 'reprogramada' : 'programada';
   const when = input.franja
     ? 'Horario estimado: ' + showInterval(input.franja) + ' (hora de Cancún).'
     : 'La visita aún no tiene una franja horaria definida.';
   return {
-    subject: 'Mantenimiento preventivo ' + action,
+    subject: invitationTitle + ' · Visita ' + action,
     text: [
-      'Se ha ' + action + ' el mantenimiento preventivo de tu computadora.',
+      'Tu visita de mantenimiento preventivo ha sido ' + action + '.',
       '',
       'Placa: ' + clean(asset.placa),
       'Equipo: ' + (clean(asset.nombre) || 'Computadora'),
@@ -92,8 +117,6 @@ export function noticeMessage(input: Booking, asset: Pick<ScheduleEquipment, 'pl
       when,
       '',
       'Por favor, ten el equipo disponible durante la visita.',
-      'Coordinación de Sistemas',
-      'Tecnológico Universitario Playacar',
     ].join('\n'),
   };
 }
@@ -134,6 +157,7 @@ export function prepareCompletionNotice(
   mode: Channel,
 ): Notice {
   if ('status' in message) return message;
+  if (mode === 'institucional') return { status: 'simulado' };
   if (mode !== 'prueba') return { status: mode };
   return {
     status: 'procesando',
@@ -166,31 +190,81 @@ export function prepareNotice(
 ): Notice {
   const message = noticeForHolder(input, asset, recipient, domain);
   if ('status' in message) return message;
-  if (mode !== 'prueba') return { status: mode };
+  if (mode !== 'prueba' && mode !== 'institucional') return { status: mode };
   if (!validInvitationId(invitationId)) return { status: 'deshabilitado' };
   const url = 'https://inventario-stg.web.app' + invitationRoute(invitationId);
   const prompt =
-    'Inicia sesión con tu cuenta institucional para aceptar la visita o elegir otro horario. Solo puedes responder una vez.';
+    'Para aceptar la visita o cambiar el horario, entra al Sistema de Inventario TUP con tu cuenta institucional. ' +
+    'Elige «Aceptar visita» o «Cambiar horario» y confirma tu respuesta en el sistema. Solo puedes responder una vez.';
+  const signature = 'Coordinación de Sistemas · Tecnológico Universitario Playacar';
   const body = message.text
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('\n', '<br>');
-  // Staging always redirects this synthetic batch to the authorized mailbox.
   return {
     status: 'procesando',
     mail: {
-      to: 'inventario@' + domain,
-      subject: '[Prueba TUP] ' + message.subject,
-      text: message.text + '\n\n' + prompt + '\nRevisar y responder: ' + url,
+      to: mode === 'prueba' ? 'inventario@' + domain : message.to,
+      subject: (mode === 'prueba' ? '[Prueba TUP] ' : '') + message.subject,
+      text:
+        invitationTitle +
+        '\n\n' +
+        message.text +
+        '\n\n' +
+        prompt +
+        '\nRevisar y responder: ' +
+        url +
+        '\n\n' +
+        signature,
       html:
-        '<div lang="es" style="font:16px/1.5 Arial,sans-serif;color:#162b43"><p>' +
+        '<div lang="es" style="font:16px/1.5 Arial,sans-serif;color:#162b43"><h1 style="font-size:22px">' +
+        invitationTitle +
+        '</h1><p>' +
         body +
         '</p><p>' +
         prompt +
         '</p><a style="display:inline-block;background:#1569ae;color:white;padding:12px 18px;border-radius:6px" href="' +
         url +
-        '">Revisar y responder</a></div>',
+        '">Revisar y responder</a><p>' +
+        signature +
+        '</p></div>',
+    },
+  };
+}
+
+export function prepareReplyNotice(
+  visit: InvitationView,
+  destination: string | null,
+  domain: string,
+  mode: Channel,
+  previous?: Pick<InvitationView, 'fecha' | 'franja'>,
+): Notice {
+  const to = address(destination, domain);
+  if (!to) return { status: 'sin_destinatario' };
+  if (mode !== 'prueba' && mode !== 'institucional') return { status: mode };
+  const when = (v: Pick<InvitationView, 'fecha' | 'franja'>) =>
+    formatVisitDate(v.fecha) +
+    ' · ' +
+    (v.franja ? showInterval(v.franja) + ' (hora de Cancún)' : 'Sin franja horaria definida');
+  return {
+    status: 'procesando',
+    mail: {
+      to: mode === 'prueba' ? 'inventario@' + domain : to,
+      subject:
+        (mode === 'prueba' ? '[Prueba TUP] ' : '') +
+        (previous ? 'Cambio de horario de mantenimiento confirmado' : 'Mantenimiento aceptado'),
+      text: [
+        previous
+          ? 'El custodio cambió y confirmó la cita de mantenimiento que programaste.'
+          : 'El custodio aceptó la visita de mantenimiento que programaste.',
+        '',
+        'Placa: ' + clean(visit.placa),
+        'Equipo: ' + (clean(visit.equipo) || 'Computadora'),
+        ...(previous
+          ? ['Cita anterior: ' + when(previous), 'Nueva cita confirmada: ' + when(visit)]
+          : ['Cita confirmada: ' + when(visit)]),
+      ].join('\n'),
     },
   };
 }

@@ -204,7 +204,7 @@ La agenda abre AppDialog y carga la captura bajo demanda mediante Fachada y Gate
 
 **[Aviso de mantenimiento](modulo-mantenimiento/spec.md#etapa-9-aviso-de-programación-por-correo).** manageMaintenanceSchedule vincula el intento a la solicitud de agenda y entrega al transporte tras el commit. La fachada de Programar visita presenta el resultado por placa con Signals. Se mantienen rutas, permisos y mínimo de instancias en cero.
 
-**[Respuesta de mantenimiento](modulo-mantenimiento/spec.md#etapa-10-responder-a-la-invitación).** La ruta privada y diferida `mantenimiento/invitacion/:id` utiliza página, fachada y gateway de agenda. Comparte el control de sesión y los diálogos institucionales. La autorización personal de respuesta no concede acceso al módulo general.
+**[Respuesta de mantenimiento](modulo-mantenimiento/spec.md#etapa-10-responder-a-la-invitación).** La ruta privada y diferida `mantenimiento/invitacion/:id` utiliza página, fachada y gateway de agenda. Comparte el control de sesión y los diálogos institucionales. La autorización personal de respuesta no concede acceso al módulo general. `manageMaintenanceSchedule` reserva el aviso de respuesta en el evento y solo tras confirmar la transacción entrega el mensaje a Gmail. La vista devuelta al custodio no incorpora datos de transporte. Se conserva el mínimo de instancias en cero.
 
 [Cierre y hallazgos](modulo-mantenimiento/spec.md#etapa-11-cierre-y-seguimiento-de-hallazgos). GeneralMaintenancePage usa AppDialog, ClosureFacade con señales y GeneralMaintenanceGateway. Se reutilizan las dos callables de agenda y listado, con mínimo cero. Las consultas de realizadas se hacen bajo demanda y omiten las notas en el listado.
 

@@ -7,7 +7,7 @@ import { parseInvitation, respondToInvitation } from './maintenance-invitation-r
 import { createHash, randomBytes } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { deliverTestMail, gmailSecret } from './maintenance-gmail.js';
+import { deliverMaintenanceMail, gmailSecret } from './maintenance-gmail.js';
 import {
   address,
   finishNotice,
@@ -131,7 +131,11 @@ export const manageMaintenanceSchedule = onCall(
     invoker: 'public',
     minInstances: 0,
     maxInstances: 20,
-    secrets: process.env['MANTENIMIENTO_GMAIL_PRUEBA'] ? [gmailSecret] : [],
+    secrets:
+      process.env['MANTENIMIENTO_GMAIL_PRUEBA'] ||
+      process.env['MANTENIMIENTO_GMAIL_INSTITUCIONAL'] === 'invitaciones'
+        ? [gmailSecret]
+        : [],
   },
   async (request) => {
     const identity = adminIdentity(request.auth);
@@ -141,13 +145,23 @@ export const manageMaintenanceSchedule = onCall(
     if (invitation) {
       const token = request.auth?.token,
         domain = institutionalDomain.value();
-      return respondToInvitation(
+      const result = await respondToInvitation(
         db,
         invitation,
         identity,
         token?.email_verified === true ? address(token.email, domain) : null,
         domain,
       );
+      if ('mail' in result && result.mail) {
+        await finishNotice(result.mail, deliverMaintenanceMail, async (status) => {
+          await result.receipt.update({
+            avisoCorreo: status,
+            fechaAviso: FieldValue.serverTimestamp(),
+          });
+        });
+        return result.confirmation;
+      }
+      return result;
     }
     const input = parse(request.data);
     const closing =
@@ -390,6 +404,7 @@ export const manageMaintenanceSchedule = onCall(
               assetId: asset.id,
               assetBatch: asset.get('qaLote'),
               userBatch: recipient?.get('qaLote'),
+              ownBooking: recipient?.id === profiles.docs[0]?.id,
               custodyBatch: holder?.['qaLote'],
             },
             input.version,
@@ -471,7 +486,7 @@ export const manageMaintenanceSchedule = onCall(
     );
     if ('mail' in result && result.mail) {
       const { confirmation, receipt, mail } = result;
-      const avisoCorreo = await finishNotice(mail, deliverTestMail, async (status) => {
+      const avisoCorreo = await finishNotice(mail, deliverMaintenanceMail, async (status) => {
         const stamp = FieldValue.serverTimestamp();
         const batch = db.batch();
         batch.update(receipt, { avisoCorreo: status, fechaAviso: stamp });

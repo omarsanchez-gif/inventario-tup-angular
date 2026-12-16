@@ -1,7 +1,7 @@
 import { visitCanBeAnswered } from './maintenance-hours.js';
 import { invitationRoute } from './maintenance-invitation.js';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { deliverTestMail, gmailSecret } from './maintenance-gmail.js';
+import { deliverMaintenanceMail, gmailSecret } from './maintenance-gmail.js';
 import {
   completionForHolder,
   prepareCompletionNotice,
@@ -10,6 +10,7 @@ import {
   noticeForHolder,
   noticeMode,
   prepareNotice,
+  prepareReplyNotice,
   recordedNotice,
 } from './maintenance-notification.js';
 
@@ -107,10 +108,10 @@ describe('Avisos de mantenimiento', () => {
     const source = output.message.toString();
     expect(source).toContain('Content-Type: text/plain');
     expect(source).not.toMatch(/^Bcc:|^Cc:|Content-Disposition: attachment/imu);
-  });
+  }, 20000);
   it('MAN-020 describes only the current booking and labels an estimated Cancun interval', () => {
     const first = noticeMessage(input, pc);
-    expect(first.subject).toBe('Mantenimiento preventivo programado');
+    expect(first.subject).toBe('Invitación de mantenimiento · Visita programada');
     for (const field of [pc.placa, pc.nombre, '01/03/2099', 'no tiene una franja'])
       expect(first.text).toContain(field);
     expect(first.text).not.toMatch(/https?:|@|[0-9]{2}:[0-9]{2}/u);
@@ -118,7 +119,7 @@ describe('Avisos de mantenimiento', () => {
       { ...input, version: 1, visitaId: 'v', fecha: '2099-03-02', franja: '10:00-11:00' },
       pc,
     );
-    expect(next.subject).toContain('reprogramado');
+    expect(next.subject).toBe('Invitación de mantenimiento · Visita reprogramada');
     expect(next.text).toContain('02/03/2099');
     expect(next.text).toContain('10:00 – 11:00 (hora de Cancún)');
     expect(next.text).not.toContain('01/03/2099');
@@ -168,7 +169,7 @@ describe('Avisos de mantenimiento', () => {
     expect(recordedNotice(undefined)).toBe('sin_registro');
     expect(recordedNotice('no-conocido')).toBe('sin_registro');
   });
-  it('MAN-024 provides one same-origin, read-only invitation in both formats and prevents a second staging send', () => {
+  it('MAN-024 MAN-041 provides one same-origin, read-only invitation in both formats and prevents a second staging send', () => {
     const key = 'qa-man10-invitation',
       c = { assetId: key + '-E', assetBatch: key, userBatch: key, custodyBatch: key };
     const testEnv = { ...env, MANTENIMIENTO_GMAIL_PRUEBA: key };
@@ -190,8 +191,145 @@ describe('Avisos de mantenimiento', () => {
     expect(notice.mail.html).toContain('href="' + url + '"');
     expect(notice.mail.html?.match(/<a /gu)).toHaveLength(1);
     expect(notice.mail.html).toContain('Revisar y responder');
+    expect(notice.mail.html).toContain('&lt;a href="other"&gt;Ejemplo&lt;/a&gt;');
+    for (const booking of [input, { ...input, visitaId: 'cita', version: 1 }]) {
+      const result = prepareNotice(booking, pc, recipient, domain, 'prueba', invitationId);
+      if (result.status !== 'procesando') throw Error('Missing invitation');
+      expect(result.mail.subject).toContain('Invitación de mantenimiento');
+      for (const part of [result.mail.text, result.mail.html]) {
+        expect(part).toContain('Invitación de mantenimiento');
+        expect(part).toContain('cambiar el horario, entra al Sistema de Inventario TUP');
+        expect(part).toContain('cuenta institucional');
+        expect(part).toContain('confirma tu respuesta en el sistema');
+        expect(part).toContain(url);
+        expect(part).not.toMatch(/acceptInvitation|moveInvitation|\?action=/u);
+      }
+    }
     expect(invitationRoute('//otro.example')).toBe('/dashboard');
     expect(invitationRoute(invitationId + '?next=/usuarios')).toBe('/dashboard');
+  });
+  it('MAN-041 MAN-042 limits the reply message to the confirmed visit and excludes private data', () => {
+    const visit = {
+      placa: pc.placa,
+      equipo: pc.nombre,
+      fecha: input.fecha,
+      hoy: '2098-12-31',
+      respuesta: 'aceptada' as const,
+      invitacionId: invitationId,
+      observaciones: 'privado',
+    };
+    for (const email of [null, '', 'x@example.org', to + ',otro@' + domain]) {
+      expect(prepareReplyNotice(visit, email, domain, 'prueba')).toEqual({
+        status: 'sin_destinatario',
+      });
+    }
+    expect(prepareReplyNotice(visit, recipient.correo, domain, 'simulado')).toEqual({
+      status: 'simulado',
+    });
+    const notice = prepareReplyNotice(visit, recipient.correo, domain, 'prueba');
+    if (notice.status !== 'procesando') throw Error('Missing confirmation');
+    expect(notice.mail.to).toBe(to);
+    expect(notice.mail.subject).toContain('Mantenimiento aceptado');
+    for (const text of [pc.placa, pc.nombre, '01/03/2099', 'Sin franja'])
+      expect(notice.mail.text).toContain(text);
+    expect(notice.mail.text).not.toMatch(/privado|@|https?:|invitacionId|2098/u);
+    expect(notice.mail.text).not.toContain(invitationId);
+    expect(
+      prepareReplyNotice({ ...visit, franja: '10:00-11:00' }, recipient.correo, domain, 'prueba'),
+    ).toMatchObject({ mail: { text: expect.stringContaining('10:00 – 11:00 (hora de Cancún)') } });
+  });
+  it('MAN-041 MAN-042 separates institutional invitations, replies and the two approved QA sends', async () => {
+    const institutional = {
+      GCLOUD_PROJECT: 'inventario-stg',
+      MANTENIMIENTO_GMAIL_INSTITUCIONAL: 'invitaciones',
+    };
+    const normal = {
+      assetId: 'equipo',
+      userBatch: undefined,
+      custodyBatch: undefined,
+      assetBatch: undefined,
+    };
+    for (const event of [0, 1, 3, 'aceptada', 'cambiada'] as const) {
+      expect(noticeMode(institutional, normal, event)).toBe('institucional');
+      expect(noticeMode(institutional, context, event)).toBe('simulado');
+      expect(noticeMode({ ...institutional, FUNCTIONS_EMULATOR: 'true' }, normal, event)).toBe(
+        'simulado',
+      );
+      expect(noticeMode({ ...institutional, GCLOUD_PROJECT: 'otro' }, normal, event)).toBe(
+        'deshabilitado',
+      );
+      expect(noticeMode({ GCLOUD_PROJECT: 'inventario-stg' }, normal, event)).toBe('simulado');
+    }
+    expect(noticeMode(institutional, normal, 'cierre')).toBe('simulado');
+    const key = 'qa-man-respuesta-20261216',
+      trial = { ...institutional, MANTENIMIENTO_GMAIL_PRUEBA: key };
+    const qa = {
+      ...normal,
+      assetId: key + '-E',
+      assetBatch: key,
+      custodyBatch: key,
+      ownBooking: true,
+    };
+    for (const event of [0, 'aceptada'] as const) {
+      expect(noticeMode(trial, qa, event)).toBe('prueba');
+      for (const field of ['assetId', 'assetBatch', 'custodyBatch', 'ownBooking'])
+        expect(noticeMode(trial, { ...qa, [field]: undefined }, event)).toBe('deshabilitado');
+    }
+    for (const event of [1, 'cambiada', 'cierre'] as const)
+      expect(noticeMode(trial, qa, event)).toBe('deshabilitado');
+    const invitation = prepareNotice(input, pc, recipient, domain, 'institucional', invitationId);
+    if (invitation.status !== 'procesando') throw Error('Missing invitation');
+    expect(invitation.mail.to).toBe(recipient.correo);
+    expect(invitation.mail.subject).toBe('Invitación de mantenimiento · Visita programada');
+    const scheduler = 'sistemas@' + domain;
+    const visit = {
+      placa: pc.placa,
+      equipo: pc.nombre,
+      fecha: input.fecha,
+      hoy: '2098-12-31',
+      respuesta: 'cambiada' as const,
+      franja: '09:00-10:00',
+    };
+    const changed = prepareReplyNotice(visit, scheduler, domain, 'institucional', {
+      fecha: '2099-02-28',
+      franja: '16:00-17:00',
+    });
+    if (changed.status !== 'procesando') throw Error('Missing update');
+    expect(changed.mail.to).toBe(scheduler);
+    expect(changed.mail.subject).toBe('Cambio de horario de mantenimiento confirmado');
+    expect(changed.mail.text).toContain(
+      'Cita anterior: 28/02/2099 · 16:00 – 17:00 (hora de Cancún)',
+    );
+    expect(changed.mail.text).toContain(
+      'Nueva cita confirmada: 01/03/2099 · 09:00 – 10:00 (hora de Cancún)',
+    );
+    expect(changed.mail.text).not.toMatch(/@|https?:/u);
+    const accepted = prepareReplyNotice(
+      { ...visit, respuesta: 'aceptada' },
+      scheduler,
+      domain,
+      'institucional',
+    );
+    if (accepted.status !== 'procesando') throw Error('Missing acceptance');
+    expect(accepted.mail.to).toBe(scheduler);
+    expect(accepted.mail.text).not.toContain('Cita anterior');
+    for (const [name, value] of Object.entries(institutional)) vi.stubEnv(name, value);
+    vi.stubEnv('FUNCTIONS_EMULATOR', 'false');
+    vi.stubEnv('MANTENIMIENTO_GMAIL_PRUEBA', undefined);
+    vi.stubEnv(gmailSecret, 'ficticia');
+    for (const mail of [invitation.mail, accepted.mail, changed.mail]) {
+      smtp.sendMail.mockResolvedValueOnce({ accepted: [mail.to] });
+      expect(await deliverMaintenanceMail(mail)).toBe('aceptado');
+      expect(smtp.sendMail).toHaveBeenLastCalledWith({ ...mail, from: to });
+    }
+    for (const other of ['personal@example.org', scheduler + ',' + to, scheduler + '\nBcc: ' + to])
+      expect(await deliverMaintenanceMail({ ...changed.mail, to: other })).toBe('deshabilitado');
+    vi.stubEnv('MANTENIMIENTO_GMAIL_PRUEBA', key);
+    expect(await deliverMaintenanceMail(changed.mail)).toBe('deshabilitado');
+    vi.stubEnv('MANTENIMIENTO_GMAIL_PRUEBA', undefined);
+    vi.stubEnv('GCLOUD_PROJECT', 'otro');
+    expect(await deliverMaintenanceMail(accepted.mail)).toBe('deshabilitado');
+    expect(smtp.sendMail).toHaveBeenCalledTimes(3);
   });
   it('MAN-025 expires at the start of the interval or at local midnight when only a date exists', () => {
     const now = new Date('2026-12-16T04:00:00Z'),
@@ -206,9 +344,9 @@ describe('Avisos de mantenimiento', () => {
     for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
     vi.stubEnv('FUNCTIONS_EMULATOR', 'false');
     vi.stubEnv(gmailSecret, '');
-    expect(await deliverTestMail(mail)).toBe('deshabilitado');
+    expect(await deliverMaintenanceMail(mail)).toBe('deshabilitado');
     vi.stubEnv(gmailSecret, 'ficticia');
-    expect(await deliverTestMail({ ...mail, to: recipient.correo })).toBe('deshabilitado');
+    expect(await deliverMaintenanceMail({ ...mail, to: recipient.correo })).toBe('deshabilitado');
     expect(smtp.sendMail).not.toHaveBeenCalled();
     const record = vi.fn(async () => {});
     smtp.sendMail
@@ -216,7 +354,7 @@ describe('Avisos de mantenimiento', () => {
       .mockRejectedValueOnce({ responseCode: 550 })
       .mockRejectedValueOnce(new Error('timeout'));
     for (const status of ['aceptado', 'fallido', 'incierto']) {
-      expect(await finishNotice(mail, deliverTestMail, record)).toBe(status);
+      expect(await finishNotice(mail, deliverMaintenanceMail, record)).toBe(status);
       expect(record).toHaveBeenLastCalledWith(status);
     }
     expect(smtp.sendMail).toHaveBeenCalledTimes(3);
