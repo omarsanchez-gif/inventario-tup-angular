@@ -66,7 +66,7 @@
       "sha": "9bff6d5471e8cf98d0d8ad601b2ce2192cdad13f",
       "status": "passed",
       "command": "GitHub Actions validate 49903317490, emuladores, Chromium y visita ficticia de inventario-stg",
-      "result": "Nueve actividades realizadas en una confirmación sin anomalías, sin hallazgos y cupo liberado. Gmail aceptó tres avisos de prueba. Se retiraron los nueve documentos y el indicador temporal. Cinco tipos de correo institucional activos y mínimo cero.",
+      "result": "Nueve actividades realizadas en una confirmación sin anomalías, sin hallazgos y cupo liberado. El usuario confirmó la recepción de los tres avisos HTML de prueba sin duplicados y con la observación correcta. Se retiraron los nueve documentos y el indicador temporal. Cinco tipos de correo institucional activos y mínimo cero.",
       "criteria": ["MAN-043", "MAN-044", "MAN-045"]
     },
     {
