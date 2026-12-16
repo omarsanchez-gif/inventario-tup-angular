@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "cierre-html-9bff6d5",
+      "sha": "9bff6d5471e8cf98d0d8ad601b2ce2192cdad13f",
+      "status": "passed",
+      "command": "GitHub Actions validate 49903317490, emuladores, Chromium y visita ficticia de inventario-stg",
+      "result": "Nueve actividades realizadas en una confirmación sin anomalías, sin hallazgos y cupo liberado. Gmail aceptó tres avisos de prueba. Se retiraron los nueve documentos y el indicador temporal. Cinco tipos de correo institucional activos y mínimo cero.",
+      "criteria": ["MAN-043", "MAN-044", "MAN-045"]
+    },
+    {
       "id": "avisos-mantenimiento-ce3776d",
       "sha": "ce3776d36d32ec1f719a147a100f2a854a23ab67",
       "status": "passed",
@@ -1098,21 +1106,24 @@
       "criterion": "MAN-043",
       "verification": "browser",
       "tests": ["src/app/features/maintenance/closure.facade.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "cierre-html-9bff6d5"
     },
     {
       "requirement": "RN-MAN-042",
       "criterion": "MAN-044",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "cierre-html-9bff6d5"
     },
     {
       "requirement": "RN-MAN-043",
       "criterion": "MAN-045",
       "verification": "automated",
       "tests": ["functions/src/maintenance-notification.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "cierre-html-9bff6d5"
     },
     {
       "requirement": "RN-MAN-040",
