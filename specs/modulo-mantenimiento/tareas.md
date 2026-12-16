@@ -48,3 +48,9 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 - [x] Verificar en staging una invitación y una aceptación ficticias únicamente a la casilla autorizada y dejar activo el canal institucional de invitaciones y respuestas.
 
 [Publicación y pruebas de MAN-041 y MAN-042](pruebas.md#verificación-de-invitaciones-y-respuestas-en-staging).
+
+## Cierre sin anomalías y correos institucionales
+
+- [x] Permitir la confirmación explícita solo en visitas sin captura y conservar el registro detallado.
+- [x] Unificar la presentación de los cinco avisos y configurar el envío de conclusión para el custodio.
+- [ ] Validar concurrencia, permisos, correo, navegador a 320 px y publicación en staging.

@@ -972,6 +972,116 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
   }, 60000);
 
+  it('MAN-044 confirms the versioned list once and never replaces a saved or concurrent record', async () => {
+    const f = await seedMaintenanceOverview(firestore);
+    const actor = await createIdentity('cierre44@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const operator = firestore.doc('usuarios/tecnico44'),
+      visit = firestore.doc('mantenimientos/visita-' + f.shared),
+      other = firestore.doc('mantenimientos/visita-' + f.assigned),
+      template = firestore.doc('mantenimiento_plantillas/44');
+    const ledger = firestore.doc('mantenimiento_cupos/2026-01-02');
+    const run = (data: object) => callFunction('manageMaintenanceSchedule', data, actor.idToken);
+    const close = {
+      operation: 'closeVisit',
+      areaId: f.area,
+      visitaId: visit.id,
+      version: 1,
+      versionActividades: 0,
+      sinAnomalias: true,
+      solicitudId: randomUUID(),
+      hallazgos: [],
+      observaciones: 'Equipo listo',
+      fechaRealizada: deliveryDay(new Date()),
+    };
+    const rows = [
+      { id: 'primera', label: 'Revisar la pantalla' },
+      { id: 'segunda', label: 'Revisar la batería' },
+    ];
+    try {
+      await operator.create({
+        uid: actor.localId,
+        activo: true,
+        rol: 'usuario',
+        areaIds: [f.area],
+        nombre: 'Técnico QA',
+        permisos: { mantenimientos: ['ver'] },
+      });
+      await template.create({ plantilla: { actividades: rows }, version: 44 });
+      await ledger.create({ ocupados: { '09:00-10:00': 2 } });
+      await visit.update({ plantillaVersion: 44, franja: '09:00-10:00' });
+      expect((await run(close)).status).toBe(403);
+      await operator.update({
+        'permisos.mantenimientos': ['ver', 'registrar'],
+        areaIds: [f.otherArea],
+      });
+      expect((await run(close)).ok).toBe(false);
+      await operator.update({ areaIds: [f.area] });
+      for (const change of [
+        { sinAnomalias: false },
+        { sinAnomalias: 1 },
+        { fechaRealizada: '2099-01-01' },
+        { version: 2 },
+        { hallazgos: ['Reparación'] },
+        { actividades: [] },
+        { versionActividades: 1 },
+      ]) {
+        expect((await run({ ...close, ...change })).ok).toBe(false);
+      }
+      const pending = emptyActivities();
+      pending[0].observacion = 'Nota privada';
+      await other.update({ versionActividades: 1, actividades: pending });
+      for (const versionActividades of [0, 1])
+        expect((await run({ ...close, visitaId: other.id, versionActividades })).ok).toBe(false);
+      expect((await other.get()).get('actividades')).toEqual(pending);
+      expect((await visit.collection('eventos').get()).empty).toBe(true);
+      expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 2 });
+      const rival = { ...close, solicitudId: randomUUID() };
+      const results = await Promise.all([run(close), run(rival)]);
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      const winner = results[0].ok ? close : rival;
+      const replay = await run(winner);
+      expect(replay.ok).toBe(true);
+      const expected = rows.map(({ id }) => ({ id, estado: 'realizada', observacion: '' }));
+      expect((await replay.json()).result).toMatchObject({
+        version: 2,
+        versionActividades: 1,
+        actividades: expected,
+        plantillaVersion: 44,
+        observaciones: close.observaciones,
+        hallazgos: [],
+      });
+      expect((await run({ ...winner, observaciones: 'Otro texto' })).ok).toBe(false);
+      const updated = await visit.get();
+      expect(updated.data()).toMatchObject({
+        estado: 'realizada',
+        versionActividades: 1,
+        actividades: expected,
+        actividadesPor: actor.localId,
+        cerradoPor: actor.localId,
+        plantillaVersion: 44,
+      });
+      expect(updated.get('actividadesActualizadasEn')).toEqual(updated.get('fechaCierre'));
+      const events = await visit.collection('eventos').get();
+      expect(events.size).toBe(1);
+      expect(events.docs[0].data()).toMatchObject({
+        accion: 'cerrarVisita',
+        sinAnomalias: true,
+        operadorUid: actor.localId,
+      });
+      expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 1 });
+      expect(
+        (await firestore.doc('activos/' + f.shared).get()).get('mantenimientoProgramadoId'),
+      ).toBeUndefined();
+    } finally {
+      await firestore.recursiveDelete(visit);
+      for (const ref of [operator, ledger, template]) await ref.delete();
+      await f.cleanup();
+    }
+  }, 90000);
+
   it('MAN-027 invalidates a pending invitation when closing without findings or optional notes', async () => {
     const f = await seedMaintenanceOverview(firestore);
     const email = 'operador-man11@tecplayacar.edu.mx';
