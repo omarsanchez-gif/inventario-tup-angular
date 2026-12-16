@@ -39,5 +39,4 @@ La etapa 13 se publicó desde `86e8fe8`. [Verificación de Mis mantenimientos y 
 
 ## Etapa 14. Historial en Activos
 
-- [ ] Habilitar la consulta autorizada desde la ficha de Activos e Histórico.
-- [ ] Verificar el ciclo con datos sintéticos, integrar por desarrollo y main, publicar en staging y registrar la evidencia de MAN-037 a MAN-040.
+La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en staging. [Historial en ambas fichas y validación del ciclo de mantenimiento](pruebas.md#verificación-de-la-etapa-14-en-staging).

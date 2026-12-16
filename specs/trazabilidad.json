@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "historial-mantenimiento-5d6f488",
+      "sha": "5d6f4881a2a49e486b06259d2ae060fe1848e9e6",
+      "status": "passed",
+      "command": "GitHub Actions validate 49825568582, emuladores, Chromium y visita sintética en inventario-stg",
+      "result": "Historial por equipo y área de realización, incluso en Histórico. En staging la ficha mostró la cita, un cierre y la solución sin duplicados ni notas internas. Se retiraron once documentos. Avisos simulados y mínimo cero.",
+      "criteria": ["MAN-037", "MAN-038", "MAN-039", "MAN-040"]
+    },
+    {
       "id": "mis-mantenimientos-86e8fe8",
       "sha": "86e8fe8c75d88eda6f241b389b8f385f67476ffc",
       "status": "passed",
@@ -1082,21 +1090,24 @@
       "criterion": "MAN-037",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "historial-mantenimiento-5d6f488"
     },
     {
       "requirement": "RN-MAN-037",
       "criterion": "MAN-038",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "historial-mantenimiento-5d6f488"
     },
     {
       "requirement": "RN-MAN-038",
       "criterion": "MAN-039",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "historial-mantenimiento-5d6f488"
     },
     {
       "requirement": "RN-MAN-039",
@@ -1106,7 +1117,8 @@
         "e2e/inventory.spec.ts",
         "src/app/features/inventory/maintenance-history.facade.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "historial-mantenimiento-5d6f488"
     },
     {
       "requirement": "RN-MAN-032",

@@ -1,10 +1,10 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Estado de staging al 15 de diciembre de 2026
+## Estado de staging al 16 de diciembre de 2026
 
-Las etapas 1 a 13 de Mantenimiento están verificadas en `inventario-stg`. Hosting publicó la versión `724603e84364e940` desde `86e8fe8`. Mis mantenimientos muestra citas de la entrega vigente y cierres del titular acreditado, incluso sin áreas. Los cierres anteriores sin identidad comprobable permanecen solo en la consulta general. El correo sigue en simulación y el mínimo de instancias en cero. [Verificación de MAN-033 a MAN-036](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-13-en-staging).
+Las catorce etapas de Mantenimiento están verificadas en `inventario-stg`. Hosting publicó la versión `789f658bb520deec` desde `5d6f488`. Activos e Histórico ofrecen el historial en la ficha con Ver Activos y Ver generales o por rol administrativo. Cada cierre conserva su área de realización. Mis mantenimientos mantiene el alcance personal, incluso sin áreas. El correo sigue en simulación y el mínimo de instancias en cero. [Resultados de MAN-037 a MAN-040](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-14-en-staging) · [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
 
-Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida. Queda pendiente la etapa 14 de Mantenimiento, historial en Activos y validación del ciclo completo. [Plan de catorce etapas](modulo-mantenimiento/tareas.md).
+Responsivas mantiene el cierre operativo de las etapas 1 a 9 para nuevas entregas. La migración histórica de Sheets sigue diferida.
 
 ## Responsivas · etapa 9
 
