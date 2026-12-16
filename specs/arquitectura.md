@@ -211,3 +211,5 @@ La agenda abre AppDialog y carga la captura bajo demanda mediante Fachada y Gate
 **Mantenimiento, etapa 12.** `manageMaintenanceSchedule` prepara el aviso en la transacción de cierre y reutiliza el transporte posterior al commit de la agenda. Solo el primer cierre devuelve trabajo de envío interno. Si no se puede persistir el resultado, se informa incertidumbre sin reintentar. La vista reutiliza el diálogo, la fachada y el gateway de cierre. Solo cambian esta callable y Hosting, con mínimo de instancias cero.
 
 **Mantenimiento, etapa 13.** Ruta diferida `/mantenimiento/mis-mantenimientos` con guard de Ver propios. Página y fachada personal con Signals, gateway de lectura y operación independiente en `listMaintenanceVisits`. `manageMaintenanceSchedule` conserva el titular al cerrar. Solo se publican ambas callables y Hosting, con mínimo cero y correo en simulación.
+
+**Mantenimiento, etapa 14.** La ficha de Activos utiliza una fachada con Signals y el gateway de Mantenimiento para consultar `listMaintenanceVisits` a demanda, sin reutilizar la caché del listado. Solo cambian esa callable con mínimo cero y Hosting.
