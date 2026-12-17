@@ -220,6 +220,6 @@ La lectura del titular RN-RESP-005 y la consulta RN-RESP-008 se verifican en [RE
 
 RN-RESP-016 y RN-RESP-017 vinculan la devolución, la anulación y la sustitución a RESP-019–022. [Verificación de la etapa 9](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
 
-RN-MAN-044 cubre el [acceso a Programar mantenimiento, MAN-046](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
+RN-MAN-044 se verificó en staging con la [prueba de acceso a Programar mantenimiento, MAN-046](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
 
 RN-MAN-007 y RN-MAN-008 se verificaron en emuladores, navegador y staging. [Resultados](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-4-en-staging).
