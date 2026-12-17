@@ -28,7 +28,7 @@ Verificar un único panel de cinco permisos, independencia de las lecturas y con
 
 ## Criterios del incremento de permisos
 
-- USR-020: crear un `usuario` persiste el mapa vacío y no muestra controles de permisos dentro del alta. <!-- trace:required -->
+- USR-020: dos altas simultáneas del mismo correo crean un solo `usuario` con las dos lecturas personales y las ocho listas restantes vacías, sin áreas. <!-- trace:required -->
 - USR-021: un documento anterior sin `permisos` se interpreta sin acceso granular cuando su rol es `usuario`; un `admin` conserva acceso total por rol. <!-- trace:required -->
 - USR-022: solo un `admin` canónico puede reemplazar mediante `setAuthorizedUserPermissions` el mapa completo de otro registro con rol `usuario`. <!-- trace:required -->
 - USR-023: módulo, acción, duplicado, campo o combinación desconocidos se rechazan sin escritura parcial; toda acción distinta de `ver` exige `ver`. <!-- trace:required -->
@@ -80,7 +80,7 @@ Verificar un único panel de cinco permisos, independencia de las lecturas y con
 ## Criterios de ampliación a Áreas
 
 - USR-036: el acordeón presenta Áreas como quinto módulo y persiste sus acciones sin alterar Categorías, Fabricantes, Modelos o Campus. <!-- trace:required -->
-- USR-037: alta y cambio de rol producen el mapa vacío completo de cinco módulos; listado y bootstrap entregan `areas` sanitizado. <!-- trace:required -->
+- USR-037: cambiar de rol vacía todo el mapa y la cobertura, incluso al volver a `usuario`. Los perfiles previos sin `areas` mantienen el catálogo vacío. <!-- trace:required -->
 - USR-038: un payload anterior de cuatro módulos responde `user-permissions-contract-outdated`, no escribe parcialmente y permite reintentar después de actualizar la pestaña. <!-- trace:required -->
 - USR-039: el resumen de la tabla cuenta hasta cinco módulos con `ver` y no concede Áreas a usuarios existentes. <!-- trace:required -->
 - USR-040: cada módulo del registro tipado aparece exactamente una vez en Asignar permisos, contiene todos los controles de acción registrados y el mapa enviado conserva exactamente las claves canónicas; la prueba deriva sus expectativas del registro y detecta omisiones sin copiar otra lista manual. <!-- trace:required -->
@@ -140,3 +140,8 @@ Verificar un único panel de cinco permisos, independencia de las lecturas y con
 Estos escenarios corresponden al diseño pendiente. Se comprobarán con los flujos de Usuarios y las operaciones de Activos.
 
 La persona sintética sin áreas ni acceso previo recibió y devolvió un activo en inventario-stg. Se verificó la conservación de su rol y permisos. [Pruebas de custodia en staging](../modulo-activos/pruebas.md#pruebas-de-custodia-en-staging)
+
+## Etapa 1 · Acceso personal al crear un usuario
+
+- USR-045: alta por callable, primer acceso sin áreas a las dos consultas personales y denegación de las generales. Rechazar permisos o áreas en la solicitud, proteger cuentas inactivas, verificar altas de administrador, revocación independiente y persistencia al editar o reactivar. <!-- trace:required -->
+- USR-046: crear un usuario en Chromium sin controles de permisos en el alta. Verificar «2 módulos» y las dos lecturas personales marcadas, con ambas generales desmarcadas. Revisar visualmente en staging con un perfil sintético sin identidad de acceso y retirarlo. <!-- trace:required -->

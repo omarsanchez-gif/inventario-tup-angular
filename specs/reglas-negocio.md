@@ -26,7 +26,7 @@ RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricant
 - RN-PER-002: En el incremento original de catálogos son autorizables `categorias`, `fabricantes`, `modelosActivos`, `campus` y `areas`.
 - RN-PER-003: Cada módulo admite `ver`, `crear`, `editar`, `cambiarEstado` y `eliminar`; cualquier acción distinta de `ver` exige también `ver`.
 - RN-PER-004: La ausencia del mapa, módulo o acción equivale a denegación para `usuario`; no existen concesiones implícitas por puesto, correo o coordinación.
-- RN-PER-005: Crear un usuario no asigna permisos. La asignación se realiza después mediante una acción independiente.
+- RN-PER-005: Al crear un perfil `usuario`, el servidor guarda exclusivamente `misResponsivas.ver` y `misMantenimientos.ver` sin asignar áreas. Administración puede retirar cada permiso por separado. El alta de `admin` conserva el mapa vacío y el acceso por rol. El inicio de sesión, la edición, la reactivación y el cambio de rol nunca otorgan estas lecturas automáticamente.
 - RN-PER-006: Solo un `admin` activo puede reemplazar el mapa completo de otro registro con rol `usuario`; el objetivo no administra sus propios privilegios.
 - RN-PER-007: Cambiar el rol limpia el mapa granular para impedir que permisos dormidos reaparezcan al degradar acceso.
 - RN-PER-008: Un usuario inactivo no tiene permisos efectivos, aunque su configuración se conserve para una posible reactivación.

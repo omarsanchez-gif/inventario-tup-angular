@@ -87,3 +87,9 @@ Verificar un único panel de cinco permisos, independencia de las lecturas y con
 - [x] Especificar la elegibilidad de cualquier usuario activo, incluso antes del primer inicio de sesión y con cero áreas.
 - [x] Incorporar Asignar al registro de acciones de Activos, al diálogo de permisos y al contrato de reemplazo que protege las concesiones existentes.
 - [x] Proteger frente a eliminación los usuarios referenciados por custodias y probar la desactivación, la revocación y la compatibilidad de clientes con USR-043 y USR-044.
+
+## Etapa 1 · Acceso personal al crear un usuario
+
+- [x] Delimitar RN-PER-005 al alta con rol `usuario`.
+- [x] Guardar las lecturas personales en la transacción de alta y validar los límites de acceso.
+- [ ] Probar el resumen y las selecciones en Chromium y verificar la publicación en staging.
