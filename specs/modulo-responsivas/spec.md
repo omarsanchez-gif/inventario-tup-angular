@@ -1,6 +1,6 @@
 # Responsivas
 
-Las etapas 1 a 9 cubren las nuevas entregas. La migración histórica de Sheets sigue diferida. Las correcciones generales de la etapa 3 actualizan la vista personal y el aviso de firma y entrega.
+Las etapas 1 a 9 cubren las nuevas entregas. La migración histórica de Sheets sigue diferida. Las correcciones generales de la etapa 3 actualizan la vista personal y el aviso de firma y entrega. [Verificación en staging](pruebas.md#consulta-personal-y-aviso-de-entrega).
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas--etapa-4) · [Seguridad](../seguridad.md#responsivas--etapa-4) · [Contratos](../integraciones.md#responsivas--etapa-4)
 

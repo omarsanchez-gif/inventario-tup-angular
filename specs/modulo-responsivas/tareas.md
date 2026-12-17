@@ -124,4 +124,4 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 
 - [x] Simplificar Vigentes e Histórico y conservar la autorización por titular.
 - [x] Notificar al receptor en la transición a Firmada y entregada. Comprobar concurrencia, reintentos y errores de correo.
-- [ ] Integrar por desarrollo y main. Publicar solo los servicios afectados, verificar visualmente en staging y retirar el lote sin consumir folios oficiales.
+- [x] Integrar por desarrollo y main, publicar en staging y [verificar la consulta, el aviso único y la retirada de la muestra sin consumir folios oficiales](pruebas.md#consulta-personal-y-aviso-de-entrega).

@@ -2,7 +2,9 @@
 
 ## Estado de staging al 17 de diciembre de 2026
 
-**Responsivas · Correcciones generales, etapa 2 verificada.** Generar PDF exige describir los accesorios entregados o indicar «Sin accesorios». Hosting de `inventario-stg` sirve `a7ddf30e96d1cd35` desde `0e35964`. [Pruebas y verificación de la serie oficial](modulo-responsivas/pruebas.md#accesorios-entregados-obligatorios).
+**Responsivas · Correcciones generales, etapa 3 verificada.** Mis responsivas permite consultar cinco columnas en Vigentes e Histórico. La descarga queda reservada a gestión autorizada. La confirmación de firma y entrega activa un aviso al receptor institucional. Hosting de `inventario-stg` sirve `23e10ceb20cd0d59` desde `8dbdd77`. [Pruebas, revisiones y resultado del correo](modulo-responsivas/pruebas.md#consulta-personal-y-aviso-de-entrega).
+
+**Responsivas · Correcciones generales, etapa 2 verificada.** Generar PDF exige describir los accesorios entregados o indicar «Sin accesorios». [Pruebas y verificación de la serie oficial](modulo-responsivas/pruebas.md#accesorios-entregados-obligatorios).
 
 **Usuarios · Etapa 1 verificada en `inventario-stg`.** Las altas con rol Usuario reciben Mis responsivas y Mis mantenimientos sin requerir áreas. Las autorizaciones anteriores permanecen intactas. Está activa la revisión `createauthorizeduser-00009-bop` con mínimo cero. [Evidencia del alta y verificación visual](modulo-usuarios/pruebas.md#verificación-del-alta-con-lecturas-personales-en-staging).
 
@@ -16,7 +18,7 @@ En staging desde `6d7e9e6`. Se verificaron la devolución y la anulación de cus
 
 ## Responsivas · etapa 8
 
-[Mis responsivas](modulo-responsivas/spec.md#etapa-8-mis-responsivas) se publicó desde `56ab3da`. Se [verificaron en staging](modulo-responsivas/pruebas.md#verificación-de-la-etapa-8) la consulta y la descarga de entregas propias vigentes e históricas con una cuenta sin áreas. Se consumieron cero folios oficiales.
+[Mis responsivas](modulo-responsivas/spec.md#etapa-8-mis-responsivas) se publicó desde `56ab3da`. Se [verificaron en staging](modulo-responsivas/pruebas.md#verificación-de-la-etapa-8) la consulta y la descarga de entregas propias vigentes e históricas con una cuenta sin áreas. La [corrección de etapa 3](modulo-responsivas/pruebas.md#consulta-personal-y-aviso-de-entrega) retiró la descarga personal. Se consumieron cero folios oficiales.
 
 ## Responsivas · etapa 7
 
