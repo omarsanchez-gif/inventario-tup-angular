@@ -91,6 +91,7 @@ export interface PersonalItem {
   placa: string;
   activo: string;
   fechaEntrega: string;
+  estadoFisico: (typeof conditions)[number] | null;
   estado: 'por_firmar' | 'firmada_entregada' | 'anulada';
 }
 export interface PersonalPage {

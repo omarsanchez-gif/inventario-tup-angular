@@ -6,7 +6,7 @@ import { ResponsivasGateway } from '../responsivas/responsivas.gateway';
 import { PersonalFacade } from './personal.facade';
 import type { PersonalPage } from '../../../../functions/src/responsiva-document';
 describe('RESP-005 privacidad de la sesión personal', () => {
-  it('descarta una respuesta del titular anterior y una descarga revocada', async () => {
+  it('descarta una respuesta del titular anterior y una consulta revocada', async () => {
     const user = signal({ uid: 'a' }),
       first: PersonalPage = {
         items: [
@@ -15,6 +15,7 @@ describe('RESP-005 privacidad de la sesión personal', () => {
             folio: 'QA',
             placa: 'a',
             activo: 'A',
+            estadoFisico: 'Usado',
             fechaEntrega: '2026-01-01',
             estado: 'por_firmar',
           },
@@ -22,19 +23,16 @@ describe('RESP-005 privacidad de la sesión personal', () => {
         total: 1,
         page: 1,
       };
-    let resolveFirst!: (value: PersonalPage) => void, resolveDownload!: (value: object) => void;
+    let resolveFirst!: (value: PersonalPage) => void, resolveSecond!: (value: PersonalPage) => void;
     const mine = vi
       .fn()
       .mockImplementationOnce(() => new Promise((r) => (resolveFirst = r)))
       .mockResolvedValue({ ...first, items: [], total: 0 });
-    const downloadMine = vi
-      .fn()
-      .mockImplementation(() => new Promise((r) => (resolveDownload = r)));
     TestBed.configureTestingModule({
       providers: [
         PersonalFacade,
         { provide: AuthFacade, useValue: { user, can: () => true } },
-        { provide: ResponsivasGateway, useValue: { mine, downloadMine } },
+        { provide: ResponsivasGateway, useValue: { mine } },
       ],
     });
     const facade = TestBed.inject(PersonalFacade),
@@ -46,14 +44,12 @@ describe('RESP-005 privacidad de la sesión personal', () => {
     resolveFirst(first);
     await Promise.resolve();
     expect(facade.result()?.total).toBe(0);
-    mine.mockResolvedValue(first);
-    await facade.list();
-    const pending = facade.download(first.items[0]!);
+    mine.mockImplementationOnce(() => new Promise((r) => (resolveSecond = r)));
+    const pending = facade.list();
     session.invalidate();
-    resolveDownload({ pdf: 'invalid', nombre: 'otro.pdf' });
+    resolveSecond(first);
     await pending;
     expect(facade.result()).toBeNull();
-    expect(facade.notice()).toBe('');
     expect(facade.error()).toBe('');
   });
 });

@@ -280,7 +280,7 @@ Las pruebas de folio, estados emitidos y cierres se incorporarán al habilitar e
 
 - RESP-015: con corte sintético 232, emitir dos custodias concurrentes y reintentar la misma solicitud. Comprobar 233 y 234 una vez cada uno, sin afectar la serie de placas. Bloquear la emisión ordinaria sin corte válido. <!-- trace:required -->
 - RESP-016: interrumpir la generación después de reservar y después de escribir el archivo privado. El reintento recupera el mismo número y original. Probar acceso anónimo, URL manipulada, lectura directa, objeto no finalizado y tentativa de subir un escaneo. Ninguna concede acceso. <!-- trace:required -->
-- RESP-017: verificar Vigentes e Histórico con varios bienes de la misma persona, cambio de nombre y reasignación del mismo bien a otro titular. Comprobar que cada persona conserva solo sus emisiones y se distingue el original sin firmas de la confirmación administrativa. <!-- trace:required -->
+- RESP-017: verificar Vigentes e Histórico con varios bienes de la misma persona, cambio de nombre y reasignación del mismo bien a otro titular. Comprobar que cada persona conserva solo sus registros y que el titular no puede descargar por la vía personal. <!-- trace:required -->
 
 ## Confirmación, cierre y corrección · RN-RESP-015–017
 
@@ -389,3 +389,11 @@ El 10 de diciembre de 2026 se probó en `inventario-stg` el commit `6d7e9e6`, in
 En [Ver responsivas](https://inventario-stg.web.app/responsivas/generales) se abrió con el teclado una entrega sintética. La etiqueta indicaba «obligatorio» y la vista previa estaba deshabilitada. Al salir con espacios y salto de línea se anunció «Indique los accesorios entregados». Con «Sin accesorios» se obtuvo la vista previa de la plantilla oficial v4 sin observaciones. Al borrar se retiraron la revisión y la confirmación. «Cargador y ratón» habilitó otra revisión. Se cerró sin emitir y al reabrir no había texto ni error anterior.
 
 La entrega siguió pendiente, sin folio ni emisión. Se cotejaron las marcas de actualización de serie, configuración y plantilla antes y después. Se retiraron los nueve documentos de prueba y se comprobó su ausencia. Sin cambios en datos reales, correos ni producción.
+
+## Consulta personal y aviso de entrega
+
+- RESP-035: verificar la tabla simplificada de Vigentes e Histórico sin Acciones ni descarga por interfaz o callable. Comprobar el estado físico de la emisión, la separación entre titulares, el cambio de titular, los folios anulados y los originales antiguos sin estado físico. Probar a 320 px. <!-- trace:required -->
+- RESP-036: confirmar dos veces simultáneamente con el mismo operador. Verificar un solo evento y un intento de aviso por emisión. Rechazar el destino aportado por el cliente y confirmar que ni un conflicto ni un reintento envíen otro correo. <!-- trace:required -->
+- RESP-037: verificar el mensaje institucional al titular activo sin áreas, aislamiento de las pruebas, enlace fijo autenticado, texto alternativo, datos escapados y exclusión de notas. Probar ausencia de destinatario, rechazo e incertidumbre del proveedor sin reenvío. <!-- trace:required -->
+
+**Verificación local del 17 de diciembre de 2026.** Pasaron 86 pruebas unitarias de Functions, ocho de trazabilidad, cuatro de Angular y tres integraciones seleccionadas con emuladores. En dos recorridos de Chromium se comprobaron las cinco columnas y la ausencia de acciones y enlaces a 320 px, la revocación, la confirmación y la descarga de gestión. La operación personal retirada devolvió HTTP 400 para entregas propias y ajenas. Las descargas de gestión devolvieron HTTP 403 a quien solo tenía lectura propia. Dos confirmaciones simultáneas devolvieron un aviso simulado y una repetición sin envío. Pasaron lint, normalización visual y compilación. Los procesos locales de Angular agotaron inicialmente el tiempo de arranque en el entorno restringido. La repetición fuera de ese entorno pasó sin cambios en los límites.

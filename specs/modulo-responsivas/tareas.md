@@ -13,7 +13,7 @@
 | 5     | Configurar plantilla institucional, firmantes y folios.   | Aprobar datos, moneda y textos, versionar la configuración y conciliar la serie con la institución. Preparar RESP-012 a RESP-015.                             |
 | 6     | Generar y descargar documentos PDF.                       | Validar vista previa, reserva única, original privado, descarga autorizada y recuperación de fallos. RESP-012 a RESP-016.                                     |
 | 7     | Confirmar manualmente firma y entrega.                    | Registrar las dos confirmaciones, fecha efectiva y responsable. Conservar el ejemplar firmado en papel. RESP-018.                                             |
-| 8     | Desarrollar Mis responsivas.                              | Probar consulta y descarga propias, incluso para un titular sin áreas. RESP-005, RESP-006 y RESP-017.                                                         |
+| 8     | Desarrollar Mis responsivas.                              | Probar consulta propia sin áreas. La corrección 3 retira la descarga. RESP-005, RESP-006 y RESP-017.                                                          |
 | 9     | Integrar devoluciones, anulaciones e historial.           | Conservar originales y eventos, resolver sustituciones y probar operaciones simultáneas y traslados. RESP-019 a RESP-022.                                     |
 | 10    | Preparar la migración de Google Sheets.                   | Simular la conciliación de folios, activos y titulares. Entregar un informe de excepciones previo a cualquier importación. RESP-024.                          |
 
@@ -119,3 +119,9 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 - [x] Hacer explícita la captura obligatoria de accesorios y su validación local en Generar PDF.
 - [x] Verificar RESP-033 y RESP-034 en Angular, Chromium y emuladores.
 - [x] Integrar por desarrollo y main, [verificar visualmente en staging y comprobar que la serie oficial se conserve](pruebas.md#accesorios-entregados-obligatorios).
+
+## Correcciones generales · Etapa 3
+
+- [x] Simplificar Vigentes e Histórico y conservar la autorización por titular.
+- [x] Notificar al receptor en la transición a Firmada y entregada. Comprobar concurrencia, reintentos y errores de correo.
+- [ ] Integrar por desarrollo y main. Publicar solo los servicios afectados, verificar visualmente en staging y retirar el lote sin consumir folios oficiales.

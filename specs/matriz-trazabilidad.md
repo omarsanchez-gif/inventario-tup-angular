@@ -21,7 +21,7 @@ RN-ACT-014 se comprueba en ACT-019 mediante el recorrido de Chromium que abre la
 | Alcance       | Reglas          | Implementación o propuesta                                                                                                                                                                   | Pruebas           |
 | ------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | Mantenimiento | RN-MAN-001–043  | [Elegibilidad, permisos, programación, consulta, actividades, plantilla, PDF, horarios, invitaciones, cierre, hallazgos, aviso, consulta personal e historial](modulo-mantenimiento/spec.md) | MAN-001–MAN-045   |
-| Responsivas   | RN-RESP-001–017 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                                                                                                                                   | RESP-001–RESP-034 |
+| Responsivas   | RN-RESP-001–018 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                                                                                                                                   | RESP-001–RESP-037 |
 
 RN-RESP-011 se comprueba mediante [RESP-025 a RESP-028](modulo-responsivas/pruebas.md#configuración-de-plantilla-y-serie). [Verificación en staging de la configuración administrativa](modulo-responsivas/pruebas.md#verificación-de-la-etapa-5) desde `66349e5`.
 
@@ -207,6 +207,8 @@ ACT-001 y ACT-002 se verificaron en el árbol publicado de `main` en `a5c1ab9`. 
 RN-RESP-010 a RN-RESP-014 se verifican en la etapa 6 mediante RESP-012 a RESP-016. [Verificación de la etapa 6](modulo-responsivas/pruebas.md#verificación-de-la-etapa-6) desde `71edd76`.
 
 RN-RESP-007, RN-RESP-010 y RN-RESP-011 incluyen los [ajustes de Acciones, precio de compra y plantilla oficial](modulo-responsivas/pruebas.md#ajustes-de-ver-responsivas-de-la-etapa-6) mediante RESP-029 a RESP-031. [Resultados en staging](modulo-responsivas/pruebas.md#verificación-en-staging-de-los-ajustes) desde `5f76337`.
+
+RN-RESP-008 y RN-RESP-018 cubren la [consulta personal y el aviso de entrega, RESP-035 a RESP-037](modulo-responsivas/pruebas.md#consulta-personal-y-aviso-de-entrega).
 
 RN-RESP-010 y RN-RESP-012 se verificaron en staging desde `0e35964` para la validación de [accesorios entregados en RESP-033 y RESP-034](modulo-responsivas/pruebas.md#accesorios-entregados-obligatorios).
 

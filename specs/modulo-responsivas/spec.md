@@ -1,10 +1,10 @@
 # Responsivas
 
-**Cierre operativo en staging al 10 de diciembre de 2026.** Las etapas 1 a 9 están publicadas para nuevas entregas. La etapa 10, preparación de la migración histórica desde Sheets, queda diferida. El siguiente módulo del proyecto es [Mantenimiento de equipos](../plan-siguientes-modulos.md#mantenimiento-de-equipos).
+Las etapas 1 a 9 cubren las nuevas entregas. La migración histórica de Sheets sigue diferida. Las correcciones generales de la etapa 3 actualizan la vista personal y el aviso de firma y entrega.
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas--etapa-4) · [Seguridad](../seguridad.md#responsivas--etapa-4) · [Contratos](../integraciones.md#responsivas--etapa-4)
 
-El [seguimiento por etapa](tareas.md) enlaza las verificaciones. La [última publicación](pruebas.md#verificación-de-la-etapa-9) corresponde a `6d7e9e6` en `inventario-stg`.
+El [seguimiento por etapa](tareas.md) enlaza las verificaciones. La [verificación de la etapa 9](pruebas.md#verificación-de-la-etapa-9) conserva el registro de ese despliegue.
 
 ## Objetivo y recorrido
 
@@ -29,7 +29,7 @@ Sustituir la recaptura en Sheets y Autocrat. Una persona puede tener varios equi
 ## Acceso y navegación
 
 - **RN-RESP-004. Menú.** «Responsivas» es un grupo desplegable del sidebar, con «Mis responsivas» y «Ver responsivas», en ese orden. Solo aparecen las rutas concedidas. Si el grupo queda vacío se oculta. «Configuraciones → Responsivas» queda reservado al administrador. Ninguna pantalla requiere un rol nuevo.
-- **RN-RESP-005. Titular.** «Mis responsivas» muestra solo los documentos emitidos a la persona autenticada, incluidas sus entregas cerradas. No muestra pendientes sin emitir, notas internas, directorios ni documentos ajenos. El titular puede consultar y descargar, nunca confirmar. Incluso para un administrador, esta vista es personal. Un usuario activo sin áreas o sin UID aún puede recibir el bien. Para entrar necesita identidad vinculada y lectura propia. Recibir el bien no concede permisos.
+- **RN-RESP-005. Titular.** «Mis responsivas» muestra solo los documentos emitidos a la persona autenticada, incluidas sus entregas cerradas. No muestra pendientes sin emitir, notas internas, directorios ni documentos ajenos. La lectura personal solo permite consultar registros. No concede descarga, acceso al archivo ni confirmación. Incluso para un administrador, esta vista es personal. Un usuario activo sin áreas o sin UID aún puede recibir el bien. Para entrar necesita identidad vinculada y lectura propia. Recibir el bien no concede permisos.
 - **RN-RESP-006. Gestión.** «Ver responsivas» muestra expedientes de las áreas autorizadas. El administrador activo tiene cobertura institucional. Generar, Confirmar entrega y Anular son independientes entre sí y requieren Ver generales. Ninguna sustituye Asignar o Editar de Activos. La comprobación del alcance se repite en el servidor para cada operación, incluidos totales, vista previa y descarga. Véase la [política de traslados](#decisiones-de-implantación-por-confirmar).
 
 | Control en Usuarios → Asignar permisos | Capacidad técnica              | Alcance                                       |
@@ -59,7 +59,7 @@ El grupo desplegable muestra las opciones concedidas como controles deshabilitad
 ## Pantallas
 
 - **RN-RESP-007. Ver responsivas.** Mostrar indicadores autorizados de pendientes, por firmar y entregar, firmadas vigentes y cerradas. Ofrecer búsqueda dinámica única, filtros por área, categoría, situación, estado documental y fechas de entrega. Tabla con folio o guion, fecha de entrega, placa, activo, receptor, área, estado y acciones. Buscar por valores visibles, además de serie, modelo y marca. Paginación, totales e indicadores respetan el alcance y los filtros. Conservar página y filtros al cerrar un diálogo. Las anuladas se consultan por filtro específico.
-- **RN-RESP-008. Mis responsivas.** Vistas Vigentes e Histórico, con imagen disponible en el documento, activo, placa, fecha de entrega, folio, estado y descarga del PDF original. Un documento por firmar ya emitido es visible. Una anulación se identifica claramente en el historial y no se ofrece como documento vigente. La descarga de originales anulados requiere acceso de gestión al área de entrega.
+- **RN-RESP-008. Mis responsivas.** Consulta sin acciones ni descarga en Vigentes e Histórico. El titular ve los registros emitidos a su nombre, incluidos los que están por firmar. Los anulados solo aparecen en Histórico. Las descargas del original se reservan a gestión por el área de entrega.
 - **RN-RESP-009. Activos.** La tabla y ficha muestran el estado documental cuando el operador puede consultarlo. Distinguir «No requiere», «Pendiente», «Por firmar y entregar» y «Firmada y entregada». Sin custodia se muestra un guion. Una custodia anterior sin decisión se identifica como «Por revisar». Los accesos a Generar, Consultar o al historial siguen los permisos de Responsivas. Ocultar datos y acciones documentales a quien solo tiene acceso al inventario. No añadir una solicitud por fila ni esperar al PDF para mostrar los bienes.
 
 Usar el [sistema de diseño](../design-system/spec.md), búsqueda sin botón, etiquetas además del color, estados de carga, vacío y error, teclado, foco restaurado, WCAG 2.2 AA y ancho de 320 px. Formularios y confirmaciones en `AppDialog`.
@@ -122,6 +122,9 @@ Al confirmar, el servidor comprueba que la vista previa sigue correspondiendo a 
 - **RN-RESP-016. Devolución.** La situación de la custodia (vigente o cerrada) es independiente del estado documental. La devolución ya existente cierra el expediente aunque no esté firmado. Conservar el último estado y señalar «Cerrada sin emisión» o «Cerrada sin confirmación» cuando corresponda. No simular una firma ni impedir la devolución. Una custodia cerrada no permite emisión ni confirmación ordinarias.
 - **RN-RESP-017. Corrección.** Anular exige motivo, identidad y fecha. Conservar PDF y eventos, incluida una confirmación anterior. No devuelve ni reasigna el activo. Si la obligación y la entrega siguen vigentes, reaparece un pendiente de sustitución vinculado al documento anterior. Cada sustitución recibe folio nuevo y requiere su propia confirmación. Solo una versión puede estar vigente. Una simple reimpresión usa el mismo original.
 
+- **RN-RESP-018. Aviso de firma y entrega.** Al pasar de «Por firmar y entregar» a «Firmada y entregada», enviar un único aviso al receptor activo de esa custodia, incluso sin áreas. Obtener su dirección institucional de Usuarios, nunca del navegador. Usar el folio confirmado y un enlace fijo a Mis responsivas con sesión y autorización normales. El aviso no concede permisos. Si se retiró la lectura propia, el aviso indica cómo solicitar acceso y omite el botón. Excluir adjuntos, direcciones de descarga, notas, precios, firmantes y datos de terceros.
+- Registrar la intención en la misma transacción que confirma la entrega. Solo el intento que crea la confirmación puede contactar al proveedor, siempre después del commit. Un doble clic, una repetición idéntica, una edición, una consulta, una devolución o una anulación no reenvían. Una sustitución tiene su propia emisión y confirmación. La falta de destinatario, un error o una respuesta incierta no revierten la firma ni provocan reenvíos automáticos. No enviar por confirmaciones anteriores.
+
 ## Decisiones de implantación y conciliación pendiente
 
 - **Traslados.** Se confirma el área de entrega para la lectura general, incluso tras un traslado. El operador del área actual podrá devolver el activo según RN-ACT-014, sin recibir por ello acceso a documentos de otra área. El titular conserva su lectura personal. La anulación exige el permiso correspondiente en el área de entrega.
@@ -146,9 +149,9 @@ El servidor comprueba la custodia abierta, el original emitido y la versión vis
 
 ## Etapa 8. Mis responsivas
 
-En Responsivas → Mis responsivas, la persona con Ver propias consulta sus PDF emitidos. Vigentes contiene custodias abiertas e Histórico las devueltas. La tabla muestra folio, placa, activo, fecha de entrega y estado documental, con descarga del original. La imagen disponible forma parte del original emitido. Se distinguen «Por firmar y entregar» y «Firmada y entregada». El PDF se conserva sin firmas manuscritas.
+**Correcciones generales · Etapa 3.** En Vigentes e Histórico mostrar únicamente Folio, Activo (nombre y placa), Fecha de entrega (custodia en hora de Cancún), Estado del equipo (estado físico declarado al emitir) y Estado de la responsiva. Un dato físico ausente o no reconocido se representa como «Sin registrar». Tomar la instantánea de cada emisión, incluidas las anuladas y las sustituciones. No usar el estado operativo actual del activo. El folio es texto, sin descarga ni vínculos al PDF. Se elimina la columna Acciones y cualquier control de descarga personal. Ver responsivas conserva las descargas de gestión autorizadas.
 
-El UID de la sesión se resuelve a un único perfil activo de Usuarios. Su ID de directorio debe coincidir con el titular de la custodia y del expediente. Esto incluye entregas anteriores a la vinculación del UID, cambios de nombre y titulares sin áreas. La reasignación del mismo equipo conserva cada emisión con su receptor original. El administrador usa el mismo alcance personal. Las reservas incompletas y pendientes quedan fuera. El listado ordena por entrega descendente, admite páginas de diez y calcula su total solo para la vista y persona autorizadas. La descarga revalida la autorización antes de devolver los bytes.
+El UID de la sesión se resuelve a un único perfil activo de Usuarios. Su ID de directorio debe coincidir con el titular de la custodia y del expediente. Esto incluye entregas anteriores a la vinculación del UID, cambios de nombre y titulares sin áreas. La reasignación del mismo equipo conserva cada emisión con su receptor original. El administrador usa el mismo alcance personal. Las reservas incompletas y pendientes quedan fuera. El listado ordena por entrega descendente, admite páginas de diez y calcula su total solo para la vista y persona autorizadas. El servidor rechaza la antigua operación de descarga personal.
 
 ## Etapa 9. Devoluciones, anulaciones e historial
 

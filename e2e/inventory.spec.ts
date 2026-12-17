@@ -1278,7 +1278,7 @@ test('RESP-009 RESP-008 shows only permitted options and reacts to revocation at
   await expect(page).toHaveURL(/\/dashboard$/u);
 });
 
-test('RESP-017 RESP-005 reads current and historical personal originals without assigned areas', async ({
+test('RESP-017 RESP-005 RESP-035 lists personal records without download even with no areas', async ({
   page,
 }) => {
   test.slow();
@@ -1293,18 +1293,34 @@ test('RESP-017 RESP-005 reads current and historical personal originals without 
     const table = page.getByRole('table');
     await expect(table).toContainText(fixture.active.folio);
     await expect(table).not.toContainText(fixture.foreign.folio);
+    await page.setViewportSize({ width: 320, height: 740 });
+    await expect(table.getByRole('columnheader')).toHaveText([
+      'Folio',
+      'Activo',
+      'Fecha de entrega',
+      'Estado del equipo',
+      'Estado de la responsiva',
+    ]);
+    await expect(table.getByRole('cell').nth(1)).toContainText('Equipo al emitir V');
+    await expect(table.getByRole('cell').nth(1)).toContainText('QA-V');
+    await expect(table).toContainText('Seminuevo');
+    await expect(table).toContainText('Por firmar y entregar');
+    await expect(table.locator('button, a')).toHaveCount(0);
+    await expect(table).not.toContainText('Dato privado QA');
+    // El menú lateral cambia el espacio disponible durante la transición a móvil.
+    const fitsViewport = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      );
+    await expect.poll(fitsViewport).toBe(true);
     await page.getByRole('button', { name: 'Histórico', exact: true }).click();
     await expect(table).toContainText(fixture.closed.folio);
     await expect(table).not.toContainText(fixture.active.folio);
-    const event = page.waitForEvent('download');
-    await table
-      .getByRole('button', { name: 'Descargar PDF original de ' + fixture.closed.folio })
-      .click();
-    const download = await event;
-    expect(download.suggestedFilename()).toBe(fixture.closed.folio + '.pdf');
-    const parts: Buffer[] = [];
-    for await (const b of (await download.createReadStream())!) parts.push(Buffer.from(b));
-    expect(Buffer.concat(parts)).toEqual(fixture.closed.bytes);
+    await expect(table).toContainText('Sin registrar');
+    await expect(table).toContainText('Firmada y entregada');
+    await expect(table.locator('button, a')).toHaveCount(0);
+    await expect(table.getByRole('columnheader')).toHaveCount(5);
+    await expect.poll(fitsViewport).toBe(true);
     await profile.update({ 'permisos.misResponsivas': [] });
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page).toHaveURL(/\/dashboard$/u);
@@ -1463,6 +1479,7 @@ test('RESP-021 RESP-018 RESP-013 RESP-029 RESP-033 reviews the official PDF, iss
       .bucket('demo-inventario-tup.appspot.com')
       .file('responsivas/' + id + '/inicial/original.pdf')
       .delete({ ignoreNotFound: true });
+    await firestore.doc('responsivas/' + id + '/avisos/inicial').delete();
     await firestore.recursiveDelete(firestore.collection('responsivas/' + id + '/eventos'));
     await firestore.doc('responsivas/' + id + '/emisiones/inicial').delete();
     await firestore.doc('responsivas_folios/QA-233').delete();

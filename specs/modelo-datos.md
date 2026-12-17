@@ -391,12 +391,14 @@ Consulta sin escrituras ni índices compuestos nuevos. Cruzar `responsivas.areaI
 
 ### Diseño para etapas posteriores
 
-Evolución prevista de [RN-RESP-001 a RN-RESP-017](modulo-responsivas/spec.md).
+Contratos de [RN-RESP-001 a RN-RESP-018](modulo-responsivas/spec.md).
 
 - `responsivas/{expedienteId}` identifica de forma determinista el par `activoId` y `custodiaId`. Conserva `usuarioId` de Usuarios, área y fecha de entrega, decisión, referencia a emisión vigente, estado documental, versión y referencia a la devolución. La custodia sigue siendo la fuente de vigencia. La proyección para consultas cambia en la misma transacción de cierre.
 - `responsivas/{expedienteId}/emisiones/{emisionId}` conserva folio, versión de plantilla, datos impresos de RN-RESP-010, fecha de emisión, operador, referencia privada al original, generación del objeto y huella de integridad. No se sobrescribe una emisión. Una sustitución apunta al ID anterior. Representar el dinero en unidades menores con moneda explícita y ausencia como `null`, distinta de cero.
 - `responsivas/{expedienteId}/eventos/{solicitudId}` conserva acción, emisión afectada, actor, fecha del servidor, versión y datos mínimos de confirmación, anulación o cierre. La fecha efectiva de firma y entrega es una fecha civil institucional. Los eventos internos no forman parte de la respuesta personal.
+- `responsivas/{expedienteId}/avisos/{emisionId}` registra un único intento de aviso por confirmación. Guardar estado y fecha de creación del servidor y, si hubo transporte, su resultado y fecha de actualización. No copiar dirección, cuerpo, datos del titular ni notas. El evento de confirmación permanece inmutable. La ausencia de aviso en una confirmación antigua no dispara envíos retroactivos.
 - `responsivas_configuracion/serie` conserva prefijo, corte conciliado y último número reservado. `responsivas_folios/{folio}` vincula cada reserva con su emisión e intento lógico. `responsivas_configuracion/plantilla` apunta a la versión publicada en `responsivas_plantillas/{version}`, con identidad, textos, moneda y referencias a firmantes predeterminados. Los nombres y cargos impresos se fijan en la emisión.
+- La proyección personal de cada emisión añade `estadoFisico` desde `datos.formulario.estadoFisico` (valor reconocido o `null` si falta). No se consulta el activo actual ni se migran documentos.
 - Original privado en `responsivas/{expedienteId}/{emisionId}/original.pdf`. Vista previa transitoria. Sin campo ni objeto para archivos firmados. La eliminación de una referencia de catálogo no modifica originales previos.
 
 Prever consultas paginadas por titular o por área documental, situación y fecha de entrega, con ID de desempate. Revisar índices y costes con datos sintéticos antes de habilitar búsqueda y totales. El listado no descarga archivos ni resultados de otras áreas para filtrarlos en el cliente.

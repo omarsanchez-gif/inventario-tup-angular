@@ -1514,24 +1514,21 @@
       "criterion": "RESP-005",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "deployed-staging",
-      "evidenceId": "mis-responsivas-56ab3da"
+      "state": "implemented-pending-verification"
     },
     {
       "requirement": "RN-RESP-005",
       "criterion": "RESP-006",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "deployed-staging",
-      "evidenceId": "mis-responsivas-56ab3da"
+      "state": "implemented-pending-verification"
     },
     {
       "requirement": "RN-RESP-008",
       "criterion": "RESP-017",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "deployed-staging",
-      "evidenceId": "mis-responsivas-56ab3da"
+      "state": "implemented-pending-verification"
     },
     {
       "requirement": "RN-RESP-016",
@@ -1570,8 +1567,28 @@
       "criterion": "RESP-018",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "deployed-staging",
-      "evidenceId": "firma-entrega-e0e86b2"
+      "state": "implemented-pending-verification"
+    },
+    {
+      "criterion": "RESP-035",
+      "requirement": "RN-RESP-008",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts", "functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "criterion": "RESP-036",
+      "requirement": "RN-RESP-018",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "criterion": "RESP-037",
+      "requirement": "RN-RESP-018",
+      "verification": "automated",
+      "tests": ["functions/src/responsiva-notification.spec.ts"],
+      "state": "implemented-pending-verification"
     },
     {
       "requirement": "RN-RESP-010",
