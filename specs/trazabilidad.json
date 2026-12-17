@@ -2306,8 +2306,21 @@
       "criterion": "USR-020",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "verified-local",
-      "evidenceId": "full-regression-f3a4ca2"
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-PER-005",
+      "criterion": "USR-045",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-PER-005",
+      "criterion": "USR-046",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
     },
     {
       "requirement": "RN-PER-004",
@@ -2874,9 +2887,11 @@
       "requirement": "RN-PER-007",
       "criterion": "USR-037",
       "verification": "automated",
-      "tests": ["functions/src/catalog-permissions.spec.ts"],
-      "state": "verified-local",
-      "evidenceId": "areas-permissions-functions-36b5a59"
+      "tests": [
+        "functions/src/catalog-permissions.spec.ts",
+        "functions/src/users-emulator.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
     },
     {
       "requirement": "RN-PER-016",

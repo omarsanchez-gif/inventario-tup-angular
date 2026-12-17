@@ -88,7 +88,7 @@ La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verifi
 | ------------------ | --------------- | ------------------------------------------------------ | ---------------------------------- |
 | Autenticación      | RN-AUT-001–009  | Base, permisos y revocación selectiva implementados    | AUT-001–AUT-023                    |
 | Dashboard inicial  | RN-DASH-001–003 | `features/dashboard`                                   | DASH-001–004                       |
-| Usuarios           | RN-USR-001–013  | Administración y permiso independiente Asignar         | USR-001–USR-044                    |
+| Usuarios           | RN-USR-001–013  | Administración, Asignar y lecturas personales al alta  | USR-001–USR-046                    |
 | Layout privado     | RN-LAY-001–013  | Navegación y revocación derivadas del registro         | LAY-001–LAY-033                    |
 | Categorías         | RN-CAT-001–012  | Autorización granular y piloto de primera apertura     | CAT-001–CAT-030                    |
 | Fabricantes        | RN-FAB-001–012  | Base y autorización granular implementadas             | FAB-001–FAB-026                    |

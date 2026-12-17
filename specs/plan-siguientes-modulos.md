@@ -28,7 +28,7 @@ La migración de las responsivas anteriores y la carga de activos desde Snipe-IT
 
 **Reutilización:** `usuarios` como fuente canónica, callables existentes, generación de sesión, `AppDialog`, icon-buttons y guards funcionales.
 
-**Decisiones principales:** alta sin permisos, asignación posterior, mapa completo por módulo/acción, `admin` con acceso total, `usuario` con denegación por defecto y permisos fuera de claims.
+**Decisiones principales:** alta con las dos lecturas personales de [RN-PER-005](reglas-negocio.md), asignación posterior de permisos adicionales, mapa completo por módulo/acción, `admin` con acceso total, `usuario` con denegación por defecto y permisos fuera de claims.
 
 **Límite:** no incluye perfiles reutilizables, puestos Jefe/Auxiliar, Coordinaciones o alcance sobre Activos. Áreas se incorporó después como quinto módulo funcional.
 

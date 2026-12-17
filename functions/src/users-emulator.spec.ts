@@ -50,11 +50,11 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     ]);
   }
 
+  const password = 'Synthetic-password-123!';
   async function createIdentity(
     email: string,
     claims: Readonly<Record<string, unknown>>,
   ): Promise<SignInResult> {
-    const password = 'Synthetic-password-123!';
     const signUp = await fetch(
       `http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=fake-api-key`,
       {
@@ -68,6 +68,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     await auth.updateUser(created.localId, { emailVerified: true });
     await auth.setCustomUserClaims(created.localId, claims);
 
+    return signIn(email);
+  }
+
+  async function signIn(email: string): Promise<SignInResult> {
     const signIn = await fetch(
       `http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake-api-key`,
       {
@@ -288,24 +292,35 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
   }, 15_000);
 
-  it('USR-020 protects the requester and creates users with empty permissions', async () => {
-    const adminSnapshot = await firestore.collection('usuarios').doc('admin').get();
-    const admin = adminSnapshot.data();
-    expect(admin?.['uid']).toEqual(expect.any(String));
-    const adminUid = admin?.['uid'] as string;
+  it('USR-020 protects the requester and grants only personal reads in concurrent creation', async ({
+    onTestFinished,
+  }) => {
+    const operator = firestore.doc('usuarios/alta-concurrente');
+    const adminUid = 'uid-alta-concurrente';
+    const correo = 'alta-concurrente@tecplayacar.edu.mx';
+    await operator.create({
+      uid: adminUid,
+      nombre: 'Administración',
+      correo,
+      rol: 'admin',
+      activo: true,
+    });
+    onTestFinished(async () => {
+      await operator.delete();
+    });
 
-    await expect(repository.setStatus(adminUid, 'admin', false)).rejects.toMatchObject({
+    await expect(repository.setStatus(adminUid, operator.id, false)).rejects.toMatchObject({
       functionalCode: 'self-status-change-forbidden',
     });
     await expect(
       repository.update(adminUid, {
-        documentId: 'admin',
+        documentId: operator.id,
         nombre: 'Administración',
-        correo: 'admin-2@tecplayacar.edu.mx',
+        correo,
         rol: 'usuario',
       }),
     ).rejects.toMatchObject({ functionalCode: 'self-status-change-forbidden' });
-    await expect(repository.prepareDeletion(adminUid, 'admin')).rejects.toMatchObject({
+    await expect(repository.prepareDeletion(adminUid, operator.id)).rejects.toMatchObject({
       functionalCode: 'self-delete-forbidden',
     });
 
@@ -320,27 +335,143 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       repository.create(adminUid, duplicate),
     ]);
     expect(concurrent.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected']);
-    expect(
-      (await firestore.collection('usuarios').where('correo', '==', duplicate.correo).get()).size,
-    ).toBe(1);
     const created = await firestore
       .collection('usuarios')
       .where('correo', '==', duplicate.correo)
-      .limit(1)
       .get();
-    expect(created.docs[0]?.data()['permisos']).toEqual({
-      categorias: [],
-      fabricantes: [],
-      modelosActivos: [],
-      campus: [],
-      areas: [],
-      activos: [],
-      misResponsivas: [],
-      responsivas: [],
-      misMantenimientos: [],
-      mantenimientos: [],
+    onTestFinished(async () => {
+      for (const user of created.docs) await user.ref.delete();
+    });
+    expect(created.size).toBe(1);
+    expect(created.docs[0]?.get('areaIds') ?? []).toEqual([]);
+    expect(created.docs[0]?.get('permisos')).toEqual({
+      ...emptyPermissionMap(),
+      misResponsivas: ['ver'],
+      misMantenimientos: ['ver'],
     });
   }, 15_000);
+
+  it('USR-045 USR-037 grants only personal reads at creation and respects revocation and role changes', async ({
+    onTestFinished,
+  }) => {
+    const correo = 'alta-personal@tecplayacar.edu.mx';
+    const adminEmail = 'alta-operador@tecplayacar.edu.mx';
+    const admin = await createIdentity(adminEmail, { authorized: true, role: 'admin' });
+    const operator = firestore.doc('usuarios/alta-operador');
+    await operator.create({
+      uid: admin.localId,
+      nombre: 'Operador',
+      correo: adminEmail,
+      rol: 'admin',
+      activo: true,
+    });
+    onTestFinished(async () => {
+      await operator.delete();
+      await auth.deleteUser(admin.localId);
+    });
+    const draft = { nombre: 'Prueba personal', correo, rol: 'usuario', activo: true };
+    const create = (patch: object = {}) =>
+      callFunction('createAuthorizedUser', { ...draft, ...patch }, admin.idToken);
+    for (const fields of [{ permisos: { activos: ['ver'] } }, { areaIds: ['otra'] }]) {
+      expect((await create(fields)).status).toBe(400);
+    }
+    const response = await create();
+    expect(response.status).toBe(200);
+    const { documentId } = (await response.json()).result;
+    const profile = firestore.collection('usuarios').doc(documentId);
+    onTestFinished(async () => {
+      await profile.delete();
+    });
+    const empty = emptyPermissionMap();
+    const personal = { ...empty, misResponsivas: ['ver'], misMantenimientos: ['ver'] };
+    expect((await profile.get()).data()).toMatchObject({ uid: null, permisos: personal });
+    await expect(auth.getUserByEmail(correo)).rejects.toMatchObject({
+      code: 'auth/user-not-found',
+    });
+    const user = await createIdentity(correo, {});
+    onTestFinished(async () => auth.deleteUser(user.localId));
+    const bootstrap = async (token: string) => {
+      const result = await callFunction('bootstrapAuthorization', {}, token);
+      expect(result.status).toBe(200);
+      return { areaIds: [], ...(await result.json()).result };
+    };
+    expect(await bootstrap(user.idToken)).toMatchObject({
+      permisos: personal,
+      areaIds: [],
+      claimsUpdated: true,
+    });
+    const { idToken } = await signIn(correo);
+    const ownDocuments = () =>
+      callFunction(
+        'listResponsivas',
+        { operation: 'listMine', vista: 'vigentes', page: 1 },
+        idToken,
+      );
+    const ownVisits = () =>
+      callFunction(
+        'listMaintenanceVisits',
+        { operation: 'listMine', vista: 'programadas', page: 1, search: '' },
+        idToken,
+      );
+    expect((await ownDocuments()).status).toBe(200);
+    expect((await ownVisits()).status).toBe(200);
+    expect((await callFunction('listResponsivas', { operation: 'list' }, idToken)).status).toBe(
+      403,
+    );
+    expect((await callFunction('listMaintenanceVisits', {}, idToken)).status).toBe(403);
+    expect((await callFunction('createAuthorizedUser', draft, idToken)).status).toBe(403);
+    const save = (permisos: object) =>
+      callFunction(
+        'setAuthorizedUserPermissions',
+        { documentId, permisos, versionPermisos: 5 },
+        admin.idToken,
+      );
+    const onlyVisits = { ...empty, misMantenimientos: ['ver'] };
+    expect((await save(onlyVisits)).status).toBe(200);
+    expect((await ownDocuments()).status).toBe(403);
+    expect((await ownVisits()).status).toBe(200);
+    await repository.update(admin.localId, {
+      documentId,
+      nombre: 'Cambio de nombre',
+      correo,
+      rol: 'usuario',
+    });
+    expect((await bootstrap(idToken)).permisos).toEqual(onlyVisits);
+    expect((await save(empty)).status).toBe(200);
+    expect((await ownVisits()).status).toBe(403);
+    await repository.setStatus(admin.localId, documentId, false);
+    await repository.setStatus(admin.localId, documentId, true);
+    expect((await bootstrap(idToken)).permisos).toEqual(empty);
+
+    const other = await create({ correo: 'alta-admin@tecplayacar.edu.mx', rol: 'admin' });
+    expect(other.status).toBe(200);
+    const adminDoc = firestore.collection('usuarios').doc((await other.json()).result.documentId);
+    onTestFinished(async () => {
+      await adminDoc.delete();
+    });
+    expect((await adminDoc.get()).get('permisos')).toEqual(empty);
+    await repository.update(admin.localId, {
+      documentId: adminDoc.id,
+      nombre: 'Cambio de rol',
+      correo: 'alta-admin@tecplayacar.edu.mx',
+      rol: 'usuario',
+    });
+    expect((await adminDoc.get()).data()).toMatchObject({ permisos: empty, areaIds: [] });
+
+    const inactiveEmail = 'alta-inactiva@tecplayacar.edu.mx';
+    const inactive = await create({ correo: inactiveEmail, activo: false });
+    expect(inactive.status).toBe(200);
+    const disabledDoc = firestore
+      .collection('usuarios')
+      .doc((await inactive.json()).result.documentId);
+    onTestFinished(async () => {
+      await disabledDoc.delete();
+    });
+    expect((await disabledDoc.get()).get('permisos')).toEqual(personal);
+    const disabled = await createIdentity(inactiveEmail, {});
+    onTestFinished(async () => auth.deleteUser(disabled.localId));
+    expect((await callFunction('bootstrapAuthorization', {}, disabled.idToken)).status).toBe(403);
+  }, 90000);
 
   it('RESP-007 RESP-008 protects both scopes across profile refresh, stale clients and revocation', async ({
     onTestFinished,

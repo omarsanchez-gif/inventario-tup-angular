@@ -28,7 +28,7 @@ Permitir que `admin` gestione las autorizaciones institucionales del sistema.
 - Toda mutación usa callable; las escrituras directas están prohibidas.
 - El listado también usa callable; ninguna lectura directa de `usuarios` está permitida, aun con claim administrativo.
 - Al reducir acceso, claims y revocación se intentan de forma independiente y cualquier fallo exige reconciliación.
-- Crear un usuario no asigna permisos granulares.
+- [RN-PER-005](../reglas-negocio.md) define las dos lecturas personales iniciales para altas con rol `usuario`.
 - `admin` conserva acceso total por rol; `usuario` solo obtiene acciones explícitas y todo lo ausente se deniega.
 - Solo `admin` puede reemplazar permisos de otro registro con rol `usuario`; nadie administra sus propios privilegios granulares.
 - Cambiar el rol limpia el mapa de permisos para impedir reactivación accidental de autorizaciones antiguas.
@@ -47,6 +47,8 @@ permisos:
   activos: ("ver" | "crear" | "editar" | "asignar")[]
   misResponsivas: ("ver")[]
   responsivas: ("ver" | "generar" | "confirmarEntrega" | "anular")[]
+  misMantenimientos: ("ver")[]
+  mantenimientos: ("ver" | "programar" | "registrar")[]
 ```
 
 - Las listas no contienen duplicados y se persisten en el orden canónico mostrado.
@@ -73,7 +75,7 @@ permisos:
 
 ## Administración de permisos
 
-- La tabla agrega una columna `Permisos` con `Acceso total`, `Sin permisos` o la cantidad de módulos vigentes con `ver`; actualmente admite de uno a siete. Las dos lecturas de Responsivas cuentan como un solo módulo.
+- La tabla agrega una columna `Permisos` con `Acceso total`, `Sin permisos` o la cantidad de módulos vigentes con `ver`; admite de uno a ocho. Las lecturas personal y general cuentan juntas dentro de Responsivas y dentro de Mantenimiento.
 - Una acción iconográfica `Asignar permisos` abre un `AppDialog` independiente; no se incorpora al alta o edición de identidad.
 - El diálogo identifica al usuario y presenta los módulos como un acordeón de apertura individual derivado del registro tipado: solo un módulo puede estar expandido y cada panel conserva su `fieldset` con las acciones declaradas mediante controles nativos etiquetados.
 - Al abrir el diálogo se expande el primer módulo que ya tenga permisos; si ninguno los tiene, se expande el primero. Cada encabezado muestra el nombre, un resumen textual (`Sin acceso`, `Solo ver`, cantidad de permisos o `Acceso completo`) y un indicador de expansión.
@@ -156,7 +158,7 @@ Importación masiva, invitaciones, auditoría completa, perfiles reutilizables, 
 
 - El diálogo `Asignar permisos` deriva todas sus secciones, etiquetas, controles y resumen del registro tipado: actualmente Categorías, Fabricantes, Modelos de activos, Campus y Áreas. Agregar un módulo al registro lo incorpora exactamente una vez sin editar otra lista de la página.
 - Áreas admite `ver`, `crear`, `editar`, `cambiarEstado` y `eliminar`; marcar una escritura activa también `ver` y retirar `ver` limpia las escrituras del módulo.
-- Crear un usuario y cambiar su rol producen el mapa de cinco módulos; listar y bootstrap sanitizan un documento histórico sin `areas` como `areas: []` para `usuario`.
+- Las listas de los cinco catálogos quedan vacías al crear o cambiar el rol. Listado y bootstrap interpretan `areas` ausente como `areas: []` para `usuario`.
 - `setAuthorizedUserPermissions` reemplaza exactamente los cinco módulos. Un payload antiguo de cuatro módulos responde `user-permissions-contract-outdated`, conserva íntegro el mapa almacenado y permite recuperar la operación recargando la aplicación.
 - Guardar Áreas conserva las selecciones de los otros cuatro módulos. El resumen de tabla cuenta hasta cinco módulos con `ver`.
 
@@ -181,3 +183,9 @@ En Usuarios → Asignar permisos se incorpora una sección con Ver propias, Ver 
 ## Mantenimiento de equipos · Etapa 2
 
 El panel Mantenimiento agrupa Ver propios, Ver generales, Programar y Registrar mantenimiento. Las áreas se seleccionan en el apartado Activos. El permiso personal y el general se pueden otorgar por separado. [Contrato de Mantenimiento](../modulo-mantenimiento/spec.md#etapa-2-permisos-y-navegación).
+
+## Etapa 1 · Acceso personal al crear un usuario
+
+En Usuarios → Nuevo usuario, la autorización administrativa y las dos lecturas de RN-PER-005 se guardan en la misma transacción de `createAuthorizedUser`. El formulario conserva nombre, correo, rol y estado. El servidor rechaza permisos y áreas enviados desde el formulario. El resumen muestra «2 módulos». Asignar permisos permite revisar «Ver propias» en Responsivas y «Ver propios» en Mantenimiento y revocarlos de manera independiente.
+
+Un perfil activo vinculado puede entrar en Mis responsivas y Mis mantenimientos desde su primera sesión institucional, incluso sin áreas. Rigen la titularidad de los documentos y la custodia de las visitas. Las listas generales, la programación, el registro, los catálogos y Activos requieren concesiones independientes. Un alta inactiva guarda el mismo mapa sin acceso efectivo hasta activarse. Se conservan todos los perfiles existentes, incluidas sus restricciones. Cambiar de rol sigue limpiando permisos y áreas según RN-PER-007.
