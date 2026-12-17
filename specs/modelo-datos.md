@@ -2,7 +2,7 @@
 
 ## Permisos de Responsivas · etapa 2
 
-En `usuarios/{id}.permisos`, `misResponsivas` solo admite `ver`. `responsivas` admite `ver`, `generar`, `confirmarEntrega` y `anular`. Ambas listas inician vacías y la ausencia equivale a lista vacía para usuarios ordinarios. Se reutiliza `areaIds` para el alcance general. Sin migración masiva.
+En `usuarios/{id}.permisos`, `misResponsivas` solo admite `ver`. `responsivas` admite `ver`, `generar`, `confirmarEntrega` y `anular`. En el alta de `usuario` solo la lista personal de Responsivas recibe `ver` dentro de este par. La ausencia de una clave equivale a lista vacía. Se reutiliza `areaIds` para el alcance general. Sin migración masiva.
 
 ## Estado
 
@@ -25,6 +25,11 @@ usuarios/{documentId}
     modelosActivos: string[]
     campus: string[]
     areas: string[]
+    activos: string[]
+    misResponsivas: string[]
+    responsivas: string[]
+    misMantenimientos: string[]
+    mantenimientos: string[]
   fechaCreacion: Timestamp
   ultimoAcceso: Timestamp | null
 ```
@@ -34,11 +39,11 @@ Restricciones:
 - `correo` se guarda normalizado a minúsculas y debe ser único.
 - `uid` se asocia exclusivamente durante el bootstrap de autorización.
 - `fechaCreacion` y `ultimoAcceso` usan tiempo de servidor.
-- Cada lista de `permisos` usa exclusivamente `ver`, `crear`, `editar`, `cambiarEstado` y `eliminar`, sin duplicados y en ese orden canónico.
+- Cada lista de `permisos` usa las acciones del [mapa de Usuarios](modulo-usuarios/spec.md#modelo-de-permisos-autorizado) sin duplicados y en orden canónico.
 - Toda acción distinta de `ver` requiere que la misma lista incluya `ver`.
-- Nuevos documentos con rol `usuario` se crean con las cinco listas vacías. `admin` obtiene acceso total por rol y no depende del contenido del mapa.
+- En el alta de `usuario`, `misResponsivas` y `misMantenimientos` contienen `["ver"]`. Las ocho listas restantes quedan vacías, sin áreas asignadas. `admin` obtiene acceso total por rol y se crea con el mapa vacío.
 - La ausencia del campo en documentos anteriores se interpreta como mapa vacío para `usuario`; la implementación no requiere reescribirlos para denegar acceso.
-- Cambiar el rol reemplaza `permisos` por las cinco listas vacías. Desactivar conserva el mapa, pero lo vuelve inefectivo.
+- Cambiar el rol vacía todas las listas de `permisos` y la cobertura `areaIds`. Desactivar conserva el mapa, pero lo vuelve inefectivo.
 - `permisos` incluye Áreas como permiso funcional global; no incluye Coordinaciones, alcance territorial de Activos, puestos o perfiles reutilizables.
 - No se agregan entidades de Snipe-IT hasta aprobar su mapeo.
 
@@ -57,7 +62,7 @@ permisos:
 
 - `campus` y `areas` utilizan el mismo vocabulario ordenado: `ver`, `crear`, `editar`, `cambiarEstado`, `eliminar`.
 - Los documentos existentes que omitan `campus` o `areas` se leen con la lista ausente vacía para `usuario`; no se ejecutará una migración masiva.
-- Crear un `usuario` persiste las cinco listas vacías y cambiar rol limpia las cinco.
+- Las cinco listas de catálogos permanecen vacías al crear un perfil y al cambiar su rol.
 - La escritura administrativa exige exactamente los cinco módulos vigentes. Un payload anterior de cuatro módulos falla con `user-permissions-contract-outdated`, de forma atómica, y conserva el mapa previo.
 - Este cambio no agrega Campus, Coordinación o Área como alcance dentro del permiso ni crea colecciones nuevas.
 

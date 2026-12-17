@@ -23,7 +23,11 @@ import {
   type UserRole,
 } from './bootstrap-authorization.js';
 import { assignedAreas } from './inventory-scope.js';
-import { emptyPermissionMap, sanitizePermissionMap } from './catalog-permissions.js';
+import {
+  emptyPermissionMap,
+  sanitizePermissionMap,
+  type PermissionMap,
+} from './catalog-permissions.js';
 
 function role(value: unknown): UserRole {
   if (value !== 'admin' && value !== 'usuario') {
@@ -222,6 +226,10 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
           );
         }
         ensureUnique(context.users, input.correo);
+        const permisos: PermissionMap =
+          input.rol === 'usuario'
+            ? { ...emptyPermissionMap(), misResponsivas: ['ver'], misMantenimientos: ['ver'] }
+            : emptyPermissionMap();
         context.transaction.create(newReference, {
           uid: null,
           nombre: input.nombre,
@@ -230,7 +238,7 @@ export function createAdminUsersRepository(firestore: Firestore): AdminUsersRepo
           activo: input.activo,
           fechaCreacion: FieldValue.serverTimestamp(),
           ultimoAcceso: null,
-          permisos: emptyPermissionMap(),
+          permisos,
         });
       });
       return newReference.id;

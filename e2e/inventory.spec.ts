@@ -1679,6 +1679,45 @@ test('RESP-010 RESP-011 filters current responsivas, preserves the page and revo
   }
 });
 
+test('USR-046 creates a user with just the two personal permissions selected', async ({ page }) => {
+  const name = 'Lectura personal E2E';
+  const email = 'alta-personal.e2e@tecplayacar.edu.mx';
+  const profiles = firestore.collection('usuarios').where('correo', '==', email);
+  expect((await profiles.get()).empty).toBe(true);
+  try {
+    await login(page);
+    await page.goto('/usuarios');
+    await page.getByRole('button', { name: 'Nuevo usuario' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByLabel('Rol', { exact: true })).toHaveValue('usuario');
+    await expect(dialog.getByRole('checkbox')).toHaveCount(1);
+    await dialog.getByLabel('Nombre', { exact: true }).fill(name);
+    await dialog.getByLabel('Correo institucional', { exact: true }).fill(email);
+    await dialog.getByRole('button', { name: 'Guardar usuario' }).click();
+    await expect(dialog).toBeHidden();
+    await page.getByLabel('Buscar por nombre o correo').fill(email);
+    const row = page.getByRole('row').filter({ hasText: email });
+    await expect(row.getByText('2 módulos', { exact: true })).toBeVisible();
+    await row.getByRole('button', { name: 'Asignar permisos a ' + name }).click();
+    for (const [moduleName, label] of [
+      ['responsivas', 'Ver propias'],
+      ['mantenimientos', 'Ver propios'],
+    ] as const) {
+      const trigger = dialog.locator('[aria-controls="' + moduleName + '-permissions-panel"]');
+      if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
+      const personal = dialog.getByLabel(label, { exact: true });
+      await expect(personal).toBeVisible();
+      await expect(personal).toBeChecked();
+      await expect(dialog.locator('#' + moduleName + '-ver')).not.toBeChecked();
+    }
+    await expect(dialog.locator('input:checked')).toHaveCount(2);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  } finally {
+    for (const user of (await profiles.get()).docs) await user.ref.delete();
+  }
+});
+
 test('RESP-007 USR-022 USR-035 USR-036 ARE-044 assigns registered module permissions through the accessible module accordion', async ({
   page,
 }) => {

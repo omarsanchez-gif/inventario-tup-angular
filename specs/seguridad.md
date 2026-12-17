@@ -185,3 +185,7 @@ La captura requiere el permiso Registrar y Ver generales sobre el área actual. 
 **Mantenimiento, etapa 13.** `listMaintenanceVisits` separa `listMine` de la lectura general. Deriva al titular del perfil canónico único y verifica Ver propios dentro de la lectura transaccional. Comprueba entrega y visita antes de buscar, contar o paginar. No acepta identificadores del cliente. La invitación propia requiere además la identidad institucional verificada de la etapa 10. El rol administrativo no amplía el alcance personal. Sin cambios de reglas ni lectura Firestore desde Angular.
 
 **Mantenimiento, etapa 14.** En una lectura transaccional se verifica perfil canónico único, activo y de rol coincidente, Ver Activos y Ver generales, vista y área actual del bien. Se omiten los cierres fuera de cobertura antes de cualquier recuento. Administración tiene cobertura global. El cliente no selecciona áreas ni titulares. La ausencia de acceso al equipo no revela su existencia.
+
+## Usuarios · Lecturas personales al alta
+
+Solo `createAuthorizedUser` persiste las dos concesiones de [RN-PER-005](reglas-negocio.md) dentro de la transacción autorizada por Administración. No se agregan claims, permisos implícitos al leer, campos de entrada ni migraciones. Las consultas personales exigen identidad vinculada, perfil activo y el permiso vigente. La ausencia o revocación de cada lectura se respeta incluso después de volver a iniciar sesión.
