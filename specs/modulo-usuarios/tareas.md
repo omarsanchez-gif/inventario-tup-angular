@@ -92,4 +92,5 @@ Verificar un único panel de cinco permisos, independencia de las lecturas y con
 
 - [x] Delimitar RN-PER-005 al alta con rol `usuario`.
 - [x] Guardar las lecturas personales en la transacción de alta y validar los límites de acceso.
-- [ ] Probar el resumen y las selecciones en Chromium y verificar la publicación en staging.
+- [x] Probar el resumen y las selecciones en Chromium y verificar el alta en staging.
+- [ ] Verificar en staging la ayuda de los dos paneles de permisos personales y retirar el perfil de prueba.

@@ -1699,15 +1699,16 @@ test('USR-046 creates a user with just the two personal permissions selected', a
     const row = page.getByRole('row').filter({ hasText: email });
     await expect(row.getByText('2 módulos', { exact: true })).toBeVisible();
     await row.getByRole('button', { name: 'Asignar permisos a ' + name }).click();
-    for (const [moduleName, label] of [
-      ['responsivas', 'Ver propias'],
-      ['mantenimientos', 'Ver propios'],
+    for (const [moduleName, label, view] of [
+      ['responsivas', 'Ver propias', 'Mis responsivas'],
+      ['mantenimientos', 'Ver propios', 'Mis mantenimientos'],
     ] as const) {
       const trigger = dialog.locator('[aria-controls="' + moduleName + '-permissions-panel"]');
       if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click();
       const personal = dialog.getByLabel(label, { exact: true });
       await expect(personal).toBeVisible();
       await expect(personal).toBeChecked();
+      await expect(dialog.getByText(view + ' sin áreas asignadas')).toBeVisible();
       await expect(dialog.locator('#' + moduleName + '-ver')).not.toBeChecked();
     }
     await expect(dialog.locator('input:checked')).toHaveCount(2);
