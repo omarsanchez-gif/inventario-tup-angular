@@ -6,9 +6,8 @@ import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { validDocumentId } from './inventory-scope.js';
 import { batchRead, matchesCustody, emissionSlot } from './responsiva-scope.js';
 
-import type { PersonalItem, PersonalPage } from './responsiva-document.js';
+import { conditions, type PersonalItem, type PersonalPage } from './responsiva-document.js';
 
-const unavailable = () => new HttpsError('not-found', 'El documento no está disponible.');
 async function owner(tx: Transaction, caller: AdminIdentity) {
   const profiles = await tx.get(db.collection('usuarios').where('uid', '==', caller.uid).limit(2));
   const profile = profiles.size === 1 ? profiles.docs[0] : undefined;
@@ -50,7 +49,12 @@ const emissionFields = [
   'sha256',
   'datos.entrega.placa',
   'datos.entrega.activo',
+  'datos.formulario.estadoFisico',
 ];
+function physicalCondition(emission: DocumentSnapshot) {
+  const value: unknown = emission.get('datos.formulario.estadoFisico');
+  return conditions.find((state) => state === value) ?? null;
+}
 function entry(
   r: DocumentSnapshot,
   c: DocumentSnapshot | undefined,
@@ -77,13 +81,12 @@ function entry(
     estado: r.get('estado'),
     placa: e.get('datos.entrega.placa') ?? '',
     activo: e.get('datos.entrega.activo') ?? '',
+    estadoFisico: physicalCondition(e),
     fechaEntrega: c.get('fechaEntrega').toDate().toISOString(),
   };
   return {
     item,
     view: returned ? 'historico' : 'vigentes',
-    generation: e.get('generation') as string,
-    sha256: e.get('sha256') as string,
   };
 }
 export async function personalList(
@@ -135,6 +138,7 @@ export async function personalList(
               folio: e.get('folio'),
               placa: e.get('datos.entrega.placa') ?? '',
               activo: e.get('datos.entrega.activo') ?? '',
+              estadoFisico: physicalCondition(e),
               fechaEntrega: custody.get('fechaEntrega').toDate().toISOString(),
               estado: 'anulada',
             });
@@ -156,19 +160,4 @@ export async function personalList(
     },
     { readOnly: true },
   );
-}
-export async function personalOriginal(tx: Transaction, caller: AdminIdentity, id: string) {
-  const person = await owner(tx, caller);
-  const r = await tx.get(db.collection('responsivas').doc(id));
-  if (!r.exists || !eligible(r, person)) throw unavailable();
-  const [c, e] = await tx.getAll(custodyRef(r), emissionRef(r));
-  const result = entry(r, c, e);
-  if (!result) throw unavailable();
-  return {
-    slot: emissionSlot(r),
-    fase: 'emitida' as const,
-    folio: result.item.folio,
-    generation: result.generation,
-    sha256: result.sha256,
-  };
 }

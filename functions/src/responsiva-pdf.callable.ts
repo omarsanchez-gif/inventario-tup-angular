@@ -19,7 +19,7 @@ import { nextFolio, type Template } from './responsiva-template.js';
 import { confirmDelivery } from './confirm-responsiva.js';
 import { emissionSlot, validEmissionId } from './responsiva-scope.js';
 import { annulResponsiva } from './annul-responsiva.js';
-import { personalOriginal } from './personal-responsivas.js';
+import { gmailSecret } from './institutional-mail.js';
 import { renderResponsiva } from './responsiva-pdf-render.js';
 import type { DocumentSnapshotData } from './responsiva-document.js';
 
@@ -163,6 +163,7 @@ export const manageResponsivaPdf = onCall(
     maxInstances: 10,
     memory: '512MiB',
     timeoutSeconds: 90,
+    secrets: process.env['RESPONSIVAS_GMAIL_ENTREGA'] === 'activo' ? [gmailSecret] : [],
   },
   async (request) => {
     const caller = adminIdentity(request.auth);
@@ -174,23 +175,16 @@ export const manageResponsivaPdf = onCall(
     if (op === 'annul') return annulResponsiva(caller, input);
     if (op === 'confirmDelivery') return confirmDelivery(caller, input);
     if (
-      ![
-        'prepare',
-        'preview',
-        'issue',
-        'recover',
-        'download',
-        'downloadMine',
-        'downloadHistory',
-      ].includes(String(op))
+      !['prepare', 'preview', 'issue', 'recover', 'download', 'downloadHistory'].includes(
+        String(op),
+      )
     )
       return invalid();
     exact(input, [
       'operation',
       'id',
       ...(op === 'downloadHistory' ? ['emisionId'] : []),
-      ...(['download', 'downloadMine', 'recover'].includes(String(op)) &&
-      Object.hasOwn(input, 'folio')
+      ...(['download', 'recover'].includes(String(op)) && Object.hasOwn(input, 'folio')
         ? ['folio']
         : []),
       ...(op === 'preview' || op === 'issue' ? ['formulario'] : []),
@@ -200,10 +194,9 @@ export const manageResponsivaPdf = onCall(
     if (typeof id !== 'string' || !/^[a-f0-9]{64}$/u.test(id)) return invalid();
     if (op === 'prepare')
       return read(async (tx) => prepare(tx, await access(tx, caller, id, 'generar')));
-    if (op === 'download' || op === 'downloadMine' || op === 'downloadHistory') {
+    if (op === 'download' || op === 'downloadHistory') {
       const lookup = () =>
         read(async (tx) => {
-          if (op === 'downloadMine') return personalOriginal(tx, caller, id);
           const ctx = await access(tx, caller, id, 'ver');
           const slot =
             op === 'downloadHistory' ? input['emisionId'] : ctx.record.get('emisionVigenteId');

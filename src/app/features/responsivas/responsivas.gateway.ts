@@ -79,9 +79,6 @@ export class ResponsivasGateway {
       )({ operation: 'listMine', vista, page })
     ).data;
   }
-  downloadMine(id: string, folio: string) {
-    return this.pdf<PdfBytes>({ operation: 'downloadMine', id, folio });
-  }
   async list(filters: Filters, page: number) {
     return (
       await catalogReadCallable<object, Results>(
@@ -114,7 +111,7 @@ export class ResponsivasGateway {
     return this.pdf<{ folio: string }>({ operation: 'recover', id, folio });
   }
   confirm(row: Pending, form: DeliveryConfirmation) {
-    return this.pdf<{ folio: string }>({
+    return this.pdf<{ folio: string; avisoCorreo?: string }>({
       operation: 'confirmDelivery',
       id: row.id,
       version: row.version,

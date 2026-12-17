@@ -33,14 +33,10 @@
       Actualizar lista
     </button>
   }
-  @if (vm.notice()) {
-    <p role="status" class="alert alert--success">{{ vm.notice() }}</p>
-  }
   @if (vm.loading()) {
     <p role="status">Consultando sus responsivas…</p>
   } @else if (vm.result(); as result) {
     @if (result.items.length) {
-      <p>La descarga contiene el PDF original. El ejemplar firmado se conserva en papel.</p>
       <div class="card data-table-region">
         <table class="data-table">
           <caption class="sr-only">
@@ -52,36 +48,30 @@
           <thead>
             <tr>
               <th scope="col">Folio</th>
-              <th scope="col">Placa</th>
               <th scope="col">Activo</th>
               <th scope="col">Fecha de entrega</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acciones</th>
+              <th scope="col">Estado del equipo</th>
+              <th scope="col">Estado de la responsiva</th>
             </tr>
           </thead>
           <tbody>
             @for (row of result.items; track row.folio) {
               <tr>
                 <td>{{ row.folio }}</td>
-                <td>{{ row.placa || 'Sin registrar' }}</td>
-                <td>{{ row.activo || 'Sin registrar' }}</td>
-                <td>{{ row.fechaEntrega | date: 'dd/MM/yyyy' : '-0500' }}</td>
-                <td>{{ states[row.estado] }}</td>
                 <td>
-                  @if (row.estado !== 'anulada') {
-                    <button
-                      class="icon-button icon-button--secondary"
-                      type="button"
-                      title="Descargar PDF original"
-                      [attr.aria-label]="'Descargar PDF original de ' + row.folio"
-                      [disabled]="!!vm.downloading()"
-                      (click)="vm.download(row)"
-                    >
-                      <app-icon name="download" />
-                    </button>
-                  } @else {
-                    <span aria-label="Original anulado">—</span>
-                  }
+                  <strong>{{ row.activo || 'Sin registrar' }}</strong
+                  ><br />
+                  <span>Placa {{ row.placa || 'sin registrar' }}</span>
+                </td>
+                <td>{{ row.fechaEntrega | date: 'dd/MM/yyyy' : '-0500' }}</td>
+                <td>{{ row.estadoFisico || 'Sin registrar' }}</td>
+                <td>
+                  <span
+                    class="badge"
+                    [class.badge--active]="row.estado === 'firmada_entregada'"
+                    [class.badge--inactive]="row.estado === 'anulada'"
+                    >{{ states[row.estado] }}</span
+                  >
                 </td>
               </tr>
             }

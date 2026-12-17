@@ -297,7 +297,26 @@ export class ResponsivasFacade {
     await this.work(async (current) => {
       const result = await this.gateway.confirm(row, form);
       if (current()) {
-        this.notice.set('Firma y entrega confirmadas para ' + result.folio + '.');
+        let message = 'Firma y entrega confirmadas para ' + result.folio + '.';
+        switch (result.avisoCorreo) {
+          case 'aceptado':
+            message += ' El servicio de correo aceptó el aviso al receptor.';
+            break;
+          case 'sin_destinatario':
+            message +=
+              ' No se envió el aviso. Revise el perfil y el correo institucional del receptor.';
+            break;
+          case 'incierto':
+            message += ' No se pudo verificar el envío del aviso.';
+            break;
+          case 'deshabilitado':
+          case 'fallido':
+            message += ' No se pudo enviar el aviso al receptor.';
+            break;
+          case 'simulado':
+            message += ' Envío de prueba simulado.';
+        }
+        this.notice.set(message);
         await this.list(this.results()?.page);
       }
     });
