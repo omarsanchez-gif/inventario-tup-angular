@@ -1307,9 +1307,12 @@ test('RESP-017 RESP-005 RESP-035 lists personal records without download even wi
     await expect(table).toContainText('Por firmar y entregar');
     await expect(table.locator('button, a')).toHaveCount(0);
     await expect(table).not.toContainText('Dato privado QA');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-      true,
-    );
+    // El menú lateral cambia el espacio disponible durante la transición a móvil.
+    const fitsViewport = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      );
+    await expect.poll(fitsViewport).toBe(true);
     await page.getByRole('button', { name: 'Histórico', exact: true }).click();
     await expect(table).toContainText(fixture.closed.folio);
     await expect(table).not.toContainText(fixture.active.folio);
@@ -1317,6 +1320,7 @@ test('RESP-017 RESP-005 RESP-035 lists personal records without download even wi
     await expect(table).toContainText('Firmada y entregada');
     await expect(table.locator('button, a')).toHaveCount(0);
     await expect(table.getByRole('columnheader')).toHaveCount(5);
+    await expect.poll(fitsViewport).toBe(true);
     await profile.update({ 'permisos.misResponsivas': [] });
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page).toHaveURL(/\/dashboard$/u);
