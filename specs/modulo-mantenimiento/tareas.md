@@ -23,7 +23,7 @@ La etapa 3 se publicó en staging desde `d9360a8`. [Pruebas de programación y r
 
 La etapa 4 se publicó desde `4c0fb45` y se verificó en staging. [Consulta general por área actual](pruebas.md#verificación-de-la-etapa-4-en-staging). La etapa 5 corresponde al registro de las nueve actividades oficiales.
 
-El ajuste a la etapa 3 incorpora las casillas en Programar visita y una confirmación de fecha para varios equipos.
+El ajuste a la etapa 3 incorpora las casillas en Programar mantenimiento y una confirmación de fecha para varios equipos.
 
 La etapa 5 y el ajuste de selección múltiple quedaron verificados en staging desde `f245bd1`. [Pruebas de la etapa 5](pruebas.md#verificación-de-la-etapa-5-en-staging). La etapa 6 quedó verificada en staging desde `b2dc690`. [Plantilla y vinculación con las visitas](pruebas.md#verificación-de-la-etapa-6-en-staging). La etapa 7 quedó publicada desde `2aeb000`. [Pruebas de la hoja de campo](pruebas.md#verificación-de-la-etapa-7-en-staging). La etapa 8 se publicó desde `6343895`. [Verificación de horarios y cupos](pruebas.md#verificación-de-la-etapa-8-en-staging). La etapa 9 se publicó desde `7891754`. El 15 de diciembre se confirmó la [recepción de ambos avisos en Gmail](pruebas.md#recepción-en-gmail) y se cerró MAN-023.
 
@@ -54,3 +54,9 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 - [x] Permitir la confirmación explícita solo en visitas sin captura y conservar el registro detallado.
 - [x] Unificar la presentación de los cinco avisos y configurar el envío de conclusión para el custodio.
 - [x] Validar concurrencia, permisos, correo, navegador a 320 px y publicación en staging. [Resultados de MAN-043 a MAN-045](pruebas.md#verificación-del-cierre-sin-anomalías-y-correos-html-en-staging).
+
+## Correcciones generales · Etapa 4
+
+- [x] Unificar los accesos a Programar mantenimiento y conservar la ruta, los permisos y el filtro de placa de Activos.
+- [x] Probar el acceso desde la lista general, el retiro del permiso y el diseño móvil.
+- [ ] Integrar por desarrollo y main, publicar Hosting y verificar visualmente MAN-046 en staging.

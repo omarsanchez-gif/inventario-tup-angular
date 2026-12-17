@@ -2,7 +2,7 @@
   <header class="page-header">
     <div>
       <p class="eyebrow">Mantenimiento</p>
-      <h1 class="page-title" id="schedule-title">Programar visita</h1>
+      <h1 class="page-title" id="schedule-title">Programar mantenimiento</h1>
     </div>
     <button
       type="button"
@@ -173,7 +173,7 @@
   </div>
   @if (vm.dialog(); as mode) {
     <app-dialog
-      [title]="mode === 'programar' ? 'Programar visitas' : 'Reprogramar visitas'"
+      [title]="mode === 'programar' ? 'Programar mantenimiento' : 'Reprogramar mantenimiento'"
       [dismissible]="!vm.busy()"
       (dismissed)="vm.close()"
       ><form class="dialog-form" (submit)="$event.preventDefault(); vm.save(date())">

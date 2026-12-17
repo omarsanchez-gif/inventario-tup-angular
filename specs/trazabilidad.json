@@ -1158,6 +1158,13 @@
       "evidenceId": "cierre-html-9bff6d5"
     },
     {
+      "requirement": "RN-MAN-044",
+      "criterion": "MAN-046",
+      "verification": "browser",
+      "tests": ["src/app/features/maintenance/general.facade.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-040",
       "criterion": "MAN-041",
       "verification": "automated",

@@ -183,7 +183,7 @@ La activación, la reserva con cupos y las carreras entre áreas se probaron en 
 
 - MAN-020: verificar titular sin áreas, custodia devuelta o sustituida, usuario inactivo o ausente, dominio, destinatario único, fecha sola, franja local y contenido de una reprogramación. <!-- trace:required -->
 - MAN-021: simular sin despacho, comprobar el transporte con datos ficticios y destinatario restringido, idempotencia ante repetición concurrente, rechazo de entradas manipuladas, conflictos y áreas ajenas. Confirmar independencia entre reserva y transporte. <!-- trace:required -->
-- MAN-022: verificar en Programar visita el resultado de un lote mixto, la reprogramación, pantalla de 320 px, retiro al perder acceso y ausencia de correos en la respuesta. <!-- trace:required -->
+- MAN-022: verificar en Programar mantenimiento el resultado de un lote mixto, la reprogramación, pantalla de 320 px, retiro al perder acceso y ausencia de correos en la respuesta. <!-- trace:required -->
 
 - MAN-023: comprobar manualmente la recepción en la casilla autorizada de un aviso de programación y otro de reprogramación del mismo equipo sintético. Confirmar fechas, horario si corresponde y ausencia de duplicados. [Aceptada el 15 de diciembre de 2026](#recepción-en-gmail). <!-- trace:required -->
 
@@ -360,3 +360,9 @@ En «Realizadas» se comprobaron la observación, la fecha real, las nueve activ
 **Publicación.** Hosting pasó de `789f658bb520deec` a `e81df26652f5e471`. Los 37 archivos comprobados de HTML, JavaScript y CSS coincidieron byte por byte con la compilación. La revisión de prueba `managemaintenanceschedule-00017-jim` acotó los envíos ficticios a la casilla autorizada. Se retiraron los nueve documentos temporales y se comprobó la ausencia de reservas del lote. La revisión definitiva `managemaintenanceschedule-00018-xab` de `manageMaintenanceSchedule` quedó sin el indicador temporal, con los avisos institucionales activos, incluido el de conclusión, y mínimo cero. El cierre sin sesión devolvió HTTP 401 directamente y por Hosting. Las otras 49 Functions conservaron sus revisiones. Se mantuvieron intactos los perfiles, horarios, reglas, datos reales y producción.
 
 **Auditoría.** Las dependencias de ejecución reportaron seis alertas moderadas y ninguna alta o crítica. La auditoría completa reportó 28 moderadas, tres altas (`minimatch`, `tar`, `ws`) y dos críticas (`vite` y `@angular/build` por dependencia). Se deja su revisión para un cambio separado. Los manifiestos y el archivo de bloqueo se conservaron sin cambios respecto a `4a3f049`.
+
+## Acceso a Programar mantenimiento
+
+- MAN-046: comprobar el enlace principal desde Ver mantenimientos generales por teclado a 320 px, el menú, los títulos de página y pestaña y los diálogos. Verificar acceso administrativo y con Programar sin permiso de Activos, ausencia con solo lectura o registro, revocación en sesión y bloqueo de la ruta. Abrir desde la lista sin arrastrar filtros ni crear visitas. Conservar la placa al entrar desde Activos. <!-- trace:required -->
+
+**Verificación local del 17 de diciembre de 2026.** Pasaron 21 pruebas de Angular, ocho de trazabilidad, lint, normalización visual y compilación de staging. Los cinco recorridos de Chromium con emuladores comprobaron la pantalla vacía, el acceso con Enter y el ancho de 320 px, el menú, los diálogos, la consulta por área, la revocación sin cerrar sesión y el enlace de Activos con la placa. El primer inicio del servidor de Playwright y el arranque simultáneo de los procesos de Vitest agotaron el tiempo de espera antes de ejecutar casos. Las repeticiones con caché de compilación y los cuatro grupos de Angular por separado pasaron sin ampliar límites.

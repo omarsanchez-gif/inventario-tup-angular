@@ -20,6 +20,9 @@ export class GeneralMaintenanceFacade {
         ])
       : '';
   });
+  readonly canSchedule = computed(
+    () => !!this.scope() && this.auth.can('mantenimientos', 'programar'),
+  );
   readonly filters = signal(initial);
   readonly result = signal<VisitList | null>(null);
   readonly areas = signal<VisitList['areas']>([]);
