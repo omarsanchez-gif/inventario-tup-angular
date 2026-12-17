@@ -66,7 +66,7 @@ export const routes: Routes = [
         canActivate: [capabilityGuard('mantenimientos', 'programar')],
         loadComponent: () =>
           import('./features/maintenance/schedule-page').then((m) => m.SchedulePage),
-        title: 'Programar visita | Sistema de Inventario TUP',
+        title: 'Programar mantenimiento | Sistema de Inventario TUP',
       },
       {
         path: 'responsivas/mis-responsivas',

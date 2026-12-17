@@ -38,3 +38,32 @@ it('MAN-007 discards a response from the previous area and clears results on rev
   expect(facade.result()).toBeNull();
   expect(list).toHaveBeenCalledTimes(2);
 });
+
+it('MAN-046 updates scheduling access independently of the general list and clears it on logout', () => {
+  const user = signal<{ uid: string; rol: string } | null>({ uid: 'persona', rol: 'usuario' });
+  const actions = signal(['ver', 'registrar']);
+  const can = (module: string, action: string) =>
+    module === 'mantenimientos' && actions().includes(action);
+  const list = vi.fn().mockResolvedValue({ items: [], areas: [], total: 0, page: 1 });
+  TestBed.configureTestingModule({
+    providers: [
+      GeneralMaintenanceFacade,
+      { provide: AuthFacade, useValue: { user, can } },
+      { provide: GeneralMaintenanceGateway, useValue: { list } },
+    ],
+  });
+  const facade = TestBed.inject(GeneralMaintenanceFacade);
+  TestBed.tick();
+  expect(facade.canSchedule()).toBe(false);
+  actions.set(['ver', 'programar']);
+  TestBed.tick();
+  expect(facade.canSchedule()).toBe(true);
+  expect(list).toHaveBeenCalledTimes(1);
+  actions.set(['ver']);
+  expect(facade.canSchedule()).toBe(false);
+  actions.set(['programar']);
+  expect(facade.canSchedule()).toBe(false);
+  actions.set(['ver', 'programar']);
+  user.set(null);
+  expect(facade.canSchedule()).toBe(false);
+});
