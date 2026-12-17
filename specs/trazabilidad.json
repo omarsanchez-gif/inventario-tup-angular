@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "accesorios-obligatorios-0e35964",
+      "sha": "0e3596477c0de51eae08156a6b5f48e30070bbd2",
+      "status": "passed",
+      "command": "Actions validate 50134741531, Angular, emuladores, Chromium a 320 px y verificación visual en inventario-stg",
+      "result": "434 pruebas aprobadas. Campo obligatorio y error accesible, bloqueo local y ocho rechazos del servidor. Vista previa con Sin accesorios, descarte de revisión y serie intacta. Hosting a7ddf30e96d1cd35. Nueve documentos sintéticos retirados.",
+      "criteria": ["RESP-033", "RESP-034"]
+    },
+    {
       "id": "alta-personal-938a638",
       "sha": "938a6387db3aec9f1e0a259c386f40881ecb76f9",
       "status": "passed",
@@ -1570,14 +1578,16 @@
       "criterion": "RESP-033",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts", "src/app/features/responsivas/responsivas.facade.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "accesorios-obligatorios-0e35964"
     },
     {
       "requirement": "RN-RESP-012",
       "criterion": "RESP-034",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "accesorios-obligatorios-0e35964"
     },
     {
       "requirement": "RN-RESP-012",
