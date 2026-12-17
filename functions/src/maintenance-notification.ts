@@ -1,3 +1,5 @@
+import { address, type Mail } from './institutional-mail.js';
+export { address, finishNotice, type Mail, type DeliveryStatus } from './institutional-mail.js';
 import {
   invitationUrl,
   maintenanceMailHtml,
@@ -22,8 +24,6 @@ type RecipientContext = {
   visitBatch?: unknown;
 };
 type Channel = 'simulado' | 'prueba' | 'institucional' | 'deshabilitado';
-export type Mail = { to: string; subject: string; text: string; html?: string };
-export type DeliveryStatus = 'aceptado' | 'fallido' | 'incierto' | 'deshabilitado';
 type Notice =
   | { status: 'procesando'; mail: Mail }
   | { status: 'simulado' | 'deshabilitado' | 'sin_destinatario' | 'sin_custodio' };
@@ -102,16 +102,6 @@ export function recordedNotice(status: unknown): NoticeStatus {
     default:
       return 'sin_registro';
   }
-}
-
-export function address(value: unknown, domain: string) {
-  if (typeof value !== 'string' || value.length > 254) return null;
-  const email = value.trim().toLowerCase();
-  const [local, host, ...rest] = email.split('@');
-  if (!local || !host || rest.length || host !== domain.trim().toLowerCase().replace(/^@/u, ''))
-    return null;
-  // Only a single institutional mailbox, never a display name or a recipient list.
-  return local.length <= 64 && /^[a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*$/u.test(local) ? email : null;
 }
 
 const invitationTitle = 'Invitación de mantenimiento';
@@ -306,24 +296,4 @@ export function prepareReplyNotice(
       ].join('\n'),
     },
   };
-}
-
-export async function finishNotice(
-  mail: Mail,
-  send: (mail: Mail) => Promise<DeliveryStatus>,
-  record: (outcome: DeliveryStatus) => Promise<void>,
-): Promise<DeliveryStatus> {
-  let status: DeliveryStatus;
-  try {
-    status = await send(mail);
-  } catch {
-    status = 'incierto';
-  }
-  // An ambiguous response is never retried automatically: SMTP may already have accepted it.
-  try {
-    await record(status);
-  } catch {
-    return 'incierto';
-  }
-  return status;
 }

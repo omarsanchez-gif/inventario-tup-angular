@@ -4626,19 +4626,19 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect(byOldFolio.items.map((row: { id: string }) => row.id)).toEqual([ids[1]]);
       const historical = await ok(pdf('downloadHistory', 1, { emisionId: 'inicial' }));
       expect(historical.pdf).toBe(original.pdf);
-      expect((await pdf('downloadMine', 1, { folio: first.folio })).status).toBe(404);
+      expect((await pdf('downloadMine', 1, { folio: first.folio })).status).toBe(400);
       let personal = await ok(
         call('listResponsivas', { operation: 'listMine', vista: 'historico', page: 1 }),
       );
       expect(personal.items).toContainEqual(
-        expect.objectContaining({ folio: first.folio, estado: 'anulada' }),
+        expect.objectContaining({ folio: first.folio, estado: 'anulada', estadoFisico: 'Usado' }),
       );
       expect(personal.items[0]).not.toHaveProperty('motivo');
       expect((await issue(1, review.revisionPrevia)).status).toBe(400);
       const second = await ok(issue(1, (await preview(1)).revisionPrevia));
       expect(second.folio).not.toBe(first.folio);
       expect((await record(1).get()).get('estado')).toBe('por_firmar');
-      const active = await ok(pdf('downloadMine', 1, { folio: second.folio }));
+      const active = await ok(pdf('download', 1, { folio: second.folio }));
       expect(active.nombre).toBe(second.folio + '.pdf');
       expect((await pdf('downloadMine', 1, { folio: first.folio })).status).toBe(400);
       const replacements = (await record(1).collection('emisiones').get()).docs;
@@ -4701,7 +4701,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await Promise.all([person.delete(), fixture.cleanup(), template.cleanup()]);
     }
   }, 120000);
-  it('RESP-005 RESP-006 RESP-017 limits personal reads and originals to each canonical owner, including closed deliveries', async () => {
+  it('RESP-005 RESP-006 RESP-017 RESP-035 limits personal records to each canonical owner, including closed deliveries', async () => {
     const user = await createIdentity('r8-persona@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -4741,30 +4741,40 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect(current.items[0]).toMatchObject({
         id: fixture.active.id,
         activo: 'Equipo al emitir V',
+        estadoFisico: 'Seminuevo',
         estado: 'por_firmar',
       });
       expect(Object.keys(current.items[0]).sort()).toEqual(
-        ['id', 'activo', 'placa', 'estado', 'folio', 'fechaEntrega'].sort(),
+        ['id', 'activo', 'placa', 'estado', 'folio', 'fechaEntrega', 'estadoFisico'].sort(),
       );
       expect(prior.items[0].id).toBe(fixture.closed.id);
       expect((await ok(list(admin.idToken))).items[0].id).toBe(fixture.foreign.id);
-      for (const own of [fixture.active, fixture.closed]) {
-        const file = await ok(down(own.id));
-        expect(file.nombre).toBe(own.folio + '.pdf');
-        expect(Buffer.from(file.pdf, 'base64')).toEqual(own.bytes);
+      expect(prior.items[0].estadoFisico).toBeNull();
+      for (const id of [
+        fixture.active.id,
+        fixture.closed.id,
+        fixture.foreign.id,
+        fixture.pending.id,
+        'f'.repeat(64),
+      ]) {
+        expect((await down(id)).status).toBe(400);
+        expect((await down(id, admin.idToken)).status).toBe(400);
       }
-      for (const id of [fixture.foreign.id, fixture.pending.id, 'f'.repeat(64)]) {
-        const reply = await down(id);
-        expect(reply.status).toBe(404);
-        expect((await reply.json()).error.message).toBe('El documento no está disponible.');
+      for (const operation of ['download', 'downloadHistory']) {
+        const params = operation === 'downloadHistory' ? { emisionId: 'inicial' } : {};
+        const reply = await callFunction(
+          'manageResponsivaPdf',
+          { operation, id: fixture.active.id, ...params },
+          user.idToken,
+        );
+        expect(reply.status).toBe(403);
       }
-      expect((await down(fixture.closed.id, admin.idToken)).status).toBe(404);
       for (const extra of [{ usuarioId: b.id }, { cursor: fixture.foreign.id }, { page: -1 }])
         expect((await list(user.idToken, 'vigentes', extra)).status).toBe(400);
       expect((await down(fixture.active.id, user.idToken, { ruta: 'otro.pdf' })).status).toBe(400);
       await a.update({ permisos: { responsivas: ['ver'] } });
       expect((await list()).status).toBe(403);
-      expect((await down(fixture.closed.id)).status).toBe(403);
+      expect((await down(fixture.closed.id)).status).toBe(400);
       await a.update({ activo: false, permisos: { misResponsivas: ['ver'] } });
       expect((await list()).status).toBe(403);
       expect(
@@ -4782,7 +4792,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await b.delete();
     }
   }, 120000);
-  it('RESP-018 confirms one issued delivery with canonical area, permission and an immutable event', async () => {
+  it('RESP-018 RESP-036 confirms one issued delivery with canonical area, permission and an immutable event', async () => {
     const user = await createIdentity('r7-operador@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -4793,7 +4803,9 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       record = firestore.doc('responsivas/' + id);
     const event = record.collection('eventos').doc('confirmar-inicial'),
       emission = record.collection('emisiones').doc('inicial');
+    const notice = record.collection('avisos').doc('inicial');
     const before = (await record.get()).data()!;
+    const recipient = firestore.doc('usuarios/' + before['usuarioId']);
     const custody = firestore.doc(
       'activos/' + before['activoId'] + '/custodias/' + before['custodiaId'],
     );
@@ -4819,6 +4831,13 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         activo: true,
         areaIds: [fixture.a],
         permisos: { responsivas: ['ver', 'generar'] },
+      });
+      await recipient.set({
+        activo: true,
+        rol: 'usuario',
+        areaIds: [],
+        correo: 'persona-qa@tecplayacar.edu.mx',
+        permisos: { misResponsivas: ['ver'] },
       });
       await custody.update({ fechaEntrega: date });
       await record.update({ fechaEntrega: date });
@@ -4846,6 +4865,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         { fechaEfectiva: '2999-12-31' },
         { observaciones: 'x'.repeat(1501) },
         { archivo: 'firmado.pdf' },
+        { correo: 'otro@tecplayacar.edu.mx' },
         { version: 2 },
         { folio: 'QA-OTRO' },
       ])
@@ -4854,9 +4874,19 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect((await call()).status).toBe(404);
       await custody.update({ fechaDevolucion: FieldValue.delete() });
       expect((await event.get()).exists).toBe(false);
+      expect((await notice.get()).exists).toBe(false);
       const custodyTime = (await custody.get()).updateTime;
       const results = await Promise.all([call(), call()]);
       expect(results.map((r) => r.status)).toEqual([200, 200]);
+      const statuses = await Promise.all(
+        results.map(async (r) => (await r.json()).result.avisoCorreo),
+      );
+      expect(statuses.sort()).toEqual(['simulado', 'ya_confirmada']);
+      const receipt = await notice.get();
+      expect(receipt.get('estado')).toBe('simulado');
+      expect(Object.keys(receipt.data()!).sort()).toEqual(['estado', 'fechaCreacion']);
+      expect((await call()).status).toBe(200);
+      expect((await notice.get()).updateTime).toEqual(receipt.updateTime);
       const audit = await event.get();
       expect(audit.data()).toMatchObject({
         folio: args.folio,
@@ -4901,6 +4931,8 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         (await callFunction('listResponsivas', { operation: 'detail', id }, user.idToken)).status,
       ).toBe(404);
     } finally {
+      await notice.delete();
+      await recipient.delete();
       await event.delete();
       await emission.delete();
       await profile.delete();

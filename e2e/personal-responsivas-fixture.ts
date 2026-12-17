@@ -77,7 +77,12 @@ export async function seedPersonal(db: Firestore, app: App, person: string, othe
       folio,
       generation: String(meta.generation),
       sha256: createHash('sha256').update(bytes).digest('hex'),
-      datos: { entrega: { activo: 'Equipo al emitir ' + tag, placa: 'QA-' + tag } },
+      datos: {
+        entrega: { activo: 'Equipo al emitir ' + tag, placa: 'QA-' + tag },
+        ...(tag === 'V'
+          ? { formulario: { estadoFisico: 'Seminuevo', observaciones: 'Dato privado QA' } }
+          : {}),
+      },
     });
     return { id, folio, bytes };
   }
