@@ -65,6 +65,11 @@ export class ResponsivasFacade {
   readonly activePdf = signal<Pending | null>(null);
   readonly preparation = signal<Preparation | null>(null);
   readonly form = signal<DeliveryInput | null>(null);
+  readonly hasAccessories = computed(() => !!this.form()?.accesorios.trim());
+  readonly accessoriesTouched = signal(false);
+  readonly showAccessoriesError = computed(
+    () => this.accessoriesTouched() && !this.hasAccessories(),
+  );
   readonly previewUrl = signal('');
   private revision = '';
   readonly processing = signal(false);
@@ -127,6 +132,7 @@ export class ResponsivasFacade {
     this.confirmation.set(emptyConfirmation());
     this.preparation.set(null);
     this.form.set(null);
+    this.accessoriesTouched.set(false);
     this.pdfError.set('');
     this.processing.set(false);
   }
@@ -243,7 +249,7 @@ export class ResponsivasFacade {
   async preview() {
     const form = this.form(),
       row = this.activePdf();
-    if (!form || !row || !this.canGenerate()) return;
+    if (!form || !row || !this.canGenerate() || !this.hasAccessories()) return;
     this.discardPreview();
     await this.work(async (current) => {
       const result = await this.gateway.preview(row.id, form);
@@ -257,7 +263,12 @@ export class ResponsivasFacade {
   async issue() {
     const row = this.activePdf(),
       form = this.form();
-    if (!row || !this.canGenerate() || (!row.folio && (!form || !this.revision))) return;
+    if (
+      !row ||
+      !this.canGenerate() ||
+      (!row.folio && (!form || !this.hasAccessories() || !this.revision))
+    )
+      return;
     await this.work(async (current) => {
       const result = row.folio
         ? await this.gateway.recover(row.id, row.folio)

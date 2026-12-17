@@ -4304,7 +4304,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await Promise.all([cleanup(), profile.delete(), global.delete()]);
     }
   }, 90000);
-  it('RESP-012 RESP-014 RESP-015 RESP-016 RESP-030 RESP-031 emits one private original, recovers reserved work and enforces delivery scope', async () => {
+  it('RESP-012 RESP-014 RESP-015 RESP-016 RESP-030 RESP-031 RESP-034 emits one private original, recovers reserved work and enforces delivery scope', async () => {
     const user = await createIdentity('r6-operador@tecplayacar.edu.mx', {
       authorized: true,
       role: 'usuario',
@@ -4370,6 +4370,28 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       }
       const previous = await preview(ids[0]!);
       expect(previous.datosOficiales.precioCompraCentavos).toBeNull();
+      const withoutAccessories = {
+        clase: form.clase,
+        estadoFisico: form.estadoFisico,
+        observaciones: form.observaciones,
+      };
+      for (const formulario of [
+        withoutAccessories,
+        { ...form, accesorios: '' },
+        { ...form, accesorios: ' \t\n ' },
+        { ...form, accesorios: 'a'.repeat(1501) },
+      ]) {
+        const invalidPreview = await pdf('preview', ids[0], { formulario });
+        const invalidIssue = await pdf('issue', ids[0], {
+          formulario,
+          revisionPrevia: previous.revisionPrevia,
+        });
+        for (const reply of [invalidPreview, invalidIssue]) {
+          expect(reply.status).toBe(400);
+          expect((await reply.json()).error.status).toBe('INVALID_ARGUMENT');
+        }
+      }
+      expect((await firestore.doc('responsivas/' + ids[0]).get()).get('folio')).toBeFalsy();
       expect(Buffer.from(previous.pdf, 'base64').subarray(0, 5).toString()).toBe('%PDF-');
       expect((await series.get()).get('ultimoReservado')).toBe(232);
       expect((await original(ids[0]!).exists())[0]).toBe(false);
