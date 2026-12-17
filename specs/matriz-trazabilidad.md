@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+El alta con acceso personal y la conservación de los límites de RN-PER-005 y RN-PER-007 se verificaron en [USR-020, USR-037, USR-045 y USR-046](modulo-usuarios/pruebas.md#verificación-del-alta-con-lecturas-personales-en-staging).
+
 RN-MAN-021 incluye la [aceptación manual de MAN-023](modulo-mantenimiento/pruebas.md#recepción-en-gmail) para los dos avisos a la casilla de prueba. RN-MAN-023 a RN-MAN-025 se verificaron en [MAN-024 a MAN-026](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-10-en-staging). RN-MAN-026 a RN-MAN-028 se verificaron en [MAN-027 a MAN-029](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-11-en-staging). RN-MAN-029 a RN-MAN-031 se verificaron en [MAN-030 a MAN-032](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-12-en-staging). RN-MAN-032 a RN-MAN-035 se verificaron en [MAN-033 a MAN-036](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-13-en-staging). RN-MAN-036 a RN-MAN-039 se verificaron en [MAN-037 a MAN-040](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-14-en-staging). RN-MAN-040 y RN-MAN-041 se verificaron en [MAN-041 y MAN-042](modulo-mantenimiento/pruebas.md#verificación-de-invitaciones-y-respuestas-en-staging). RN-MAN-042 y RN-MAN-043 se verificaron en [MAN-043 a MAN-045](modulo-mantenimiento/pruebas.md#verificación-del-cierre-sin-anomalías-y-correos-html-en-staging).
 
 RN-MAN-005 y RN-MAN-006 se verificaron en emuladores, Chromium e inventario-stg. [Programación de visitas](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-3-en-staging).

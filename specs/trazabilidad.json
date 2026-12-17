@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "alta-personal-938a638",
+      "sha": "938a6387db3aec9f1e0a259c386f40881ecb76f9",
+      "status": "passed",
+      "command": "GitHub Actions validate 50109550028 y 50117138831, emuladores, Chromium y verificación visual en inventario-stg",
+      "result": "433 pruebas aprobadas en main. Alta con dos lecturas personales sin áreas, sin permisos generales. Primera sesión y revocación verificadas en emuladores. Revisión createauthorizeduser-00009-bop y Hosting c52ce13fd95a204f verificados en staging. Perfil sintético retirado.",
+      "criteria": ["USR-020", "USR-037", "USR-045", "USR-046"]
+    },
+    {
       "id": "cierre-html-9bff6d5",
       "sha": "9bff6d5471e8cf98d0d8ad601b2ce2192cdad13f",
       "status": "passed",
@@ -2306,21 +2314,24 @@
       "criterion": "USR-020",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "alta-personal-938a638"
     },
     {
       "requirement": "RN-PER-005",
       "criterion": "USR-045",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "alta-personal-938a638"
     },
     {
       "requirement": "RN-PER-005",
       "criterion": "USR-046",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "alta-personal-938a638"
     },
     {
       "requirement": "RN-PER-004",
@@ -2891,7 +2902,8 @@
         "functions/src/catalog-permissions.spec.ts",
         "functions/src/users-emulator.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "alta-personal-938a638"
     },
     {
       "requirement": "RN-PER-016",
