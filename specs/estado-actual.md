@@ -2,7 +2,9 @@
 
 ## Estado de staging al 17 de diciembre de 2026
 
-**Responsivas · Correcciones generales, etapa 3 verificada.** Mis responsivas permite consultar cinco columnas en Vigentes e Histórico. La descarga queda reservada a gestión autorizada. La confirmación de firma y entrega activa un aviso al receptor institucional. Hosting de `inventario-stg` sirve `23e10ceb20cd0d59` desde `8dbdd77`. [Pruebas, revisiones y resultado del correo](modulo-responsivas/pruebas.md#consulta-personal-y-aviso-de-entrega).
+**Mantenimiento · Correcciones generales, etapa 4 verificada.** El encabezado de Ver mantenimientos generales y el menú ofrecen «Programar mantenimiento» según el permiso de programación. Hosting de `inventario-stg` sirve `aea370c7755f95f8` desde `fd67fd6`. [Verificación de MAN-046 en escritorio y móvil](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
+
+**Responsivas · Correcciones generales, etapa 3 verificada.** Mis responsivas permite consultar cinco columnas en Vigentes e Histórico. La descarga queda reservada a gestión autorizada. La confirmación de firma y entrega activa un aviso al receptor institucional. [Pruebas, revisiones y resultado del correo](modulo-responsivas/pruebas.md#consulta-personal-y-aviso-de-entrega).
 
 **Responsivas · Correcciones generales, etapa 2 verificada.** Generar PDF exige describir los accesorios entregados o indicar «Sin accesorios». [Pruebas y verificación de la serie oficial](modulo-responsivas/pruebas.md#accesorios-entregados-obligatorios).
 
