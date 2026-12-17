@@ -62,6 +62,22 @@
   ],
   "executionEvidence": [
     {
+      "id": "aviso-entrega-8dbdd77",
+      "sha": "8dbdd776bb6e51b37f46c5a03e5a7713d105c3d7",
+      "status": "passed",
+      "command": "Actions validate 50162068178, emuladores, Chromium a 320 px, comprobación visual y correo de muestra en inventario-stg",
+      "result": "438 pruebas aprobadas. Cinco columnas y solo consulta personal. Gestión conserva descarga autorizada. Un evento, un correo de prueba recibido sin adjuntos y sin duplicados. Hosting 23e10ceb20cd0d59. Se retiraron 17 documentos y tres PDF, sin consumir folios. Envío institucional activo sin identificador de prueba.",
+      "criteria": [
+        "RESP-005",
+        "RESP-006",
+        "RESP-017",
+        "RESP-018",
+        "RESP-035",
+        "RESP-036",
+        "RESP-037"
+      ]
+    },
+    {
       "id": "accesorios-obligatorios-0e35964",
       "sha": "0e3596477c0de51eae08156a6b5f48e30070bbd2",
       "status": "passed",
@@ -1514,21 +1530,24 @@
       "criterion": "RESP-005",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-entrega-8dbdd77"
     },
     {
       "requirement": "RN-RESP-005",
       "criterion": "RESP-006",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-entrega-8dbdd77"
     },
     {
       "requirement": "RN-RESP-008",
       "criterion": "RESP-017",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-entrega-8dbdd77"
     },
     {
       "requirement": "RN-RESP-016",
@@ -1567,28 +1586,32 @@
       "criterion": "RESP-018",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-entrega-8dbdd77"
     },
     {
       "criterion": "RESP-035",
       "requirement": "RN-RESP-008",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts", "functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-entrega-8dbdd77"
     },
     {
       "criterion": "RESP-036",
       "requirement": "RN-RESP-018",
       "verification": "emulator",
       "tests": ["functions/src/users-emulator.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-entrega-8dbdd77"
     },
     {
       "criterion": "RESP-037",
       "requirement": "RN-RESP-018",
       "verification": "automated",
       "tests": ["functions/src/responsiva-notification.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-entrega-8dbdd77"
     },
     {
       "requirement": "RN-RESP-010",
