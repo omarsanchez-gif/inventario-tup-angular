@@ -1314,7 +1314,7 @@ test('RESP-017 RESP-005 reads current and historical personal originals without 
     await fixture.cleanup();
   }
 });
-test('RESP-021 RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and downloads it from the table', async ({
+test('RESP-021 RESP-018 RESP-013 RESP-029 RESP-033 reviews the official PDF, issues and downloads it from the table', async ({
   page,
 }) => {
   test.slow();
@@ -1355,8 +1355,20 @@ test('RESP-021 RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and d
     await expect(dialog.getByRole('combobox')).toHaveCount(2);
     await expect(info.locator('input, select, textarea')).toHaveCount(0);
     await dialog.getByLabel('Estado físico').selectOption('Usado');
-    await dialog.getByLabel('Accesorios entregados').fill('Cargador y ratón');
+    const accessories = dialog.getByLabel('Accesorios entregados (obligatorio)');
     const preview = dialog.getByRole('button', { name: 'Vista previa', exact: true });
+    await expect(accessories).toHaveValue('');
+    await expect(accessories).toHaveAttribute('required', '');
+    await expect(accessories).toHaveAccessibleDescription(/Sin accesorios/);
+    await expect(preview).toBeDisabled();
+    await accessories.fill('  \n  ');
+    await accessories.press('Tab');
+    await expect(accessories).toHaveAttribute('aria-invalid', 'true');
+    await expect(dialog.getByRole('alert')).toContainText('Indique los accesorios entregados');
+    await expect(preview).toBeDisabled();
+    await accessories.fill('Sin accesorios');
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
+    await expect(preview).toBeEnabled();
     await preview.click();
     await expect(dialog.getByTitle('Vista previa de la responsiva')).toBeVisible();
     const confirm = dialog.getByRole('button', { name: 'Confirmar y emitir PDF' });
@@ -1364,6 +1376,14 @@ test('RESP-021 RESP-018 RESP-013 RESP-029 reviews the official PDF, issues and d
     expect(
       (await firestore.doc('responsivas_configuracion/serie').get()).get('ultimoReservado'),
     ).toBe(232);
+    await accessories.clear();
+    await expect(dialog.getByTitle('Vista previa de la responsiva')).toHaveCount(0);
+    await expect(confirm).toHaveCount(0);
+    await expect(preview).toBeDisabled();
+    await accessories.fill('Cargador y ratón');
+    await expect(preview).toBeEnabled();
+    await preview.click();
+    await expect(confirm).toBeVisible();
     await dialog.getByLabel('Observaciones de entrega (opcional)').fill('Revisión física');
     await expect(confirm).toHaveCount(0);
     await preview.click();

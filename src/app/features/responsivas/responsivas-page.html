@@ -401,14 +401,25 @@
           </div>
         </div>
         <div class="field">
-          <label for="doc-acc">Accesorios entregados</label
-          ><textarea
+          <label for="doc-acc">Accesorios entregados (obligatorio)</label>
+          <textarea
             id="doc-acc"
             #acc
+            required
             maxlength="1500"
-            placeholder="Describa los accesorios o escriba Sin accesorios"
+            [value]="f.accesorios"
+            placeholder="Ej. Cargador y ratón"
+            [attr.aria-invalid]="view.showAccessoriesError()"
+            [attr.aria-describedby]="
+              view.showAccessoriesError() ? 'doc-acc-error doc-acc-help' : 'doc-acc-help'
+            "
             (input)="view.patch({ accesorios: acc.value })"
+            (blur)="view.accessoriesTouched.set(true)"
           ></textarea>
+          @if (view.showAccessoriesError()) {
+            <small id="doc-acc-error" role="alert">Indique los accesorios entregados.</small>
+          }
+          <span id="doc-acc-help">Si no entregó accesorios, escriba «Sin accesorios».</span>
         </div>
         <div class="field">
           <label for="doc-obs">Observaciones de entrega (opcional)</label
@@ -451,7 +462,7 @@
         <button
           type="button"
           class="button button--secondary"
-          [disabled]="view.processing()"
+          [disabled]="view.processing() || !view.hasAccessories()"
           (click)="view.preview()"
         >
           Vista previa

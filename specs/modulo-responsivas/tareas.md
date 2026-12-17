@@ -113,3 +113,9 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 ## Etapa 10 · Migración histórica de Google Sheets
 
 **Diferida.** Queda pendiente simular la conciliación de folios, activos y titulares y documentar las excepciones (RESP-024). La preparación del histórico es independiente del inicio de Mantenimiento de equipos.
+
+## Correcciones generales · Etapa 2
+
+- [x] Hacer explícita la captura obligatoria de accesorios y su validación local en Generar PDF.
+- [x] Verificar RESP-033 y RESP-034 en Angular, Chromium y emuladores.
+- [ ] Integrar por desarrollo y main, verificar visualmente en staging y comprobar que la serie oficial se conserve.

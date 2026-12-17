@@ -1566,6 +1566,20 @@
       "evidenceId": "firma-entrega-e0e86b2"
     },
     {
+      "requirement": "RN-RESP-010",
+      "criterion": "RESP-033",
+      "verification": "browser",
+      "tests": ["e2e/inventory.spec.ts", "src/app/features/responsivas/responsivas.facade.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
+      "requirement": "RN-RESP-012",
+      "criterion": "RESP-034",
+      "verification": "emulator",
+      "tests": ["functions/src/users-emulator.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-RESP-012",
       "criterion": "RESP-032",
       "verification": "browser",
