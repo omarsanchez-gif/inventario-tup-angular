@@ -20,7 +20,7 @@ RN-ACT-014 se comprueba en ACT-019 mediante el recorrido de Chromium que abre la
 
 | Alcance       | Reglas          | Implementación o propuesta                                                                                                                                                                   | Pruebas           |
 | ------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Mantenimiento | RN-MAN-001–043  | [Elegibilidad, permisos, programación, consulta, actividades, plantilla, PDF, horarios, invitaciones, cierre, hallazgos, aviso, consulta personal e historial](modulo-mantenimiento/spec.md) | MAN-001–MAN-045   |
+| Mantenimiento | RN-MAN-001–044  | [Elegibilidad, permisos, programación, consulta, actividades, plantilla, PDF, horarios, invitaciones, cierre, hallazgos, aviso, consulta personal e historial](modulo-mantenimiento/spec.md) | MAN-001–MAN-046   |
 | Responsivas   | RN-RESP-001–018 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                                                                                                                                   | RESP-001–RESP-037 |
 
 RN-RESP-011 se comprueba mediante [RESP-025 a RESP-028](modulo-responsivas/pruebas.md#configuración-de-plantilla-y-serie). [Verificación en staging de la configuración administrativa](modulo-responsivas/pruebas.md#verificación-de-la-etapa-5) desde `66349e5`.
@@ -219,5 +219,7 @@ RN-RESP-015 se verifica con [RESP-018, confirmación manual de firma y entrega](
 La lectura del titular RN-RESP-005 y la consulta RN-RESP-008 se verifican en [RESP-005, RESP-006 y RESP-017](modulo-responsivas/pruebas.md#verificación-de-la-etapa-8).
 
 RN-RESP-016 y RN-RESP-017 vinculan la devolución, la anulación y la sustitución a RESP-019–022. [Verificación de la etapa 9](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
+
+RN-MAN-044 cubre el [acceso a Programar mantenimiento, MAN-046](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
 
 RN-MAN-007 y RN-MAN-008 se verificaron en emuladores, navegador y staging. [Resultados](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-4-en-staging).

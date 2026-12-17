@@ -7,6 +7,11 @@
       <p class="eyebrow">Mantenimiento</p>
       <h1 id="general-title" class="page-title">Ver mantenimientos generales</h1>
     </div>
+    @if (vm.canSchedule()) {
+      <a class="button button--primary schedule-link" routerLink="/mantenimiento/programar">
+        Programar mantenimiento
+      </a>
+    }
   </header>
   @if (!result?.sinAreas) {
     <div class="table-toolbar visit-filters">

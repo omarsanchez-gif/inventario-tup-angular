@@ -1,4 +1,5 @@
 import { showInterval } from '../../../../functions/src/maintenance-hours';
+import { RouterLink } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ChangeDetectionStrategy, Component, inject, computed, signal } from '@angular/core';
 import { AppPagination } from '../../shared/ui/pagination/app-pagination';
@@ -14,7 +15,7 @@ import {
   type ActivityId,
 } from '../../../../functions/src/maintenance-activities';
 @Component({
-  imports: [AppPagination, AppDialog, AppIcon],
+  imports: [AppPagination, AppDialog, AppIcon, RouterLink],
   providers: [GeneralMaintenanceFacade, ActivitiesFacade, ClosureFacade],
   templateUrl: './general-page.html',
   styleUrl: './general-page.scss',

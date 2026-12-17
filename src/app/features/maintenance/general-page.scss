@@ -1,4 +1,9 @@
 @use 'visit-table';
+.schedule-link {
+  text-align: center;
+  text-decoration: none;
+}
+
 .visit-filters {
   display: grid;
   gap: var(--space-3);
