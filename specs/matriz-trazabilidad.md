@@ -208,7 +208,7 @@ RN-RESP-010 a RN-RESP-014 se verifican en la etapa 6 mediante RESP-012 a RESP-01
 
 RN-RESP-007, RN-RESP-010 y RN-RESP-011 incluyen los [ajustes de Acciones, precio de compra y plantilla oficial](modulo-responsivas/pruebas.md#ajustes-de-ver-responsivas-de-la-etapa-6) mediante RESP-029 a RESP-031. [Resultados en staging](modulo-responsivas/pruebas.md#verificación-en-staging-de-los-ajustes) desde `5f76337`.
 
-RN-RESP-010 y RN-RESP-012 incluyen la validación de [accesorios entregados en RESP-033 y RESP-034](modulo-responsivas/pruebas.md#accesorios-entregados-obligatorios).
+RN-RESP-010 y RN-RESP-012 se verificaron en staging desde `0e35964` para la validación de [accesorios entregados en RESP-033 y RESP-034](modulo-responsivas/pruebas.md#accesorios-entregados-obligatorios).
 
 RN-RESP-012 incluye [RESP-032, espaciado de encabezado y firmas](modulo-responsivas/pruebas.md#espaciado-de-encabezado-y-firmas). [Resultados en staging](modulo-responsivas/pruebas.md#verificación-del-espaciado-en-staging).
 
