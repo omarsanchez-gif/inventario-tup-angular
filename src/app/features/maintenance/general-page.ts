@@ -15,6 +15,7 @@ import { AppPagination } from '../../shared/ui/pagination/app-pagination';
 import { formatVisitDate, replyLabels } from '../../../../functions/src/maintenance-overview';
 import { GeneralMaintenanceFacade } from './general.facade';
 import { ClosureFacade } from './closure.facade';
+import { MaintenanceDetail } from './maintenance-detail';
 import { findingSummary } from '../../../../functions/src/maintenance-closure';
 import { ActivitiesFacade } from './activities.facade';
 import { AppDialog } from '../../shared/ui/dialog/app-dialog';
@@ -24,7 +25,7 @@ import {
   type ActivityId,
 } from '../../../../functions/src/maintenance-activities';
 @Component({
-  imports: [AppPagination, AppDialog, AppIcon, RouterLink],
+  imports: [AppPagination, AppDialog, AppIcon, RouterLink, MaintenanceDetail],
   providers: [GeneralMaintenanceFacade, ActivitiesFacade, ClosureFacade],
   templateUrl: './general-page.html',
   styleUrl: './general-page.scss',

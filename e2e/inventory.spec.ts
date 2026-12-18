@@ -508,7 +508,7 @@ async function expectClosureStatus(page: Page, plate: string, date: string) {
   expect(await status.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 }
 
-test('MAN-043 MAN-049 MAN-050 confirms a clean visit only after explicit consent and keeps manual entry at 320px', async ({
+test('MAN-043 MAN-049 MAN-050 MAN-051 confirms a clean visit only after explicit consent and keeps manual entry at 320px', async ({
   page,
 }) => {
   test.slow();
@@ -574,6 +574,9 @@ test('MAN-043 MAN-049 MAN-050 confirms a clean visit only after explicit consent
     await button('Ver mantenimiento de ' + f.shared).click();
     await expect(dialog).toContainText('Actividades registradas (9)');
     await expect(dialog).toContainText('Sin hallazgos');
+    await expect(dialog).toContainText('Sin custodio registrado');
+    await expect(dialog).toContainText('9 realizadas');
+    await expect(dialog.getByRole('article')).toHaveCount(0);
     await expect(dialog).toContainText('Mantenimiento sin incidencias');
     await expect(confirm).toHaveCount(0);
     expect((await visit.collection('eventos').get()).size).toBe(1);
@@ -583,7 +586,7 @@ test('MAN-043 MAN-049 MAN-050 confirms a clean visit only after explicit consent
   }
 });
 
-test('MAN-029 MAN-032 MAN-049 MAN-050 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
+test('MAN-029 MAN-032 MAN-049 MAN-050 MAN-051 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
   page,
 }) => {
   test.slow();
@@ -645,11 +648,22 @@ test('MAN-029 MAN-032 MAN-049 MAN-050 closes a complete visit at 320px, follows 
     await view.click();
     await expect(dialog).toContainText('Revisión de laboratorio');
     await expect(dialog).toContainText('Sin custodio. No se envió correo.');
+    await expect(dialog).toContainText('1 pendiente');
     await button('Resolver hallazgo 1').click();
+    await expect(dialog.getByLabel('Nota de solución')).toBeFocused();
+    await dialog.getByLabel('Nota de solución').fill('Borrador de solución');
+    await button('Cancelar').click();
+    expect((await visit.collection('eventos').get()).size).toBe(1);
+    await button('Resolver hallazgo 1').click();
+    await expect(dialog.getByLabel('Nota de solución')).toHaveValue('');
     await expect(button('Confirmar solución')).toBeDisabled();
     await dialog.getByLabel('Nota de solución').fill('Puerto reparado');
     await button('Confirmar solución').click();
     await expect(dialog).toContainText('Puerto reparado');
+    await expect(dialog).toContainText('1 resuelto');
+    await expect(dialog.getByRole('article')).toContainText('Resuelto');
+    await expect(button('Resolver hallazgo 1')).toHaveCount(0);
+    expect((await visit.collection('eventos').get()).size).toBe(2);
     await button('Cerrar').click();
     await expect(closureStatus(page)).toHaveCount(0);
     await expect(page.getByText('No hay hallazgos pendientes.')).toBeVisible();
@@ -669,6 +683,109 @@ test('MAN-029 MAN-032 MAN-049 MAN-050 closes a complete visit at 320px, follows 
     await expect(view).toHaveCount(0);
   } finally {
     await firestore.recursiveDelete(visit);
+    await f.cleanup();
+  }
+});
+
+test('MAN-051 reads a mixed visit at desktop and mobile widths without changing the record', async ({
+  page,
+}) => {
+  test.slow();
+  const f = await seedMaintenanceOverview(firestore);
+  const visit = firestore.doc('mantenimientos/visita-' + f.shared);
+  const profile = firestore.doc('usuarios/synthetic-admin-e2e');
+  const dialog = page.getByRole('dialog', { name: 'Detalle del mantenimiento' });
+  const show = page.getByRole('button', { name: 'Ver mantenimiento de ' + f.shared });
+  const toggle = dialog.getByRole('button', { name: /Actividades registradas/ });
+  const reason = 'Sin unidad local. ' + 'A'.repeat(900);
+  try {
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver'] });
+    await profile.update({ areaIds: [f.area] });
+    await visit.update({
+      estado: 'realizada',
+      version: 3,
+      franja: '08:00-10:00',
+      versionActividades: 1,
+      actividades: emptyActivities().map((a, i) => ({
+        ...a,
+        estado: i === 3 ? 'noAplica' : 'realizada',
+        observacion: i === 3 ? reason : i === 0 ? 'Limpieza completa' : '',
+      })),
+      cierre: {
+        placa: f.shared,
+        equipo: 'Estación de prueba',
+        areaId: f.area,
+        area: 'Laboratorio original',
+        fechaRealizada: '2026-01-03',
+        tecnico: 'Técnica de prueba',
+        custodio: 'Custodio de prueba',
+        observaciones: '',
+        pendientes: 1,
+        total: 2,
+        hallazgos: [
+          { descripcion: 'Revisar cable', solucion: null },
+          {
+            descripcion: 'Puerto dañado',
+            solucion: 'Puerto sustituido',
+            resueltoPor: 'Técnico de soporte',
+            fechaResolucion: '2026-01-04',
+          },
+        ],
+      },
+    });
+    await firestore
+      .doc('activos/' + f.shared)
+      .update({ areaId: f.otherArea, mantenimientoProgramadoId: FieldValue.delete() });
+    const before = await visit.get();
+    await login(page);
+    await page.goto('/mantenimiento/generales');
+    await page.getByLabel('Visitas', { exact: true }).selectOption('realizadas');
+    await show.click();
+    await expect(dialog).toContainText('Laboratorio original');
+    await expect(dialog).toContainText('Cita del 02/01/2026');
+    await expect(dialog).toContainText(/08:00.*10:00/);
+    await expect(dialog).toContainText('03/01/2026');
+    await expect(dialog).toContainText('Técnica de prueba');
+    await expect(dialog).toContainText('Custodio de prueba');
+    await expect(dialog).toContainText('Sin observaciones');
+    await expect(dialog).toContainText('Sin registro del aviso.');
+    await expect(dialog).toContainText('1 pendiente · 1 resuelto');
+    const findings = dialog.getByRole('article');
+    await expect(findings).toHaveCount(2);
+    await expect(findings.first()).toContainText('Pendiente');
+    await expect(findings.last()).toContainText('Puerto sustituido');
+    await expect(findings.last()).toContainText('Técnico de soporte · 04/01/2026');
+    await expect(dialog.getByRole('button', { name: /Resolver hallazgo/ })).toHaveCount(0);
+    expect(
+      await dialog.evaluate((el) => el.clientWidth <= 680 && el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await expect(toggle).toContainText('8 realizadas · 1 no aplica');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(dialog.getByRole('listitem')).toHaveCount(0);
+    await toggle.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const activities = dialog.getByRole('listitem');
+    await expect(activities).toHaveCount(9);
+    await expect(activities.first()).toContainText('Nota · Limpieza completa');
+    await expect(activities.nth(3)).toContainText('Motivo · ' + reason);
+    await page.setViewportSize({ width: 320, height: 720 });
+    await expect(activities.nth(3)).toBeVisible();
+    expect(
+      await dialog.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth &&
+          [...el.querySelectorAll('li,article')].every(
+            (item) => item.scrollWidth <= item.clientWidth + 1,
+          ),
+      ),
+    ).toBe(true);
+    await toggle.press('Space');
+    await expect(activities).toHaveCount(0);
+    await dialog.press('Escape');
+    await expect(show).toBeFocused();
+    expect((await visit.get()).updateTime?.isEqual(before.updateTime!)).toBe(true);
+    expect((await visit.collection('eventos').get()).empty).toBe(true);
+  } finally {
     await f.cleanup();
   }
 });
