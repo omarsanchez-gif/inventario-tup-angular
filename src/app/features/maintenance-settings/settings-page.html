@@ -169,8 +169,8 @@
                 Agregar actividad
               </button>
             } @else {
-              @for (field of fields; track field.key; let i = $index) {
-                @if (panel() === 0 ? i < 3 : i >= 3) {
+              @if (panel() === 2) {
+                @for (field of fields; track field.key) {
                   <div class="field">
                     <label [for]="field.key"
                       >{{ field.label }}{{ field.required ? '' : ' (opcional)' }}</label
@@ -199,8 +199,9 @@
               }
               @if (panel() === 0) {
                 <p>
-                  Logotipos opcionales en PNG, JPEG o WebP estático. Máximo de 1 MiB y 12
-                  megapíxeles por archivo.
+                  El logotipo institucional aparece a la izquierda y el de la unidad responsable a
+                  la derecha. Ambos son opcionales. Usa PNG, JPEG o WebP estático. Máximo de 1 MiB y
+                  12 megapíxeles por archivo.
                 </p>
                 @for (logo of logos; track logo.key) {
                   <div class="field">

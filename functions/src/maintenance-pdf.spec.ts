@@ -47,7 +47,7 @@ describe('Hoja de mantenimiento', () => {
       'Sin custodio registrado',
       'Observaciones',
       'Firma del responsable',
-      'Firma del administrativo',
+      'Firma del custodio',
       ...sheet.template.actividades.map((r) => r.label),
     ])
       expect(pages[0]).toContain(value.replace(/\s+/gu, ''));
@@ -84,7 +84,6 @@ describe('Hoja de mantenimiento', () => {
       expect(page).toContain('Página' + (i + 1) + 'de' + pages.length);
       for (const text of [
         'QA-MAN7',
-        'Hoja de prueba',
         'Persona de prueba',
         'Actividad',
         'Observaciones',
@@ -101,6 +100,35 @@ describe('Hoja de mantenimiento', () => {
     ]) {
       expect(pages.at(-1)).toContain(text);
       expect(all.split(text)).toHaveLength(2);
+    }
+  });
+  it('MAN-048 keeps the title in metadata and prints only the configured logos above the visit', async () => {
+    const sheet = { ...fixture(), franja: '09:00-10:00' };
+    sheet.template.titulo = 'Titulo solo en propiedades';
+    const logo =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAD0lEQVQImWNgYPjPwPAfAAUCAf/5sa6FAAAAAElFTkSuQmCC';
+    for (const [left, right] of [
+      [false, false],
+      [true, false],
+      [false, true],
+      [true, true],
+    ]) {
+      sheet.template.logoInstitucion = left ? logo : '';
+      sheet.template.logoUnidad = right ? logo : '';
+      const pdf = await renderMaintenance(sheet);
+      const file = pdf.toString('latin1');
+      // PDFKit writes Unicode document properties in UTF-16BE.
+      expect(file).toContain(
+        Buffer.from(sheet.template.titulo, 'utf16le').swap16().toString('latin1'),
+      );
+      expect(file.match(/\/Subtype \/Image/gu) ?? []).toHaveLength(Number(left) + Number(right));
+      expect(file.match(/\/Type \/Page\b/gu)).toHaveLength(1);
+      const body = textPages(pdf).join('');
+      expect(body).not.toMatch(/Titulosolo|Tecnológico|Coordinación|Versión|Página/u);
+      expect(body).toMatch(
+        /Placa:QA-MAN7.*Fecha.*Horario.*Equipo.*Área.*Custodio.*Fecharealizada/u,
+      );
+      expect(body).toMatch(/ActividadObservaciones01Limpiar.*09Comprobar.*Firmadelcustodio/u);
     }
   });
   it('MAN-016 refuses non-image logo sources', async () => {

@@ -7,7 +7,7 @@ import {
   templateProblem,
   type MaintenanceTemplate,
 } from './maintenance-template.js';
-import { configRef, versionsRef, versionNumber } from './maintenance-versions.js';
+import { configRef, storedTemplate, versionsRef, versionNumber } from './maintenance-versions.js';
 
 const config = configRef(db),
   versions = versionsRef(db);
@@ -35,9 +35,8 @@ function numeric(v: unknown) {
 async function load(tx: Transaction, version: number): Promise<MaintenanceTemplate> {
   if (version === 0) return initialTemplate();
   const ref = await tx.get(versions.doc(String(version)));
-  if (!ref.exists || templateProblem(ref.get('plantilla')))
-    throw new HttpsError('failed-precondition', 'Versión no disponible.');
-  return ref.get('plantilla');
+  if (!ref.exists) throw new HttpsError('failed-precondition', 'Versión no disponible.');
+  return storedTemplate(ref.get('plantilla'));
 }
 
 export const manageMaintenanceSettings = onCall(
@@ -62,10 +61,11 @@ export const manageMaintenanceSettings = onCall(
           const history = await tx.get(
             versions.orderBy('version', 'desc').select('version', 'fecha', 'autor'),
           );
+          const draft = state.get('borrador');
           return {
             revision: state.get('revision') ?? 0,
             version,
-            borrador: state.get('borrador') ?? null,
+            borrador: draft == null ? null : storedTemplate(draft),
             publicada,
             historial: history.docs.map((d) => ({
               version: d.get('version'),

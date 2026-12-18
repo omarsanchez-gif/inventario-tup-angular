@@ -10,6 +10,19 @@ import {
 export const configRef = (db: Firestore) => db.doc('mantenimiento_configuracion/plantilla');
 export const versionsRef = (db: Firestore) => db.collection('mantenimiento_plantillas');
 
+// Project stored editions onto the current format without changing the immutable source.
+export function storedTemplate(
+  value: MaintenanceTemplate & { institucion?: string; unidad?: string },
+) {
+  if (value && Object.hasOwn(value, 'institucion') && Object.hasOwn(value, 'unidad')) {
+    const { institucion, unidad, ...template } = value;
+    if (typeof institucion !== 'string' || typeof unidad !== 'string') integrity();
+    value = template;
+  }
+  if (templateProblem(value)) integrity();
+  return value;
+}
+
 function integrity(): never {
   throw new HttpsError(
     'failed-precondition',
@@ -43,9 +56,8 @@ export async function visitTemplate(tx: Transaction, visit: DocumentSnapshot) {
   const version = visitVersion(visit);
   if (!version) return { version, template: initialTemplate() };
   const doc = await tx.get(versionsRef(visit.ref.firestore).doc(String(version)));
-  const template: MaintenanceTemplate = doc.get('plantilla');
-  if (!doc.exists || doc.get('version') !== version || templateProblem(template)) integrity();
-  return { version, template };
+  if (!doc.exists || doc.get('version') !== version) integrity();
+  return { version, template: storedTemplate(doc.get('plantilla')) };
 }
 export async function visitDefinitions(tx: Transaction, visit: DocumentSnapshot) {
   const version = visitVersion(visit);

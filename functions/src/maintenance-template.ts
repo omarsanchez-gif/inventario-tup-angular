@@ -1,9 +1,7 @@
 import { activities, type ActivityDefinition } from './maintenance-activities.js';
 
 export const templateFields = [
-  { key: 'institucion', label: 'Institución', limit: 120, required: true },
-  { key: 'unidad', label: 'Unidad responsable', limit: 120, required: true },
-  { key: 'titulo', label: 'Título', limit: 140, required: true },
+  { key: 'titulo', label: 'Título en las propiedades del PDF', limit: 140, required: true },
   { key: 'instrucciones', label: 'Instrucciones', limit: 600, required: false },
   { key: 'constancia', label: 'Constancia de recepción', limit: 600, required: false },
   { key: 'firmaTecnico', label: 'Firma del técnico', limit: 100, required: true },
@@ -21,14 +19,12 @@ export type MaintenanceTemplate = Record<TextKey | LogoKey, string> & {
 };
 export function initialTemplate(): MaintenanceTemplate {
   return {
-    institucion: 'Tecnológico Universitario Playacar',
-    unidad: 'Coordinación de Sistemas',
     titulo: 'Mantenimiento preventivo de equipos',
     instrucciones: '',
     constancia: '',
     pie: '',
     firmaTecnico: 'Firma del responsable',
-    firmaUsuario: 'Firma del administrativo',
+    firmaUsuario: 'Firma del custodio',
     logoInstitucion: '',
     logoUnidad: '',
     actividades: activities.map((row) => ({ ...row })),
