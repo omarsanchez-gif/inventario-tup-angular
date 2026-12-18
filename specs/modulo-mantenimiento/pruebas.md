@@ -373,6 +373,12 @@ En «Realizadas» se comprobaron la observación, la fecha real, las nueve activ
 
 **Verificación visual.** En la sesión administrativa a 1280 px se comprobó «Programar mantenimiento» en el menú y a la derecha del encabezado de Ver mantenimientos generales. A 320 px el botón se situó bajo el título y mantuvo más de 44 px de alto. La página y el destino no presentaron desplazamiento horizontal. El clic en escritorio y Enter en móvil abrieron `/mantenimiento/programar` con el nuevo título de página y pestaña, la búsqueda vacía, cero equipos seleccionados y sin diálogo abierto. Volver restituyó la consulta general. No se crearon ni modificaron visitas, no se reservaron cupos ni se enviaron correos en staging. Las pruebas de permisos y de escritura se realizaron en emuladores.
 
+## Confirmación de mantenimiento
+
+- MAN-049: comprobar a 1280 y 320 px la identificación de la visita, fecha real, observaciones y privacidad. Verificar lista desplegable, declaración explícita, cancelación sin escritura, captura pendiente sin cierre rápido y cierre detallado con hallazgos. Revisar foco, ancho, validación, guardado único y revocación. Confirmar cierres solo en emuladores. <!-- trace:required -->
+
+**Validación local.** Pasaron lint, compilación de staging, ocho pruebas de trazabilidad, dos de la fachada de cierre y dos recorridos Chromium con emuladores. Se comprobó la lista desplegable con teclado, la devolución del foco al cancelar y el bloqueo de la confirmación sin declaración expresa. A 320 px se probó el paso al registro manual, la protección de avances previos, ambos cierres y el seguimiento de hallazgos con revocación de permisos.
+
 ## Hoja de campo con dos logotipos
 
 - MAN-048: comparar muestra y PDF con Placa.pdf. Verificar carga, sustitución, retirada y posición independiente de logotipos sin nombres impresos ni editables, versiones anteriores sin migrar, título en propiedades, datos de la visita, orden de actividades, observaciones en blanco y firmas. Revisar una y varias hojas, 320 px, autorización y ausencia de cambios en la visita al imprimir. <!-- trace:required -->

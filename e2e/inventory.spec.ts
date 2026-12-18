@@ -488,7 +488,7 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
   }
 });
 
-test('MAN-043 confirms a clean visit only after explicit consent and keeps manual entry at 320px', async ({
+test('MAN-043 MAN-049 confirms a clean visit only after explicit consent and keeps manual entry at 320px', async ({
   page,
 }) => {
   test.slow();
@@ -506,13 +506,31 @@ test('MAN-043 confirms a clean visit only after explicit consent and keeps manua
     await page.getByLabel('Buscar', { exact: true }).fill(f.shared);
     await open.click();
     await expect(confirm).toBeDisabled();
+    await expect(dialog).toHaveAccessibleName('Cerrar mantenimiento');
+    await expect(dialog).toContainText(f.shared);
+    await expect(dialog).toContainText('Cita del 02/01/2026');
+    await expect(dialog).not.toContainText('Actividades pendientes');
+    await expect(attestation).toHaveAccessibleName(
+      'Confirmo que realicé las 9 actividades sin anomalías.',
+    );
+    await expect(dialog.getByLabel('Observaciones (opcional)')).toHaveAccessibleDescription(
+      /El aviso al custodio incluye estas observaciones, placa, equipo y fecha real/u,
+    );
+    expect(
+      await dialog.evaluate((el) => el.clientWidth <= 680 && el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
     await expect(button('Registrar actividades')).toBeVisible();
+    await expect(button('Registrar actividades')).toHaveAccessibleDescription(
+      /anomalías o quedó algo pendiente/u,
+    );
     await expect(button('Agregar hallazgo')).toHaveCount(0);
-    await dialog.getByText('Ver lista de actividades', { exact: false }).click();
+    await expect(dialog.getByRole('listitem')).toHaveCount(0);
+    await dialog.getByText('Ver lista de actividades', { exact: false }).press('Enter');
     await expect(dialog.getByRole('listitem')).toHaveCount(9);
     await attestation.check();
     await expect(confirm).toBeEnabled();
     await button('Cancelar').click();
+    await expect(open).toBeFocused();
     expect((await visit.get()).get('actividades')).toBeUndefined();
     await page.setViewportSize({ width: 320, height: 720 });
     await open.click();
@@ -545,7 +563,7 @@ test('MAN-043 confirms a clean visit only after explicit consent and keeps manua
   }
 });
 
-test('MAN-029 MAN-032 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
+test('MAN-029 MAN-032 MAN-049 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
   page,
 }) => {
   test.slow();
@@ -565,12 +583,14 @@ test('MAN-029 MAN-032 closes a complete visit at 320px, follows findings and wit
     await page.setViewportSize({ width: 320, height: 720 });
     await page.getByLabel('Buscar', { exact: true }).fill(f.shared);
     await close.click();
-    await expect(dialog).toContainText('Actividades pendientes: 9');
+    await expect(button('Confirmar mantenimiento')).toBeDisabled();
     await expect(button('Confirmar cierre')).toHaveCount(0);
     await button('Cancelar').click();
     await visit.update({ versionActividades: 1, actividades: emptyActivities() });
     await close.click();
     await expect(button('Registrar actividades')).toBeVisible();
+    await expect(dialog).toContainText('Actividades pendientes: 9 de 9');
+    await expect(dialog.getByLabel('Fecha de realización')).toHaveCount(0);
     await expect(button('Confirmar mantenimiento')).toHaveCount(0);
     await button('Cancelar').click();
     await visit.update({
@@ -579,6 +599,9 @@ test('MAN-029 MAN-032 closes a complete visit at 320px, follows findings and wit
     });
     await close.click();
     await expect(button('Confirmar cierre')).toBeEnabled();
+    await expect(dialog).toContainText('9 actividades registradas');
+    await expect(dialog).toContainText('Hallazgos internos');
+    await expect(dialog.getByRole('checkbox')).toHaveCount(0);
     await button('Cancelar').click();
     expect((await visit.get()).get('estado')).toBe('programada');
     await close.click();

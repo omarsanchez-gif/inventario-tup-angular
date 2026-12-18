@@ -20,7 +20,7 @@ RN-ACT-014 se comprueba en ACT-019 mediante el recorrido de Chromium que abre la
 
 | Alcance       | Reglas          | Implementación o propuesta                                                                                                                                                                   | Pruebas           |
 | ------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| Mantenimiento | RN-MAN-001–046  | [Elegibilidad, permisos, programación, consulta, actividades, plantilla, PDF, horarios, invitaciones, cierre, hallazgos, aviso, consulta personal e historial](modulo-mantenimiento/spec.md) | MAN-001–MAN-048   |
+| Mantenimiento | RN-MAN-001–047  | [Elegibilidad, permisos, programación, consulta, actividades, plantilla, PDF, horarios, invitaciones, cierre, hallazgos, aviso, consulta personal e historial](modulo-mantenimiento/spec.md) | MAN-001–MAN-049   |
 | Responsivas   | RN-RESP-001–018 | [Etapas 1 a 9 y diseño futuro](modulo-responsivas/spec.md)                                                                                                                                   | RESP-001–RESP-037 |
 
 RN-RESP-011 se comprueba mediante [RESP-025 a RESP-028](modulo-responsivas/pruebas.md#configuración-de-plantilla-y-serie). [Verificación en staging de la configuración administrativa](modulo-responsivas/pruebas.md#verificación-de-la-etapa-5) desde `66349e5`.
@@ -223,6 +223,8 @@ RN-RESP-016 y RN-RESP-017 vinculan la devolución, la anulación y la sustituci�
 RN-MAN-045 se verificó en staging con la [notificación de invitación enviada, MAN-047](modulo-mantenimiento/pruebas.md#notificación-de-invitación-enviada).
 
 RN-MAN-046 se verificó en staging con el [formato de campo con dos logotipos, MAN-048](modulo-mantenimiento/pruebas.md#hoja-de-campo-con-dos-logotipos).
+
+RN-MAN-047 corresponde a la [confirmación de mantenimiento, MAN-049](modulo-mantenimiento/pruebas.md#confirmación-de-mantenimiento).
 
 RN-MAN-044 se verificó en staging con la [prueba de acceso a Programar mantenimiento, MAN-046](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
 
