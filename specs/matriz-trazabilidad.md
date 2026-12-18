@@ -225,7 +225,7 @@ RN-MAN-045 se verificó en staging con la [notificación de invitación enviada,
 RN-MAN-046 se verificó en staging con el [formato de campo con dos logotipos, MAN-048](modulo-mantenimiento/pruebas.md#hoja-de-campo-con-dos-logotipos).
 
 RN-MAN-047 se verificó en staging con las [tres variantes de confirmación de mantenimiento, MAN-049](modulo-mantenimiento/pruebas.md#confirmación-de-mantenimiento).
-RN-MAN-048 corresponde al [aviso de mantenimiento realizado, MAN-050](modulo-mantenimiento/pruebas.md#aviso-de-mantenimiento-realizado).
+RN-MAN-048 se verificó en staging tras el cierre rápido y el detallado con el [aviso de mantenimiento realizado, MAN-050](modulo-mantenimiento/pruebas.md#aviso-de-mantenimiento-realizado).
 
 RN-MAN-044 se verificó en staging con la [prueba de acceso a Programar mantenimiento, MAN-046](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
 
