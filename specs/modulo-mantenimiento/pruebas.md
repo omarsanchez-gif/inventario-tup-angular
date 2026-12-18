@@ -383,11 +383,11 @@ En «Realizadas» se comprobaron la observación, la fecha real, las nueve activ
 
 **Revisión visual en inventario-stg.** Se publicó únicamente Hosting, de `ccce4b76145944ac` a `aeec19857ce35b77`. Los 37 archivos HTML, JS y CSS coincidieron byte a byte con la compilación. Se conservaron las 50 revisiones de Functions y la agenda mantuvo el mínimo de instancias en cero. En Ver mantenimientos generales se revisaron tres visitas ficticias a 1280 y 320 px. El diálogo ocupó 672 y 288 px respectivamente, sin desbordamiento horizontal y con desplazamiento vertical en móvil.
 
-| Visita | Comprobación |
-| --- | --- |
-| Sin avances | Enter desplegó las nueve actividades. Marcar la declaración habilitó «Confirmar mantenimiento». Cancelar devolvió el foco al botón de origen. |
-| Con avances | «Actividades pendientes: 2 de 9» ofreció continuar por «Registrar actividades» y protegió el avance frente al cierre rápido. |
-| Registro completo | Se distinguieron observaciones y hallazgos internos. Agregar un hallazgo vacío deshabilitó «Confirmar cierre». |
+| Visita            | Comprobación                                                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sin avances       | Enter desplegó las nueve actividades. Marcar la declaración habilitó «Confirmar mantenimiento». Cancelar devolvió el foco al botón de origen. |
+| Con avances       | «Actividades pendientes: 2 de 9» ofreció continuar por «Registrar actividades» y protegió el avance frente al cierre rápido.                  |
+| Registro completo | Se distinguieron observaciones y hallazgos internos. Agregar un hallazgo vacío deshabilitó «Confirmar cierre».                                |
 
 Se cancelaron los tres recorridos. Se verificó que los nueve documentos temporales conservaran su versión antes de retirarlos y se comprobó su ausencia posterior. La plantilla y su versión 1 permanecieron intactas. No se consumieron cupos ni se enviaron correos. Los cierres efectivos se probaron en emuladores.
 
