@@ -453,7 +453,11 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
     await expect(dialog.getByRole('heading', { name: 'Programar mantenimiento' })).toBeVisible();
     await dialog.getByLabel('Fecha de la visita').fill('2099-03-01');
     await dialog.getByRole('button', { name: 'Confirmar fecha' }).click();
-    await expect(page.getByText('Visitas confirmadas: 1 de 1.')).toBeVisible();
+    await expect(page.getByText('Mantenimiento programado', { exact: true })).toBeInViewport();
+    await expect(page.getByRole('list', { name: 'Avisos de correo' })).toContainText(
+      'Sin custodio',
+    );
+    await expect(page.getByText('Invitación enviada', { exact: true })).toHaveCount(0);
     await page
       .getByRole('checkbox', { name: 'Seleccionar ' + fixture.shared, exact: true })
       .check();
@@ -723,7 +727,7 @@ test('MAN-026 returns from login, requires confirmation and shows the reply with
   }
 });
 
-test('MAN-020 MAN-021 MAN-022 distinguishes simulated mail and unassigned computers across a batch and reschedule', async ({
+test('MAN-020 MAN-021 MAN-022 MAN-047 distinguishes simulated mail and unassigned computers across a batch and reschedule', async ({
   page,
 }) => {
   test.slow();
@@ -762,6 +766,11 @@ test('MAN-020 MAN-021 MAN-022 distinguishes simulated mail and unassigned comput
     await select(f.shared).check();
     await confirm('Programar (2)', '2099-02-12');
     await expect(page.getByText('Visitas confirmadas: 2 de 2.')).toBeVisible();
+    const result = page.getByRole('status').filter({ has: list });
+    await expect(result).toContainText('Invitaciones enviadas: 0.');
+    await expect(result).toContainText('12/02/2099');
+    await expect(result).toBeInViewport();
+    await expect(result.locator('.alert--success')).toHaveCount(0);
     await expect(list.getByRole('listitem').filter({ hasText: f.assigned })).toContainText(
       'Correo simulado. No se envió.',
     );
@@ -779,6 +788,10 @@ test('MAN-020 MAN-021 MAN-022 distinguishes simulated mail and unassigned comput
     await confirm('Reprogramar (1)', '2099-02-13');
     await expect(list.getByRole('listitem')).toHaveCount(1);
     await expect(list).toContainText('Sin destinatario activo');
+    await expect(result).toContainText('Mantenimiento reprogramado');
+    await expect(result).toContainText('13/02/2099');
+    await expect(result).not.toContainText('12/02/2099');
+    await expect(result).not.toContainText('Invitación enviada');
     await operator.update({ 'permisos.mantenimientos': ['ver'] });
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page).toHaveURL(/\/dashboard$/u);
@@ -847,7 +860,9 @@ test('MAN-017 MAN-018 MAN-019 edits hours, books by computer and changes interva
     await day.fill(date);
     await slot.selectOption('09:00-10:00');
     await button('Confirmar fecha').click();
-    await expect(page.getByText('Visitas confirmadas: 1 de 1.')).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Mantenimiento reprogramado' }),
+    ).toContainText('09:00 – 10:00 (Cancún)');
     expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 1, '10:00-11:00': 1 });
     await page.goto('/mantenimiento/generales');
     await page.getByLabel('Buscar', { exact: true }).fill('09:00');
@@ -901,7 +916,9 @@ test('MAN-009 MAN-010 selects across pages and filters and reports a concurrent 
     await expect(dialog.getByRole('listitem')).toHaveCount(1);
     await dialog.getByLabel('Fecha de la visita').fill('2099-03-10');
     await dialog.getByRole('button', { name: 'Confirmar fecha' }).click();
-    await expect(page.getByText('Visitas confirmadas: 1 de 1.')).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Mantenimiento programado' }),
+    ).toContainText(newId);
     await page.getByRole('button', { name: 'Reprogramar (3)', exact: true }).click();
     await expect(dialog.getByRole('listitem')).toHaveCount(3);
     await firestore.doc('activos/' + fixture.shared).update({ areaId: fixture.otherArea });

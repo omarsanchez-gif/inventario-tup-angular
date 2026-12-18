@@ -50,28 +50,52 @@
   @if (vm.error()) {
     <p class="alert alert--error" role="alert">{{ vm.error() }}</p>
   }
-  @if (vm.notice()) {
-    <p role="status">{{ vm.notice() }}</p>
-  }
-  @if (vm.confirmed().length) {
-    <details open>
-      <summary>Avisos de correo por equipo</summary>
-      <ul class="target-list" aria-label="Avisos de correo" aria-live="polite">
-        @for (item of vm.confirmed(); track item.placa) {
-          <li>
-            <strong>{{ item.placa }}</strong> · {{ item.aviso }}
-          </li>
+  <div role="status" aria-atomic="true">
+    @if (vm.notice(); as result) {
+      <div
+        #feedback
+        class="alert schedule-notice"
+        [class.alert--success]="result.success"
+        [class.alert--error]="!result.confirmed.length"
+        [class.card]="!result.success && result.confirmed.length > 0"
+      >
+        <strong class="notice-heading">
+          @if (result.success) {
+            <app-icon name="activate" />
+          }
+          {{ result.heading }}
+        </strong>
+        @if (result.total > 1) {
+          <div>
+            <span>Visitas confirmadas: {{ result.confirmed.length }} de {{ result.total }}.</span>
+            <span> Invitaciones enviadas: {{ result.sent }}.</span>
+          </div>
         }
-      </ul>
-    </details>
-  }
-  @if (vm.failures().length) {
-    <ul class="alert alert--error" aria-label="Equipos pendientes">
-      @for (failure of vm.failures(); track $index) {
-        <li>{{ failure }}</li>
-      }
-    </ul>
-  }
+        @if (result.confirmed.length) {
+          <div>
+            {{ formatDate(result.date) }}
+            @if (result.slot) {
+              · {{ showInterval(result.slot) }} (Cancún)
+            }
+          </div>
+          <ul class="target-list notice-items" aria-label="Avisos de correo">
+            @for (item of result.confirmed; track item.placa) {
+              <li>
+                <strong>{{ item.placa }}</strong> · {{ item.aviso }}
+              </li>
+            }
+          </ul>
+        }
+        @if (result.failures.length) {
+          <ul class="target-list notice-items" aria-label="Equipos pendientes">
+            @for (failure of result.failures; track $index) {
+              <li>{{ failure }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </div>
   @if (vm.busy() && !vm.dialog()) {
     <p role="status">Consultando equipos…</p>
   }
