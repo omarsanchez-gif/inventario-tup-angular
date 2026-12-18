@@ -2,7 +2,9 @@
 
 ## Estado de staging al 18 de diciembre de 2026
 
-**Mantenimiento · Correcciones generales, etapa 6 verificada.** La plantilla y la hoja de campo permiten dos logotipos independientes. Hosting de `inventario-stg` sirve `ccce4b76145944ac` desde `0177946`. La versión 1 sigue vigente con el logotipo institucional. Para utilizar el segundo en visitas nuevas, Administración puede elegirlo en Logotipos, revisar los textos de firma y publicar una nueva versión. [Evidencia de MAN-048](modulo-mantenimiento/pruebas.md#hoja-de-campo-con-dos-logotipos).
+**Mantenimiento · Correcciones generales, etapa 7 verificada.** En Ver mantenimientos generales, «Cerrar mantenimiento» resume la cita y ofrece las acciones que corresponden al avance de la visita. Hosting de `inventario-stg` sirve `aeec19857ce35b77` desde `57134bf`. [Verificación de MAN-049](modulo-mantenimiento/pruebas.md#confirmación-de-mantenimiento). Queda pendiente para la etapa 8 el aviso verde después de confirmar.
+
+**Mantenimiento · Correcciones generales, etapa 6 verificada.** La plantilla y la hoja de campo permiten dos logotipos independientes. La versión 1 sigue vigente con el logotipo institucional. Para utilizar el segundo en visitas nuevas, Administración puede elegirlo en Logotipos, revisar los textos de firma y publicar una nueva versión. [Evidencia de MAN-048](modulo-mantenimiento/pruebas.md#hoja-de-campo-con-dos-logotipos).
 
 **Mantenimiento · Correcciones generales, etapa 5 verificada.** Programar mantenimiento muestra «Invitación enviada» cuando el servicio acepta el correo para el custodio. Distingue visitas confirmadas, envíos y pendientes por placa. [Verificación de MAN-047](modulo-mantenimiento/pruebas.md#notificación-de-invitación-enviada).
 

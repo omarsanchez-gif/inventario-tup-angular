@@ -74,4 +74,4 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 ## Correcciones generales · Etapa 7
 
 - [x] Resumir el diálogo de cierre y comprobar sus tres variantes según RN-MAN-047.
-- [ ] Integrar por desarrollo y main, publicar Hosting y documentar MAN-049 en staging.
+- [x] Integrar por desarrollo y main, publicar Hosting y documentar [MAN-049](pruebas.md#confirmación-de-mantenimiento) en staging.

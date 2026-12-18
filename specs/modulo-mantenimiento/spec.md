@@ -165,3 +165,5 @@ En carta vertical, placa y fecha programada comparten una línea sobre los datos
 **RN-MAN-047. Confirmación de mantenimiento.** En Ver mantenimientos generales, el diálogo de cierre utiliza el ancho normal de AppDialog y resume equipo, placa, área y cita. Conserva la fecha real, las observaciones opcionales y un aviso breve que distingue los datos del correo de las notas internas. Sin captura, la lista de la visita se puede desplegar y la declaración de realización sin anomalías empieza desmarcada. Se indica cuándo usar «Registrar actividades». Con avances pendientes se muestra cuántos faltan y se permite completar el registro. Con la lista completa se conserva el cierre detallado con hallazgos internos opcionales y se advierte que las actividades quedarán en solo lectura.
 
 Se conservan la navegación por teclado, los controles desde 320 px, la cancelación sin escritura y las garantías de RN-MAN-026 a RN-MAN-032 y RN-MAN-042. El aviso posterior al cierre y el detalle de visitas realizadas quedan fuera de esta corrección.
+
+[Verificación de MAN-049](pruebas.md#confirmación-de-mantenimiento).

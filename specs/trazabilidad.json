@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "confirmacion-mantenimiento-57134bf",
+      "sha": "57134bf0b12392e2c5bc7a9065017aef6a37db00",
+      "status": "passed",
+      "command": "Actions validate 50353757945 y revisión visual de tres visitas a 1280 y 320 px en inventario-stg",
+      "result": "451 casos aprobados con un reintento de Responsivas. Tres variantes verificadas en Hosting aeec19857ce35b77. Nueve documentos temporales retirados sin cierres ni correos en staging.",
+      "criteria": ["MAN-049"]
+    },
+    {
       "id": "hoja-mantenimiento-0177946",
       "sha": "0177946bc9af3f810cd969738b9cd28a29c77cfc",
       "status": "passed",
@@ -1194,7 +1202,8 @@
       "criterion": "MAN-049",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "confirmacion-mantenimiento-57134bf"
     },
     {
       "requirement": "RN-MAN-046",
