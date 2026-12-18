@@ -943,7 +943,7 @@ test('MAN-009 MAN-010 selects across pages and filters and reports a concurrent 
   }
 });
 
-test('MAN-013 MAN-014 edits and reviews the template and uses the visit edition on mobile', async ({
+test('MAN-013 MAN-014 MAN-048 edits and reviews the template and uses the visit edition on mobile', async ({
   page,
 }) => {
   test.slow();
@@ -960,8 +960,39 @@ test('MAN-013 MAN-014 edits and reviews the template and uses the visit edition 
     const dialog = page.getByRole('dialog');
     const preview = dialog.getByRole('article');
     await expect(preview.getByRole('row')).toHaveCount(10);
-    await dialog.getByLabel('Título', { exact: true }).fill('Mantenimiento del laboratorio');
-    await expect(preview.getByRole('heading')).toHaveText('Mantenimiento del laboratorio');
+    await expect(dialog.getByLabel(/^(Institución|Unidad responsable|Título)$/u)).toHaveCount(0);
+    await expect(dialog.locator('input[type=file]')).toHaveCount(2);
+    const logo = (base64: string) => ({
+      name: 'prueba.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(base64, 'base64'),
+    });
+    const wide = logo(
+      'iVBORw0KGgoAAAANSUhEUgAAAAUAAAABCAIAAACZnPOkAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWP4z8CAjAAs4wT8TrSp/QAAAABJRU5ErkJggg==',
+    );
+    const narrow = logo(
+      'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAD0lEQVQImWNgYPjPwPAfAAUCAf/5sa6FAAAAAElFTkSuQmCC',
+    );
+    const left = dialog.getByLabel('Logotipo institucional', { exact: true });
+    const right = dialog.getByLabel('Logotipo de la unidad', { exact: true });
+    const institution = preview.getByAltText('Logotipo institucional');
+    const unit = preview.getByAltText('Logotipo de la unidad');
+    await right.setInputFiles(wide);
+    await expect(unit).toHaveJSProperty('naturalWidth', 5);
+    const position = await unit.boundingBox();
+    await left.setInputFiles(wide);
+    await expect(institution).toHaveJSProperty('naturalWidth', 5);
+    await left.setInputFiles(narrow);
+    await expect(institution).toHaveJSProperty('naturalWidth', 2);
+    await expect(unit).toHaveJSProperty('naturalWidth', 5);
+    expect((await institution.boundingBox())!.x).toBeLessThan(position!.x);
+    await button('Quitar logotipo institucional').click();
+    await expect(institution).toHaveCount(0);
+    expect((await unit.boundingBox())!.x).toBeCloseTo(position!.x, 0);
+    await left.setInputFiles(narrow);
+    await expect(institution).toHaveJSProperty('naturalWidth', 2);
+    await expect(preview).toContainText('Fecha realizada');
+    await expect(preview).toContainText('Firma del custodio');
     await button('Actividades').click();
     await button('Quitar actividad 1').click();
     await expect(dialog.getByLabel('Actividad 1', { exact: true })).toHaveValue(
@@ -982,6 +1013,10 @@ test('MAN-013 MAN-014 edits and reviews the template and uses the visit edition 
     await button('Quitar actividad 9').click();
     await expect(preview.getByRole('row')).toHaveCount(9);
     await button('Textos y firmas').click();
+    await dialog
+      .getByLabel('Título en las propiedades del PDF')
+      .fill('Mantenimiento del laboratorio');
+    await expect(preview).not.toContainText('Mantenimiento del laboratorio');
     await dialog.getByLabel('Firma del técnico').fill('Técnico de prueba');
     await expect(preview).toContainText('Técnico de prueba');
     await button('Guardar borrador').click();
@@ -989,6 +1024,8 @@ test('MAN-013 MAN-014 edits and reviews the template and uses the visit edition 
     expect((await config.get()).get('version')).toBe(0);
     await page.setViewportSize({ width: 320, height: 720 });
     await button('Continuar borrador').click();
+    await expect(institution).toHaveJSProperty('naturalWidth', 2);
+    await expect(unit).toHaveJSProperty('naturalWidth', 5);
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await button('Publicar plantilla').click();
     await expect(preview.getByRole('row')).toHaveCount(9);
@@ -999,6 +1036,7 @@ test('MAN-013 MAN-014 edits and reviews the template and uses the visit edition 
     await button('Confirmar publicación').click();
     await expect(button('Usar versión 1 como borrador')).toBeEnabled();
     await button('Usar versión inicial como borrador').click();
+    await expect(preview.getByRole('img')).toHaveCount(0);
     await expect(preview.getByRole('row')).toHaveCount(10);
     await button('Cancelar').click();
     await expect(dialog).toHaveCount(0);

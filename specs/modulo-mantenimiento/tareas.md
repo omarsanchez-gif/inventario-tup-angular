@@ -65,3 +65,8 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 
 - [x] Presentar el resultado de las invitaciones con el estilo compartido y distinguir el guardado de cada envío.
 - [x] Integrar por desarrollo y main, [comprobar el aviso en staging y retirar la muestra de MAN-047](pruebas.md#notificación-de-invitación-enviada).
+
+## Correcciones generales · Etapa 6
+
+- [x] Aplicar RN-MAN-046 en el editor y la hoja PDF, con dos logotipos independientes y compatibilidad de versiones.
+- [ ] Verificar MAN-048 en emuladores, integrar por desarrollo y main, publicar y revisar visualmente en staging.

@@ -1,21 +1,30 @@
 @let t = template();
 <article aria-label="Vista previa con datos ficticios">
-  <header>
-    @if (t.logoInstitucion) {
-      <img [src]="t.logoInstitucion" alt="Logotipo institucional" />
-    }
-    <div>
-      <strong>{{ t.institucion }}</strong>
-      <div>{{ t.unidad }}</div>
-    </div>
-    @if (t.logoUnidad) {
-      <img [src]="t.logoUnidad" alt="Logotipo de la unidad" />
-    }
-  </header>
-  <h3>{{ t.titulo }}</h3>
+  @if (t.logoInstitucion || t.logoUnidad) {
+    <header>
+      @if (t.logoInstitucion) {
+        <img [src]="t.logoInstitucion" alt="Logotipo institucional" />
+      }
+      @if (t.logoUnidad) {
+        <img class="unit" [src]="t.logoUnidad" alt="Logotipo de la unidad" />
+      }
+    </header>
+  }
   <div class="meta">
-    <strong>PC de ejemplo · TUP-DEMO</strong><span>Área de ejemplo · 15/01/2027</span>
+    <span>Placa: TUP-DEMO</span>
+    <span>Fecha programada: 15/01/2027</span>
   </div>
+  <dl>
+    <dt>Horario</dt>
+    <dd>08:00 – 10:00 (Cancún)</dd>
+    <dt>Equipo</dt>
+    <dd>Computadora de escritorio</dd>
+    <dt>Área</dt>
+    <dd>Laboratorio de cómputo</dd>
+    <dt>Custodio</dt>
+    <dd>Persona de ejemplo</dd>
+  </dl>
+  <p class="written-date">Fecha realizada:</p>
   @if (t.instrucciones) {
     <p>{{ t.instrucciones }}</p>
   }
@@ -29,7 +38,9 @@
     <tbody>
       @for (row of t.actividades; track row.id; let i = $index) {
         <tr>
-          <td>{{ i + 1 }}. {{ row.label }}</td>
+          <td>
+            <span>{{ i < 9 ? '0' : '' }}{{ i + 1 }}</span> {{ row.label }}
+          </td>
           <td></td>
         </tr>
       }
@@ -39,8 +50,8 @@
     <p>{{ t.constancia }}</p>
   }
   <div class="signatures">
-    <strong>{{ t.firmaTecnico }}</strong
-    ><strong>{{ t.firmaUsuario }}</strong>
+    <span>{{ t.firmaTecnico }}</span>
+    <span>{{ t.firmaUsuario }}</span>
   </div>
   @if (t.pie) {
     <footer>{{ t.pie }}</footer>

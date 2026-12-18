@@ -30,7 +30,7 @@ export class MaintenanceSample {
 })
 export class MaintenanceSettingsPage {
   protected readonly view = inject(SettingsFacade);
-  protected readonly tabs = ['Identidad', 'Actividades', 'Textos y firmas'];
+  protected readonly tabs = ['Logotipos', 'Actividades', 'Textos y firmas'];
   protected readonly panel = signal(0);
   protected readonly fields = templateFields;
   protected readonly logos = logos;

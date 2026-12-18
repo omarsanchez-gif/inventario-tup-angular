@@ -373,6 +373,14 @@ En «Realizadas» se comprobaron la observación, la fecha real, las nueve activ
 
 **Verificación visual.** En la sesión administrativa a 1280 px se comprobó «Programar mantenimiento» en el menú y a la derecha del encabezado de Ver mantenimientos generales. A 320 px el botón se situó bajo el título y mantuvo más de 44 px de alto. La página y el destino no presentaron desplazamiento horizontal. El clic en escritorio y Enter en móvil abrieron `/mantenimiento/programar` con el nuevo título de página y pestaña, la búsqueda vacía, cero equipos seleccionados y sin diálogo abierto. Volver restituyó la consulta general. No se crearon ni modificaron visitas, no se reservaron cupos ni se enviaron correos en staging. Las pruebas de permisos y de escritura se realizaron en emuladores.
 
+## Hoja de campo con dos logotipos
+
+- MAN-048: comparar muestra y PDF con Placa.pdf. Verificar carga, sustitución, retirada y posición independiente de logotipos sin nombres impresos ni editables, versiones anteriores sin migrar, título en propiedades, datos de la visita, orden de actividades, observaciones en blanco y firmas. Revisar una y varias hojas, 320 px, autorización y ausencia de cambios en la visita al imprimir. <!-- trace:required -->
+
+**Verificación local del 18 de diciembre de 2026.** Pasaron cinco pruebas del PDF, dos de Angular, una de integración con emuladores, dos recorridos de Chromium y ocho controles de trazabilidad. Se verificaron lint, guardia visual y compilaciones de Functions y Angular para staging. Antes de la ejecución se corrigieron la alineación tipada de PDFKit, la lectura UTF-16BE del título en la prueba y la invocación local de los ejecutables de emulación y navegador.
+
+Se comparó la hoja carta renderizada con el boceto usando sus imágenes solo en una muestra local. Caben nueve actividades y dos firmas. Con 30 actividades largas se revisó la paginación de cinco hojas. Se probaron ambos logos, cada uno por separado, ninguno, la sustitución, retirada y la recuperación desde borrador a 320 px. La plantilla anterior se leyó sin reescribirla y la generación conservó la visita. Chromium comprobó la descarga del mismo archivo de la vista previa, la impresión y la retirada al perder acceso.
+
 ## Notificación de invitación enviada
 
 - MAN-047: verificar «Invitación enviada» únicamente con aceptación del servicio, incluida la reprogramación. Comprobar fecha y franja, placa y recuentos en lotes completos, mixtos y con conflictos. Descartar el éxito ante simulación, falta de custodio o dirección, desactivación, procesamiento, fallo, incertidumbre y ausencia de registro. Verificar el anuncio accesible y la visibilidad a 320 px, el retiro de resultados al revocar el permiso y la ausencia de envíos adicionales. <!-- trace:required -->
