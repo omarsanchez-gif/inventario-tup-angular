@@ -53,6 +53,9 @@ export class ClosureFacade {
   readonly saving = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
+  readonly confirmation = signal<{ placa: string; fechaRealizada: string; correo: string } | null>(
+    null,
+  );
   readonly today = signal('');
   readonly date = signal('');
   readonly observations = signal('');
@@ -105,6 +108,7 @@ export class ClosureFacade {
     this.observations.set('');
     this.findings.set([]);
     this.notice.set('');
+    this.confirmation.set(null);
     this.error.set('');
     this.retry = undefined;
   }
@@ -213,12 +217,11 @@ export class ClosureFacade {
         this.notice.set('Hallazgo resuelto.');
       } else {
         this.clear();
-        this.notice.set(
-          'Mantenimiento realizado para ' +
-            row.placa +
-            '. Consulte el detalle en Realizadas. ' +
-            noticeLabels[result.avisoCorreo ?? 'sin_registro'],
-        );
+        this.confirmation.set({
+          placa: row.placa,
+          fechaRealizada: result.fechaRealizada,
+          correo: noticeLabels[result.avisoCorreo ?? 'sin_registro'],
+        });
       }
       this.general.refresh();
     } catch (e) {

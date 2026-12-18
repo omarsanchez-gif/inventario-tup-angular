@@ -373,6 +373,12 @@ En «Realizadas» se comprobaron la observación, la fecha real, las nueve activ
 
 **Verificación visual.** En la sesión administrativa a 1280 px se comprobó «Programar mantenimiento» en el menú y a la derecha del encabezado de Ver mantenimientos generales. A 320 px el botón se situó bajo el título y mantuvo más de 44 px de alto. La página y el destino no presentaron desplazamiento horizontal. El clic en escritorio y Enter en móvil abrieron `/mantenimiento/programar` con el nuevo título de página y pestaña, la búsqueda vacía, cero equipos seleccionados y sin diálogo abierto. Volver restituyó la consulta general. No se crearon ni modificaron visitas, no se reservaron cupos ni se enviaron correos en staging. Las pruebas de permisos y de escritura se realizaron en emuladores.
 
+## Aviso de mantenimiento realizado
+
+- MAN-050: verificar que únicamente un cierre confirmado muestre el aviso verde con icono, placa, fecha realizada, indicación de Realizadas y estado del correo independiente. Cubrir cierre rápido y detallado, cancelación, errores, revocación, respuesta tardía y retirada del aviso. Comprobar anuncio accesible, visibilidad y ancho en escritorio y a 320 px. Verificar en staging con visitas sintéticas sin custodio y retirar la muestra. <!-- trace:required -->
+
+**Validación local.** Se aprobaron las 12 pruebas de la fachada de cierre, ocho de trazabilidad y dos recorridos en Chromium con emuladores. Se comprobaron los nueve estados de correo y la ausencia del dato, el descarte de respuestas tardías, los conflictos y la revocación. A 320 px ambos cierres mostraron la placa y la fecha realizada en el aviso de éxito, separado del resultado «Sin custodio. No se envió correo». La notificación quedó visible sin desplazamiento horizontal y se retiró al cambiar de vista. Pasaron lint, la guardia visual y la compilación de staging.
+
 ## Confirmación de mantenimiento
 
 - MAN-049: comprobar a 1280 y 320 px la identificación de la visita, fecha real, observaciones y privacidad. Verificar lista desplegable, declaración explícita, cancelación sin escritura, captura pendiente sin cierre rápido y cierre detallado con hallazgos. Revisar foco, ancho, validación, guardado único y revocación. Confirmar cierres solo en emuladores. <!-- trace:required -->

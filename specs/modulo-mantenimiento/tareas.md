@@ -75,3 +75,8 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 
 - [x] Resumir el diálogo de cierre y comprobar sus tres variantes según RN-MAN-047.
 - [x] Integrar por desarrollo y main, publicar Hosting y documentar [MAN-049](pruebas.md#confirmación-de-mantenimiento) en staging.
+
+## Correcciones generales · Etapa 8
+
+- [x] Distinguir el éxito del cierre y el resultado del correo en ambas formas de confirmación según RN-MAN-048 y probar MAN-050.
+- [ ] Integrar por desarrollo y main, publicar Hosting y comprobar el aviso en staging.
