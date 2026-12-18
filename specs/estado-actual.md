@@ -2,7 +2,9 @@
 
 ## Estado de staging al 18 de diciembre de 2026
 
-**Mantenimiento · Correcciones generales, etapa 7 verificada.** En Ver mantenimientos generales, «Cerrar mantenimiento» resume la cita y ofrece las acciones que corresponden al avance de la visita. Hosting de `inventario-stg` sirve `aeec19857ce35b77` desde `57134bf`. [Verificación de MAN-049](modulo-mantenimiento/pruebas.md#confirmación-de-mantenimiento). Queda pendiente para la etapa 8 el aviso verde después de confirmar.
+**Mantenimiento · Correcciones generales, etapa 8 verificada.** La agenda muestra «Mantenimiento realizado correctamente» en verde después del cierre rápido o detallado. El resultado del correo aparece por separado. Hosting de `inventario-stg` sirve `4bda50a47b30786f` desde `a0cc234`. [Verificación de MAN-050](modulo-mantenimiento/pruebas.md#aviso-de-mantenimiento-realizado). El rediseño del detalle de las visitas queda pendiente para la etapa 9.
+
+**Mantenimiento · Correcciones generales, etapa 7 verificada.** En Ver mantenimientos generales, «Cerrar mantenimiento» resume la cita y ofrece las acciones que corresponden al avance de la visita. [Verificación de MAN-049](modulo-mantenimiento/pruebas.md#confirmación-de-mantenimiento).
 
 **Mantenimiento · Correcciones generales, etapa 6 verificada.** La plantilla y la hoja de campo permiten dos logotipos independientes. La versión 1 sigue vigente con el logotipo institucional. Para utilizar el segundo en visitas nuevas, Administración puede elegirlo en Logotipos, revisar los textos de firma y publicar una nueva versión. [Evidencia de MAN-048](modulo-mantenimiento/pruebas.md#hoja-de-campo-con-dos-logotipos).
 

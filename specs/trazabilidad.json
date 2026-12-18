@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "aviso-cierre-a0cc234",
+      "sha": "a0cc23412c913e9f2f94b250273263b217f75ed0",
+      "status": "passed",
+      "command": "Actions validate 50365247642, Chromium a 320 px con emuladores y revisión visual en Brave de escritorio en inventario-stg",
+      "result": "461 pruebas aprobadas. Aviso verde de ambos cierres separado del correo en Hosting 4bda50a47b30786f. Un evento por visita, sin envíos. Nueve documentos temporales retirados.",
+      "criteria": ["MAN-050"]
+    },
+    {
       "id": "confirmacion-mantenimiento-57134bf",
       "sha": "57134bf0b12392e2c5bc7a9065017aef6a37db00",
       "status": "passed",
@@ -1202,7 +1210,8 @@
       "criterion": "MAN-050",
       "verification": "browser",
       "tests": ["src/app/features/maintenance/closure.facade.spec.ts", "e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "aviso-cierre-a0cc234"
     },
     {
       "requirement": "RN-MAN-047",

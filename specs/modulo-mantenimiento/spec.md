@@ -173,3 +173,5 @@ Se conservan la navegación por teclado, los controles desde 320 px, la cancelac
 **RN-MAN-048. Aviso de cierre.** En Ver mantenimientos generales, cuando el servidor confirma el cierre rápido o detallado, el diálogo se cierra y la agenda muestra «Mantenimiento realizado correctamente» con el estilo verde de éxito compartido, icono, placa, fecha realizada y una indicación para consultar Realizadas. El resultado del correo se informa por separado según RN-MAN-030 y RN-MAN-031. La falta de custodio o un fallo de correo conservan el éxito del cierre. La aceptación del envío no acredita la recepción.
 
 El aviso se anuncia como estado, se trae a la vista desde 320 px y permanece al actualizarse la agenda tras el cierre. Se retira al cambiar de vista, iniciar otra acción sobre una visita o perder sesión, permisos o cobertura. Cancelar, guardar avances, resolver hallazgos, una solicitud pendiente, un error, un conflicto o una respuesta fuera de contexto nunca producen esta confirmación. Se conservan los contratos de cierre y de envío.
+
+[Verificación de MAN-050](pruebas.md#aviso-de-mantenimiento-realizado).
