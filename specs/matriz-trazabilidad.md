@@ -220,7 +220,7 @@ La lectura del titular RN-RESP-005 y la consulta RN-RESP-008 se verifican en [RE
 
 RN-RESP-016 y RN-RESP-017 vinculan la devolución, la anulación y la sustitución a RESP-019–022. [Verificación de la etapa 9](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9).
 
-RN-MAN-045 cubre la [notificación de invitación enviada, MAN-047](modulo-mantenimiento/pruebas.md#notificación-de-invitación-enviada).
+RN-MAN-045 se verificó en staging con la [notificación de invitación enviada, MAN-047](modulo-mantenimiento/pruebas.md#notificación-de-invitación-enviada).
 
 RN-MAN-044 se verificó en staging con la [prueba de acceso a Programar mantenimiento, MAN-046](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
 
