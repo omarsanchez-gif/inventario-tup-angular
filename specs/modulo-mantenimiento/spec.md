@@ -159,3 +159,9 @@ En lotes, reservar el éxito global para todos los equipos confirmados con enví
 En carta vertical, placa y fecha programada comparten una línea sobre los datos de horario si existe, equipo, área del activo y custodio. La fecha realizada se completa a mano. La tabla de dos columnas iguales lleva cabecera azul petróleo, actividades numeradas desde 01 con su texto y observaciones en blanco. Las nueve oficiales con datos habituales caben en una hoja. Debe haber espacio para firmar como responsable y custodio, respetando los rótulos personalizados. En varias hojas se repiten logotipos y datos de visita, se numeran las páginas y se conservan las filas y las firmas completas. Rigen RN-MAN-013 a RN-MAN-016.
 
 [Verificación de MAN-048](pruebas.md#hoja-de-campo-con-dos-logotipos).
+
+## Correcciones generales · Etapa 7
+
+**RN-MAN-047. Confirmación de mantenimiento.** En Ver mantenimientos generales, el diálogo de cierre utiliza el ancho normal de AppDialog y resume equipo, placa, área y cita. Conserva la fecha real, las observaciones opcionales y un aviso breve que distingue los datos del correo de las notas internas. Sin captura, la lista de la visita se puede desplegar y la declaración de realización sin anomalías empieza desmarcada. Se indica cuándo usar «Registrar actividades». Con avances pendientes se muestra cuántos faltan y se permite completar el registro. Con la lista completa se conserva el cierre detallado con hallazgos internos opcionales y se advierte que las actividades quedarán en solo lectura.
+
+Se conservan la navegación por teclado, los controles desde 320 px, la cancelación sin escritura y las garantías de RN-MAN-026 a RN-MAN-032 y RN-MAN-042. El aviso posterior al cierre y el detalle de visitas realizadas quedan fuera de esta corrección.
