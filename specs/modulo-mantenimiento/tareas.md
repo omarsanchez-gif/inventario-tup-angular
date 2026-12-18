@@ -60,3 +60,8 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 - [x] Unificar los accesos a Programar mantenimiento y conservar la ruta, los permisos y el filtro de placa de Activos.
 - [x] Probar el acceso desde la lista general, el retiro del permiso y el diseño móvil.
 - [x] Integrar por desarrollo y main, publicar Hosting y [verificar visualmente MAN-046 en staging](pruebas.md#acceso-a-programar-mantenimiento).
+
+## Correcciones generales · Etapa 5
+
+- [x] Presentar el resultado de las invitaciones con el estilo compartido y distinguir el guardado de cada envío.
+- [ ] Verificar MAN-047, integrar por desarrollo y main, comprobar el aviso en staging y retirar la muestra.

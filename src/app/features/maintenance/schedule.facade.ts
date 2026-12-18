@@ -10,7 +10,7 @@ import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
 import { ScheduleGateway } from './schedule.gateway';
 
-import { noticeLabels } from './notice-labels';
+import { scheduleNotice } from './schedule-notice';
 
 @Injectable()
 export class ScheduleFacade {
@@ -37,9 +37,7 @@ export class ScheduleFacade {
   readonly targets = computed(() => (this.dialog() === 'programar' ? this.free() : this.booked()));
   readonly busy = signal(false);
   readonly error = signal('');
-  readonly notice = signal('');
-  readonly confirmed = signal<{ placa: string; aviso: string }[]>([]);
-  readonly failures = signal<string[]>([]);
+  readonly notice = signal<ReturnType<typeof scheduleNotice> | null>(null);
   readonly date = signal('');
   readonly slot = signal('');
   readonly hours = signal<AvailableHours | null>(null);
@@ -74,9 +72,7 @@ export class ScheduleFacade {
     this.busy.set(false);
     this.dialog.set(null);
     this.error.set('');
-    this.notice.set('');
-    this.confirmed.set([]);
-    this.failures.set([]);
+    this.notice.set(null);
   }
   private capture() {
     const revision = this.revision,
@@ -184,10 +180,11 @@ export class ScheduleFacade {
     );
   });
   async save(date: string) {
+    const mode = this.dialog();
     if (
       this.busy() ||
       !this.scope() ||
-      !this.dialog() ||
+      !mode ||
       !this.validDate(date) ||
       date !== this.date() ||
       !this.ready()
@@ -202,9 +199,7 @@ export class ScheduleFacade {
       stale = new Set<string>(),
       failed: string[] = [];
     this.busy.set(true);
-    this.failures.set([]);
-    this.notice.set('');
-    this.confirmed.set([]);
+    this.notice.set(null);
     const write = async (row: ScheduleCandidate) => {
       const key = JSON.stringify([
         date,
@@ -267,16 +262,13 @@ export class ScheduleFacade {
         (ids) => new Set([...ids].filter((id) => !updated.has(id) && !stale.has(id))),
       );
       for (const id of [...updated.keys(), ...stale]) this.tokens.delete(id);
-      this.notice.set('Visitas confirmadas: ' + updated.size + ' de ' + targets.length + '.');
-      this.confirmed.set(
-        targets
-          .filter((row) => updated.has(row.id))
-          .map((row) => ({
-            placa: row.placa,
-            aviso: noticeLabels[notifications.get(row.id) ?? 'sin_registro'],
-          })),
-      );
-      this.failures.set(failed);
+      const confirmed = targets
+        .filter((row) => updated.has(row.id))
+        .map((row) => ({
+          placa: row.placa,
+          status: notifications.get(row.id) ?? ('sin_registro' as const),
+        }));
+      this.notice.set(scheduleNotice(mode, date, franja, confirmed, failed));
       this.dialog.set(null);
       this.resetHours();
     } finally {
