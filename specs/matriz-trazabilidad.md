@@ -222,7 +222,7 @@ RN-RESP-016 y RN-RESP-017 vinculan la devoluci처n, la anulaci처n y la sustituci�
 
 RN-MAN-045 se verific처 en staging con la [notificaci처n de invitaci처n enviada, MAN-047](modulo-mantenimiento/pruebas.md#notificaci처n-de-invitaci처n-enviada).
 
-RN-MAN-046 corresponde al [formato de campo con dos logotipos, MAN-048](modulo-mantenimiento/pruebas.md#hoja-de-campo-con-dos-logotipos).
+RN-MAN-046 se verific처 en staging con el [formato de campo con dos logotipos, MAN-048](modulo-mantenimiento/pruebas.md#hoja-de-campo-con-dos-logotipos).
 
 RN-MAN-044 se verific처 en staging con la [prueba de acceso a Programar mantenimiento, MAN-046](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
 

@@ -69,4 +69,4 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 ## Correcciones generales · Etapa 6
 
 - [x] Aplicar RN-MAN-046 en el editor y la hoja PDF, con dos logotipos independientes y compatibilidad de versiones.
-- [ ] Verificar MAN-048 en emuladores, integrar por desarrollo y main, publicar y revisar visualmente en staging.
+- [x] Verificar [MAN-048](pruebas.md#hoja-de-campo-con-dos-logotipos) en emuladores, integrar por desarrollo y main, publicar y revisar visualmente en staging.

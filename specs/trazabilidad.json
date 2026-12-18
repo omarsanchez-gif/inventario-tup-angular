@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "hoja-mantenimiento-0177946",
+      "sha": "0177946bc9af3f810cd969738b9cd28a29c77cfc",
+      "status": "passed",
+      "command": "Actions validate 50335715864, editor a 1280 y 320 px y revisión del PDF descargado en inventario-stg",
+      "result": "451 pruebas aprobadas. Dos logotipos configurables. PDF de una hoja con la versión 1 intacta. Hosting ccce4b76145944ac y cinco documentos temporales retirados.",
+      "criteria": ["MAN-048"]
+    },
+    {
       "id": "invitacion-enviada-1096ed2",
       "sha": "1096ed2566addd1366a50ca07588af49d244f7a1",
       "status": "passed",
@@ -1190,7 +1198,8 @@
         "functions/src/users-emulator.spec.ts",
         "e2e/inventory.spec.ts"
       ],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "hoja-mantenimiento-0177946"
     },
     {
       "requirement": "RN-MAN-045",
