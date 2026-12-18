@@ -363,24 +363,18 @@
 @if (closure.row(); as row) {
   <app-dialog
     [title]="row.cierre ? 'Detalle del mantenimiento' : 'Cerrar mantenimiento'"
-    [wide]="!!row.cierre"
     [dismissible]="!closure.saving()"
     (dismissed)="closure.dismiss()"
   >
-    @if (row.cierre) {
-      <p class="dialog__help">{{ row.placa }} · {{ row.equipo }} · {{ row.area }}</p>
-      <p>Fecha programada · {{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}</p>
-    } @else {
-      <div class="closure-equipment">
-        <app-icon name="maintenance" />
+    <div class="closure-equipment">
+      <app-icon name="maintenance" />
+      <div>
+        <strong>{{ row.placa }} · {{ row.equipo }}</strong>
         <div>
-          <strong>{{ row.placa }} · {{ row.equipo }}</strong>
-          <div>
-            {{ row.area }} · Cita del {{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}
-          </div>
+          {{ row.area }} · Cita del {{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}
         </div>
       </div>
-    }
+    </div>
     @if (closure.loading()) {
       <p role="status">Consultando mantenimiento…</p>
     }
@@ -392,100 +386,7 @@
     }
     @if (closure.record(); as record) {
       @if (closure.detail(); as detail) {
-        <div class="dialog-form visit-summary">
-          <p>
-            Realizado el <strong>{{ formatDate(detail.fechaRealizada) }}</strong> por
-            {{ detail.tecnico }}.
-          </p>
-          <p><strong>Aviso de conclusión</strong><br />{{ closure.emailStatus() }}</p>
-          <p>
-            <strong>Observaciones</strong><br />{{ detail.observaciones || 'Sin observaciones' }}
-          </p>
-          <details>
-            <summary>Actividades registradas ({{ record.actividades.length }})</summary>
-            <ol>
-              @for (answer of record.actividades; track answer.id; let i = $index) {
-                <li>
-                  {{ closure.definitions()[i].label }}
-                  <strong>{{ answer.estado === 'realizada' ? 'Realizada' : 'No aplica' }}</strong>
-                  @if (answer.observacion) {
-                    <p>{{ answer.observacion }}</p>
-                  }
-                </li>
-              }
-            </ol>
-          </details>
-          <h3>Hallazgos</h3>
-          @for (item of detail.hallazgos; track $index; let i = $index) {
-            <section class="activity">
-              <strong>{{ i + 1 }}. {{ item.solucion ? 'Resuelto' : 'Pendiente' }}</strong>
-              <p>{{ item.descripcion }}</p>
-              @if (item.solucion) {
-                <p><strong>Solución</strong><br />{{ item.solucion }}</p>
-                <p class="dialog__help">
-                  {{ item.resueltoPor }} · {{ formatDate(item.fechaResolucion ?? '') }}
-                </p>
-              } @else if (closure.canEdit()) {
-                @if (closure.selected() === i) {
-                  <form class="dialog-form" (submit)="$event.preventDefault(); closure.submit()">
-                    <div class="field">
-                      <label for="finding-answer">Nota de solución</label>
-                      <textarea
-                        #solution
-                        id="finding-answer"
-                        rows="3"
-                        required
-                        [maxLength]="maxLength"
-                        [value]="closure.solution()"
-                        [disabled]="closure.saving()"
-                        (input)="closure.solution.set(solution.value)"
-                      ></textarea>
-                    </div>
-                    <div class="dialog__actions">
-                      <button
-                        type="button"
-                        class="button button--secondary"
-                        [disabled]="closure.saving()"
-                        (click)="closure.select(null)"
-                      >
-                        Cancelar
-                      </button>
-                      <button
-                        type="submit"
-                        class="button button--primary"
-                        [disabled]="!closure.solution().trim() || closure.saving()"
-                      >
-                        {{ closure.saving() ? 'Guardando…' : 'Confirmar solución' }}
-                      </button>
-                    </div>
-                  </form>
-                } @else {
-                  <button
-                    type="button"
-                    class="button button--secondary"
-                    [attr.aria-label]="'Resolver hallazgo ' + (i + 1)"
-                    [disabled]="closure.selected() !== null"
-                    (click)="closure.select(i)"
-                  >
-                    Resolver hallazgo
-                  </button>
-                }
-              }
-            </section>
-          } @empty {
-            <p>Sin hallazgos</p>
-          }
-          <div class="dialog__actions">
-            <button
-              class="button button--secondary"
-              type="button"
-              [disabled]="closure.saving()"
-              (click)="closure.dismiss()"
-            >
-              Cerrar
-            </button>
-          </div>
-        </div>
+        <app-maintenance-detail [detail]="detail" [custodian]="row.custodio" />
       } @else if (closure.pending() && !closure.quick()) {
         <div role="status">
           <strong

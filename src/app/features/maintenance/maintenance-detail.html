@@ -1,0 +1,160 @@
+@let visit = detail();
+<dl class="facts">
+  <div>
+    <dt>Fecha realizada</dt>
+    <dd>{{ formatDate(visit.fechaRealizada) }}</dd>
+  </div>
+  <div>
+    <dt>Técnico</dt>
+    <dd>{{ visit.tecnico }}</dd>
+  </div>
+  <div>
+    <dt>Custodio al cierre</dt>
+    <dd>{{ custodian() || 'Sin custodio registrado' }}</dd>
+  </div>
+</dl>
+
+<section>
+  <h3>Observaciones</h3>
+  <p [class.muted]="!visit.observaciones">{{ visit.observaciones || 'Sin observaciones' }}</p>
+</section>
+
+@if (visit.hallazgos.length) {
+  <section aria-labelledby="findings-title">
+    <div class="line">
+      <h3 id="findings-title">Hallazgos</h3>
+      <span class="muted">{{ findings() }}</span>
+    </div>
+    @for (item of visit.hallazgos; track $index; let i = $index) {
+      <article>
+        <div class="line">
+          <h4>Hallazgo {{ i + 1 }}</h4>
+          @if (item.solucion !== null) {
+            <span class="badge badge--active">Resuelto</span>
+          } @else {
+            <span class="badge badge--inactive">Pendiente</span>
+          }
+        </div>
+        <p>{{ item.descripcion }}</p>
+        @if (item.solucion !== null) {
+          <div class="solution">
+            <strong>Solución</strong>
+            <p>{{ item.solucion }}</p>
+            <div class="muted">
+              {{ item.resueltoPor }} · {{ formatDate(item.fechaResolucion ?? '') }}
+            </div>
+          </div>
+        } @else if (closure.canEdit()) {
+          @if (closure.selected() === i) {
+            <form class="dialog-form" (submit)="$event.preventDefault(); closure.submit()">
+              <div class="field">
+                <label for="finding-answer">Nota de solución</label>
+                <textarea
+                  #solution
+                  id="finding-answer"
+                  rows="3"
+                  required
+                  [maxLength]="maxLength"
+                  [value]="closure.solution()"
+                  [disabled]="closure.saving()"
+                  (input)="closure.solution.set(solution.value)"
+                ></textarea>
+              </div>
+              <div class="dialog__actions">
+                <button
+                  type="button"
+                  class="button button--secondary"
+                  [disabled]="closure.saving()"
+                  (click)="closure.select(null)"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  class="button button--primary"
+                  [disabled]="!closure.solution().trim() || closure.saving()"
+                >
+                  {{ closure.saving() ? 'Guardando…' : 'Confirmar solución' }}
+                </button>
+              </div>
+            </form>
+          } @else {
+            <button
+              type="button"
+              class="button button--secondary"
+              [attr.aria-label]="'Resolver hallazgo ' + (i + 1)"
+              [disabled]="closure.selected() !== null"
+              (click)="closure.select(i)"
+            >
+              Resolver hallazgo
+            </button>
+          }
+        }
+      </article>
+    }
+  </section>
+} @else {
+  <div class="clear"><app-icon name="activate" /> Sin hallazgos</div>
+}
+
+<div class="disclosure-list">
+  <section class="disclosure">
+    <h3 class="disclosure__heading">
+      <button
+        type="button"
+        class="disclosure__trigger"
+        [attr.aria-expanded]="expanded()"
+        aria-controls="visit-activities"
+        (click)="expanded.set(!expanded())"
+      >
+        <span class="disclosure__label"
+          >Actividades registradas ({{ visit.actividades.length }})</span
+        >
+        <span class="disclosure__summary">{{ activitySummary() }}</span>
+        <app-icon class="disclosure__icon" name="next" />
+      </button>
+    </h3>
+    <div
+      id="visit-activities"
+      class="disclosure__panel-motion"
+      [class.disclosure__panel-motion--expanded]="expanded()"
+      [attr.aria-hidden]="expanded() ? null : 'true'"
+      [attr.inert]="expanded() ? null : ''"
+    >
+      <div class="disclosure__panel-clip">
+        <div class="disclosure__panel">
+          <ol>
+            @for (answer of visit.actividades; track answer.id; let i = $index) {
+              <li>
+                <div class="answer">
+                  <span>{{ closure.definitions()[i].label }}</span>
+                  <strong [class.done]="answer.estado === 'realizada'">{{
+                    answer.estado === 'realizada' ? 'Realizada' : 'No aplica'
+                  }}</strong>
+                </div>
+                @if (answer.observacion) {
+                  <p class="muted">
+                    <strong>{{ answer.estado === 'noAplica' ? 'Motivo' : 'Nota' }}</strong> ·
+                    {{ answer.observacion }}
+                  </p>
+                }
+              </li>
+            }
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="muted"><strong>Aviso de conclusión</strong> · {{ closure.emailStatus() }}</div>
+<footer class="dialog__actions">
+  <button
+    type="button"
+    class="button button--secondary"
+    [disabled]="closure.saving()"
+    (click)="closure.dismiss()"
+  >
+    Cerrar
+  </button>
+</footer>

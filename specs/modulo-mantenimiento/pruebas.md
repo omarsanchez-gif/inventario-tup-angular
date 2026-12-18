@@ -373,6 +373,14 @@ En «Realizadas» se comprobaron la observación, la fecha real, las nueve activ
 
 **Verificación visual.** En la sesión administrativa a 1280 px se comprobó «Programar mantenimiento» en el menú y a la derecha del encabezado de Ver mantenimientos generales. A 320 px el botón se situó bajo el título y mantuvo más de 44 px de alto. La página y el destino no presentaron desplazamiento horizontal. El clic en escritorio y Enter en móvil abrieron `/mantenimiento/programar` con el nuevo título de página y pestaña, la búsqueda vacía, cero equipos seleccionados y sin diálogo abierto. Volver restituyó la consulta general. No se crearon ni modificaron visitas, no se reservaron cupos ni se enviaron correos en staging. Las pruebas de permisos y de escritura se realizaron en emuladores.
 
+## Detalle del mantenimiento
+
+- MAN-051: comprobar desde Realizadas y Con hallazgos pendientes el resumen de cierre, fechas, custodio, observaciones, correo, actividades plegadas y motivos de No aplica. Verificar estados vacíos, hallazgos mixtos, resolución individual, cancelación, permiso de consulta, revocación y ausencia de escrituras al consultar. Revisar teclado, textos largos y ancho en escritorio y a 320 px. <!-- trace:required -->
+
+**Validación local.** Pasaron 14 pruebas de Angular sobre consulta y cierre, ocho de trazabilidad y tres recorridos de Chromium con emuladores. Se comprobó la lectura por el área de realización después de trasladar el equipo, la ausencia de acciones de resolución con solo Ver, el foco de la nota, la cancelación sin eventos, la solución individual y el retiro del diálogo por revocación. Se verificaron textos largos, el motivo de No aplica, Enter, Espacio, Escape y retorno del foco. Hubo revisión visual en escritorio y a 320 px.
+
+En el primer arranque el servidor de pruebas agotó el tiempo antes de ejecutar casos. Al repetir apareció una discrepancia de singular y plural en el resumen mixto. Se separaron los conteos de pendientes y resueltos en el detalle. La repetición final pasó sin ampliar límites.
+
 ## Aviso de mantenimiento realizado
 
 - MAN-050: verificar que únicamente un cierre confirmado muestre el aviso verde con icono, placa, fecha realizada, indicación de Realizadas y estado del correo independiente. Cubrir cierre rápido y detallado, cancelación, errores, revocación, respuesta tardía y retirada del aviso. Comprobar anuncio accesible, visibilidad y ancho en escritorio y a 320 px. Verificar en staging con visitas sintéticas sin custodio y retirar la muestra. <!-- trace:required -->
