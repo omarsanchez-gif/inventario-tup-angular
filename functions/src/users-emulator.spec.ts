@@ -2054,7 +2054,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
   }, 90000);
 
-  it('MAN-013 MAN-014 MAN-015 MAN-016 restricts publication and freezes each visit at scheduling even across changes', async () => {
+  it('MAN-013 MAN-014 MAN-015 MAN-016 MAN-048 restricts publication and freezes each visit at scheduling even across changes', async () => {
     const f = await seedMaintenance(firestore);
     const id = await createIdentity('plantilla-man6@tecplayacar.edu.mx', {
       authorized: true,
@@ -2102,7 +2102,9 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         actividades: [{ id: 'pieza', label: 'Pieza de ejemplo' }, initial.actividades[0]],
       };
       const save = { operation: 'draft', revision: 0, plantilla };
+      const previousNames = { institucion: 'Institución antigua', unidad: 'Unidad antigua' };
       for (const patch of [
+        previousNames,
         { actividades: [] },
         { actividades: [...plantilla.actividades, { id: 'otra', label: ' PIEZA de ejemplo ' }] },
         { actividades: [...plantilla.actividades, { id: 'pieza', label: 'Repetida' }] },
@@ -2114,6 +2116,11 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         expect((await admin({ ...save, plantilla: { ...plantilla, ...patch } })).status).toBe(400);
       }
       expect((await admin(save)).ok).toBe(true);
+      const draft = (await config.get()).get('borrador');
+      expect(draft).not.toHaveProperty('institucion');
+      expect(draft).not.toHaveProperty('unidad');
+      await config.update({ borrador: { ...draft, ...previousNames } });
+      expect((await (await admin({ operation: 'read' })).json()).result.borrador).toEqual(draft);
       await custody.set({ usuarioId: 'demo', nombre: 'Persona QA', fechaEntrega: Timestamp.now() });
       const first = (await (await run(create(f.assigned))).json()).result.visita;
       const firstRef = firestore.doc('mantenimientos/' + first.id);
@@ -2122,6 +2129,12 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       const race = await Promise.all([admin(publish), admin(publish)]);
       expect(race.filter((r) => r.ok)).toHaveLength(1);
       expect((await versions.get()).size).toBe(1);
+      const saved = (await versions.doc('1').get()).get('plantilla');
+      await versions.doc('1').update({ plantilla: { ...saved, ...previousNames } });
+      const legacy = await versions.doc('1').get();
+      expect(
+        (await (await admin({ operation: 'version', version: 1 })).json()).result.plantilla,
+      ).toEqual(saved);
       const request = create(f.shared);
       const visit = (await (await run(request)).json()).result.visita;
       const read = { operation: 'readActivities', visitaId: visit.id, areaId: f.area };
@@ -2172,6 +2185,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect(response.status).toBe(200);
       const file = (await response.json()).result;
       expect(file.plantillaVersion).toBe(1);
+      expect((await legacy.ref.get()).updateTime).toEqual(legacy.updateTime);
       expect(Buffer.from(file.pdfBase64, 'base64').toString('latin1')).toContain('/Subtype /Image');
       expect((await snapshot.ref.get()).updateTime).toEqual(snapshot.updateTime);
       expect((await snapshot.ref.collection('eventos').get()).size).toBe(3);

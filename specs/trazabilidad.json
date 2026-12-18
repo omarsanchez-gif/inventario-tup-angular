@@ -1182,6 +1182,17 @@
       "evidenceId": "programar-mantenimiento-fd67fd6"
     },
     {
+      "requirement": "RN-MAN-046",
+      "criterion": "MAN-048",
+      "verification": "browser",
+      "tests": [
+        "functions/src/maintenance-pdf.spec.ts",
+        "functions/src/users-emulator.spec.ts",
+        "e2e/inventory.spec.ts"
+      ],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-045",
       "criterion": "MAN-047",
       "verification": "browser",
