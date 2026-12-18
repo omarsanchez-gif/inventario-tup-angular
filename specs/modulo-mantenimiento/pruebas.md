@@ -379,6 +379,18 @@ En «Realizadas» se comprobaron la observación, la fecha real, las nueve activ
 
 **Validación local.** Pasaron lint, compilación de staging, ocho pruebas de trazabilidad, dos de la fachada de cierre y dos recorridos Chromium con emuladores. Se comprobó la lista desplegable con teclado, la devolución del foco al cancelar y el bloqueo de la confirmación sin declaración expresa. A 320 px se probó el paso al registro manual, la protección de avances previos, ambos cierres y el seguimiento de hallazgos con revocación de permisos.
 
+**Integración del 18 de diciembre de 2026.** `feat/mantenimiento-confirmacion-compacta` (`c7c3e37`) pasó por [#167](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/167) a [desarrollo, `55e7f28`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50351942945) y por [#168](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/168) a [main, `57134bf`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50353757945). Actions terminó en verde con 451 casos aprobados, incluidos 224 de Angular, 87 de Functions, 92 de emuladores, ocho de trazabilidad y 40 de Chromium. En Chromium, 39 pasaron directamente y uno de Responsivas necesitó un reintento automático al esperar «Cerrada sin emisión». La auditoría de ejecución registró seis avisos moderados. La instalación completa mantuvo 26 moderados, tres altos y dos críticos. Se conservaron las dependencias.
+
+**Revisión visual en inventario-stg.** Se publicó únicamente Hosting, de `ccce4b76145944ac` a `aeec19857ce35b77`. Los 37 archivos HTML, JS y CSS coincidieron byte a byte con la compilación. Se conservaron las 50 revisiones de Functions y la agenda mantuvo el mínimo de instancias en cero. En Ver mantenimientos generales se revisaron tres visitas ficticias a 1280 y 320 px. El diálogo ocupó 672 y 288 px respectivamente, sin desbordamiento horizontal y con desplazamiento vertical en móvil.
+
+| Visita            | Comprobación                                                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sin avances       | Enter desplegó las nueve actividades. Marcar la declaración habilitó «Confirmar mantenimiento». Cancelar devolvió el foco al botón de origen. |
+| Con avances       | «Actividades pendientes: 2 de 9» ofreció continuar por «Registrar actividades» y protegió el avance frente al cierre rápido.                  |
+| Registro completo | Se distinguieron observaciones y hallazgos internos. Agregar un hallazgo vacío deshabilitó «Confirmar cierre».                                |
+
+Se cancelaron los tres recorridos. Se verificó que los nueve documentos temporales conservaran su versión antes de retirarlos y se comprobó su ausencia posterior. La plantilla y su versión 1 permanecieron intactas. No se consumieron cupos ni se enviaron correos. Los cierres efectivos se probaron en emuladores.
+
 ## Hoja de campo con dos logotipos
 
 - MAN-048: comparar muestra y PDF con Placa.pdf. Verificar carga, sustitución, retirada y posición independiente de logotipos sin nombres impresos ni editables, versiones anteriores sin migrar, título en propiedades, datos de la visita, orden de actividades, observaciones en blanco y firmas. Revisar una y varias hojas, 320 px, autorización y ausencia de cambios en la visita al imprimir. <!-- trace:required -->
