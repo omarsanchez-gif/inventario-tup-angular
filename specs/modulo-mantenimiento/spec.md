@@ -167,3 +167,9 @@ En carta vertical, placa y fecha programada comparten una línea sobre los datos
 Se conservan la navegación por teclado, los controles desde 320 px, la cancelación sin escritura y las garantías de RN-MAN-026 a RN-MAN-032 y RN-MAN-042. El aviso posterior al cierre y el detalle de visitas realizadas quedan fuera de esta corrección.
 
 [Verificación de MAN-049](pruebas.md#confirmación-de-mantenimiento).
+
+## Correcciones generales · Etapa 8
+
+**RN-MAN-048. Aviso de cierre.** En Ver mantenimientos generales, cuando el servidor confirma el cierre rápido o detallado, el diálogo se cierra y la agenda muestra «Mantenimiento realizado correctamente» con el estilo verde de éxito compartido, icono, placa, fecha realizada y una indicación para consultar Realizadas. El resultado del correo se informa por separado según RN-MAN-030 y RN-MAN-031. La falta de custodio o un fallo de correo conservan el éxito del cierre. La aceptación del envío no acredita la recepción.
+
+El aviso se anuncia como estado, se trae a la vista desde 320 px y permanece al actualizarse la agenda tras el cierre. Se retira al cambiar de vista, iniciar otra acción sobre una visita o perder sesión, permisos o cobertura. Cancelar, guardar avances, resolver hallazgos, una solicitud pendiente, un error, un conflicto o una respuesta fuera de contexto nunca producen esta confirmación. Se conservan los contratos de cierre y de envío.

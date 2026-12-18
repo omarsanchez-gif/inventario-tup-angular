@@ -1,7 +1,16 @@
 import { showInterval } from '../../../../functions/src/maintenance-hours';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ChangeDetectionStrategy, Component, inject, computed, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { AppPagination } from '../../shared/ui/pagination/app-pagination';
 import { formatVisitDate, replyLabels } from '../../../../functions/src/maintenance-overview';
 import { GeneralMaintenanceFacade } from './general.facade';
@@ -23,6 +32,14 @@ import {
 })
 export class GeneralMaintenancePage {
   protected readonly closure = inject(ClosureFacade);
+  private readonly feedback = viewChild<ElementRef<HTMLElement>>('feedback');
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.feedback()?.nativeElement.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
   protected readonly findingSummary = findingSummary;
   protected changeMode(value: string) {
     if (value === 'realizadas' || value === 'programadas' || value === 'pendientes') {

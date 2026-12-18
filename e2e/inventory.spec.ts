@@ -488,7 +488,27 @@ test('MAN-005 MAN-006 schedules and reschedules a shared computer without invent
   }
 });
 
-test('MAN-043 MAN-049 confirms a clean visit only after explicit consent and keeps manual entry at 320px', async ({
+function closureStatus(page: Page) {
+  return page.getByRole('status').filter({ hasText: 'Mantenimiento realizado correctamente' });
+}
+
+async function expectClosureStatus(page: Page, plate: string, date: string) {
+  const status = closureStatus(page);
+  await expect(status).toBeVisible();
+  await expect(status).toHaveAttribute('aria-atomic', 'true');
+  const success = status.locator('.alert--success');
+  await expect(success.locator('[data-icon="activate"]')).toBeVisible();
+  await expect(success).toContainText('Mantenimiento realizado correctamente');
+  await expect(success).toContainText(plate);
+  await expect(success).toContainText(date);
+  await expect(success).toContainText('Realizadas');
+  await expect(success).not.toContainText(/correo/iu);
+  await expect(status).toContainText('Sin custodio. No se envió correo.');
+  await expect(status).toBeInViewport({ ratio: 0.99 });
+  expect(await status.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+}
+
+test('MAN-043 MAN-049 MAN-050 confirms a clean visit only after explicit consent and keeps manual entry at 320px', async ({
   page,
 }) => {
   test.slow();
@@ -531,6 +551,7 @@ test('MAN-043 MAN-049 confirms a clean visit only after explicit consent and kee
     await expect(confirm).toBeEnabled();
     await button('Cancelar').click();
     await expect(open).toBeFocused();
+    await expect(closureStatus(page)).toHaveCount(0);
     expect((await visit.get()).get('actividades')).toBeUndefined();
     await page.setViewportSize({ width: 320, height: 720 });
     await open.click();
@@ -547,10 +568,9 @@ test('MAN-043 MAN-049 confirms a clean visit only after explicit consent and kee
     await day.fill('2026-01-02');
     await dialog.getByLabel('Observaciones (opcional)').fill('Mantenimiento sin incidencias');
     await confirm.click();
-    await expect(
-      page.getByText('Mantenimiento realizado para ' + f.shared + '.', { exact: false }),
-    ).toBeVisible();
+    await expectClosureStatus(page, f.shared, '02/01/2026');
     await page.getByLabel('Visitas', { exact: true }).selectOption('realizadas');
+    await expect(closureStatus(page)).toHaveCount(0);
     await button('Ver mantenimiento de ' + f.shared).click();
     await expect(dialog).toContainText('Actividades registradas (9)');
     await expect(dialog).toContainText('Sin hallazgos');
@@ -563,7 +583,7 @@ test('MAN-043 MAN-049 confirms a clean visit only after explicit consent and kee
   }
 });
 
-test('MAN-029 MAN-032 MAN-049 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
+test('MAN-029 MAN-032 MAN-049 MAN-050 closes a complete visit at 320px, follows findings and withdraws editing on revocation', async ({
   page,
 }) => {
   test.slow();
@@ -608,6 +628,7 @@ test('MAN-029 MAN-032 MAN-049 closes a complete visit at 320px, follows findings
     await expect(dialog.getByLabel('Observaciones (opcional)')).toHaveAccessibleDescription(
       /El aviso al custodio incluye estas observaciones.*Los hallazgos y las notas por actividad quedan internos/u,
     );
+    await dialog.getByLabel('Fecha de realización').fill('2026-01-03');
     await dialog.getByLabel('Observaciones (opcional)').fill('Revisión de laboratorio');
     await button('Agregar hallazgo').click();
     await expect(button('Confirmar cierre')).toBeDisabled();
@@ -617,13 +638,8 @@ test('MAN-029 MAN-032 MAN-049 closes a complete visit at 320px, follows findings
     await button('Quitar hallazgo 2').click();
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await button('Confirmar cierre').click();
-    await expect(
-      page.getByText(
-        'Mantenimiento realizado para ' +
-          f.shared +
-          '. Consulte el detalle en Realizadas. Sin custodio. No se envió correo.',
-      ),
-    ).toBeVisible();
+    await expectClosureStatus(page, f.shared, '03/01/2026');
+    await expect(closureStatus(page)).not.toContainText(/laboratorio|Puerto pendiente/u);
     await mode.selectOption('pendientes');
     await expect(page.getByRole('table')).toContainText('1 de 1 pendiente');
     await view.click();
@@ -635,6 +651,7 @@ test('MAN-029 MAN-032 MAN-049 closes a complete visit at 320px, follows findings
     await button('Confirmar solución').click();
     await expect(dialog).toContainText('Puerto reparado');
     await button('Cerrar').click();
+    await expect(closureStatus(page)).toHaveCount(0);
     await expect(page.getByText('No hay hallazgos pendientes.')).toBeVisible();
     await mode.selectOption('realizadas');
     await expect(page.getByRole('table')).toContainText('Todos resueltos');

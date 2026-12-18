@@ -73,6 +73,23 @@
       }
     </div>
   }
+  <div role="status" aria-atomic="true">
+    @if (closure.confirmation(); as saved) {
+      <div #feedback class="closure-feedback">
+        <div class="alert alert--success">
+          <app-icon name="activate" />
+          <div>
+            <strong>Mantenimiento realizado correctamente</strong>
+            <div>
+              {{ saved.placa }} · {{ formatDate(saved.fechaRealizada) }} · Consulte el detalle en
+              «Realizadas».
+            </div>
+          </div>
+        </div>
+        <p class="closure-hint"><strong>Correo al custodio</strong> · {{ saved.correo }}</p>
+      </div>
+    }
+  </div>
   @if (closure.notice() && !closure.row()) {
     <p role="status">{{ closure.notice() }}</p>
   }
@@ -169,7 +186,7 @@
                         class="icon-button icon-button--secondary"
                         [attr.aria-label]="'Registrar actividades de ' + row.placa"
                         title="Registrar actividades"
-                        (click)="capture.open(row)"
+                        (click)="closure.dismiss(); capture.open(row)"
                       >
                         <app-icon name="edit" />
                       </button>
@@ -178,7 +195,7 @@
                         class="icon-button icon-button--secondary"
                         [attr.aria-label]="'Generar PDF de ' + row.placa"
                         title="Generar PDF"
-                        (click)="capture.openPdf(row)"
+                        (click)="closure.dismiss(); capture.openPdf(row)"
                       >
                         <app-icon name="document" />
                       </button>
