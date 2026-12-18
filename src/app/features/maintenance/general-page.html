@@ -345,13 +345,25 @@
 
 @if (closure.row(); as row) {
   <app-dialog
-    [title]="row.cierre ? 'Detalle del mantenimiento' : 'Mantenimiento realizado'"
-    [wide]="true"
+    [title]="row.cierre ? 'Detalle del mantenimiento' : 'Cerrar mantenimiento'"
+    [wide]="!!row.cierre"
     [dismissible]="!closure.saving()"
     (dismissed)="closure.dismiss()"
   >
-    <p class="dialog__help">{{ row.placa }} · {{ row.equipo }} · {{ row.area }}</p>
-    <p>Fecha programada · {{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}</p>
+    @if (row.cierre) {
+      <p class="dialog__help">{{ row.placa }} · {{ row.equipo }} · {{ row.area }}</p>
+      <p>Fecha programada · {{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}</p>
+    } @else {
+      <div class="closure-equipment">
+        <app-icon name="maintenance" />
+        <div>
+          <strong>{{ row.placa }} · {{ row.equipo }}</strong>
+          <div>
+            {{ row.area }} · Cita del {{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}
+          </div>
+        </div>
+      </div>
+    }
     @if (closure.loading()) {
       <p role="status">Consultando mantenimiento…</p>
     }
@@ -458,10 +470,15 @@
           </div>
         </div>
       } @else if (closure.pending() && !closure.quick()) {
-        <p role="status">
-          Actividades pendientes: {{ closure.pending() }} de {{ record.actividades.length }}.
-          Complete la lista o justifique las que no apliquen antes de cerrar.
-        </p>
+        <div role="status">
+          <strong
+            >Actividades pendientes: {{ closure.pending() }} de
+            {{ record.actividades.length }}</strong
+          >
+          <p class="dialog__help">
+            Complete la lista o justifique lo que no aplique para cerrar la visita.
+          </p>
+        </div>
         <div class="dialog__actions">
           <button type="button" class="button button--secondary" (click)="closure.dismiss()">
             Cancelar
@@ -475,63 +492,61 @@
           </button>
         </div>
       } @else {
-        <form class="dialog-form" (submit)="$event.preventDefault(); closure.submit()">
-          @if (closure.quick()) {
-            <div class="visit-summary">
-              <p role="status">
-                Actividades pendientes: {{ closure.pending() }} de {{ record.actividades.length }}.
-              </p>
-              <p>
-                Si encontró anomalías o alguna actividad quedó sin realizar, elija «Registrar
-                actividades».
-              </p>
-              <details>
-                <summary>Ver lista de actividades ({{ record.actividades.length }})</summary>
+        <form class="dialog-form closure-form" (submit)="$event.preventDefault(); closure.submit()">
+          @let count = record.actividades.length;
+          <div class="closure-overview">
+            <div class="field">
+              <label for="actual-day">Fecha de realización</label>
+              <input
+                #day
+                type="date"
+                id="actual-day"
+                required
+                [value]="closure.date()"
+                [max]="closure.today()"
+                [disabled]="closure.saving()"
+                (input)="closure.date.set(day.value)"
+              />
+            </div>
+            @if (closure.quick()) {
+              <details class="visit-summary closure-list">
+                <summary>Ver lista de actividades ({{ count }})</summary>
                 <ol>
                   @for (item of closure.definitions(); track item.id) {
                     <li>{{ item.label }}</li>
                   }
                 </ol>
               </details>
-            </div>
-          } @else {
-            <p>
-              {{ record.actividades.length }} actividades registradas. Al confirmar se cerrará la
-              visita y las actividades quedarán en solo lectura.
-            </p>
-          }
-          <div class="field">
-            <label for="actual-day">Fecha de realización</label>
-            <input
-              #day
-              type="date"
-              id="actual-day"
-              required
-              [value]="closure.date()"
-              [max]="closure.today()"
-              [disabled]="closure.saving()"
-              (input)="closure.date.set(day.value)"
-            />
+            } @else {
+              <div>
+                <strong>{{
+                  count === 1 ? '1 actividad registrada' : count + ' actividades registradas'
+                }}</strong>
+                <p class="closure-hint">Al cerrar, la lista quedará en solo lectura.</p>
+              </div>
+            }
           </div>
           <div class="field">
             <label for="final-notes">Observaciones (opcional)</label>
-            <p class="dialog__help" id="final-notes-help">
-              El aviso al custodio incluye estas observaciones junto con la placa, el equipo y la
-              fecha real. Los hallazgos y las notas por actividad quedan internos.
-            </p>
             <textarea
               #notes
               id="final-notes"
               aria-describedby="final-notes-help"
-              rows="3"
+              rows="2"
               [maxLength]="maxLength"
               [value]="closure.observations()"
               [disabled]="closure.saving()"
               (input)="closure.observations.set(notes.value)"
             ></textarea>
+            <p class="closure-hint" id="final-notes-help">
+              El aviso al custodio incluye estas observaciones, placa, equipo y fecha real.
+              @if (!closure.quick()) {
+                Los hallazgos y las notas por actividad quedan internos.
+              }
+            </p>
           </div>
           @if (closure.quick()) {
-            <label class="checkbox-field">
+            <label class="checkbox-field closure-check">
               <input
                 #done
                 type="checkbox"
@@ -540,13 +555,41 @@
                 [disabled]="closure.saving()"
                 (change)="closure.confirmedAll.set(done.checked)"
               />
-              <span>Confirmo que realicé todas las actividades sin detectar anomalías.</span>
+              <span
+                >Confirmo que realicé
+                {{ count === 1 ? 'la actividad' : 'las ' + count + ' actividades' }} sin
+                anomalías.</span
+              >
             </label>
+            <div class="closure-alternative">
+              <span id="manual-reason">¿Hubo anomalías o quedó algo pendiente?</span>
+              <button
+                type="button"
+                class="button button--secondary"
+                aria-describedby="manual-reason"
+                [disabled]="closure.saving()"
+                (click)="closure.dismiss(); capture.open(row)"
+              >
+                Registrar actividades
+              </button>
+            </div>
           } @else {
-            <h3>Hallazgos</h3>
-            <p class="dialog__help">
-              Agregue solo los problemas que requieren seguimiento. Podrá resolverlos en Realizadas.
-            </p>
+            <div class="closure-alternative">
+              <div>
+                <strong>Hallazgos internos</strong>
+                <p class="closure-hint">Puede resolverlos en «Realizadas».</p>
+              </div>
+              @if (closure.findings().length < closure.limit) {
+                <button
+                  type="button"
+                  class="button button--secondary"
+                  [disabled]="closure.saving()"
+                  (click)="closure.changeFinding(closure.findings().length, '')"
+                >
+                  Agregar hallazgo
+                </button>
+              }
+            </div>
             @for (value of closure.findings(); track $index; let i = $index) {
               <div class="field">
                 <label [for]="'finding-' + i">Hallazgo {{ i + 1 }}</label>
@@ -570,18 +613,8 @@
                 </button>
               </div>
             }
-            @if (closure.findings().length < closure.limit) {
-              <button
-                type="button"
-                class="button button--secondary"
-                [disabled]="closure.saving()"
-                (click)="closure.changeFinding(closure.findings().length, '')"
-              >
-                Agregar hallazgo
-              </button>
-            }
           }
-          <div class="dialog__actions">
+          <footer class="dialog__actions">
             <button
               type="button"
               class="button button--secondary"
@@ -590,16 +623,6 @@
             >
               Cancelar
             </button>
-            @if (closure.quick()) {
-              <button
-                type="button"
-                class="button button--secondary"
-                [disabled]="closure.saving()"
-                (click)="closure.dismiss(); capture.open(row)"
-              >
-                Registrar actividades
-              </button>
-            }
             <button type="submit" class="button button--primary" [disabled]="!closure.canClose()">
               {{
                 closure.saving()
@@ -609,7 +632,7 @@
                     : 'Confirmar cierre'
               }}
             </button>
-          </div>
+          </footer>
         </form>
       }
     } @else if (!closure.loading()) {
