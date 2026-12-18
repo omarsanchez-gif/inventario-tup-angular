@@ -1,5 +1,15 @@
 import { interval, showInterval } from '../../../../functions/src/maintenance-hours';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { AppIcon } from '../../shared/ui/icon/app-icon';
 import { ActivatedRoute } from '@angular/router';
 import { AppDialog } from '../../shared/ui/dialog/app-dialog';
 import { AppPagination } from '../../shared/ui/pagination/app-pagination';
@@ -10,7 +20,7 @@ function normalize(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLocaleLowerCase('es');
 }
 @Component({
-  imports: [AppDialog, AppPagination],
+  imports: [AppDialog, AppPagination, AppIcon],
   providers: [ScheduleFacade],
   templateUrl: './schedule-page.html',
   styleUrls: ['./general-page.scss', './schedule-page.scss'],
@@ -18,6 +28,14 @@ function normalize(value: string) {
 })
 export class SchedulePage {
   protected readonly vm = inject(ScheduleFacade);
+  private readonly feedback = viewChild<ElementRef<HTMLElement>>('feedback');
+
+  constructor() {
+    afterRenderEffect(() => {
+      if (this.vm.notice()) this.feedback()?.nativeElement.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
   protected readonly search = signal(
     inject(ActivatedRoute).snapshot.queryParamMap.get('placa') ?? '',
   );

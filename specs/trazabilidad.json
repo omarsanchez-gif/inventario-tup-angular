@@ -1174,6 +1174,13 @@
       "evidenceId": "programar-mantenimiento-fd67fd6"
     },
     {
+      "requirement": "RN-MAN-045",
+      "criterion": "MAN-047",
+      "verification": "browser",
+      "tests": ["src/app/features/maintenance/schedule.facade.spec.ts", "e2e/inventory.spec.ts"],
+      "state": "implemented-pending-verification"
+    },
+    {
       "requirement": "RN-MAN-040",
       "criterion": "MAN-041",
       "verification": "automated",
