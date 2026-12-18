@@ -2,7 +2,9 @@
 
 ## Estado de staging al 18 de diciembre de 2026
 
-**Mantenimiento · Correcciones generales, etapa 5 verificada.** Programar mantenimiento muestra «Invitación enviada» cuando el servicio acepta el correo para el custodio. Distingue visitas confirmadas, envíos y pendientes por placa. Hosting de `inventario-stg` sirve `3b7a8fe4debeeff3` desde `1096ed2`. La agenda `managemaintenanceschedule-00020-mir` conserva el correo institucional y mínimo cero. [Verificación de MAN-047](modulo-mantenimiento/pruebas.md#notificación-de-invitación-enviada).
+**Mantenimiento · Correcciones generales, etapa 6 verificada.** La plantilla y la hoja de campo permiten dos logotipos independientes. Hosting de `inventario-stg` sirve `ccce4b76145944ac` desde `0177946`. La versión 1 sigue vigente con el logotipo institucional. Para utilizar el segundo en visitas nuevas, Administración puede elegirlo en Logotipos, revisar los textos de firma y publicar una nueva versión. [Evidencia de MAN-048](modulo-mantenimiento/pruebas.md#hoja-de-campo-con-dos-logotipos).
+
+**Mantenimiento · Correcciones generales, etapa 5 verificada.** Programar mantenimiento muestra «Invitación enviada» cuando el servicio acepta el correo para el custodio. Distingue visitas confirmadas, envíos y pendientes por placa. [Verificación de MAN-047](modulo-mantenimiento/pruebas.md#notificación-de-invitación-enviada).
 
 **Mantenimiento · Correcciones generales, etapa 4 verificada.** El encabezado de Ver mantenimientos generales y el menú ofrecen «Programar mantenimiento» según el permiso de programación. [Verificación de MAN-046 en escritorio y móvil](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
 
