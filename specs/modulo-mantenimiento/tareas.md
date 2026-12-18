@@ -84,4 +84,4 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 ## Correcciones generales · Etapa 9
 
 - [x] Rediseñar el detalle de visitas realizadas según RN-MAN-049 y validar MAN-051 con y sin hallazgos.
-- [ ] Integrar por desarrollo y main, publicar Hosting, revisar visualmente el detalle y retirar la muestra.
+- [x] Integrar por desarrollo y main, publicar Hosting, [revisar visualmente el detalle](pruebas.md#detalle-del-mantenimiento) y retirar la muestra.

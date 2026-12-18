@@ -183,3 +183,5 @@ El aviso se anuncia como estado, se trae a la vista desde 320 px y permanece al 
 Mostrar los hallazgos sin exigir abrir la lista de actividades. Si no existen, indicar «Sin hallazgos». En otro caso, resumir los pendientes y resueltos por separado y distinguir por texto el estado de cada hallazgo, conservando su número, descripción y, cuando corresponda, solución, autor y fecha. Mantener la resolución individual con nota obligatoria y actualizar el resumen al guardar. Conservar las reglas de RN-MAN-027, RN-MAN-028 y RN-MAN-031.
 
 Las actividades se muestran plegadas al abrir, con totales de realizadas y no aplicables. El panel desplegable conserva el orden y los textos de la plantilla de la visita, el resultado de cada actividad y sus notas o motivos. Admitir teclado, textos largos y lectura desde 320 px. Consultar, desplegar o cancelar no escribe, reabre ni reenvía avisos.
+
+[Criterio y evidencia de MAN-051](pruebas.md#detalle-del-mantenimiento).

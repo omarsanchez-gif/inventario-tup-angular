@@ -2,7 +2,9 @@
 
 ## Estado de staging al 18 de diciembre de 2026
 
-**Mantenimiento · Correcciones generales, etapa 8 verificada.** La agenda muestra «Mantenimiento realizado correctamente» en verde después del cierre rápido o detallado. El resultado del correo aparece por separado. Hosting de `inventario-stg` sirve `4bda50a47b30786f` desde `a0cc234`. [Verificación de MAN-050](modulo-mantenimiento/pruebas.md#aviso-de-mantenimiento-realizado). El rediseño del detalle de las visitas queda pendiente para la etapa 9.
+**Mantenimiento · Correcciones generales, etapa 9 verificada.** En Realizadas y Con hallazgos pendientes, el detalle muestra primero el equipo, los datos del cierre, las observaciones y los hallazgos. Las actividades se pueden desplegar para revisar cada resultado. Hosting de `inventario-stg` sirve `6ea7f68e3ae1fca3` desde `dad6911`. [Verificación de MAN-051](modulo-mantenimiento/pruebas.md#detalle-del-mantenimiento).
+
+**Mantenimiento · Correcciones generales, etapa 8 verificada.** La agenda muestra «Mantenimiento realizado correctamente» en verde después del cierre rápido o detallado. El resultado del correo aparece por separado. [Verificación de MAN-050](modulo-mantenimiento/pruebas.md#aviso-de-mantenimiento-realizado).
 
 **Mantenimiento · Correcciones generales, etapa 7 verificada.** En Ver mantenimientos generales, «Cerrar mantenimiento» resume la cita y ofrece las acciones que corresponden al avance de la visita. [Verificación de MAN-049](modulo-mantenimiento/pruebas.md#confirmación-de-mantenimiento).
 
