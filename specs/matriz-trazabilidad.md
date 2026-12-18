@@ -226,7 +226,7 @@ RN-MAN-046 se verificó en staging con el [formato de campo con dos logotipos, M
 
 RN-MAN-047 se verificó en staging con las [tres variantes de confirmación de mantenimiento, MAN-049](modulo-mantenimiento/pruebas.md#confirmación-de-mantenimiento).
 RN-MAN-048 se verificó en staging tras el cierre rápido y el detallado con el [aviso de mantenimiento realizado, MAN-050](modulo-mantenimiento/pruebas.md#aviso-de-mantenimiento-realizado).
-RN-MAN-049 corresponde al [detalle del mantenimiento, MAN-051](modulo-mantenimiento/pruebas.md#detalle-del-mantenimiento).
+RN-MAN-049 se verificó en staging con el [detalle del mantenimiento, MAN-051](modulo-mantenimiento/pruebas.md#detalle-del-mantenimiento).
 
 RN-MAN-044 se verificó en staging con la [prueba de acceso a Programar mantenimiento, MAN-046](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
 

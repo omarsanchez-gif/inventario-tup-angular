@@ -62,6 +62,14 @@
   ],
   "executionEvidence": [
     {
+      "id": "detalle-mantenimiento-dad6911",
+      "sha": "dad6911e3134b9ff6652ea71c388fe291cff02ef",
+      "status": "passed",
+      "command": "Actions validate 50388943955, Chromium a 1280 y 320 px con emuladores y Brave de escritorio en inventario-stg",
+      "result": "462 casos aprobados con un reintento de Responsivas. Hosting 6ea7f68e3ae1fca3, dos visitas verificadas y retiradas sin cambios ni eventos.",
+      "criteria": ["MAN-051"]
+    },
+    {
       "id": "aviso-cierre-a0cc234",
       "sha": "a0cc23412c913e9f2f94b250273263b217f75ed0",
       "status": "passed",
@@ -1210,7 +1218,8 @@
       "criterion": "MAN-051",
       "verification": "browser",
       "tests": ["e2e/inventory.spec.ts"],
-      "state": "implemented-pending-verification"
+      "state": "deployed-staging",
+      "evidenceId": "detalle-mantenimiento-dad6911"
     },
     {
       "requirement": "RN-MAN-048",

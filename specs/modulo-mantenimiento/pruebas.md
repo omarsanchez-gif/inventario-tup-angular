@@ -381,6 +381,15 @@ En «Realizadas» se comprobaron la observación, la fecha real, las nueve activ
 
 En el primer arranque el servidor de pruebas agotó el tiempo antes de ejecutar casos. Al repetir apareció una discrepancia de singular y plural en el resumen mixto. Se separaron los conteos de pendientes y resueltos en el detalle. La repetición final pasó sin ampliar límites.
 
+**Integración del 18 de diciembre de 2026.** El [PR #173](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/173) integró `678c629` en [desarrollo, `942369e`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50387301753). La [primera ejecución del PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50385057908) falló en MOD-036, sobre concurrencia de imágenes de Modelos. El reintento pasó sobre el mismo código. El [PR #174](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/174) llevó el cambio a [main, `dad6911`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50388943955). Pasaron 462 pruebas (234 Angular, 87 Functions, 92 de emuladores, 8 de trazabilidad y 41 Chromium). Una prueba de Responsivas pasó al reintentar la espera de «Cerrada sin emisión». Pasaron formato, lint, control visual y compilación de staging. Sin cambios de dependencias. La auditoría de ejecución mantuvo seis avisos moderados y ninguno alto o crítico.
+
+**Publicación y revisión visual.** Se publicó solo Hosting en `inventario-stg`, versión `6ea7f68e3ae1fca3`. Los 37 archivos HTML, JS y CSS coincidieron con la compilación de `dad6911`. Las 50 funciones conservaron sus revisiones y Mantenimiento mantuvo el mínimo de instancias en cero. En Brave de escritorio se consultaron dos cierres sintéticos con la versión 2 de la plantilla de nueve actividades.
+
+- En Realizadas, QA-DETALLE9-A mostró las fechas de cita y realización por separado, «Sin custodio», «Sin observaciones», «Sin hallazgos» y nueve actividades realizadas. Escape cerró el detalle.
+- En Con hallazgos pendientes solo quedó QA-DETALLE9-B de la muestra. Se verificaron «1 pendiente · 1 resuelto», la acción de resolver el pendiente y la solución con autor y fecha del resuelto. Al desplegar las ocho realizadas y una no aplicable se leyeron una nota y el motivo de No aplica. El aviso de conclusión quedó separado al pie.
+
+Ambos registros conservaron su versión y se retiraron sin eventos asociados ni envíos de correo. Se confirmó su ausencia y que la plantilla se mantuvo intacta durante la prueba. La resolución con escritura y la revisión a 320 px se hicieron en emuladores.
+
 ## Aviso de mantenimiento realizado
 
 - MAN-050: verificar que únicamente un cierre confirmado muestre el aviso verde con icono, placa, fecha realizada, indicación de Realizadas y estado del correo independiente. Cubrir cierre rápido y detallado, cancelación, errores, revocación, respuesta tardía y retirada del aviso. Comprobar anuncio accesible, visibilidad y ancho en escritorio y a 320 px. Verificar en staging con visitas sintéticas sin custodio y retirar la muestra. <!-- trace:required -->
