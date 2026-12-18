@@ -175,3 +175,11 @@ Se conservan la navegación por teclado, los controles desde 320 px, la cancelac
 El aviso se anuncia como estado, se trae a la vista desde 320 px y permanece al actualizarse la agenda tras el cierre. Se retira al cambiar de vista, iniciar otra acción sobre una visita o perder sesión, permisos o cobertura. Cancelar, guardar avances, resolver hallazgos, una solicitud pendiente, un error, un conflicto o una respuesta fuera de contexto nunca producen esta confirmación. Se conservan los contratos de cierre y de envío.
 
 [Verificación de MAN-050](pruebas.md#aviso-de-mantenimiento-realizado).
+
+## Correcciones generales · Etapa 9
+
+**RN-MAN-049. Detalle del mantenimiento.** En Realizadas y Con hallazgos pendientes de Ver mantenimientos generales, abrir desde Acciones un AppDialog de ancho normal. Identificar el equipo con la placa, nombre, área de realización y cita programada con su franja cuando exista. Distinguir la fecha realizada, el técnico y el custodio al cierre. Mostrar observaciones o «Sin observaciones» y el resultado del correo sin revelar la dirección. Todos los datos proceden de la visita cerrada y del detalle autorizado.
+
+Mostrar los hallazgos sin exigir abrir la lista de actividades. Si no existen, indicar «Sin hallazgos». En otro caso, resumir los pendientes y resueltos por separado y distinguir por texto el estado de cada hallazgo, conservando su número, descripción y, cuando corresponda, solución, autor y fecha. Mantener la resolución individual con nota obligatoria y actualizar el resumen al guardar. Conservar las reglas de RN-MAN-027, RN-MAN-028 y RN-MAN-031.
+
+Las actividades se muestran plegadas al abrir, con totales de realizadas y no aplicables. El panel desplegable conserva el orden y los textos de la plantilla de la visita, el resultado de cada actividad y sus notas o motivos. Admitir teclado, textos largos y lectura desde 320 px. Consultar, desplegar o cancelar no escribe, reabre ni reenvía avisos.
