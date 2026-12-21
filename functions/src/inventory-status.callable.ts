@@ -17,7 +17,7 @@ function unavailable(): never {
 
 type Request =
   | { operation: 'prepare'; id: string }
-  | { operation: 'prepareEdit'; id: string }
+  | { operation: 'prepareEdit'; id: string; page?: unknown }
   | {
       operation: 'edit';
       id: string;
@@ -39,7 +39,8 @@ function parse(raw: unknown): Request {
   if (!validDocumentId(id)) invalid();
   const keys = Object.keys(raw);
   if (operation === 'prepare' && keys.length === 2) return { operation, id };
-  if (operation === 'prepareEdit' && keys.length === 2) return { operation, id };
+  if (operation === 'prepareEdit' && keys.every((k) => ['operation', 'id', 'page'].includes(k)))
+    return { operation, id, page: (raw as Record<string, unknown>)['page'] };
   if (
     (operation !== 'update' && operation !== 'edit') ||
     keys.length !== 5 ||
@@ -113,7 +114,14 @@ export const updateInventoryAssetStatus = onCall(
         return { estado: anterior, version, estados: [...statusTypes.keys()] };
       if (input.operation === 'prepareEdit')
         return {
-          ...(await inventoryOptions(db, tx, scope)),
+          ...(await inventoryOptions(
+            db,
+            tx,
+            scope,
+            ['edit', caller.uid, caller.role, input.id],
+            input.page,
+            asset['modeloId'],
+          )),
           placa: asset['placa'] ?? null,
           draft: editValues(asset),
           custodiaAbierta: Boolean(asset['custodiaId']),

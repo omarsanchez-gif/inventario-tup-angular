@@ -17,6 +17,40 @@ export class InventoryEditFacade {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly error = signal('');
+  private requestNumber = 0;
+  readonly looking = signal(false);
+  async findModels(
+    assetId: string | undefined,
+    query: string,
+    cursor: readonly string[] | null,
+    selected: string,
+  ) {
+    const current = this.options();
+    if (!current || !this.current()) return;
+    const generation = ++this.requestNumber;
+    this.looking.set(true);
+    this.error.set('');
+    try {
+      const result = await this.gateway.prepareEdit(assetId!, { query, cursor });
+      if (generation !== this.requestNumber || !this.current()) return;
+      if (result.version !== current.version) throw Error('version');
+      const saved = current.modelos.find((m) => m.id === selected);
+      const modelos = [...result.modelos];
+      if (saved && !modelos.some((m) => m.id === selected)) modelos.unshift(saved);
+      this.options.set({ ...current, modelos, next: result.next });
+    } catch (error) {
+      if (generation === this.requestNumber && this.current()) {
+        this.error.set('Vuelva a abrir la ficha para consultar los modelos.');
+        await this.auth.revalidatePermissionDenial(error);
+      }
+    } finally {
+      if (generation === this.requestNumber) this.looking.set(false);
+    }
+  }
+  cancelSearch() {
+    this.requestNumber++;
+    this.looking.set(false);
+  }
   private current() {
     const user = this.auth.user();
     return (

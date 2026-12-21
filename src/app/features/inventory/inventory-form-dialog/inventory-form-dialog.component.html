@@ -12,8 +12,6 @@
   @if (options; as catalogs) {
     @if (!catalogs.areas.length) {
       <p role="status">No hay áreas disponibles.</p>
-    } @else if (!catalogs.modelos.length) {
-      <p role="status">No hay modelos activos disponibles.</p>
     } @else {
       <form class="dialog-form" [formGroup]="form" (ngSubmit)="save()">
         <div class="form-grid">
@@ -53,6 +51,24 @@
             }
           </div>
           <div class="field">
+            <label for="filter-models">Buscar modelo</label>
+            <input
+              type="search"
+              id="filter-models"
+              #filter
+              maxlength="150"
+              (input)="searchModels(filter.value)"
+            />
+            @if (catalogs.modeloAnterior) {
+              <small
+                >Modelo anterior inactivo o no disponible · {{ catalogs.modeloAnterior }}</small
+              >
+            }
+            @if (state.looking()) {
+              <small role="status">Buscando modelos…</small>
+            } @else if (!catalogs.modelos.length) {
+              <small role="status">Sin opciones en este tramo.</small>
+            }
             <label for="new-model">Modelo</label
             ><select id="new-model" formControlName="modeloId" required>
               <option value="">Seleccione un modelo</option>
@@ -62,6 +78,16 @@
                 </option>
               }
             </select>
+            @if (catalogs.next) {
+              <button
+                type="button"
+                class="button button--secondary"
+                [disabled]="state.looking()"
+                (click)="searchModels(term, true)"
+              >
+                Más modelos
+              </button>
+            }
             @if (form.controls.modeloId.touched && form.controls.modeloId.invalid) {
               <small role="alert">Seleccione el modelo.</small>
             }

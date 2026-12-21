@@ -85,18 +85,11 @@ export class AssetModelsPage implements OnDestroy {
     if (!this.auth.authorized()) this.stopThumbnailRefreshCycle();
   });
   protected readonly pageSize = 10;
-  protected readonly currentPage = signal(1);
+  private searchTimer?: ReturnType<typeof setTimeout>;
   protected readonly currentModel = computed(
     () => this.assetModels.models().find((item) => item.documentId === this.editingId()) ?? null,
   );
-  protected readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.assetModels.filteredModels().length / this.pageSize)),
-  );
-  protected readonly activePage = computed(() => Math.min(this.currentPage(), this.totalPages()));
-  protected readonly paginatedModels = computed(() => {
-    const start = (this.activePage() - 1) * this.pageSize;
-    return this.assetModels.filteredModels().slice(start, start + this.pageSize);
-  });
+  protected readonly paginatedModels = this.assetModels.filteredModels;
   protected readonly categoryOptions = computed(() => {
     const catalogs = this.formCatalogs();
     if (!catalogs) return [];
@@ -135,6 +128,7 @@ export class AssetModelsPage implements OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    clearTimeout(this.searchTimer);
     this.unregisterCapabilityListener();
     this.dialogGeneration += 1;
     this.stopThumbnailRefreshCycle();
@@ -342,15 +336,15 @@ export class AssetModelsPage implements OnDestroy {
 
   protected setQuery(event: Event): void {
     this.assetModels.setQuery((event.target as HTMLInputElement).value);
-    this.currentPage.set(1);
-    void this.refreshVisibleThumbnails();
+    clearTimeout(this.searchTimer);
+    if (!this.assetModels.query().trim()) this.setPage(1);
+    else this.searchTimer = setTimeout(() => this.setPage(1), 300);
   }
-
   protected setPage(page: number): void {
-    this.currentPage.set(Math.min(Math.max(1, page), this.totalPages()));
-    void this.refreshVisibleThumbnails();
+    const pending = this.assetModels.load(page);
+    if (this.assetModels.loading()) void pending.then(() => this.refreshVisibleThumbnails());
+    else void this.refreshVisibleThumbnails();
   }
-
   protected async toggleStatus(model: InventoryAssetModel): Promise<void> {
     if (this.busy()) return;
     await this.assetModels.setStatus(model);

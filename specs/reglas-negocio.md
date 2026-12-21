@@ -138,7 +138,7 @@ RN-PER-001–026 y las ampliaciones granulares de Layout, Categorías, Fabricant
 - RN-MOD-015: Backend normaliza cada imagen a WebP, elimina metadatos, limita dimensiones y genera una miniatura; GIF y SVG históricos se convierten durante la futura migración y no se cargan directamente desde la interfaz.
 - RN-MOD-016: Storage permanece cerrado a clientes; las cargas, sustituciones, eliminaciones y accesos temporales a imágenes requieren una callable con revalidación canónica.
 - RN-MOD-017: Los Activos futuros referenciarán `modeloId` y heredarán la Categoría, el Fabricante y la imagen vigentes del Modelo sin duplicar archivos.
-- RN-MOD-018: El listado admite un máximo inicial de 500 Modelos, se ordena por nombre normalizado y nunca devuelve resultados parciales.
+- RN-MOD-018: Paginación de servidor de diez por nombre normalizado e ID, con búsqueda progresiva, continuidad explícita y referencias acotadas. Altas por reserva de identidad sin techo de 500.
 - RN-MOD-019: Identificadores, claves de unicidad, normalización, metadatos de imagen y fechas son administrados por backend.
 - RN-MOD-020: Categorías y Fabricantes se administran en sus módulos propios; el modal de Modelo no contiene altas rápidas ni formularios anidados.
 - RN-MOD-021: Cada imagen confirmada usa una versión inmutable; original y miniatura pertenecen a esa misma versión y una limpieza anterior nunca puede borrar objetos de una versión posterior.

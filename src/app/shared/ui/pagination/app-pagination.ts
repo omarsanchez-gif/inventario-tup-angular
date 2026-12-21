@@ -11,11 +11,14 @@ import { AppIcon } from '../icon/app-icon';
 export class AppPagination {
   readonly totalItems = input.required<number>();
   readonly page = input.required<number>();
+  readonly hasNext = input<boolean | null>(null);
   readonly pageSize = input(10);
   readonly pageChange = output<number>();
 
   protected readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.totalItems() / this.pageSize())),
+    this.hasNext() === null
+      ? Math.max(1, Math.ceil(this.totalItems() / this.pageSize()))
+      : this.page() + Number(this.hasNext()),
   );
   protected readonly currentPage = computed(() =>
     Math.min(Math.max(1, this.page()), this.totalPages()),

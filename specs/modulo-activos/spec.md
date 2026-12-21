@@ -1,5 +1,7 @@
 # Activos individuales
 
+**3.3.1 · Selección de Modelo.** Buscar por nombre, fabricante y número con espera de 300 ms y continuación de servidor. Conservar selección por ID. Una referencia inactiva se identifica sin habilitarse para una nueva selección. Revalidar referencias y cobertura al guardar.
+
 ## Etapa 4 de Responsivas
 
 [RESP-011](../modulo-responsivas/spec.md#etapa-4-ver-responsivas) incorpora el estado de la custodia vigente en tabla y ficha, con verificación por área de entrega y permiso general independiente.

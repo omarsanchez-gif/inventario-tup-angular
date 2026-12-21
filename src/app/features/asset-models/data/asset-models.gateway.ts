@@ -16,8 +16,7 @@ export interface AssetModelUpdate extends AssetModelDraft {
 
 export interface AssetModelsListResult {
   readonly items: readonly InventoryAssetModel[];
-  readonly total: number;
-  readonly maxSupported: number;
+  readonly next: readonly string[] | null;
 }
 
 export interface AssetModelCatalogs {
@@ -33,7 +32,7 @@ export interface AssetModelImageAccess {
 }
 
 export interface AssetModelsGateway {
-  list(): Promise<AssetModelsListResult>;
+  list(query?: string, cursor?: readonly string[] | null): Promise<AssetModelsListResult>;
   catalogs(): Promise<AssetModelCatalogs>;
   create(input: AssetModelDraft): Promise<string>;
   update(input: AssetModelUpdate): Promise<void>;

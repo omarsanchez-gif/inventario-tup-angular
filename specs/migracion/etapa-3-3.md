@@ -1,0 +1,23 @@
+# Etapa 3.3 · Capacidad, custodias y transferencias
+
+[ADR-009](../decisiones/ADR-009-secuencia-3-3.md) · Base desarrollo `6b70f7e`. Validación exclusivamente sintética en demo-inventario-tup. El inventario exacto de archivos de cada incremento se obtiene mediante `git show --stat` de su commit numerado. Reversión de la propuesta en orden inverso, sin aplicar cambios sobre instalaciones o registros.
+
+## 3.3.1 · Capacidad de Modelos
+
+CA-05 y CA-19. Presupuesto técnico local previo a medir, pendiente de aprobación operativa en 3.7. Una invocación por paso, 10 filas y un testigo, hasta dos referencias distintas por candidato, una revisión y autorización. Sin agregación de totales. Búsqueda parcial en ventanas de hasta 50 candidatos más testigo bajo demanda para mantener los cinco campos incluso sin índice de texto previo. Máximo una consulta de índice ordenada por paso sobre Modelos. Objetivo p95 local 500 ms y respuesta de 64 KiB por página de la muestra sintética. Medir primera lectura aparte del recorrido repetido. No extrapolar consumos facturados ni arranques de Functions.
+
+Funciones de Modelos y Activos, repositorio, formularios Angular, fachadas y paginador compartido. Reserva de identidad por fabricante en transacción. Cursor ligado a consulta, identidad, contexto y revisión. El modelo de edición se resuelve por ID aparte. Los filtros poco selectivos o sin coincidencias pueden exigir avanzar manualmente varios tramos. No se reconstruye el catálogo en el navegador.
+
+Pruebas dirigidas iniciales de Functions 6/6, Angular 32/32, repositorios en emulador 4/4 tras contabilizar un registro sintético preexistente del mismo archivo. Recorrido con empates e inactivos, exactitud de IDs y retroceso, selección, alta 501 en carrera, edición, reactivación, alta 737 y revocación. Latencias de la función de dominio contra Firestore local con autorización, sin transporte callable. Primer paso de cada corte en proceso compartido. Bytes máximos JSON de la respuesta de dominio.
+
+| Modelos | Páginas | Primera ms | p50 ms | p95 ms | Bytes |
+| ------- | ------- | ---------- | ------ | ------ | ----- |
+| 499     | 50      | 100.7      | 63.5   | 95.8   | 4175  |
+| 500     | 50      | 41.3       | 50.3   | 64.8   | 4175  |
+| 501     | 51      | 63.2       | 51.4   | 66.6   | 4175  |
+| 736     | 74      | 48.2       | 54.3   | 65.2   | 4175  |
+| 736     | 74      | 54.2       | 53.7   | 67.2   | 4175  |
+| 737     | 74      | 58.1       | 47.7   | 67.1   | 4175  |
+| 1000    | 100     | 55.8       | 58.3   | 68.6   | 4184  |
+
+Sin saldo institucional acreditado ni reserva de crecimiento fijada. 1.000 es una prueba y no un techo. En reversión retirar juntos cliente y API paginada antes de superar 500. Una vez superados, bloquear el retorno a la lectura antigua. Conservar claves, modelos y referencias.

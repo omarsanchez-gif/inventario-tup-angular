@@ -17,6 +17,8 @@ Análisis estático de `98b6f60` para [3.1](contrato-migracion.md). DAT-5 sigue 
 
 **Secuencia vigente.** [ADR-009](../decisiones/ADR-009-secuencia-3-3.md) autoriza empezar por Modelos en 3.3 con 3.2 abierta. Se conserva la línea base de 3.1 a continuación. DAT-5 y AUD-DAT-001 permanecen abiertos. 3.7 conserva crecimiento y consumo y 3.9 la regresión.
 
+[Incremento 3.3.1](etapa-3-3.md). La rama sustituye el tope y los selectores de Modelos. Los cinco límites restantes siguen vigentes. Exigir los saldos de corte y la reserva de crecimiento antes de aceptar DAT-5.
+
 ## Techos administrativos
 
 Los seis listados piden hasta el máximo más uno para detectar exceso. Cuentan documentos del catálogo, también inactivos. Al alcanzar exactamente el máximo, todavía se puede listar el conjunto válido y se impide otra alta. Por encima se rechaza la lista completa en vez de ocultar el excedente. Las altas tienen su propio control en transacción. Una herramienta externa que escribiera por encima del máximo podría inutilizar el listado aunque el almacenamiento admitiese los documentos.

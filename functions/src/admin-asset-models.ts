@@ -4,7 +4,7 @@ import type { AdminIdentity } from './admin-users.js';
 import type { AssetModelImageStorageLayout } from './asset-model-image-storage.js';
 import type { PermissionAction } from './catalog-permissions.js';
 
-export const MAX_SUPPORTED_ASSET_MODELS = 500;
+import { modelWindow, type ModelKey } from './model-page.js';
 
 export interface AssetModelImageMetadata {
   readonly contentType: 'image/webp';
@@ -62,7 +62,8 @@ export interface AssetModelCatalogs {
 
 export interface AdminAssetModelsRepository {
   hasCanonicalPermission(uid: string, action: PermissionAction): Promise<boolean>;
-  list(limit: number): Promise<readonly ManagedAssetModel[]>;
+  revision?(): Promise<number>;
+  list(limit: number, after?: ModelKey): Promise<readonly ManagedAssetModel[]>;
   listCatalogs(): Promise<AssetModelCatalogs>;
   create(requesterUid: string, input: AssetModelDraft): Promise<string>;
   update(requesterUid: string, input: AssetModelUpdate): Promise<void>;
@@ -215,36 +216,45 @@ function draft(request: Readonly<Record<string, unknown>>): AssetModelDraft {
 export async function listAssetModels(
   identity: AdminIdentity | null,
   dependencies: AdminAssetModelsDependencies,
+  raw: unknown = {},
 ) {
-  await requireAssetModelAdmin(identity, dependencies, 'ver');
-  const models = await dependencies.repository.list(MAX_SUPPORTED_ASSET_MODELS + 1);
-  if (models.length > MAX_SUPPORTED_ASSET_MODELS) {
+  const caller = await requireAssetModelAdmin(identity, dependencies, 'ver');
+  const repository = dependencies.repository;
+  const revision = await repository.revision?.();
+  const window = modelWindow(raw, [caller.uid, caller.role, revision]);
+  const models = await repository.list(window.limit, window.after);
+  if (models.length > window.limit)
     throw new AdminAssetModelsError(
       'asset-model-capacity-exceeded',
       'resource-exhausted',
-      'Se superó el límite de Modelos.',
+      'Respuesta de Modelos fuera de la página solicitada.',
     );
-  }
-  const items = [...models]
-    .sort(
-      (left, right) =>
-        left.nombreNormalizado.localeCompare(right.nombreNormalizado, 'es-MX') ||
-        left.documentId.localeCompare(right.documentId),
-    )
-    .map((model) => ({
-      documentId: model.documentId,
-      nombre: model.nombre,
-      categoria: model.categoria,
-      fabricante: model.fabricante,
-      modeloNo: model.modeloNo,
-      notas: model.notas,
-      activo: model.activo,
-      tieneImagen: model.imagen !== null,
-      imagenVersion: model.imagen?.version ?? null,
-      fechaCreacion: model.fechaCreacion,
-      fechaActualizacion: model.fechaActualizacion,
-    }));
-  return { items, total: items.length, maxSupported: MAX_SUPPORTED_ASSET_MODELS };
+  const page = window.page(
+    [...models].sort(
+      (a, b) =>
+        Buffer.compare(Buffer.from(a.nombreNormalizado), Buffer.from(b.nombreNormalizado)) ||
+        Buffer.compare(Buffer.from(a.documentId), Buffer.from(b.documentId)),
+    ),
+    (m) => [m.nombreNormalizado, m.documentId],
+    (m) =>
+      [m.nombre, m.categoria.nombre, m.fabricante.nombre, m.modeloNo ?? '', m.notas ?? ''].join(
+        ' ',
+      ),
+  );
+  const items = page.items.map((model) => ({
+    documentId: model.documentId,
+    nombre: model.nombre,
+    categoria: model.categoria,
+    fabricante: model.fabricante,
+    modeloNo: model.modeloNo,
+    notas: model.notas,
+    activo: model.activo,
+    tieneImagen: model.imagen !== null,
+    imagenVersion: model.imagen?.version ?? null,
+    fechaCreacion: model.fechaCreacion,
+    fechaActualizacion: model.fechaActualizacion,
+  }));
+  return { items, total: items.length, next: page.next };
 }
 
 export async function getAssetModelCatalogs(

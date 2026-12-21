@@ -1,7 +1,11 @@
-@if (totalItems() > 0) {
+@if (totalItems() > 0 || hasNext() || page() > 1) {
   <nav class="pagination" aria-label="Paginación de resultados">
     <p class="pagination__summary" aria-live="polite">
-      Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ totalItems() }} resultado(s)
+      @if (hasNext() === null) {
+        Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ totalItems() }} resultado(s)
+      } @else {
+        {{ totalItems() }} resultado(s) en esta página
+      }
     </p>
     <div class="pagination__controls">
       <button
@@ -15,7 +19,10 @@
         <app-icon name="previous" />
       </button>
       <span class="pagination__status" aria-current="page">
-        Página {{ currentPage() }} de {{ totalPages() }}
+        Página {{ currentPage() }}
+        @if (hasNext() === null) {
+          de {{ totalPages() }}
+        }
       </span>
       <button
         class="icon-button icon-button--secondary"

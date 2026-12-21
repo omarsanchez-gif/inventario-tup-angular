@@ -1,7 +1,9 @@
+import { modelRevision } from './model-page.js';
 import { createHash } from 'node:crypto';
 
 import {
   FieldValue,
+  FieldPath,
   Timestamp,
   type DocumentData,
   type DocumentReference,
@@ -11,7 +13,6 @@ import {
 
 import {
   AdminAssetModelsError,
-  MAX_SUPPORTED_ASSET_MODELS,
   type AdminAssetModelsRepository,
   type AssetModelDraft,
   type AssetModelImageMetadata,
@@ -172,6 +173,9 @@ async function validateCatalog(
 
 export function createAdminAssetModelsRepository(firestore: Firestore): AdminAssetModelsRepository {
   const models = firestore.collection('modelos_activos');
+  const revision = firestore.doc(modelRevision);
+  const invalidate = (tx: Transaction) =>
+    tx.set(revision, { version: FieldValue.increment(1) }, { merge: true });
   const keys = firestore.collection('modelos_activos_claves');
   const categories = firestore.collection('categorias');
   const manufacturers = firestore.collection('fabricantes');
@@ -188,8 +192,13 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
         action,
       );
     },
-    async list(limit) {
-      const snapshot = await models.limit(limit).get();
+    async revision() {
+      return (await revision.get()).get('version') ?? 0;
+    },
+    async list(limit, after) {
+      let query = models.orderBy('nombreNormalizado').orderBy(FieldPath.documentId());
+      if (after) query = query.startAfter(...after);
+      const snapshot = await query.limit(limit).get();
       const raws = snapshot.docs.map((document) => rawModel(document.id, document.data()));
       const references = new Map<string, DocumentReference>();
       for (const model of raws) {
@@ -272,17 +281,7 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
       const keyReference = keys.doc(identityKey(input));
       await firestore.runTransaction(async (transaction) => {
         await requireCanonicalPermission(transaction, users, requesterUid, 'crear');
-        const [modelSnapshot, keySnapshot] = await Promise.all([
-          transaction.get(models.limit(MAX_SUPPORTED_ASSET_MODELS + 1)),
-          transaction.get(keyReference),
-        ]);
-        if (modelSnapshot.size >= MAX_SUPPORTED_ASSET_MODELS) {
-          throw new AdminAssetModelsError(
-            'asset-model-capacity-exceeded',
-            'resource-exhausted',
-            'Se alcanzó el límite de Modelos.',
-          );
-        }
+        const keySnapshot = await transaction.get(keyReference);
         if (keySnapshot.exists) {
           throw new AdminAssetModelsError(
             'asset-model-identity-exists',
@@ -302,6 +301,7 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
           null,
           'asset-model-manufacturer-unavailable',
         );
+        invalidate(transaction);
         transaction.create(reference, {
           ...input,
           activo: true,
@@ -409,6 +409,7 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
         }
         for (const row of categoryUpdates)
           transaction.update(row.ref, { cantidadActivos: row.count });
+        invalidate(transaction);
         transaction.update(reference, {
           nombre: input.nombre,
           nombreNormalizado: input.nombreNormalizado,
@@ -433,6 +434,7 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
             'El Modelo no existe.',
           );
         const previous = rawModel(snapshot.id, snapshot.data() ?? {});
+        invalidate(transaction);
         if (previous.activo !== activo)
           transaction.update(reference, {
             activo,
@@ -497,6 +499,7 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
             fechaActualizacion: FieldValue.serverTimestamp(),
           });
         }
+        invalidate(transaction);
         transaction.delete(reference);
         transaction.delete(previousKey);
         return { cleanupRequired: true as const };

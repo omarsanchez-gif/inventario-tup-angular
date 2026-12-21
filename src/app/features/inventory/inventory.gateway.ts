@@ -81,6 +81,8 @@ export interface AssetDraft {
 export interface AssetCreateCatalogs {
   placaAutomatica: boolean;
   areas: readonly AreaOption[];
+  next?: readonly string[] | null;
+  modeloAnterior?: string | null;
   modelos: readonly { id: string; nombre: string; modeloNo: string | null; fabricante: string }[];
   estados: readonly string[];
 }
@@ -126,12 +128,12 @@ export class InventoryGateway {
     );
     return (await historical({ view, ids })).data.images;
   }
-  async prepareEdit(id: string) {
+  async prepareEdit(id: string, page: object = {}) {
     return (
       await httpsCallable<object, EditOptions>(
         this.functions,
         'updateInventoryAssetStatus',
-      )({ operation: 'prepareEdit', id })
+      )({ operation: 'prepareEdit', id, page })
     ).data;
   }
   async edit(id: string, draft: EditableDraft, expectedVersion: number, solicitudId: string) {
@@ -142,12 +144,12 @@ export class InventoryGateway {
       )({ operation: 'edit', id, draft, expectedVersion, solicitudId })
     ).data;
   }
-  async createCatalogs(): Promise<AssetCreateCatalogs> {
+  async createCatalogs(page: object = {}): Promise<AssetCreateCatalogs> {
     return (
-      await httpsCallable<Record<string, never>, AssetCreateCatalogs>(
+      await httpsCallable<object, AssetCreateCatalogs>(
         this.functions,
         'getInventoryAssetCreateCatalogs',
-      )({})
+      )(page)
     ).data;
   }
   async create(draft: AssetDraft): Promise<CreatedAsset> {

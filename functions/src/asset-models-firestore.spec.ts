@@ -2,7 +2,8 @@ import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { normalizeAssetModelText } from './admin-asset-models.js';
+import { inventoryModels } from './inventory-create.js';
+import { listAssetModels, normalizeAssetModelText } from './admin-asset-models.js';
 import { normalizeCategoryName } from './admin-categories.js';
 import { normalizeManufacturerName } from './admin-manufacturers.js';
 import { createAdminAssetModelsRepository } from './firestore-asset-models.repository.js';
@@ -191,4 +192,115 @@ emulatorSuite('asset models repositories and rules', () => {
     expect((await firestore.doc('categorias/' + source).get()).get('cantidadActivos')).toBe(0);
     expect((await firestore.doc('categorias/' + destination).get()).get('cantidadActivos')).toBe(2);
   });
+  it('CA-19 bounds each page and preserves all keys, selectors, reservations and concurrent uniqueness', async () => {
+    const admin = { uid: adminUid, authorized: true, role: 'admin' } as const;
+    const categoriaId = (
+      await firestore.collection('categorias').add({ nombre: 'Cómputo', activo: true })
+    ).id;
+    const fabricanteId = (
+      await firestore.collection('fabricantes').add({ nombre: 'Marca', activo: true })
+    ).id;
+    const draft = (i: number) => {
+      const nombre = 'Serie ' + String(Math.floor(i / 2)).padStart(5, '0');
+      return {
+        nombre,
+        nombreNormalizado: normalizeAssetModelText(nombre),
+        categoriaId,
+        fabricanteId,
+        modeloNo: 'N' + i,
+        modeloNoNormalizado: 'n' + i,
+        notas: i === 736 ? 'Único' : null,
+      };
+    };
+    const expected = new Set((await models.list(10)).map((row) => row.documentId));
+    async function fill(from: number, to: number) {
+      const batch = firestore.batch();
+      for (let i = from; i <= to; i++) {
+        const doc = firestore.collection('modelos_activos').doc();
+        expected.add(doc.id);
+        batch.create(doc, {
+          ...draft(i),
+          activo: i !== 2,
+          imagen: null,
+          fechaCreacion: new Date(),
+          fechaActualizacion: new Date(),
+        });
+      }
+      await batch.commit();
+    }
+    const page = (cursor: readonly string[] | null = null, query = '') =>
+      listAssetModels(admin, { repository: models }, { cursor, query });
+    async function walk(n: number, query = '') {
+      const found: string[] = [];
+      const ms: number[] = [];
+      let bytes = 0;
+      let cursor: readonly string[] | null = null;
+      do {
+        const start = performance.now();
+        const result = await page(cursor, query);
+        ms.push(performance.now() - start);
+        bytes = Math.max(bytes, Buffer.byteLength(JSON.stringify(result)));
+        expect(result.items.length).toBeLessThanOrEqual(10);
+        found.push(...result.items.map((m) => m.documentId));
+        cursor = result.next;
+      } while (cursor && ms.length <= n);
+      if (!query) {
+        expect(found).toHaveLength(n);
+        expect(new Set(found)).toEqual(expected);
+        expect(ms).toHaveLength(Math.ceil(n / 10));
+        const first = ms[0];
+        ms.sort((a, b) => a - b);
+        console.log(
+          'CA19',
+          JSON.stringify({
+            n,
+            first,
+            p50: ms[Math.floor(ms.length / 2)],
+            p95: ms[Math.ceil(ms.length * 0.95) - 1],
+            bytes,
+            pages: ms.length,
+          }),
+        );
+      }
+      return found;
+    }
+    await fill(expected.size + 1, 499);
+    await walk(499);
+    expected.add(await models.create(adminUid, draft(500)));
+    await walk(500);
+    const old = await page();
+    const writes = await Promise.allSettled([
+      models.create(adminUid, draft(501)),
+      models.create(adminUid, draft(501)),
+    ]);
+    const created = writes.filter((w) => w.status === 'fulfilled');
+    expect(created).toHaveLength(1);
+    expected.add(created[0]!.value);
+    await expect(page(old.next)).rejects.toMatchObject({ code: 'invalid-argument' });
+    await walk(501);
+    await fill(502, 735);
+    const last = await models.create(adminUid, draft(736));
+    expected.add(last);
+    await walk(736);
+    await walk(736);
+    expect(await walk(736, 'unico')).toEqual([last]);
+    expect(await walk(736, 'inexistente')).toEqual([]);
+    const head = await page();
+    expect(await page()).toEqual(head);
+    await expect(page(head.next, 'otra')).rejects.toMatchObject({ code: 'invalid-argument' });
+    await expect(page(['bad'])).rejects.toMatchObject({ code: 'invalid-argument' });
+    const select = () =>
+      firestore.runTransaction((tx) => inventoryModels(firestore, tx, null, ['edit'], {}, last));
+    expect((await select()).modelos[0]?.id).toBe(last);
+    await models.update(adminUid, { ...draft(736), documentId: last, notas: 'Actualizado' });
+    await models.setStatus(adminUid, last, false);
+    expect((await select()).modeloAnterior).toBe(draft(736).nombre);
+    await models.setStatus(adminUid, last, true);
+    expected.add(await models.create(adminUid, draft(737)));
+    await walk(737);
+    await fill(738, 1000);
+    await walk(1000);
+    await firestore.doc('usuarios/admin').update({ activo: false });
+    await expect(page()).rejects.toMatchObject({ functionsCode: 'permission-denied' });
+  }, 120000);
 });

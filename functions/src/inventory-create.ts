@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore';
+import { modelWindow, modelRevision } from './model-page.js';
+import { FieldPath, FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import type { AdminIdentity } from './admin-users.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
@@ -107,7 +108,81 @@ async function scope(db: Firestore, tx: Transaction, identity: AdminIdentity) {
   return profile['rol'] === 'admin' ? null : assignedAreas(profile['areaIds']);
 }
 
-export async function inventoryOptions(db: Firestore, tx: Transaction, ids: string[] | null) {
+export async function inventoryModels(
+  db: Firestore,
+  tx: Transaction,
+  ids: string[] | null,
+  context: unknown[],
+  raw: unknown,
+  selected?: unknown,
+) {
+  const revision = (await tx.get(db.doc(modelRevision))).get('version') ?? 0;
+  const window = modelWindow(raw, [context, ids, revision]);
+  const models = db.collection('modelos_activos');
+  let query = models.orderBy('nombre').orderBy(FieldPath.documentId());
+  if (window.after) query = query.startAfter(...window.after);
+  const docs = (
+    await tx.get(
+      query
+        .limit(window.limit)
+        .select('nombre', 'activo', 'categoriaId', 'fabricanteId', 'modeloNo'),
+    )
+  ).docs;
+  const current = validDocumentId(selected) ? await tx.get(models.doc(selected)) : undefined;
+  const refs = new Map<string, FirebaseFirestore.DocumentReference>();
+  for (const doc of current ? [...docs, current] : docs) {
+    for (const [collection, id] of [
+      ['categorias', doc.get('categoriaId')],
+      ['fabricantes', doc.get('fabricanteId')],
+    ]) {
+      if (validDocumentId(id)) refs.set(collection + '/' + id, db.collection(collection).doc(id));
+    }
+  }
+  const parents = new Map(
+    (refs.size ? await tx.getAll(...refs.values()) : []).map((d) => [d.ref.path, d]),
+  );
+  function option(doc: FirebaseFirestore.DocumentSnapshot) {
+    const maker = parents.get('fabricantes/' + doc.get('fabricanteId'));
+    const category = parents.get('categorias/' + doc.get('categoriaId'));
+    if (
+      doc.get('activo') !== true ||
+      maker?.get('activo') !== true ||
+      category?.get('activo') !== true
+    )
+      return null;
+    return {
+      id: doc.id,
+      nombre: doc.get('nombre') as string,
+      modeloNo: doc.get('modeloNo') ?? null,
+      fabricante: maker.get('nombre') as string,
+    };
+  }
+  const page = window.page(
+    docs,
+    (d) => [d.get('nombre'), d.id],
+    (d) => {
+      const m = option(d);
+      return m ? [m.nombre, m.fabricante, m.modeloNo].join(' ') : null;
+    },
+  );
+  const modelos = page.items.map((d) => option(d)!);
+  const saved = current?.exists ? option(current) : null;
+  if (saved && !modelos.some((m) => m.id === saved.id)) modelos.unshift(saved);
+  return {
+    modelos,
+    next: page.next,
+    modeloAnterior: current?.exists && !saved ? (current.get('nombre') ?? null) : null,
+  };
+}
+
+export async function inventoryOptions(
+  db: Firestore,
+  tx: Transaction,
+  ids: string[] | null,
+  context: unknown[],
+  raw: unknown = {},
+  selected?: unknown,
+) {
   if (ids?.length === 0) return { areas: [], modelos: [], estados: [...statusTypes.keys()] };
   const areas =
     ids === null
@@ -120,20 +195,10 @@ export async function inventoryOptions(db: Firestore, tx: Transaction, ids: stri
           )
         ).docs
       : await tx.getAll(...ids.map((id) => db.collection('areas').doc(id)));
-  const [campuses, models, categories, manufacturers] = await Promise.all([
-    tx.get(db.collection('campus').where('activo', '==', true).select('codigo')),
-    tx.get(
-      db
-        .collection('modelos_activos')
-        .where('activo', '==', true)
-        .select('nombre', 'modeloNo', 'categoriaId', 'fabricanteId'),
-    ),
-    tx.get(db.collection('categorias').where('activo', '==', true).select()),
-    tx.get(db.collection('fabricantes').where('activo', '==', true).select('nombre')),
-  ]);
+  const campuses = await tx.get(
+    db.collection('campus').where('activo', '==', true).select('codigo'),
+  );
   const campusNames = new Map(campuses.docs.map((d) => [d.id, d.get('codigo') as string]));
-  const categoryIds = new Set(categories.docs.map((d) => d.id));
-  const makerNames = new Map(manufacturers.docs.map((d) => [d.id, d.get('nombre') as string]));
   const options = areas
     .filter((a) => a.get('activo') === true && campusNames.has(a.get('campusId')))
     .map((a) => ({
@@ -145,31 +210,24 @@ export async function inventoryOptions(db: Firestore, tx: Transaction, ids: stri
     areas: options.sort((a, b) =>
       (a.campus + ' ' + a.nombre).localeCompare(b.campus + ' ' + b.nombre, 'es'),
     ),
-    modelos: options.length
-      ? models.docs
-          .filter(
-            (m) => categoryIds.has(m.get('categoriaId')) && makerNames.has(m.get('fabricanteId')),
-          )
-          .map((m) => ({
-            id: m.id,
-            nombre: m.get('nombre') as string,
-            modeloNo: m.get('modeloNo') as string | null,
-            fabricante: makerNames.get(m.get('fabricanteId'))!,
-          }))
-          .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-      : [],
+    ...(options.length
+      ? await inventoryModels(db, tx, ids, context, raw, selected)
+      : { modelos: [], next: null }),
     estados: [...statusTypes.keys()],
   };
 }
 
 export async function createCatalogs(db: Firestore, identity: AdminIdentity | null, raw: unknown) {
   const caller = requireIdentity(identity);
-  if (Object.keys(record(raw)).length) invalid('La solicitud de opciones debe estar vacía.');
+  record(raw);
   return db.runTransaction(
     async (tx) => {
       const ids = await scope(db, tx, caller);
       const placaAutomatica = (await tx.get(db.doc(seriesPath))).exists;
-      return { ...(await inventoryOptions(db, tx, ids)), placaAutomatica };
+      return {
+        ...(await inventoryOptions(db, tx, ids, ['create', caller.uid, caller.role], raw)),
+        placaAutomatica,
+      };
     },
     { readOnly: true },
   );

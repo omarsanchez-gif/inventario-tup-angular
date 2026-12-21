@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, OnInit, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  OnInit,
+  output,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AppDialog } from '../../../shared/ui/dialog/app-dialog';
 import { InventoryCreateFacade } from '../inventory-create.facade';
@@ -39,7 +47,21 @@ export class InventoryFormDialogComponent implements OnInit {
     asignado: this.fb.control<boolean | null>(null),
   });
   private readonly solicitudId = crypto.randomUUID();
+  private readonly destroy = inject(DestroyRef);
+  private timer?: ReturnType<typeof setTimeout>;
+  protected term = '';
+  protected searchModels(term: string, more = false) {
+    clearTimeout(this.timer);
+    this.state.cancelSearch();
+    this.term = term;
+    const cursor = more ? (this.options?.next ?? null) : null;
+    const run = () =>
+      void this.state.findModels(this.assetId(), term, cursor, this.form.controls.modeloId.value);
+    if (more || !term) run();
+    else this.timer = setTimeout(run, 300);
+  }
   ngOnInit() {
+    this.destroy.onDestroy(() => clearTimeout(this.timer));
     void this.load();
   }
   protected async load() {
