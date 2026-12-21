@@ -1,5 +1,7 @@
 # Contrato de migración de activos de Snipe-IT a Inventario TUP
 
+**Vigencia posterior al acta del apartado 10.** [ADR-009](../decisiones/ADR-009-secuencia-3-3.md) autoriza 3.3 en paralelo al diagnóstico abierto de 3.2. Conserva las condiciones de recuperación de los apartados 6 a 9 y el bloqueo de la fase 4.
+
 **ETAPA 3.1 — CONTRATO DE MIGRACIÓN, EQUIVALENCIAS Y DECISIONES FUNCIONALES CONSOLIDADAS Y APROBADAS**
 
 21 de diciembre de 2026 · Coordinación de Sistemas · Referencia de análisis `98b6f60fc2a7316c24dd58daf65afddeee93cdaa`.
@@ -280,7 +282,7 @@ Revisión estática del árbol local en `98b6f60` y sus documentos pendientes al
 
 ### Condiciones de transición y retorno
 
-1. **Preparación en 3.2, bloqueada.** Asignar responsables de corte, soporte y reversión. Inventariar usuarios e identidades de Authentication, vínculo por UID, roles, permisos, coberturas y referencias de áreas. Verificar plantillas, firmantes, logos, horarios, versiones, elegibilidad, configuración y series según el apartado 8. Proteger la evidencia fuera de Git. No emplear usuarios reales como datos de prueba.
+1. **Preparación en 3.2, abierta solo para diagnóstico.** Asignar responsables de corte, soporte y reversión. Inventariar usuarios e identidades de Authentication, vínculo por UID, roles, permisos, coberturas y referencias de áreas. Verificar plantillas, firmantes, logos, horarios, versiones, elegibilidad, configuración y series según el apartado 8. Proteger la evidencia fuera de Git. No emplear usuarios reales como datos de prueba.
 2. **Continuidad y seguridad.** Acordar pérdida e interrupción máximas por servicio. Exigir respaldo coherente y recuperable de Firestore, Storage, identidades y configuración, más prueba de restauración independiente y aislada con cotejo de referencias, generaciones y permisos. Revisar IAM de personas, cuentas de ejecución y publicación, acceso mínimo a secretos, rotación y revocación, reglas de Firestore y Storage, autorización canónica y pruebas negativas en emuladores. Revisar facturación, presupuesto, seguimiento de consumo, alertas de costo y errores, destinatarios, guardia y evidencia de recepción. No considerar una alerta como límite de gasto.
 3. **Antes de fase 4.** Tras 3.9, exigir aprobación del alcance del ensayo, aislamiento verificable sin credenciales de escritura al destino, controles de depuración y correo simulado, restauración demostrada y solución de capacidad probada. Usar emuladores y datos sintéticos para desarrollo. Solo una extracción expresamente autorizada podrá aportar datos del origen a la conciliación restringida, fuera de desarrollo. Ninguna escritura operativa, limpieza o conversión durante el ensayo.
 4. **Antes del dictamen de fase 5.** Revisar resultados de fase 4, excepciones y diferencias, capacidad, recuperación vigente, seguridad, costos, plan de saneamiento y reversión. Exigir evidencia del retiro de las autorizaciones continuas de staging y de sus rutas de publicación automática antes de recomendar la conversión. Detener si una instrucción, alias, identidad o automatización permite seguir publicando por la autorización antigua. Una evaluación favorable no autoriza intervención.

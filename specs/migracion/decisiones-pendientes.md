@@ -18,7 +18,7 @@ Las 23 originales y las cinco adicionales se cuentan una sola vez. 001 quedó re
 
 ## Alcance del cierre y decisiones diferidas
 
-- **Definición funcional cerrada.** La Coordinación aprobó 026, 027 y 028. Quedan fijados la autorización de las transferencias, el tratamiento de las responsivas y la continuidad del mantenimiento. La siguiente etapa, 3.2, permanece bloqueada hasta autorización expresa.
+- **Definición funcional cerrada.** La Coordinación aprobó 026, 027 y 028. Quedan fijados la autorización de las transferencias, el tratamiento de las responsivas y la continuidad del mantenimiento. La excepción posterior de orden [ADR-009](../decisiones/ADR-009-secuencia-3-3.md) permite 3.3 durante la apertura diagnóstica de 3.2.
 
 - **Diseño técnico.** La transacción única viene exigida por 025. El control de versión, la clave de reintento, los cursores y la separación de las referencias se justifican en el [contrato](contrato-migracion.md). La consulta secundaria de fotos es una recomendación de interfaz. Ninguno de estos mecanismos está implementado por esta revisión.
 - **Antes del ensayo.** Concretar las políticas de catálogo, excepciones e identificación, crecimiento, ventana y recuperación (002, 006, 008, 009, 011, 016, 018, 021, 022). La verificación física del origen necesita autorización independiente. Los supuestos de 3.2 y las pruebas de 3.3 a 3.9 se acreditarán en su etapa, sin convertirlas en requisitos de cierre documental de 3.1.

@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+**Secuencia posterior a 3.1.** [ADR-009](decisiones/ADR-009-secuencia-3-3.md) → 3.3.1–7 → AUD-DAT-001, AUD-MIG-002 y AUD-MIG-003 → CA-02, 04–08, 10, 14, 15 y 19–21. Validación sintética con 3.2 abierta. CA-12 sigue siendo requisito de fase 4.
+
 ## Auditoría y etapa 3.1 · seguimiento documental
 
 El [cierre de fase 2](auditorias/cierre-fase-2.md) y su [seguimiento por identificador](auditorias/seguimiento-hallazgos.md) conservan el corte `98b6f60`. AUD-MIG-001 y AUD-DAT-001 se relacionan con el [contrato aprobado en su alcance documental](migracion/contrato-migracion.md), las [equivalencias](migracion/matriz-equivalencias.md), los [límites y DAT-5](migracion/limites-catalogos.md) y las [decisiones DEC-MIG](migracion/decisiones-pendientes.md). Los [criterios CA](migracion/criterios-aceptacion.md) definen las verificaciones futuras. No registran ejecución, cierre de hallazgos, cambios de los criterios funcionales existentes ni despliegue.

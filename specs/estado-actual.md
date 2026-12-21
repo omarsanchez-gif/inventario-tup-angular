@@ -8,15 +8,15 @@ Fase 1 cerrada. [Fase 2 cerrada oficialmente con reservas](auditorias/cierre-fas
 
 Coordinación de Sistemas cerró la [definición documental y funcional](migracion/contrato-migracion.md#10-cierre-oficial-de-la-etapa-31) el 21 de diciembre de 2026. Las [28 decisiones](migracion/decisiones-pendientes.md) incluyen las aprobaciones de cobertura territorial, responsivas personales y continuidad de mantenimientos durante transferencias (026–028). Se conservan las validaciones diferidas. No se acredita implementación ni acceso al origen.
 
-Sistemas reporta 6.000–7.000 bienes incluidos los archivados, 736 modelos y 50 usuarios. La etapa 3.2 de recuperación integral, infraestructura y preparación de la transición a producción está pendiente de autorización y bloqueada. Tras acreditar esa recuperación, la [capacidad de Modelos](migracion/limites-catalogos.md) será el primer incremento de 3.3. AUD-DAT-001 permanece abierto en P1.
+Sistemas reporta 6.000–7.000 bienes incluidos los archivados, 736 modelos y 50 usuarios. La etapa 3.2 sigue abierta con diagnóstico y recuperación pendiente. Por [ADR-009](decisiones/ADR-009-secuencia-3-3.md) se autoriza desarrollar 3.3 en paralelo, empezando por la [capacidad de Modelos](migracion/limites-catalogos.md). AUD-DAT-001 permanece abierto en P1.
 
-Etapas 3.3 a 3.9 y fases 4 y 5 bloqueadas. `inventario-stg` continúa como staging. Su [futuro uso productivo](migracion/contrato-migracion.md#9-transición-del-proyecto-actual-a-producción) no altera autorizaciones operativas. La autorización posterior de integración en GitHub se limita a los PR indicados a continuación. Despliegue, limpieza, conversión y migración siguen sin autorización.
+Etapas 3.4 a 3.9 y fases 4 y 5 bloqueadas. `inventario-stg` continúa como staging. Su [futuro uso productivo](migracion/contrato-migracion.md#9-transición-del-proyecto-actual-a-producción) no altera autorizaciones operativas. Solo PR de 3.3 hacia desarrollo para revisión. Sin integración, despliegue, conversión ni migración.
 
 ## Integración y calidad · 21 de diciembre de 2026
 
 Se integró [#177](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/177), se actualizó [#176](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/176) y se integró tras su validación. [#178](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/178) promovió desarrollo a main. La CI integral aprobó [desarrollo `db2154f`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50894171430) y [main `a57c4e7`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50895852014). Ambas ramas comparten el árbol `1cbd6513bab47504583e0f72e3791feabf9290bc`. Sin despliegue.
 
-[CAL-010](calidad/pruebas.md#cal-010--modalidades-de-ci) propone dos modalidades en la rama independiente `chore/optimizacion-ci-documental-integral`. El PR requiere validación integral y autorización posterior para integrarse.
+[CAL-010](calidad/pruebas.md#cal-010--modalidades-de-ci) integrado por #179 y #180. Modalidades documental e integral disponibles. CI aprobada en [desarrollo `6b70f7e`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50903750182) y [main `4ead706`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50905434000).
 
 ## Estado de staging al 18 de diciembre de 2026
 
