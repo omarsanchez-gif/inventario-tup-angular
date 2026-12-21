@@ -67,6 +67,6 @@ La configuración web de Firebase es pública y no funciona como secreto. Las re
 
 ## Especificaciones
 
-El [estado actual](specs/estado-actual.md) identifica la versión publicada y sus pruebas. La etapa 1 de **Mantenimiento de equipos** está publicada en staging. La siguiente etapa es incorporar permisos y navegación. [Plan de siguientes módulos](specs/plan-siguientes-modulos.md#mantenimiento-de-equipos).
+El [estado actual](specs/estado-actual.md) distingue la publicación en staging de las decisiones futuras. La [fase 2](specs/auditorias/cierre-fase-2.md) cerró oficialmente con reservas. La Coordinación de Sistemas aprobó el [contrato documental de 3.1](specs/migracion/contrato-migracion.md), sus [decisiones](specs/migracion/decisiones-pendientes.md), [equivalencias](specs/migracion/matriz-equivalencias.md) y [criterios de aceptación](specs/migracion/criterios-aceptacion.md). La etapa 3.2 sigue pendiente de autorización. El [plan de fase 3 y los hallazgos](specs/auditorias/seguimiento-hallazgos.md) distinguen el cierre documental de las correcciones pendientes. La limpieza, la conversión a producción y la migración no están autorizadas.
 
 Las tareas Angular cuentan con la skill oficial `angular-developer`, instalada localmente para Codex. Su procedencia, uso y mantenimiento están en la [guía de Angular Skills](specs/herramientas/angular-skills.md).

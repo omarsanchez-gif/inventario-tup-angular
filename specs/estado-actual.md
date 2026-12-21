@@ -1,5 +1,17 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Auditoría y migración · 21 de diciembre de 2026
+
+Fase 1 cerrada. [Fase 2 cerrada oficialmente con reservas](auditorias/cierre-fase-2.md) sobre `98b6f60`. Los [18 hallazgos abiertos y 10 controles pendientes](auditorias/seguimiento-hallazgos.md) conservan su estado. El cierre del diagnóstico no supone aceptación de riesgos ni preparación acreditada para producción.
+
+**ETAPA 3.1 — CONTRATO DE MIGRACIÓN, EQUIVALENCIAS Y DECISIONES FUNCIONALES CONSOLIDADAS Y APROBADAS**
+
+Coordinación de Sistemas cerró la [definición documental y funcional](migracion/contrato-migracion.md#10-cierre-oficial-de-la-etapa-31) el 21 de diciembre de 2026. Las [28 decisiones](migracion/decisiones-pendientes.md) incluyen las aprobaciones de cobertura territorial, responsivas personales y continuidad de mantenimientos durante transferencias (026–028). Se conservan las validaciones diferidas. No se acredita implementación ni acceso al origen.
+
+Sistemas reporta 6.000–7.000 bienes incluidos los archivados, 736 modelos y 50 usuarios. La etapa 3.2 de recuperación integral, infraestructura y preparación de la transición a producción está pendiente de autorización y bloqueada. Tras acreditar esa recuperación, la [capacidad de Modelos](migracion/limites-catalogos.md) será el primer incremento de 3.3. AUD-DAT-001 permanece abierto en P1.
+
+Etapas 3.3 a 3.9 y fases 4 y 5 bloqueadas. `inventario-stg` continúa como staging. Su [futuro uso productivo](migracion/contrato-migracion.md#9-transición-del-proyecto-actual-a-producción) no altera autorizaciones operativas. Esta entrega solo admite la publicación documental mediante rama y PR hacia desarrollo. Sin autorización de integración, despliegue, limpieza, conversión ni migración.
+
 ## Estado de staging al 18 de diciembre de 2026
 
 **Mantenimiento · Correcciones generales, etapa 9 verificada.** En Realizadas y Con hallazgos pendientes, el detalle muestra primero el equipo, los datos del cierre, las observaciones y los hallazgos. Las actividades se pueden desplegar para revisar cada resultado. Hosting de `inventario-stg` sirve `6ea7f68e3ae1fca3` desde `dad6911`. [Verificación de MAN-051](modulo-mantenimiento/pruebas.md#detalle-del-mantenimiento).
@@ -120,6 +132,10 @@ El ajuste llegó a inventario-stg desde main en `cf06cdc`. La revisión `listare
 
 El merge `28fd933` se publicó en `inventario-stg`. La revisión `listcampuses-00003-zeh` recibe el 100 % del tráfico con mínimo cero. La versión de Hosting `15be5e2d622b8d82` dirige tanto la autorización como el listado a `/api/listCampuses`. Con cuatro filas y dos ciclos por versión, la primera fila tardó en promedio 4,11 s antes y 4,42 s después en frío. La repetición pasó de 1,00 a 1,56 s. La medición no acreditó una mejora de la espera visible. [Publicación y mediciones](modulo-campus/pruebas.md#publicación-y-mediciones-en-staging).
 
+## Imágenes de Modelos — 21 de diciembre de 2026
+
+La [corrección excepcional de AUD-CAL-001 y MOD-036](modulo-modelos-activos/pruebas.md#aud-cal-001-y-mod-036--21-de-diciembre-de-2026) se verificó localmente en una rama independiente desde desarrollo `dd153ed`. La aceptación del hallazgo y la integración siguen pendientes. Sin despliegue ni apertura de las etapas 3.2 o 3.6.
+
 ## Modelos de activos en staging — 3 de diciembre de 2026
 
 El merge de main df132e7 se publicó en inventario-stg. La revisión listassetmodels-00004-tov sirve la autorización y el listado con mínimo cero, y Hosting 9a7b4dd24091a5a9 sirve el cliente que carga los selectores al abrir Nuevo o Editar. En dos ciclos por versión, el promedio desde el clic hasta la primera fila pasó de 6,24 a 3,22 s en frío y de 1,50 a 0,89 s en la repetición. [Publicación y mediciones](modulo-modelos-activos/pruebas.md#mediciones-con-sesión-iniciada).
@@ -160,7 +176,7 @@ La rama `fix/websocket-driver-0.8.1` corrigió esa alta en `32b80ea` (CAL-008). 
 - `desarrollo` local y remoto: `179e79863e2a6c940c9a24165b219bfb8ce59cc1`.
 - La rama de trabajo permanece por delante de `desarrollo` y todavía no está integrada.
 
-Las secciones que siguen conservan el alcance, el despliegue y los pendientes del corte de noviembre. El [estado de staging del 15 de diciembre](#estado-de-staging-al-15-de-diciembre-de-2026) recoge los avances posteriores. Las reglas completas permanecen en las [fuentes de verdad](../AGENTS.md#fuente-de-verdad) y la evidencia fechada en las specs de cada módulo, [integraciones](integraciones.md) y la [matriz](matriz-trazabilidad.md).
+Las secciones que siguen conservan el alcance, el despliegue y los pendientes del corte de noviembre. El [estado de staging del 18 de diciembre](#estado-de-staging-al-18-de-diciembre-de-2026) recoge los avances posteriores. Las reglas completas permanecen en las [fuentes de verdad](../AGENTS.md#fuente-de-verdad) y la evidencia fechada en las specs de cada módulo, [integraciones](integraciones.md) y la [matriz](matriz-trazabilidad.md).
 
 ## Alcance aprobado e implementado
 

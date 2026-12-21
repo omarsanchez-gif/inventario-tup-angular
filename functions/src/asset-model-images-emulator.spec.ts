@@ -5,7 +5,10 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { createAssetModelImagesService } from './firebase-asset-model-images.service.js';
+import {
+  createAssetModelImagesService,
+  processAssetModelImage,
+} from './firebase-asset-model-images.service.js';
 import { createAdminAssetModelsRepository } from './firestore-asset-models.repository.js';
 
 const emulatorHost = process.env['FIRESTORE_EMULATOR_HOST'];
@@ -156,12 +159,14 @@ emulatorSuite('asset model image concurrency and recovery', () => {
 
   const input = () => ({ fileName: 'fixture.png', contentType: 'image/png', bytes: source });
 
-  it('MOD-036 keeps original, thumbnail and metadata on one committed version during concurrent replacements', async () => {
-    await Promise.all([
-      service.set(adminUid, documentId, input()),
-      service.set(adminUid, documentId, input()),
-    ]);
+  async function replacement(background: string) {
+    const bytes = await sharp({ create: { width: 400, height: 300, channels: 3, background } })
+      .png()
+      .toBuffer();
+    return { ...input(), bytes };
+  }
 
+  async function expectCommittedPair(candidates: ReturnType<typeof input>[]) {
     const image = (await firestore.collection('modelos_activos').doc(documentId).get()).data()?.[
       'imagen'
     ];
@@ -171,9 +176,58 @@ emulatorSuite('asset model image concurrency and recovery', () => {
       `${prefix}original.webp`,
       `${prefix}thumbnail.webp`,
     ]);
-    expect(await firestore.collection('modelos_activos_limpiezas').get()).toMatchObject({
-      empty: true,
+    const original = bucket.objects.get(`${prefix}original.webp`)!;
+    const thumbnail = bucket.objects.get(`${prefix}thumbnail.webp`)!;
+    expect(image).toMatchObject({
+      contentType: 'image/webp',
+      originalGeneration: original.generation,
+      thumbnailGeneration: thumbnail.generation,
+      originalSize: original.bytes.length,
+      thumbnailSize: thumbnail.bytes.length,
+      sha256: createHash('sha256').update(original.bytes).digest('hex'),
     });
+    const pairs = await Promise.all(candidates.map(processAssetModelImage));
+    expect(pairs).toContainEqual({ original: original.bytes, thumbnail: thumbnail.bytes });
+    expect((await firestore.collection('modelos_activos_limpiezas').get()).empty).toBe(true);
+    expect((await firestore.collection('modelos_activos_operaciones_imagen').get()).empty).toBe(
+      true,
+    );
+  }
+
+  it('MOD-036 keeps original, thumbnail and metadata on one committed version during concurrent replacements', async () => {
+    const candidates = [input(), await replacement('#abcdef')];
+    await Promise.all(candidates.map((candidate) => service.set(adminUid, documentId, candidate)));
+    await expectCommittedPair(candidates);
+  });
+
+  it('MOD-036 drains cleanups queued after the first snapshot while other deletions are in flight', async () => {
+    await service.set(adminUid, documentId, input());
+    bucket.blockDeletes = true;
+    async function publishUntilDelete(candidate: ReturnType<typeof input>) {
+      bucket.deleteStarted = deferred();
+      bucket.deleteRelease = deferred();
+      const done = service.set(adminUid, documentId, candidate);
+      await Promise.race([bucket.deleteStarted.promise, done]);
+      return { done, release: bucket.deleteRelease.resolve };
+    }
+
+    const first = await publishUntilDelete(await replacement('#aa1122'));
+    const second = await publishUntilDelete(await replacement('#33bb44'));
+    const latest = await replacement('#5566cc');
+    const third = await publishUntilDelete(latest);
+    bucket.blockDeletes = false;
+    try {
+      expect(bucket.objects.size).toBe(8);
+      expect((await firestore.collection('modelos_activos_limpiezas').get()).size).toBe(3);
+      first.release();
+      await first.done;
+      await expectCommittedPair([latest]);
+    } finally {
+      second.release();
+      third.release();
+      await Promise.all([second.done, third.done]);
+    }
+    await expectCommittedPair([latest]);
   });
 
   it('MOD-037 does not let a delayed removal delete a later version', async () => {
@@ -224,7 +278,7 @@ emulatorSuite('asset model image concurrency and recovery', () => {
     await expect(service.set(adminUid, documentId, input())).rejects.toMatchObject({
       functionalCode: 'asset-model-image-reconciliation-required',
     });
-    expect((await firestore.collection('modelos_activos_limpiezas').get()).size).toBeGreaterThan(0);
+    expect((await firestore.collection('modelos_activos_limpiezas').get()).size).toBe(2);
     const currentImage = (
       await firestore.collection('modelos_activos').doc(documentId).get()
     ).data()?.['imagen'];
