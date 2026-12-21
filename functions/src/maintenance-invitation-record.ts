@@ -1,3 +1,4 @@
+import { isOpenCustody } from './custody-evidence.js';
 import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import type { AdminIdentity } from './admin-users.js';
@@ -128,7 +129,8 @@ export async function respondToInvitation(
         asset.get('custodiaId') !== custodyId ||
         asset.get('mantenimientoProgramadoId') !== visit.id ||
         custody.get('usuarioId') !== profile.id ||
-        custody.get('fechaDevolucion') ||
+        !isOpenCustody(custody) ||
+        custody.get('tipoDestino') === 'area' ||
         !inventoryViewTypes('activo').includes(asset.get('tipoEstado')) ||
         !validDocumentId(modelId) ||
         !validDocumentId(areaId)

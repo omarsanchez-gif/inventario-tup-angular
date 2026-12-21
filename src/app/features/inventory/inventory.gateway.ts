@@ -31,7 +31,8 @@ export interface CustodyEntry {
   salida?: 'vigente' | 'devuelta' | 'transferida' | 'revision';
   id: string;
   nombre: string;
-  entrega: string;
+  entrega: string | null;
+  incorporacion?: string | null;
   devolucion: string | null;
   operadorEntrega: string | null;
   operadorDevolucion: string | null;

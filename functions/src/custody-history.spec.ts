@@ -64,4 +64,24 @@ describe('CA-02 CA-14 historical links', () => {
     expect(() => custodyChain('bien', true, [person], id)).toThrow();
     expect(() => custodyChain('otro', false, [person], id)).toThrow();
   });
+  it.each([null, undefined])(
+    'distinguishes unknown delivery and return %s from open state',
+    (fecha) => {
+      const entrega = { ...fact('a'), precision: 'desconocida' as const, fecha };
+      const salida = { ...fact('b'), precision: 'desconocida' as const, fecha };
+      expect(custodyChain('bien', false, [{ ...person, entrega }], id).current).toBe(id);
+      expect(
+        custodyChain('bien', false, [{ ...closed, entrega, salida }], null).current,
+      ).toBeNull();
+      expect(() =>
+        custodyChain('bien', false, [{ ...person, entrega: { ...fact('a'), fecha } }], id),
+      ).toThrow();
+    },
+  );
+  it('rejects an invalid date or a return before delivery', () => {
+    for (const fecha of ['2020-02-30T12:00:00Z', '2020-01-01T00:00:00Z'])
+      expect(() =>
+        custodyChain('bien', false, [{ ...closed, salida: { ...fact('b'), fecha } }], null),
+      ).toThrow();
+  });
 });

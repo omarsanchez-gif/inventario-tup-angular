@@ -25,3 +25,7 @@ Sin saldo institucional acreditado ni reserva de crecimiento fijada. 1.000 es un
 ## 3.3.2 · Distinguir el historial incorporado de las custodias TUP
 
 `custody-history.ts`, operación de custodia, ficha y contrato Angular. Identidad por instancia y hecho, salida documentada y vínculo explícito incluso entre lotes. Los destinos históricos conservan referencias separadas de las credenciales. CA-02 y CA-14, tres pruebas de dominio y compilación TypeScript correctas. Sin conexión a origen. La integridad del conjunto real queda pendiente. Revertir proyección y dominio juntos antes de cualquier incorporación.
+
+## 3.3.3 · Conservar fechas desconocidas sin atribución retrospectiva
+
+CA-06. Lectores de ficha, historial, búsqueda, agenda y consulta personal. Los registros ausentes no se excluyen por orden temporal y la vista separa incorporación y fecha efectiva. Los cierres nuevos sin fecha de entrega requieren acreditación explícita. Responsivas sigue exigiendo la fecha comprobable. Dominio 6/6 y TypeScript de Functions correctos. Pendiente cotejo con origen. Revertir lectores solo antes de admitir registros sin fecha.

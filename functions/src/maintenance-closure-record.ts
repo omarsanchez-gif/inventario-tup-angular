@@ -1,3 +1,4 @@
+import { accreditedDelivery, isOpenCustody } from './custody-evidence.js';
 import { createHash } from 'node:crypto';
 import {
   FieldValue,
@@ -175,7 +176,13 @@ export async function closeVisit(
     asset.get('asignado') === true && validDocumentId(custodyId)
       ? await tx.get(asset.ref.collection('custodias').doc(custodyId))
       : null;
-  const holder = custody?.exists && !custody.get('fechaDevolucion') ? custody : null;
+  const holder =
+    custody &&
+    isOpenCustody(custody) &&
+    accreditedDelivery(custody) &&
+    custody.get('tipoDestino') !== 'area'
+      ? custody
+      : null;
   const personId = holder?.get('usuarioId');
   const user = validDocumentId(personId)
     ? await tx.get(visit.ref.firestore.collection('usuarios').doc(personId))
@@ -218,8 +225,11 @@ export async function closeVisit(
     observaciones: input.observaciones,
     hallazgos,
   };
-  const identified = user?.exists && holder?.get('fechaEntrega') instanceof Timestamp;
+  const identified = user?.exists && holder;
   const cierre = {
+    ...(identified && holder?.get('procedencia') === 'historica'
+      ? { custodiaAcreditadaAlCerrar: true }
+      : {}),
     usuarioCustodioId: identified ? user.id : null,
     custodiaId: identified ? custodyId : null,
     ...details,

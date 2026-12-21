@@ -1,3 +1,4 @@
+import { dateEvidence } from './custody-evidence.js';
 import {
   FieldPath,
   type DocumentData,
@@ -283,31 +284,35 @@ export async function consultInventory(
           unavailable();
         const area = await tx.get(db.collection('areas').doc(doc.get('areaId')));
         if (!area.exists) unavailable();
-        const history = await tx.get(
-          doc.ref.collection('custodias').orderBy('fechaEntrega', 'desc'),
-        );
+        const history = await tx.get(doc.ref.collection('custodias'));
         return {
           item: {
             ...(await present(db, tx, [doc], true, deliveryScope))[0],
-            historial: history.docs.map((record) => ({
-              id: record.id,
-              procedencia: record.get('procedencia') === 'historica' ? 'historica' : 'tup',
-              tipoDestino: record.get('tipoDestino') === 'area' ? 'area' : 'persona',
-              anterior: record.get('anterior') ?? null,
-              salida:
-                record.get('vigencia') === 'transferida'
-                  ? 'transferida'
-                  : record.get('vigencia') === 'devuelta' || record.get('fechaDevolucion')
-                    ? 'devuelta'
-                    : record.id === doc.get('custodiaId')
-                      ? 'vigente'
-                      : 'revision',
-              nombre: record.get('nombre'),
-              entrega: record.get('fechaEntrega').toDate().toISOString(),
-              devolucion: record.get('fechaDevolucion')?.toDate().toISOString() ?? null,
-              operadorEntrega: record.get('operadorEntrega') ?? null,
-              operadorDevolucion: record.get('operadorDevolucion') ?? null,
-            })),
+            historial: history.docs
+              .map((record) => ({
+                id: record.id,
+                procedencia: record.get('procedencia') === 'historica' ? 'historica' : 'tup',
+                tipoDestino: record.get('tipoDestino') === 'area' ? 'area' : 'persona',
+                anterior: record.get('anterior') ?? null,
+                salida:
+                  record.get('vigencia') === 'transferida'
+                    ? 'transferida'
+                    : record.get('vigencia') === 'devuelta' || record.get('fechaDevolucion')
+                      ? 'devuelta'
+                      : record.id === doc.get('custodiaId')
+                        ? 'vigente'
+                        : 'revision',
+                nombre: record.get('nombre'),
+                entrega: dateEvidence(record, 'fechaEntrega'),
+                incorporacion: dateEvidence(record, 'fechaIncorporacion'),
+                devolucion: dateEvidence(record, 'fechaDevolucion'),
+                operadorEntrega: record.get('operadorEntrega') ?? null,
+                operadorDevolucion: record.get('operadorDevolucion') ?? null,
+              }))
+              .sort(
+                (a, b) =>
+                  (b.entrega ?? '').localeCompare(a.entrega ?? '') || a.id.localeCompare(b.id),
+              ),
           },
         };
       }

@@ -32,6 +32,23 @@ export interface HistoricalLink {
 function check(valid: unknown): asserts valid {
   if (!valid) throw Error('Custodia histórica pendiente de conciliación.');
 }
+export function checkDate(fact: HistoricalFact) {
+  const d = fact.fecha;
+  if (fact.precision === 'desconocida') {
+    check(d == null);
+    return;
+  }
+  check(typeof d === 'string' && Number.isFinite(Date.parse(d)));
+  check(
+    /^\d{4}-\d{2}-\d{2}$/u.test(d.slice(0, 10)) &&
+      new Date(d.slice(0, 10)).toISOString().slice(0, 10) === d.slice(0, 10),
+  );
+  check(
+    fact.precision === 'dia'
+      ? d.length === 10
+      : fact.precision === 'instante' && /T\d{2}:\d{2}.*(?:Z|[+-]\d{2}:\d{2})$/u.test(d),
+  );
+}
 export function historicalKey(fact: HistoricalFact) {
   check([fact.instancia, fact.id, fact.activoId, fact.lote].every(validDocumentId));
   return createHash('sha256')
@@ -50,6 +67,12 @@ export function custodyChain(
   let open: string | null = null;
   for (const link of links) {
     const { entrega, destino, salida, estado } = link;
+    checkDate(entrega);
+    if (salida) {
+      checkDate(salida);
+      if (entrega.fecha && salida.fecha && salida.precision === entrega.precision)
+        check(Date.parse(entrega.fecha) <= Date.parse(salida.fecha));
+    }
     const key = historicalKey(entrega);
     check(
       entrega.activoId === asset &&

@@ -115,7 +115,7 @@ export const manageInventoryCustody = onCall(
           typeof confirmarDisponibilidad !== 'boolean'
         )
           invalid();
-      } else if (operation !== 'return' || keys !== 5 || !uuid(custodyId)) invalid();
+      } else if (operation !== 'return' || keys !== 5 || !validDocumentId(custodyId)) invalid();
     }
     const result = db.runTransaction(async (tx) => {
       const profiles = await tx.get(
@@ -262,6 +262,7 @@ export const manageInventoryCustody = onCall(
         if (
           !event ||
           event['fechaDevolucion'] ||
+          (event['vigencia'] != null && event['vigencia'] !== 'vigente') ||
           asset['custodiaId'] !== custodyId ||
           asset['asignado'] !== true
         )

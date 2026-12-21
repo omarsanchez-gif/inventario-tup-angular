@@ -232,7 +232,15 @@
                   : 'Sin asignar'
           }}
           @if (item.custodiaId && currentCustody(item); as current) {
-            · {{ current.nombre }} · {{ current.entrega | date: 'dd/MM/yyyy HH:mm' }}
+            · {{ current.nombre }} ·
+            {{
+              current.entrega
+                ? (current.entrega
+                  | date: (current.entrega.length === 10 ? 'dd/MM/yyyy' : 'dd/MM/yyyy HH:mm'))
+                : current.procedencia === 'historica'
+                  ? 'Fecha histórica desconocida'
+                  : 'Fecha por revisar'
+            }}
           }
         </dd>
         @if (canReadDocuments()) {
@@ -259,17 +267,32 @@
               {{ entry.procedencia === 'historica' ? 'Histórico incorporado' : 'TUP' }} ·
               {{ entry.tipoDestino === 'area' ? 'Área' : 'Persona' }} · {{ entry.nombre }} ·
               {{ entry.anterior ? 'Transferencia recibida' : 'Entrega' }}
-              {{ entry.entrega | date: 'dd/MM/yyyy HH:mm' }}
+              {{
+                entry.entrega
+                  ? (entry.entrega
+                    | date: (entry.entrega.length === 10 ? 'dd/MM/yyyy' : 'dd/MM/yyyy HH:mm'))
+                  : entry.procedencia === 'historica'
+                    ? 'Fecha histórica desconocida'
+                    : 'Fecha por revisar'
+              }}
               {{ entry.operadorEntrega ? 'por ' + entry.operadorEntrega : '' }} ·
               {{
                 entry.devolucion
                   ? (entry.salida === 'transferida'
                       ? 'Transferencia · Devolución '
-                      : 'Devolución ') + (entry.devolucion | date: 'dd/MM/yyyy HH:mm')
-                  : entry.salida === 'vigente'
-                    ? 'Vigente'
-                    : 'Por revisar'
+                      : 'Devolución ') +
+                    (entry.devolucion
+                      | date: (entry.devolucion.length === 10 ? 'dd/MM/yyyy' : 'dd/MM/yyyy HH:mm'))
+                  : entry.salida === 'devuelta' || entry.salida === 'transferida'
+                    ? (entry.salida === 'devuelta' ? 'Devolución' : 'Transferencia') +
+                      ' · Fecha histórica desconocida'
+                    : entry.salida === 'vigente'
+                      ? 'Vigente'
+                      : 'Por revisar'
               }}
+              @if (entry.incorporacion) {
+                · Incorporación {{ entry.incorporacion | date: 'dd/MM/yyyy HH:mm' }}
+              }
               {{ entry.operadorDevolucion ? 'por ' + entry.operadorDevolucion : '' }}
             </li>
           }
