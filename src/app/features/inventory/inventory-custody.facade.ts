@@ -14,6 +14,13 @@ export class InventoryCustodyFacade {
   readonly item = signal<InventoryItem | null>(null);
   readonly options = signal<Recipient[]>([]);
   readonly selected = signal<Recipient | null>(null);
+  readonly physical = signal(false);
+  changeDestination(physical: boolean) {
+    this.physical.set(physical);
+    this.options.set([]);
+    this.choose('');
+    void this.listRecipients();
+  }
   readonly confirmed = signal(false);
   readonly saving = signal(false);
   readonly searching = signal(false);
@@ -32,6 +39,7 @@ export class InventoryCustodyFacade {
   }
   close() {
     this.item.set(null);
+    this.physical.set(false);
     this.options.set([]);
     this.selected.set(null);
     this.confirmed.set(false);
@@ -59,6 +67,7 @@ export class InventoryCustodyFacade {
   private current(item: InventoryItem) {
     return (
       this.item() === item &&
+      this.auth.can('activos', 'ver') &&
       this.auth.can('activos', 'asignar') &&
       this.scope.isCapabilityCurrent(this.context) &&
       this.coverage === JSON.stringify(this.auth.user()?.areaIds ?? [])
@@ -90,7 +99,7 @@ export class InventoryCustodyFacade {
     this.searching.set(true);
     try {
       const { items } = await this.withSession(
-        () => this.gateway.recipients(item.id),
+        () => this.gateway.recipients(item.id, this.physical()),
         () => this.current(item),
       );
       if (this.current(item)) {
@@ -145,6 +154,7 @@ export class InventoryCustodyFacade {
         : {
             operation: 'assign' as const,
             recipientId: person!.id,
+            ...(this.physical() ? { destination: 'area' as const } : {}),
             confirmarDisponibilidad: this.confirmed(),
           };
       const input = { ...common, ...operation };

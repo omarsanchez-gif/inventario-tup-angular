@@ -40,7 +40,8 @@ export interface CustodyEntry {
 export interface Recipient {
   id: string;
   nombre: string;
-  correo: string;
+  correo?: string;
+  campus?: string;
 }
 export interface InventoryDetail extends InventoryItem {
   historial: readonly CustodyEntry[];
@@ -107,17 +108,22 @@ export interface CreatedAsset {
 @Injectable({ providedIn: 'root' })
 export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
-  async recipients(id: string) {
+  async recipients(id: string, physical = false) {
     return (
       await stagingCallable<object, { items: Recipient[] }>(
         this.functions,
         'manageInventoryCustody',
-      )({ operation: 'recipients', id })
+      )({ operation: physical ? 'physical' : 'recipients', id })
     ).data;
   }
   async changeCustody(
     input: { id: string; expectedVersion: number; solicitudId: string } & (
-      | { operation: 'assign'; recipientId: string; confirmarDisponibilidad: boolean }
+      | {
+          operation: 'assign';
+          destination?: 'area';
+          recipientId: string;
+          confirmarDisponibilidad: boolean;
+        }
       | { operation: 'return'; custodyId: string }
     ),
   ) {

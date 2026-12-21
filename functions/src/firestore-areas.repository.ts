@@ -28,11 +28,12 @@ export interface AreaReferenceInspector {
 function inventoryReferences(db: Firestore): AreaReferenceInspector {
   return {
     async hasReferences(tx, areaId) {
-      const [assets, users] = await Promise.all([
+      const [assets, users, physical] = await Promise.all([
         tx.get(db.collection('activos').where('areaId', '==', areaId).limit(1)),
         tx.get(db.collection('usuarios').where('areaIds', 'array-contains', areaId).limit(1)),
+        tx.get(db.collection('activos').where('areaDestinoId', '==', areaId).limit(1)),
       ]);
-      return !assets.empty || !users.empty;
+      return !assets.empty || !users.empty || !physical.empty;
     },
   };
 }
@@ -267,6 +268,22 @@ export function createAdminAreasRepository(
         const sourceId = previousData['campusId'];
         const previousNormalized = previousData['nombreNormalizado'];
         if (typeof sourceId !== 'string' || typeof previousNormalized !== 'string') throw fail();
+        if (
+          sourceId !== input.campusId &&
+          !(
+            await transaction.get(
+              firestore
+                .collection('activos')
+                .where('areaDestinoId', '==', input.documentId)
+                .limit(1),
+            )
+          ).empty
+        )
+          throw new AdminAreasError(
+            'area-in-use',
+            'failed-precondition',
+            'El área tiene asignaciones físicas.',
+          );
         const sourceReference = campuses.doc(sourceId);
         const destinationReference = campuses.doc(input.campusId);
         const oldKey = keys.doc(areaKey(sourceId, previousNormalized));
@@ -343,6 +360,19 @@ export function createAdminAreasRepository(
         const snapshot = await transaction.get(reference);
         if (!snapshot.exists)
           throw new AdminAreasError('area-not-found', 'not-found', 'El Área no existe.');
+        if (
+          !activo &&
+          !(
+            await transaction.get(
+              firestore.collection('activos').where('areaDestinoId', '==', documentId).limit(1),
+            )
+          ).empty
+        )
+          throw new AdminAreasError(
+            'area-in-use',
+            'failed-precondition',
+            'El área tiene asignaciones físicas.',
+          );
         if (snapshot.data()?.['activo'] !== activo)
           transaction.update(reference, {
             activo,

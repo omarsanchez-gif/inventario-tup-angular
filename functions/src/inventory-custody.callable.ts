@@ -1,3 +1,4 @@
+import { physicalOptions, destination, requireDestination } from './custody-destination.js';
 import { createHash } from 'node:crypto';
 import { FieldValue, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -88,7 +89,8 @@ export const manageInventoryCustody = onCall(
     if (!validDocumentId(id)) invalid();
     const keys = Object.keys(raw).length;
     const requestedPage = raw['page'] === undefined ? 1 : raw['page'];
-    if (operation === 'recipients') {
+    const physical = raw['destination'] === 'area';
+    if (operation === 'physical' || operation === 'recipients') {
       if (keys !== 2) invalid();
     } else if (operation === 'search') {
       if (
@@ -110,7 +112,7 @@ export const manageInventoryCustody = onCall(
         invalid();
       if (operation === 'assign') {
         if (
-          keys !== 6 ||
+          keys !== (physical ? 7 : 6) ||
           !validDocumentId(recipientId) ||
           typeof confirmarDisponibilidad !== 'boolean'
         )
@@ -125,6 +127,7 @@ export const manageInventoryCustody = onCall(
       if (
         !profile ||
         profile['rol'] !== operator.role ||
+        !canonicalPermissionFromData(profile, 'activos', 'ver') ||
         !canonicalPermissionFromData(profile, 'activos', 'asignar')
       )
         denied();
@@ -139,6 +142,9 @@ export const manageInventoryCustody = onCall(
         throw new HttpsError('not-found', 'Bien no disponible.');
       const areaRecord = await tx.get(db.collection('areas').doc(area));
       if (!areaRecord.exists) throw new HttpsError('not-found', 'Bien no disponible.');
+      const scope = profile['rol'] === 'admin' ? null : assignedAreas(profile['areaIds']);
+      if (asset['areaDestinoId'] != null) requireDestination(scope, asset['areaDestinoId']);
+      if (operation === 'physical') return physicalOptions(db, tx, scope);
       if (operation === 'recipients' || operation === 'search') {
         const users = await tx.get(
           db
@@ -181,6 +187,7 @@ export const manageInventoryCustody = onCall(
         };
       }
       const assignment = operation === 'assign';
+      if (physical) requireDestination(scope, recipientId);
       const eventRef = ref
         .collection('custodias')
         .doc(String(assignment ? solicitudId : custodyId));
@@ -189,7 +196,7 @@ export const manageInventoryCustody = onCall(
         assignment &&
         event &&
         event['uidEntrega'] === operator.uid &&
-        event['usuarioId'] === recipientId &&
+        event[physical ? 'areaDestinoId' : 'usuarioId'] === recipientId &&
         event['versionEntrega'] === Number(expectedVersion) + 1 &&
         event['confirmarDisponibilidad'] === confirmarDisponibilidad
       )
@@ -212,6 +219,7 @@ export const manageInventoryCustody = onCall(
       const change = {
         versionEstado: version + 1,
         asignado: assignment,
+        areaDestinoId: assignment && physical ? recipientId : null,
         custodiaId: assignment ? eventRef.id : null,
       };
       if (assignment) {
@@ -223,11 +231,14 @@ export const manageInventoryCustody = onCall(
             !(asset['asignado'] == null && confirmarDisponibilidad === true))
         )
           conflict('El activo no está disponible para entregar.');
-        const person = db.collection('usuarios').doc(String(recipientId));
-        const recipient = await tx.get(person);
-        if (recipient.get('activo') !== true) conflict('El destinatario ya no está activo.');
-        holderName = recipient.get('nombre') ?? '';
-        const decision = await deliveryDecision(tx, areaRecord, asset['modeloId'], id, eventRef.id);
+        const target = await destination(db, tx, scope, physical, String(recipientId));
+        const recipient = target.doc,
+          person = recipient.ref;
+        holderName = target.nombre;
+        const policy = await deliveryDecision(tx, areaRecord, asset['modeloId'], id, eventRef.id);
+        const decision = physical
+          ? { ...policy, requiereResponsiva: false, responsivaId: null }
+          : policy;
         const fechaEntrega = FieldValue.serverTimestamp();
         if (decision.responsivaId) {
           tx.create(db.collection('responsivas').doc(decision.responsivaId), {
@@ -244,10 +255,10 @@ export const manageInventoryCustody = onCall(
         }
         tx.create(eventRef, {
           procedencia: 'tup',
-          tipoDestino: 'persona',
+          ...target.fields,
           vigencia: 'vigente',
           ...decision,
-          usuarioId: person.id,
+
           nombre: holderName,
           areaEntrega: area,
           uidEntrega: operator.uid,
@@ -256,7 +267,7 @@ export const manageInventoryCustody = onCall(
           versionEntrega: version + 1,
           confirmarDisponibilidad,
         });
-        if (recipient.get('conHistorialCustodia') !== true)
+        if (!physical && recipient.get('conHistorialCustodia') !== true)
           tx.update(person, { conHistorialCustodia: true });
       } else {
         if (
@@ -267,6 +278,7 @@ export const manageInventoryCustody = onCall(
           asset['asignado'] !== true
         )
           conflict('La entrega ya no está vigente.');
+        if (event['tipoDestino'] === 'area') requireDestination(scope, event['areaDestinoId']);
         const receiptId = event['responsivaId'];
         const receipt =
           typeof receiptId === 'string' &&

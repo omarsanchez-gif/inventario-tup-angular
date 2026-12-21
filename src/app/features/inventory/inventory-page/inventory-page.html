@@ -38,6 +38,16 @@
           <p role="status">Consultando responsable…</p>
         }
       } @else if (!custody.stale()) {
+        <label
+          ><input
+            type="checkbox"
+            #physical
+            [disabled]="custody.searching() || custody.saving()"
+            [checked]="custody.physical()"
+            (change)="custody.changeDestination(physical.checked)"
+          />
+          Asignar a un área física</label
+        >
         @if (custody.searching()) {
           <p role="status">Cargando destinatarios…</p>
         }
@@ -50,14 +60,24 @@
               [disabled]="custody.saving()"
               (change)="custody.choose(recipient.value)"
             >
-              <option value="" disabled selected>Seleccione un usuario</option>
+              <option value="" disabled selected>
+                {{ custody.physical() ? 'Seleccione un área' : 'Seleccione un usuario' }}
+              </option>
               @for (person of custody.options(); track person.id) {
-                <option [value]="person.id">{{ person.nombre }} · {{ person.correo }}</option>
+                <option [value]="person.id">
+                  {{ person.nombre }} · {{ person.campus ?? person.correo }}
+                </option>
               }
             </select>
           </div>
         } @else if (custody.searched()) {
-          <p role="status">No hay usuarios activos disponibles.</p>
+          <p role="status">
+            {{
+              custody.physical()
+                ? 'No hay áreas disponibles.'
+                : 'No hay usuarios activos disponibles.'
+            }}
+          </p>
         }
         @if (custody.error() && !custody.selected()) {
           <button class="button button--secondary" type="button" (click)="custody.listRecipients()">

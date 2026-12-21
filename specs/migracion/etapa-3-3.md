@@ -29,3 +29,7 @@ Sin saldo institucional acreditado ni reserva de crecimiento fijada. 1.000 es un
 ## 3.3.3 · Conservar fechas desconocidas sin atribución retrospectiva
 
 CA-06. Lectores de ficha, historial, búsqueda, agenda y consulta personal. Los registros ausentes no se excluyen por orden temporal y la vista separa incorporación y fecha efectiva. Los cierres nuevos sin fecha de entrega requieren acreditación explícita. Responsivas sigue exigiendo la fecha comprobable. Dominio 6/6 y TypeScript de Functions correctos. Pendiente cotejo con origen. Revertir lectores solo antes de admitir registros sin fecha.
+
+## 3.3.4 · Separar persona, área física y adscripción
+
+`custody-destination.ts`, custodia, repositorio de Áreas y diálogo de Activos. Selección y revalidación de destino por ID, coberturas y vigencia del Campus físico. Mismo calendario de acceso administrativo. Contrato de permisos 1/1, cobertura 1/1 y TypeScript correctos. CA-15 pendiente de equivalencias de Sistemas. Para revertir, retirar conjuntamente selección y escritura manteniendo la protección de referencias si existieran vínculos físicos.
