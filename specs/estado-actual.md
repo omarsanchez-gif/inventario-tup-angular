@@ -1,5 +1,17 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Auditoría y migración · 21 de diciembre de 2026
+
+Fase 1 cerrada. [Fase 2 cerrada oficialmente con reservas](auditorias/cierre-fase-2.md) sobre `98b6f60`. Los [18 hallazgos abiertos y 10 controles pendientes](auditorias/seguimiento-hallazgos.md) conservan su estado. El cierre del diagnóstico no supone aceptación de riesgos ni preparación acreditada para producción.
+
+**ETAPA 3.1 — CONTRATO DE MIGRACIÓN, EQUIVALENCIAS Y DECISIONES FUNCIONALES CONSOLIDADAS Y APROBADAS**
+
+Coordinación de Sistemas cerró la [definición documental y funcional](migracion/contrato-migracion.md#10-cierre-oficial-de-la-etapa-31) el 21 de diciembre de 2026. Las [28 decisiones](migracion/decisiones-pendientes.md) incluyen las aprobaciones de cobertura territorial, responsivas personales y continuidad de mantenimientos durante transferencias (026–028). Se conservan las validaciones diferidas. No se acredita implementación ni acceso al origen.
+
+Sistemas reporta 6.000–7.000 bienes incluidos los archivados, 736 modelos y 50 usuarios. La etapa 3.2 de recuperación integral, infraestructura y preparación de la transición a producción está pendiente de autorización y bloqueada. Tras acreditar esa recuperación, la [capacidad de Modelos](migracion/limites-catalogos.md) será el primer incremento de 3.3. AUD-DAT-001 permanece abierto en P1.
+
+Etapas 3.3 a 3.9 y fases 4 y 5 bloqueadas. `inventario-stg` continúa como staging. Su [futuro uso productivo](migracion/contrato-migracion.md#9-transición-del-proyecto-actual-a-producción) no altera autorizaciones operativas. Esta entrega solo admite la publicación documental mediante rama y PR hacia desarrollo. Sin autorización de integración, despliegue, limpieza, conversión ni migración.
+
 ## Estado de staging al 18 de diciembre de 2026
 
 **Mantenimiento · Correcciones generales, etapa 9 verificada.** En Realizadas y Con hallazgos pendientes, el detalle muestra primero el equipo, los datos del cierre, las observaciones y los hallazgos. Las actividades se pueden desplegar para revisar cada resultado. Hosting de `inventario-stg` sirve `6ea7f68e3ae1fca3` desde `dad6911`. [Verificación de MAN-051](modulo-mantenimiento/pruebas.md#detalle-del-mantenimiento).
@@ -160,7 +172,7 @@ La rama `fix/websocket-driver-0.8.1` corrigió esa alta en `32b80ea` (CAL-008). 
 - `desarrollo` local y remoto: `179e79863e2a6c940c9a24165b219bfb8ce59cc1`.
 - La rama de trabajo permanece por delante de `desarrollo` y todavía no está integrada.
 
-Las secciones que siguen conservan el alcance, el despliegue y los pendientes del corte de noviembre. El [estado de staging del 15 de diciembre](#estado-de-staging-al-15-de-diciembre-de-2026) recoge los avances posteriores. Las reglas completas permanecen en las [fuentes de verdad](../AGENTS.md#fuente-de-verdad) y la evidencia fechada en las specs de cada módulo, [integraciones](integraciones.md) y la [matriz](matriz-trazabilidad.md).
+Las secciones que siguen conservan el alcance, el despliegue y los pendientes del corte de noviembre. El [estado de staging del 18 de diciembre](#estado-de-staging-al-18-de-diciembre-de-2026) recoge los avances posteriores. Las reglas completas permanecen en las [fuentes de verdad](../AGENTS.md#fuente-de-verdad) y la evidencia fechada en las specs de cada módulo, [integraciones](integraciones.md) y la [matriz](matriz-trazabilidad.md).
 
 ## Alcance aprobado e implementado
 

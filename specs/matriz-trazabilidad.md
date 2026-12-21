@@ -1,5 +1,23 @@
 # Matriz de trazabilidad
 
+## Auditoría y etapa 3.1 · seguimiento documental
+
+El [cierre de fase 2](auditorias/cierre-fase-2.md) y su [seguimiento por identificador](auditorias/seguimiento-hallazgos.md) conservan el corte `98b6f60`. AUD-MIG-001 y AUD-DAT-001 se relacionan con el [contrato aprobado en su alcance documental](migracion/contrato-migracion.md), las [equivalencias](migracion/matriz-equivalencias.md), los [límites y DAT-5](migracion/limites-catalogos.md) y las [decisiones DEC-MIG](migracion/decisiones-pendientes.md). Los [criterios CA](migracion/criterios-aceptacion.md) definen las verificaciones futuras. No registran ejecución, cierre de hallazgos, cambios de los criterios funcionales existentes ni despliegue.
+
+**Cierre documental de 3.1 · 21 de diciembre de 2026.** Coordinación de Sistemas consolida 23 decisiones originales y cinco adicionales, 37 equivalencias y 25 criterios. DEC-MIG-026, 027 y 028 quedan aprobadas. EQ-35 y CA-20 precisan cobertura en servidor, devolución y cierre del expediente anterior, continuidad de visita, intervención técnica e invitaciones. La verificación documental no acredita implementación. AUD-DAT-001 sigue en P1 y su corrección encabeza 3.3 tras acreditar 3.2.
+
+| Alcance                                                      | DEC-MIG                    | Equivalencias y criterios relacionados                                                        |
+| ------------------------------------------------------------ | -------------------------- | --------------------------------------------------------------------------------------------- |
+| Identidad, catálogos, placas, estados, volumen y excepciones | 001–003, 006–008, 016, 018 | EQ-01 a EQ-09, EQ-14 a EQ-16 y EQ-37 · CA-01 a CA-05, CA-19 y CA-22                           |
+| Territorio, custodias, devoluciones e historial              | 004–005, 009–011           | EQ-10 a EQ-13, EQ-17 a EQ-21, EQ-28, EQ-32 a EQ-34 y EQ-36 · CA-06, CA-08, CA-14 y CA-15      |
+| Importación sin procesos automáticos                         | 012–013                    | EQ-28 a EQ-30 y EQ-36 · CA-07, CA-10 y CA-14                                                  |
+| Precio, información patrimonial y ambas clases de fotos      | 014–015, 017               | EQ-22 a EQ-27 y EQ-31 · CA-09, CA-16 y CA-17                                                  |
+| Cifras institucionales y cobertura                           | 020, 026                   | EQ-10, EQ-11 y EQ-34 · CA-08 y CA-21                                                          |
+| Operaciones posteriores y transferencias                     | 025–028                    | EQ-17 a EQ-21 y EQ-32 a EQ-36 · CA-06, CA-15 y CA-20                                          |
+| Continuidad, saneamiento, proyecto definitivo y apertura     | 007, 015, 019, 021–024     | Todas las entidades · CA-10 a CA-13, CA-18 y CA-23 a CA-25. 023 sigue fuera del primer corte. |
+
+## Evidencia de los incrementos funcionales
+
 El alta con acceso personal y la conservación de los límites de RN-PER-005 y RN-PER-007 se verificaron en [USR-020, USR-037, USR-045 y USR-046](modulo-usuarios/pruebas.md#verificación-del-alta-con-lecturas-personales-en-staging).
 
 RN-MAN-021 incluye la [aceptación manual de MAN-023](modulo-mantenimiento/pruebas.md#recepción-en-gmail) para los dos avisos a la casilla de prueba. RN-MAN-023 a RN-MAN-025 se verificaron en [MAN-024 a MAN-026](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-10-en-staging). RN-MAN-026 a RN-MAN-028 se verificaron en [MAN-027 a MAN-029](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-11-en-staging). RN-MAN-029 a RN-MAN-031 se verificaron en [MAN-030 a MAN-032](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-12-en-staging). RN-MAN-032 a RN-MAN-035 se verificaron en [MAN-033 a MAN-036](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-13-en-staging). RN-MAN-036 a RN-MAN-039 se verificaron en [MAN-037 a MAN-040](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-14-en-staging). RN-MAN-040 y RN-MAN-041 se verificaron en [MAN-041 y MAN-042](modulo-mantenimiento/pruebas.md#verificación-de-invitaciones-y-respuestas-en-staging). RN-MAN-042 y RN-MAN-043 se verificaron en [MAN-043 a MAN-045](modulo-mantenimiento/pruebas.md#verificación-del-cierre-sin-anomalías-y-correos-html-en-staging).
