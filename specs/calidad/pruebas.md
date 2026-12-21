@@ -15,3 +15,17 @@ La [primera ejecución del PR #9](https://github.com/omarsanchez-gif/inventario-
 El 5 de diciembre de 2026 la auditoría de runtime de desarrollo bloqueó el PR #42 con websocket-driver 0.8.2. El parche 0.8.3 actualiza versión, URL e integridad en los dos lockfiles. La validación de este incremento compara los dos árboles y conserva el umbral de altas y críticas.
 
 La auditoría de runtime con 0.8.3 devolvió cinco avisos moderados, cero altos y cero críticos tanto en el workspace como en el paquete autónomo de Functions.
+
+## CAL-010 · Modalidades de CI
+
+- CAL-010: contrastar PR y push con Git local, comparar ambas rutas de renombramientos y bajas, rechazar bases sin validar y cambios mixtos o sensibles, comprobar enlaces y simular el push a main sin publicar en esa rama. Ver [contrato de CI](spec.md#cal-010--validación-documental-e-integral).
+
+### Evidencia del 21 de diciembre de 2026
+
+La comparación de los dos YAML confirmó los 16 pasos anteriores, disparadores, nombre de job, caché, cancelación y tiempo límite. Se agregan clasificación, pruebas de la política, enlaces y resumen. El cambio de workflow exige CI integral en su propio PR.
+
+- `node --test scripts/ci-mode.test.mjs` cubre PR a ambas ramas, push a desarrollo y push simulado a main, base sin evidencia, error de API, evento incompleto, diff truncado, combinación del PR, archivo funcional, cambio mixto, workflow, bajas, renombres y rutas sensibles. Un lote de 301 documentos seguido de código activa la modalidad integral. Incluye enlaces relativos, referencias, anclas y destinos eliminados.
+- Se reprodujo el push de `f88ceec` a `db2154f` en una copia local limpia de desarrollo, con los scripts nuevos y la [respuesta de CI de la base](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50892199338) obtenida previamente. Se clasificaron 11 archivos como documentales. Pasaron formato, ocho pruebas de política y enlaces, trazabilidad, ocho pruebas de trazabilidad y permisos y auditoría de runtime (seis moderadas, sin altas ni críticas). La primera copia de Windows convirtió los finales a CRLF y falló formato. Se repitió con los LF del repositorio.
+- La comprobación de 508 enlaces en esa copia advirtió del ancla heredada en `specs/modulo-responsivas/spec.md`, línea 33. Los dos extremos permanecieron intactos. Su corrección queda fuera de CAL-010.
+- Referencia real de [GitHub Actions](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50875078183) de 430 s. Integración con emuladores, instalación de Chromium y Playwright sumaron 322 s. [Desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50894171430) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50895852014) tardaron 495 y 531 s en sus validaciones integrales previas a CAL-010.
+- En Windows, la instalación temporal de 37 paquetes tomó 6,67 s. Los controles documentales tomaron 75,38 s en el ensayo inicial y 67,16 s con la prueba del lote grande. La suma con la instalación medida por separado es de aproximadamente 82 y 74 s. No incluye arranque del runner, checkout ni configuración de Node y npm. El objetivo de 60–120 s en Actions supondría ahorrar 310–370 s (72–86 %) frente a la referencia. La medición remota documental requiere un futuro cambio elegible.

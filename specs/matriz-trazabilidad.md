@@ -210,6 +210,8 @@ FAB-025 y FAB-026 vinculan RN-PER-023 con el guard, la lectura por Hosting y el 
 
 CAL-009 registra la corrección de la auditoría de runtime que bloqueó el PR de Fabricantes. [Verificación del transporte](calidad/pruebas.md).
 
+CAL-010 vincula la [selección de modalidad de CI](calidad/spec.md#cal-010--validación-documental-e-integral) con sus [pruebas y límites](calidad/pruebas.md#cal-010--modalidades-de-ci).
+
 RN-MOD-021 y RN-MOD-022 · [AUD-CAL-001 y MOD-036](modulo-modelos-activos/pruebas.md#aud-cal-001-y-mod-036--21-de-diciembre-de-2026). La regresión de sustituciones concurrentes se ejecuta en `test:emulators` junto a MOD-037, MOD-038 y MOD-063. Se conservan SEC-034 y SEC-043 y el límite de ADR-005.
 
 MOD-064 a MOD-066 cubren autorización y listado con mínimo cero, carga de opciones al abrir el formulario y descarte de respuestas tardías. [Pruebas de Modelos](modulo-modelos-activos/pruebas.md#primera-fila-desde-dashboard).

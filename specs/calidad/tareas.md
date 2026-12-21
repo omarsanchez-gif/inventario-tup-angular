@@ -10,3 +10,5 @@
 - CAL-008: actualizar la resolución de `websocket-driver` a `0.8.1` y verificar la auditoría de runtime y las pruebas en frío.
 
 - CAL-009: aplicar la corrección 0.8.2 en ambos lockfiles y comprobar instalación, transporte local, auditoría y CI.
+
+- CAL-010: distinguir cambios documentales permitidos de los que exigen validación integral, comprobar la base y los enlaces, probar las dos rutas y registrar tiempos y límites.
