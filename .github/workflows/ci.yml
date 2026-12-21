@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -20,6 +21,9 @@ jobs:
     steps:
       - name: Obtener repositorio
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
@@ -30,44 +34,119 @@ jobs:
       - name: Fijar npm
         run: npm install --global npm@11.13.0
 
+      - name: Clasificar cambios
+        id: ci
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/ci-mode.mjs
+
+      - name: Instalar dependencias reproducibles
+        env:
+          MODE: ${{ steps.ci.outputs.mode }}
+        run: |
+          if [[ "$MODE" == documental ]]; then
+            tools=$(mktemp -d "$RUNNER_TEMP/ci-docs.XXXXXXXX")
+            cp package-lock.json "$tools/"
+            node -e '
+              const { prettier, vitest } = require("./package.json").devDependencies;
+              console.log(JSON.stringify({ private: true, devDependencies: { prettier, vitest } }));
+            ' > "$tools/package.json"
+            npm ci --prefix "$tools" --ignore-scripts --no-audit --prefer-offline
+            ln -s "$tools/node_modules" node_modules
+          else
+            npm ci
+          fi
+
+      - name: Validar formato
+        id: format
+        run: npm run format:check
+
+      - name: Probar clasificación y enlaces
+        id: policy
+        run: node --test scripts/ci-mode.test.mjs
+
+      - name: Verificar enlaces internos
+        id: links
+        env:
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/check-doc-links.mjs
+
+      - name: Validar trazabilidad
+        id: trace
+        run: npm run traceability:check
+
+      - name: Bloquear vulnerabilidades altas o críticas de runtime
+        id: audit
+        run: npm audit --omit=dev --audit-level=high
+
       - name: Configurar Java
+        id: java
+        if: steps.ci.outputs.mode != 'documental'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Instalar dependencias reproducibles
-        run: npm ci
-
-      - name: Validar formato
-        run: npm run format:check
-
       - name: Validar lint y primitivas visuales
+        id: lint
+        if: steps.ci.outputs.mode != 'documental'
         run: npm run lint
 
       - name: Ejecutar pruebas Angular
+        id: angular
+        if: steps.ci.outputs.mode != 'documental'
         run: npm test
 
       - name: Ejecutar pruebas unitarias de Functions
+        id: unit
+        if: steps.ci.outputs.mode != 'documental'
         run: npm run test:functions
 
       - name: Ejecutar pruebas integrales con emuladores
+        id: integration
+        if: steps.ci.outputs.mode != 'documental'
         run: npm run test:emulators
 
-      - name: Validar trazabilidad
-        run: npm run traceability:check
-
       - name: Instalar Chromium para Playwright
+        id: browser
+        if: steps.ci.outputs.mode != 'documental'
         run: npx playwright install --with-deps chromium
 
       - name: Ejecutar pruebas de navegador con emuladores
+        id: playwright
+        if: steps.ci.outputs.mode != 'documental'
         run: npm run test:e2e
 
       - name: Compilar Functions
+        id: functions
+        if: steps.ci.outputs.mode != 'documental'
         run: npm run functions:build
 
       - name: Compilar staging
+        id: build
+        if: steps.ci.outputs.mode != 'documental'
         run: npm run build:staging
 
-      - name: Bloquear vulnerabilidades altas o críticas de runtime
-        run: npm audit --omit=dev --audit-level=high
+      - name: Resumir comprobaciones
+        if: always()
+        run: |
+          {
+            echo 'En modalidad documental se omiten las comprobaciones de aplicación. Tras un fallo se omiten los pasos dependientes.'
+            echo
+            echo '| Control | Resultado |'
+            echo '| --- | --- |'
+            echo '| Formato | ${{ steps.format.outcome }} |'
+            echo '| Clasificación y enlaces | ${{ steps.policy.outcome }} |'
+            echo '| Enlaces internos | ${{ steps.links.outcome }} |'
+            echo '| Trazabilidad y permisos | ${{ steps.trace.outcome }} |'
+            echo '| Auditoría de runtime | ${{ steps.audit.outcome }} |'
+            echo '| Java | ${{ steps.java.outcome }} |'
+            echo '| Lint y guardia visual | ${{ steps.lint.outcome }} |'
+            echo '| Angular | ${{ steps.angular.outcome }} |'
+            echo '| Functions unitarias | ${{ steps.unit.outcome }} |'
+            echo '| Integración con emuladores | ${{ steps.integration.outcome }} |'
+            echo '| Chromium | ${{ steps.browser.outcome }} |'
+            echo '| Playwright | ${{ steps.playwright.outcome }} |'
+            echo '| Compilación de Functions | ${{ steps.functions.outcome }} |'
+            echo '| Compilación de Angular | ${{ steps.build.outcome }} |'
+          } >> "$GITHUB_STEP_SUMMARY"

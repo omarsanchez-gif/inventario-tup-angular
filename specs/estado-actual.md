@@ -10,7 +10,13 @@ Coordinación de Sistemas cerró la [definición documental y funcional](migraci
 
 Sistemas reporta 6.000–7.000 bienes incluidos los archivados, 736 modelos y 50 usuarios. La etapa 3.2 de recuperación integral, infraestructura y preparación de la transición a producción está pendiente de autorización y bloqueada. Tras acreditar esa recuperación, la [capacidad de Modelos](migracion/limites-catalogos.md) será el primer incremento de 3.3. AUD-DAT-001 permanece abierto en P1.
 
-Etapas 3.3 a 3.9 y fases 4 y 5 bloqueadas. `inventario-stg` continúa como staging. Su [futuro uso productivo](migracion/contrato-migracion.md#9-transición-del-proyecto-actual-a-producción) no altera autorizaciones operativas. Esta entrega solo admite la publicación documental mediante rama y PR hacia desarrollo. Sin autorización de integración, despliegue, limpieza, conversión ni migración.
+Etapas 3.3 a 3.9 y fases 4 y 5 bloqueadas. `inventario-stg` continúa como staging. Su [futuro uso productivo](migracion/contrato-migracion.md#9-transición-del-proyecto-actual-a-producción) no altera autorizaciones operativas. La autorización posterior de integración en GitHub se limita a los PR indicados a continuación. Despliegue, limpieza, conversión y migración siguen sin autorización.
+
+## Integración y calidad · 21 de diciembre de 2026
+
+Se integró [#177](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/177), se actualizó [#176](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/176) y se integró tras su validación. [#178](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/178) promovió desarrollo a main. La CI integral aprobó [desarrollo `db2154f`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50894171430) y [main `a57c4e7`](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50895852014). Ambas ramas comparten el árbol `1cbd6513bab47504583e0f72e3791feabf9290bc`. Sin despliegue.
+
+[CAL-010](calidad/pruebas.md#cal-010--modalidades-de-ci) propone dos modalidades en la rama independiente `chore/optimizacion-ci-documental-integral`. El PR requiere validación integral y autorización posterior para integrarse.
 
 ## Estado de staging al 18 de diciembre de 2026
 
@@ -134,7 +140,7 @@ El merge `28fd933` se publicó en `inventario-stg`. La revisión `listcampuses-0
 
 ## Imágenes de Modelos — 21 de diciembre de 2026
 
-La [corrección excepcional de AUD-CAL-001 y MOD-036](modulo-modelos-activos/pruebas.md#aud-cal-001-y-mod-036--21-de-diciembre-de-2026) se verificó localmente en una rama independiente desde desarrollo `dd153ed`. La aceptación del hallazgo y la integración siguen pendientes. Sin despliegue ni apertura de las etapas 3.2 o 3.6.
+La [corrección excepcional de AUD-CAL-001 y MOD-036](modulo-modelos-activos/pruebas.md#aud-cal-001-y-mod-036--21-de-diciembre-de-2026) se integró mediante #177 y #178. La aceptación del hallazgo sigue pendiente. Sin despliegue ni apertura de las etapas 3.2 o 3.6.
 
 ## Modelos de activos en staging — 3 de diciembre de 2026
 
