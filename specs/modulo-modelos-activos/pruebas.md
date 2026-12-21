@@ -10,6 +10,37 @@ La primera comprobación autenticada de un Modelo con imagen expuso `SigningErro
 
 El primer intento del 12 de noviembre de 2026 preparó la Categoría `QA Imagen cierre 121126`, el Fabricante `QA Fabricante imágenes 121126` y dos PNG sintéticos menores de 2 MiB, pero Brave impidió adjuntar el archivo desde la extensión. Ese intento aislado se conserva como `no ejecutado por impedimento de carga` y no se presenta como evidencia positiva; la ejecución manual posterior sí completó el ciclo.
 
+## AUD-CAL-001 y MOD-036 — 21 de diciembre de 2026
+
+Corrección excepcional anticipada de AUD-CAL-001, sin apertura formal de la etapa 3.6.
+
+**Diagnóstico previo.** La base es desarrollo `dd153ed`. Los [dos intentos del PR documental](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50861938381) fallaron en MOD-036 tras confirmar la imagen (91/92 en integración). La prueba original pasó diez veces sin barreras en `demo-inventario-tup`. Para aislar la carrera se controló la secuencia sobre Firestore Emulator con imágenes sintéticas y `FakeBucket`.
+
+- **Dos cargas desde un Modelo sin imagen.** Una barrera diagnóstica temporal retuvo el resultado vacío de la primera consulta real de limpiezas. La otra carga publicó su par y quedó detenida antes del borrado. En 3/3 se pasó de cero a un trabajo de versión anterior, cuatro objetos y generaciones vigentes 3 y 4. La primera llamada falló en `set` (línea 655 de la base). Al liberar la segunda siempre quedaron solo sus dos objetos, metadata coherente y cero pendientes.
+- **Tres sustituciones A, B y C sobre una imagen inicial.** Se retuvieron los borrados por separado. Con ocho objetos y tres trabajos se liberó A. En 3/3 retiró el par inicial y encontró dos limpiezas nuevas. Quedaron seis objetos, cero cargas pendientes y C vigente con generaciones 7 y 8. Las tres ejecuciones fallaron con el mismo mensaje. En una falló también otra llamada. En las otras dos se comprobó el par final de C sin pendientes al liberar los borrados.
+
+**Causa.** Entre leer el lote y comprobar la cola en `processPendingCleanups`, otra sustitución podía añadir trabajo. El servicio lo trataba como un lote agotado aunque todavía pudiera procesarlo. No se inyectaron errores de almacenamiento. El doble reproduce generaciones, ausencia idempotente y borrados demorados. Los registros de CI permiten identificar la misma salida de error, pero no reconstruir el orden exacto de aquellas consultas.
+
+**Cambio y recuperación.** En `functions/src/firebase-asset-model-images.service.ts` la lectura posterior alimenta el siguiente lote hasta consumir, en total, 50 trabajos. Sin concurrencia se conservan las dos lecturas de cola. Cada lote adicional exige trabajo observado y una nueva comprobación. Se preservan autorización canónica, operaciones arrendadas, rutas inmutables, generaciones y compatibilidad histórica. Si falla un borrado o se agota el límite con remanente, se conserva el trabajo y se informa reconciliación. Repetir la operación administrativa autorizada sobre el mismo Modelo tras resolver la causa. Comprobar la referencia vigente, sus dos objetos y ambas colecciones técnicas. Conservar la evidencia de escritores incompletos.
+
+**Regresión.** En `functions/src/asset-model-images-emulator.spec.ts`, MOD-036 conserva las dos cargas simultáneas y añade las tres sustituciones con barreras en los borrados. Verifica los bytes de ambas variantes de la misma entrada, versión, tamaños, SHA-256, generaciones y ausencia de objetos sobrantes, limpiezas o cargas. MOD-063 comprueba exactamente dos trabajos restantes de 52. La suite de CI incluye estos casos mediante `npm run test:emulators`.
+
+**Comparativa local.** Las cifras indican ejecuciones aprobadas sobre intentos, sin reintentos de Vitest. La barrera de consulta fue temporal y se retiró después del contraste. La regresión permanente usa solo las barreras de borrado del bucket de prueba.
+
+| Escenario                                            | Antes                     | Después                                                            |
+| ---------------------------------------------------- | ------------------------- | ------------------------------------------------------------------ |
+| Dos cargas con primera lectura vacía retenida        | 0/3                       | 3/3                                                                |
+| Dos simultáneas, sin barreras                        | 10/10 con la misma imagen | 19/20 con imágenes distintas durante lint y 20/20 en serie aislada |
+| Tres sustituciones, liberando primero la más antigua | 0/3                       | 20/20 durante lint y 20/20 en serie aislada                        |
+
+Para repetir las dos series permanentes, ejecutar en una terminal con las herramientas del proyecto en PATH `firebase emulators:exec --only firestore --project demo-inventario-tup "vitest run functions/src/asset-model-images-emulator.spec.ts -t MOD-036 --repeats 19 --reporter=verbose"`. Cada ejecución empieza con Firestore de prueba vacío y un bucket nuevo. En la primera serie, el quinto caso de dos cargas excedió los 5 s de Vitest. Firestore Emulator registró contención transaccional. La serie aislada mantuvo el mismo límite, con 40/40 y sin errores de reconciliación.
+
+**Verificación local.** En `npm run test:emulators` aprobaron 93/93, incluidas 16 pruebas con Firestore y `FakeBucket` y MOD-049 con el adaptador del Storage Emulator. MOD-037 protegió la versión nueva ante una retirada retrasada. MOD-038 conservó el trabajo tras un fallo físico simulado y lo completó al reintentar sin metadata. También pasaron las compensaciones, la recuperación de escrituras tardías y MOD-063. Las 93 se omiten deliberadamente en la ejecución unitaria de Functions, donde aprobaron 87/87.
+
+Angular aprobó 234/234 con `VITEST_MAX_WORKERS=1` después de que la ejecución paralela de `npm test` se interrumpiera por SIGTERM en un trabajador. Playwright aprobó 41/41 en Chromium. Pasaron formato, lint con guardia visual, compilaciones de Angular y Functions, trazabilidad y contratos (8/8, 258 criterios obligatorios trazados) y `git diff --check`. La auditoría de runtime aprobó con seis avisos moderados y ninguno alto o crítico. No se cambiaron dependencias.
+
+**Límites.** La prueba controlada verifica la coordinación con almacenamiento simulado. MOD-049 contrasta el adaptador en emulación. La latencia de Storage real queda sin medir. La contención todavía puede generar trabajo duplicado idempotente o exigir reconciliación al agotar el límite. Sin despliegue. El hallazgo queda pendiente de revisión e integración.
+
 ## Evidencia local de escrituras tardías — 10 de noviembre de 2026
 
 - El SHA `58a0ab3f4e7452d349cf5bf93632258f0068aeac` aprobó la secuencia retener escrituras → vencer lease → recuperar sin objetos → materializar ambas variantes → recuperar de nuevo. La primera recuperación dejó `estado: cancelada` y `cargaFinalizada: false`; después el escritor registró `cargaFinalizada: true`, el reintento eliminó ambos objetos y la operación desapareció.

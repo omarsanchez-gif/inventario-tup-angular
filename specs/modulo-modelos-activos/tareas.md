@@ -66,6 +66,12 @@
 - [x] Invalidar respuestas, URLs y temporizadores del módulo ante revocación y revalidar negativas de imagen de forma deduplicada.
 - [x] Limitar cada ronda de limpiezas y rechazar éxito mientras exista otro lote pendiente, cubriendo más de 50 trabajos con Firestore Emulator.
 
+## AUD-CAL-001 · MOD-036
+
+- [x] Reproducir la carrera entre consultas con datos sintéticos y atender trabajos sobrevenidos dentro del límite compartido de 50.
+- [x] Comprobar la [regresión y recuperación](pruebas.md#aud-cal-001-y-mod-036--21-de-diciembre-de-2026) con imágenes distintas y borrados retrasados.
+- [ ] Someter el cambio a revisión e integración independientes antes de valorar el cierre del hallazgo.
+
 ## Primera apertura de Modelos
 
 - [x] Analizar la autorización, las referencias del listado, los selectores y las miniaturas.
