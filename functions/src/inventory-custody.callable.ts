@@ -243,6 +243,9 @@ export const manageInventoryCustody = onCall(
           });
         }
         tx.create(eventRef, {
+          procedencia: 'tup',
+          tipoDestino: 'persona',
+          vigencia: 'vigente',
           ...decision,
           usuarioId: person.id,
           nombre: holderName,
@@ -273,6 +276,8 @@ export const manageInventoryCustody = onCall(
             ? await tx.get(db.collection('responsivas').doc(receiptId))
             : null;
         tx.update(eventRef, {
+          procedenciaSalida: 'tup',
+          vigencia: 'devuelta',
           ...(receipt?.exists
             ? {
                 estadoDocumentalAlDevolver: receipt.get('estado'),

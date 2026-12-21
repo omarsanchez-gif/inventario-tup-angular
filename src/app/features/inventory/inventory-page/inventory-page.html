@@ -256,12 +256,19 @@
         <ul>
           @for (entry of item.historial; track entry.id) {
             <li>
-              {{ entry.nombre }} · Entrega {{ entry.entrega | date: 'dd/MM/yyyy HH:mm' }}
+              {{ entry.procedencia === 'historica' ? 'Histórico incorporado' : 'TUP' }} ·
+              {{ entry.tipoDestino === 'area' ? 'Área' : 'Persona' }} · {{ entry.nombre }} ·
+              {{ entry.anterior ? 'Transferencia recibida' : 'Entrega' }}
+              {{ entry.entrega | date: 'dd/MM/yyyy HH:mm' }}
               {{ entry.operadorEntrega ? 'por ' + entry.operadorEntrega : '' }} ·
               {{
                 entry.devolucion
-                  ? 'Devolución ' + (entry.devolucion | date: 'dd/MM/yyyy HH:mm')
-                  : 'Vigente'
+                  ? (entry.salida === 'transferida'
+                      ? 'Transferencia · Devolución '
+                      : 'Devolución ') + (entry.devolucion | date: 'dd/MM/yyyy HH:mm')
+                  : entry.salida === 'vigente'
+                    ? 'Vigente'
+                    : 'Por revisar'
               }}
               {{ entry.operadorDevolucion ? 'por ' + entry.operadorDevolucion : '' }}
             </li>

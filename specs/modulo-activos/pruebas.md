@@ -1,5 +1,7 @@
 # Activos individuales · pruebas propuestas
 
+3.3 · [Protocolo sintético](../migracion/etapa-3-3.md). `custody-history.spec.ts` contrasta emparejamiento, vigencia, duplicados y referencias sin cuenta.
+
 ## Etapa 4 de Responsivas
 
 [Resultados en staging desde `1246b46`](../modulo-responsivas/pruebas.md#verificación-de-la-etapa-4).

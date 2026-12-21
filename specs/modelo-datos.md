@@ -1,5 +1,7 @@
 # Modelo de datos
 
+**Custodia 3.3.2.** `activos/{id}/custodias/{vinculo}` conserva la entrega y, en su caso, la salida. El puntero vigente es `custodiaId`. Procedencia de cada extremo, tipo de destino, vigencia, vínculo anterior y salida permiten distinguir movimientos TUP e históricos sin exponer el lote a la vista. Hechos externos por instancia, clase e ID estable. El lote identifica recepción, nunca crea otra identidad. La transferencia une dos vínculos por un mismo hecho. Conservar operador, precisión, zona, referencia y literal acreditados sin inferirlos del área actual.
+
 ## Permisos de Responsivas · etapa 2
 
 En `usuarios/{id}.permisos`, `misResponsivas` solo admite `ver`. `responsivas` admite `ver`, `generar`, `confirmarEntrega` y `anular`. En el alta de `usuario` solo la lista personal de Responsivas recibe `ver` dentro de este par. La ausencia de una clave equivale a lista vacía. Se reutiliza `areaIds` para el alcance general. Sin migración masiva.

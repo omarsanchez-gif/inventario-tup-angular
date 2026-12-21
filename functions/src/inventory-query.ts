@@ -291,6 +291,17 @@ export async function consultInventory(
             ...(await present(db, tx, [doc], true, deliveryScope))[0],
             historial: history.docs.map((record) => ({
               id: record.id,
+              procedencia: record.get('procedencia') === 'historica' ? 'historica' : 'tup',
+              tipoDestino: record.get('tipoDestino') === 'area' ? 'area' : 'persona',
+              anterior: record.get('anterior') ?? null,
+              salida:
+                record.get('vigencia') === 'transferida'
+                  ? 'transferida'
+                  : record.get('vigencia') === 'devuelta' || record.get('fechaDevolucion')
+                    ? 'devuelta'
+                    : record.id === doc.get('custodiaId')
+                      ? 'vigente'
+                      : 'revision',
               nombre: record.get('nombre'),
               entrega: record.get('fechaEntrega').toDate().toISOString(),
               devolucion: record.get('fechaDevolucion')?.toDate().toISOString() ?? null,

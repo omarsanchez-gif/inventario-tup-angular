@@ -25,6 +25,10 @@ export interface InventoryItem {
   responsableNombre: string | null;
 }
 export interface CustodyEntry {
+  procedencia?: 'historica' | 'tup';
+  tipoDestino?: 'area' | 'persona';
+  anterior?: string | null;
+  salida?: 'vigente' | 'devuelta' | 'transferida' | 'revision';
   id: string;
   nombre: string;
   entrega: string;

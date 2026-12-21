@@ -21,3 +21,7 @@ Pruebas dirigidas iniciales de Functions 6/6, Angular 32/32, repositorios en emu
 | 1000    | 100     | 55.8       | 58.3   | 68.6   | 4184  |
 
 Sin saldo institucional acreditado ni reserva de crecimiento fijada. 1.000 es una prueba y no un techo. En reversión retirar juntos cliente y API paginada antes de superar 500. Una vez superados, bloquear el retorno a la lectura antigua. Conservar claves, modelos y referencias.
+
+## 3.3.2 · Distinguir el historial incorporado de las custodias TUP
+
+`custody-history.ts`, operación de custodia, ficha y contrato Angular. Identidad por instancia y hecho, salida documentada y vínculo explícito incluso entre lotes. Los destinos históricos conservan referencias separadas de las credenciales. CA-02 y CA-14, tres pruebas de dominio y compilación TypeScript correctas. Sin conexión a origen. La integridad del conjunto real queda pendiente. Revertir proyección y dominio juntos antes de cualquier incorporación.

@@ -218,7 +218,7 @@ Al guardar se comprueban en una transacción el permiso Editar, ambas áreas, la
 | Sin asignar                                                     | Puede entregarse si cumple el permiso, la cobertura y el tipo de estado.                                          |
 | Archivado                                                       | Se conserva en Histórico. Podrá consultarse la custodia documentada en su área.                                   |
 
-La futura migración podrá vincular las asignaciones vigentes de Snipe-IT a estos mismos IDs una vez conciliados el tipo de destino y la identidad. Una fecha de entrega desconocida se conserva como tal. La custodia servirá de referencia para Responsivas y Mantenimiento. En el futuro, una responsiva emitida se asociará a la entrega correspondiente y el historial de mantenimiento seguirá al activo aunque cambie de responsable. Los documentos, firmas, órdenes de servicio y la futura lectura de responsivas propias tienen su propio alcance. Esta entrega describe custodia de personas y conserva la administración territorial vigente.
+**3.3.2 · Historial.** Distinguir operaciones TUP e incorporadas en ambas vistas. Mantener el destino vigente aparte de la cronología, enlazar entradas y salidas por hechos acreditados, conservar responsables anteriores sin cuenta, sin mezclar datos de acceso o documentos. Un archivado no admite custodia abierta. Las discrepancias impiden publicar la relación.
 
 ## Integración con Responsivas · etapa 3
 

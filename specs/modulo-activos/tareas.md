@@ -1,5 +1,7 @@
 # Consulta territorial de Activos
 
+- [x] 3.3.1–2 · Selectores paginados e historial diferenciado según [expediente](../migracion/etapa-3-3.md).
+
 ## Etapa 4 de Responsivas
 
 - [x] Verificar la etiqueta de responsiva en la consulta, búsqueda y ficha. [Resultados en staging desde `1246b46`](../modulo-responsivas/pruebas.md#verificación-de-la-etapa-4).
