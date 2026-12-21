@@ -210,6 +210,8 @@ FAB-025 y FAB-026 vinculan RN-PER-023 con el guard, la lectura por Hosting y el 
 
 CAL-009 registra la corrección de la auditoría de runtime que bloqueó el PR de Fabricantes. [Verificación del transporte](calidad/pruebas.md).
 
+RN-MOD-021 y RN-MOD-022 · [AUD-CAL-001 y MOD-036](modulo-modelos-activos/pruebas.md#aud-cal-001-y-mod-036--21-de-diciembre-de-2026). La regresión de sustituciones concurrentes se ejecuta en `test:emulators` junto a MOD-037, MOD-038 y MOD-063. Se conservan SEC-034 y SEC-043 y el límite de ADR-005.
+
 MOD-064 a MOD-066 cubren autorización y listado con mínimo cero, carga de opciones al abrir el formulario y descarte de respuestas tardías. [Pruebas de Modelos](modulo-modelos-activos/pruebas.md#primera-fila-desde-dashboard).
 
 CAM-040 y CAM-041 cubren el permiso canónico, la reutilización del token, la ruta de Hosting y el arranque con mínimo cero. [Pruebas de Campus](modulo-campus/pruebas.md#primera-apertura-desde-dashboard).

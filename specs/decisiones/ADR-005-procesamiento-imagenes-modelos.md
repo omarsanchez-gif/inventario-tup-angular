@@ -93,3 +93,7 @@ Cuando el escritor terminó pero Firestore falló antes de `recordUploadCompleti
 ## Revisión de lotes de limpieza — 23 de noviembre de 2026
 
 El límite histórico de 50 documentos se conserva como frontera razonable por invocación, pero deja de ser una señal implícita de finalización. Después de procesar el lote se consulta un trabajo adicional. Si existe, la versión canónica ya confirmada permanece válida, las referencias restantes se conservan y el flujo responde `asset-model-image-reconciliation-required`. Una llamada posterior continúa idempotentemente; solo se comunica éxito cuando no quedan limpiezas ni operaciones recuperables conocidas. Esto aplica por igual a sustitución, retirada y eliminación del Modelo.
+
+### Precisión para trabajos concurrentes — 21 de diciembre de 2026
+
+El límite de 50 corresponde al total de la invocación. Antes de agotarlo, una lectura posterior que encuentre nuevas limpiezas se aprovecha como siguiente lote con el cupo restante. Al agotarlo, la consulta de un trabajo adicional decide si hay que reconciliar. Cada lote conserva la comprobación de versión canónica, los borrados idempotentes con las generaciones registradas y la propagación de errores. Véase [AUD-CAL-001 y MOD-036](../modulo-modelos-activos/pruebas.md#aud-cal-001-y-mod-036--21-de-diciembre-de-2026).

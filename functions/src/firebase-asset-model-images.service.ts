@@ -259,24 +259,28 @@ export function createAssetModelImagesService(
   }
 
   async function processPendingCleanups(documentId: string): Promise<boolean> {
-    const snapshot = await cleanups
-      .where('modeloId', '==', documentId)
-      .limit(CLEANUP_BATCH_SIZE)
-      .get();
-    for (const document of snapshot.docs) {
-      const cleanup = cleanupRecord(documentId, document.data());
-      if ((await canonicalVersion(documentId)) === cleanup.version) {
+    const pending = cleanups.where('modeloId', '==', documentId);
+    let remaining = CLEANUP_BATCH_SIZE;
+    let snapshot = await pending.limit(remaining).get();
+    do {
+      for (const document of snapshot.docs) {
+        const cleanup = cleanupRecord(documentId, document.data());
+        if ((await canonicalVersion(documentId)) === cleanup.version) {
+          await document.ref.delete();
+          continue;
+        }
+        await Promise.all([
+          deleteObject(cleanup.originalPath, cleanup.originalGeneration),
+          deleteObject(cleanup.thumbnailPath, cleanup.thumbnailGeneration),
+        ]);
         await document.ref.delete();
-        continue;
       }
-      await Promise.all([
-        deleteObject(cleanup.originalPath, cleanup.originalGeneration),
-        deleteObject(cleanup.thumbnailPath, cleanup.thumbnailGeneration),
-      ]);
-      await document.ref.delete();
-    }
-    const remaining = await cleanups.where('modeloId', '==', documentId).limit(1).get();
-    return remaining.empty;
+      remaining -= snapshot.size;
+      // Una sustitución concurrente puede haber añadido trabajo desde la lectura anterior.
+      // Sin cupo, la última consulta solo comprueba si se necesita reconciliación.
+      snapshot = await pending.limit(Math.max(1, remaining)).get();
+    } while (remaining > 0 && !snapshot.empty);
+    return snapshot.empty;
   }
 
   async function claimRecoverableOperation(
