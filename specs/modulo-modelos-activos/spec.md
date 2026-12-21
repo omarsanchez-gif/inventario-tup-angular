@@ -123,7 +123,7 @@ Estado, identificadores, normalización, claves de unicidad, metadata de imagen 
 - La transacción de sustitución crea un trabajo de limpieza para la versión anterior; borrar esa versión no puede afectar las rutas de la nueva.
 - Eliminar imagen retira la referencia canónica y crea en la misma transacción un trabajo de limpieza; repetir la operación procesa cualquier trabajo pendiente aunque `imagen` ya sea `null`.
 - Eliminar un Modelo crea el trabajo antes de retirar documento y clave. Repetir la eliminación puede completar el trabajo aun cuando el Modelo ya no exista.
-- Cada invocación procesa como máximo 50 trabajos de limpieza del Modelo y comprueba después si existe otro. `setAssetModelImage`, `removeAssetModelImage` y la limpieza posterior a `deleteAssetModel` responden `asset-model-image-reconciliation-required` mientras quede al menos uno, incluso si la metadata canónica ya fue confirmada o retirada.
+- Cada invocación procesa como máximo 50 trabajos de limpieza del Modelo. Si la comprobación posterior encuentra trabajos concurrentes, los procesa dentro del mismo límite acumulado y vuelve a comprobar la cola. Al agotar el límite solo comprueba si queda trabajo. `setAssetModelImage`, `removeAssetModelImage` y la limpieza posterior a `deleteAssetModel` responden `asset-model-image-reconciliation-required` si queda trabajo o falla el borrado, incluso con la metadata ya confirmada o retirada.
 - El límite por invocación no descarta trabajo ni altera la semántica: cada reintento continúa de forma idempotente, respeta generaciones y omite cualquier versión canónica vigente.
 - Los documentos históricos sin layout conservan lectura y limpieza desde las rutas originales; no existe migración silenciosa o masiva.
 
