@@ -1,6 +1,6 @@
 # Etapa 3.5 · Integridad territorial, permisos, contadores y agenda
 
-**Corte de trabajo del 22 de diciembre de 2026.** Integración pendiente de las validaciones de 3.5.7. No se autoriza despliegue. El estado vinculante se registra en [seguimiento de hallazgos](seguimiento-hallazgos.md).
+**Corte de trabajo del 22 de diciembre de 2026.** Cierre técnico tras las validaciones de 3.5.7. No se autoriza despliegue. El estado vinculante se registra en [seguimiento de hallazgos](seguimiento-hallazgos.md).
 
 ## Alcance y decisiones
 
@@ -72,4 +72,22 @@ En B, buscar «faro» con alcance completo proyectó 13.500 registros y tardó 1
 
 ## Controles previos a publicación
 
-Se ejecutaron compilaciones locales de Functions y Angular (36,33 s de empaquetado Angular), lint con control visual (78 s), 236 casos Angular (70 s de proceso), 101 unitarios de Functions, 106 integraciones y 42 recorridos Playwright con las incidencias y verificaciones parciales arriba descritas. Para la cuenta integral se añaden ocho controles de clasificación y enlaces y ocho de trazabilidad y permisos. La CI integral de GitHub deberá acreditar el conjunto sobre la misma revisión. Los registros históricos de la auditoría original se conservan.
+Se ejecutaron compilaciones locales de Functions y Angular (36,33 s de empaquetado Angular), lint con control visual (78 s), 236 casos Angular (70 s de proceso), 101 unitarios de Functions, 106 integraciones y 42 recorridos Playwright con las incidencias y verificaciones parciales arriba descritas. Para la cuenta integral se añaden ocho controles de clasificación y enlaces y ocho de trazabilidad y permisos. La validación integral de GitHub acreditó el conjunto en cada control de la entrega funcional. Los registros históricos de la auditoría original se conservan.
+
+## Etapa 3.5 · Cierre técnico · 22 de diciembre de 2026
+
+Se cierran técnicamente AUD-FUN-001 y AUD-DAT-002, ambos P2, con las pruebas de integración y navegador de la revisión funcional. Permanecen **15 hallazgos abiertos (5 P1, 7 P2 y 3 P3)** y **diez controles pendientes**. [PR #189](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/189) y [PR #190](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/190). Las cuatro validaciones integrales aprobaron el conjunto de 501 casos (488 de base y 13 nuevos). En main, la ejecución 51186993164 registró 41 Playwright directos y un éxito tras el reintento automático. RESP-021 no encontró inicialmente la fila R4-15 con «Cerrada sin emisión» dentro de los 20 s. Es la reserva de AUD-CAL-002 y permanece abierta. Las otras tres corridas acreditaron 42 directos. No se relanzó ningún workflow. El total cuenta 236 Angular, 101 unitarias de Functions, 106 integraciones, 42 Playwright y 16 de clasificación, enlaces, trazabilidad y permisos. Los 106 marcados como omitidos en la pasada unitaria se ejecutaron de forma separada en emuladores.
+
+| Control              | PR                                                                         | Referencia                                                                                                             | Actions                                                                                           | Modo     | Duración del trabajo |
+| -------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | -------- | -------------------: |
+| PR a desarrollo      | [#189](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/189) | [`062456d`](https://github.com/omarsanchez-gif/inventario-tup-angular/commit/062456d6435937fba1c0de3fbf036599346d6435) | [51182465357](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51182465357) | Integral |           6 min 40 s |
+| Desarrollo integrado | [#189](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/189) | [`f9c7a2c`](https://github.com/omarsanchez-gif/inventario-tup-angular/commit/f9c7a2c803cb11b635b61452764ab9c8b96759c6) | [51184177167](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51184177167) | Integral |           6 min 27 s |
+| PR a main            | [#190](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/190) | [`f9c7a2c`](https://github.com/omarsanchez-gif/inventario-tup-angular/commit/f9c7a2c803cb11b635b61452764ab9c8b96759c6) | [51185636845](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51185636845) | Integral |           6 min 32 s |
+| Main integrado       | [#190](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/190) | [`4774536`](https://github.com/omarsanchez-gif/inventario-tup-angular/commit/47745368af9e947ca20f78e1f293d12a80a4036a) | [51186993164](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51186993164) | Integral |           6 min 09 s |
+
+Tras la promoción, desarrollo y main compartieron el árbol `ada322576e15705d66e9314bc9a550d162f8b9b6` y sus copias locales quedaron sincronizadas. La revisión documental posterior queda separada para conservar la evidencia sobre esa revisión funcional.
+
+- **AUD-FUN-001.** El archivo y la reclasificación ya no dejan reservas sin gestión. El caso concurrente conservó la captura, motivo y respuesta previa, invalidó la invitación y redujo la ocupación de dos a uno. La regularización se verificó también en navegador a 320 px. Queda pendiente la comprobación de índices y de posibles anomalías de vínculo preexistentes en un entorno autorizado.
+- **AUD-DAT-002.** El inspector bloqueó el traslado y la eliminación para cada una de ocho referencias independientes. Tras la baja lógica se comprobó el PDF original y la consulta del cierre por el área histórica, con rechazo para áreas ajenas. No se acredita la calidad de datos de origen.
+
+El cierre es técnico en GitHub. No se desplegaron funciones, reglas, índices ni Hosting. No modifica las reservas de 3.2 ni abre 3.6, las demás etapas o las fases 4 y 5.
