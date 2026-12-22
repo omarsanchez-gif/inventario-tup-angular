@@ -1,3 +1,5 @@
+import { cancelVisit, parseCancellation } from './maintenance-cancellation.js';
+import type { CancelVisit } from './maintenance-overview.js';
 import { isOpenCustody } from './custody-evidence.js';
 import { validInterval, type HoursRequest, type WindowHours } from './maintenance-hours.js';
 import { hoursOperation, reserve } from './maintenance-capacity.js';
@@ -53,12 +55,19 @@ function denied(): never {
 }
 function parse(
   data: unknown,
-): ScheduleRequest | ActivityRequest | VisitPdfRequest | HoursRequest | ClosureRequest {
+):
+  | ScheduleRequest
+  | ActivityRequest
+  | VisitPdfRequest
+  | HoursRequest
+  | ClosureRequest
+  | CancelVisit {
   if (!data || typeof data !== 'object' || Array.isArray(data)) invalid();
   const fields = data as Record<string, unknown>;
   const { operation, placa, activoId, visitaId, version, fecha, solicitudId, areaId } = fields;
   const { franja, revisionHorario, revision } = fields;
   const count = Object.keys(fields).length;
+  if (operation === 'cancelVisit') return parseCancellation(fields);
   if (operation === 'readClosure' || operation === 'closeVisit' || operation === 'resolveFinding')
     return parseClosure(fields);
   if (operation === 'readHours' && count === 1) return { operation };
@@ -191,6 +200,8 @@ export const manageMaintenanceSchedule = onCall(
           (capturing && !canonicalPermissionFromData(profile, 'mantenimientos', 'ver'))
         )
           denied();
+        if (input.operation === 'cancelVisit')
+          return cancelVisit(db, tx, input, identity.uid, profile);
         if (
           input.operation === 'saveHours' ||
           input.operation === 'readHours' ||

@@ -1,4 +1,4 @@
-export type VisitMode = 'programadas' | 'realizadas' | 'pendientes';
+export type VisitMode = 'programadas' | 'realizadas' | 'pendientes' | 'regularizar';
 export interface VisitFilters {
   vista?: VisitMode;
   page: number;
@@ -11,7 +11,18 @@ export const replyLabels = {
   aceptada: 'Aceptada',
   cambiada: 'Cambio confirmado',
 } as const;
+export interface CancelVisit {
+  operation: 'cancelVisit';
+  visitaId: string;
+  areaId: string;
+  version: number;
+  versionActividades: number;
+  solicitudId: string;
+  motivo: string;
+}
 export interface VisitRow {
+  versionActividades?: number;
+  soloCancelacion?: boolean;
   version?: number;
   cierre?: { fechaRealizada: string; pendientes: number; total: number };
   respuesta?: keyof typeof replyLabels;
@@ -25,6 +36,7 @@ export interface VisitRow {
   custodio: string | null;
 }
 export interface VisitList {
+  porRegularizar?: number;
   items: VisitRow[];
   areas: { id: string; nombre: string }[];
   total: number;

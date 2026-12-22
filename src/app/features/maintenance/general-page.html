@@ -24,6 +24,7 @@
           (change)="changeMode(mode.value)"
         >
           <option value="programadas">Programadas</option>
+          <option value="regularizar">Por regularizar</option>
           <option value="realizadas">Realizadas</option>
           <option value="pendientes">Con hallazgos pendientes</option>
         </select>
@@ -74,6 +75,20 @@
     </div>
   }
   <div role="status" aria-atomic="true">
+    @if (vm.notice()) {
+      <p role="status" class="alert alert--success">{{ vm.notice() }}</p>
+    }
+    @if (result?.porRegularizar && !completed) {
+      @if (filters.vista === 'regularizar') {
+        <p role="status">
+          El equipo ya no es elegible. Sistemas puede cancelar la visita conservando sus avances.
+        </p>
+      } @else {
+        <button type="button" class="button button--secondary" (click)="changeMode('regularizar')">
+          Visitas por regularizar ({{ result?.porRegularizar }})
+        </button>
+      }
+    }
     @if (closure.confirmation(); as saved) {
       <div #feedback class="closure-feedback">
         <div class="alert alert--success">
@@ -129,7 +144,7 @@
               <th scope="col">Área</th>
               <th scope="col">Custodio</th>
               <th scope="col">{{ completed ? 'Hallazgos' : 'Respuesta' }}</th>
-              @if (completed || capture.allowed()) {
+              @if (completed || capture.allowed() || vm.canSchedule()) {
                 <th scope="col">Acciones</th>
               }
             </tr>
@@ -177,37 +192,52 @@
                       </button>
                     </div>
                   </td>
-                } @else if (capture.allowed()) {
+                } @else if (capture.allowed() || vm.canSchedule()) {
                   <td>
                     <span class="visit-label" aria-hidden="true">Acciones</span>
                     <div class="visit-actions">
-                      <button
-                        type="button"
-                        class="icon-button icon-button--secondary"
-                        [attr.aria-label]="'Registrar actividades de ' + row.placa"
-                        title="Registrar actividades"
-                        (click)="closure.dismiss(); capture.open(row)"
-                      >
-                        <app-icon name="edit" />
-                      </button>
-                      <button
-                        type="button"
-                        class="icon-button icon-button--secondary"
-                        [attr.aria-label]="'Generar PDF de ' + row.placa"
-                        title="Generar PDF"
-                        (click)="closure.dismiss(); capture.openPdf(row)"
-                      >
-                        <app-icon name="document" />
-                      </button>
-                      <button
-                        type="button"
-                        class="icon-button icon-button--secondary"
-                        [attr.aria-label]="'Mantenimiento realizado de ' + row.placa"
-                        title="Mantenimiento realizado"
-                        (click)="capture.close(); closure.open(row)"
-                      >
-                        <app-icon name="activate" />
-                      </button>
+                      @if (capture.allowed() && !row.soloCancelacion) {
+                        <button
+                          type="button"
+                          class="icon-button icon-button--secondary"
+                          [attr.aria-label]="'Registrar actividades de ' + row.placa"
+                          title="Registrar actividades"
+                          (click)="closure.dismiss(); capture.open(row)"
+                        >
+                          <app-icon name="edit" />
+                        </button>
+                        <button
+                          type="button"
+                          class="icon-button icon-button--secondary"
+                          [attr.aria-label]="'Generar PDF de ' + row.placa"
+                          title="Generar PDF"
+                          (click)="closure.dismiss(); capture.openPdf(row)"
+                        >
+                          <app-icon name="document" />
+                        </button>
+                        <button
+                          type="button"
+                          class="icon-button icon-button--secondary"
+                          [attr.aria-label]="'Mantenimiento realizado de ' + row.placa"
+                          title="Mantenimiento realizado"
+                          (click)="capture.close(); closure.open(row)"
+                        >
+                          <app-icon name="activate" />
+                        </button>
+                      }
+                      @if (vm.canCancel(row)) {
+                        <button
+                          type="button"
+                          class="icon-button icon-button--secondary"
+                          [attr.aria-label]="'Cancelar visita de ' + row.placa"
+                          title="Cancelar visita"
+                          (click)="capture.close(); closure.dismiss(); vm.openCancellation(row)"
+                        >
+                          <app-icon name="deactivate" />
+                        </button>
+                      } @else if (row.soloCancelacion) {
+                        <span>Requiere intervención de Sistemas</span>
+                      }
                     </div>
                   </td>
                 }
@@ -237,6 +267,59 @@
   }
 </section>
 
+@if (vm.cancellation(); as row) {
+  @if (vm.canCancel(row)) {
+    <app-dialog
+      title="Cancelar visita"
+      [dismissible]="!vm.cancelling()"
+      (dismissed)="vm.dismissCancellation()"
+    >
+      <p>
+        <strong>{{ row.placa }}</strong> · {{ row.equipo }} · {{ row.area }}
+      </p>
+      <p>{{ formatDate(row.fecha) }} {{ showInterval(row.franja) }}</p>
+      <p>
+        Se invalidará la invitación y se liberará la reserva. El historial y los avances se
+        conservarán.
+      </p>
+      <form class="dialog-form" (submit)="$event.preventDefault(); vm.confirmCancellation()">
+        <div class="field">
+          <label for="cancel-reason">Motivo de cancelación</label>
+          <textarea
+            id="cancel-reason"
+            #reason
+            required
+            maxlength="500"
+            rows="3"
+            [disabled]="vm.cancelling()"
+            [value]="vm.reason()"
+            (input)="vm.reason.set(reason.value)"
+          ></textarea>
+        </div>
+        @if (vm.cancelError()) {
+          <p role="alert" class="alert alert--error">{{ vm.cancelError() }}</p>
+        }
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="button button--secondary"
+            [disabled]="vm.cancelling()"
+            (click)="vm.dismissCancellation()"
+          >
+            Conservar visita
+          </button>
+          <button
+            type="submit"
+            class="button button--primary"
+            [disabled]="vm.cancelling() || !vm.reason().trim()"
+          >
+            {{ vm.cancelling() ? 'Cancelando…' : 'Confirmar cancelación' }}
+          </button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+}
 @if (capture.visit(); as visit) {
   <app-dialog
     title="Registrar actividades"

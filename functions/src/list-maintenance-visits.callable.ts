@@ -33,7 +33,10 @@ function filters(data: unknown): VisitFilters {
   } = data as Record<string, unknown>;
   if (
     Object.keys(data).some((k) => !['page', 'search', 'areaId', 'vista'].includes(k)) ||
-    (vista !== 'programadas' && vista !== 'realizadas' && vista !== 'pendientes') ||
+    (vista !== 'regularizar' &&
+      vista !== 'programadas' &&
+      vista !== 'realizadas' &&
+      vista !== 'pendientes') ||
     typeof page !== 'number' ||
     !Number.isSafeInteger(page) ||
     page < 1 ||
@@ -73,9 +76,7 @@ async function scheduledAssets(tx: Transaction, areas: string[] | null) {
     .flatMap((s) => s.docs)
     .filter(
       (a) =>
-        validDocumentId(a.get('mantenimientoProgramadoId')) &&
-        validDocumentId(a.get('areaId')) &&
-        inventoryViewTypes('activo').includes(a.get('tipoEstado')),
+        validDocumentId(a.get('mantenimientoProgramadoId')) && validDocumentId(a.get('areaId')),
     );
 }
 
@@ -109,6 +110,7 @@ async function rows(
       [
         'activoId',
         'version',
+        'versionActividades',
         'estado',
         'fechaProgramada',
         'franja',
@@ -119,7 +121,7 @@ async function rows(
     ),
     tx.get(db.collection('categorias').doc(category)),
   ]);
-  if (!categoryDoc.exists) return [];
+
   const computers = new Set(
     models.filter((m) => m.get('categoriaId') === category).map((m) => m.id),
   );
@@ -129,9 +131,7 @@ async function rows(
     if (typeof name === 'string' && name.trim()) areaNames.set(area.id, name);
   }
   const byVisit = new Map(visits.map((v) => [v.id, v]));
-  const eligible = assets.filter(
-    (a) => computers.has(a.get('modeloId')) && areaNames.has(a.get('areaId')),
-  );
+  const eligible = assets.filter((a) => areaNames.has(a.get('areaId')));
   const holders = await currentHolderNames(tx, eligible);
   return eligible.flatMap((asset) => {
     const visit = byVisit.get(asset.get('mantenimientoProgramadoId'));
@@ -148,6 +148,12 @@ async function rows(
       {
         id: visit.id,
         version: visit.get('version'),
+        versionActividades: visit.get('versionActividades') ?? 0,
+        ...(!categoryDoc.exists ||
+        !computers.has(asset.get('modeloId')) ||
+        !inventoryViewTypes('activo').includes(asset.get('tipoEstado'))
+          ? { soloCancelacion: true }
+          : {}),
         respuesta:
           visit.get('invitacionId') &&
           asset.get('asignado') === true &&
@@ -348,7 +354,16 @@ export const listMaintenanceVisits = onCall(
         const category = process.env['MANTENIMIENTO_CATEGORIA_ID'];
         if (!validDocumentId(category))
           throw new HttpsError('failed-precondition', 'Revise la configuración de Computadora.');
-        return list(await rows(tx, areas, category), input, areas?.length === 0);
+        const scheduled = await rows(tx, areas, category);
+        const exceptions = scheduled.filter((row) => row.soloCancelacion);
+        const result = list(
+          input.vista === 'regularizar'
+            ? exceptions
+            : scheduled.filter((row) => !row.soloCancelacion),
+          input,
+          areas?.length === 0,
+        );
+        return exceptions.length ? { ...result, porRegularizar: exceptions.length } : result;
       },
       { readOnly: true },
     );

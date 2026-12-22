@@ -102,6 +102,17 @@ export async function saveAssetEdit(
   if (asset.get('custodiaId') && draft.tipoEstado === 'archived')
     throw new HttpsError('failed-precondition', 'Registre la devolución antes de archivar.');
   const { area, campus, category } = await inventoryParents(db, tx, draft.areaId, draft.modeloId);
+  if (
+    asset.get('mantenimientoProgramadoId') &&
+    (draft.tipoEstado === 'archived' ||
+      (asset.get('modeloId') !== draft.modeloId &&
+        category.id !== process.env['MANTENIMIENTO_CATEGORIA_ID']))
+  )
+    throw new HttpsError(
+      'failed-precondition',
+      'Cierre o cancele la visita antes de archivar o reclasificar.',
+      { code: 'visita-pendiente' },
+    );
   const changed = editable.filter((key) => (asset.get(key) ?? null) !== draft[key]);
   if (!changed.length && asset.get('tipoEstado') === draft.tipoEstado) return result;
   const counts = await counterMove(db, tx, 'campus', source.get('campusId'), campus);

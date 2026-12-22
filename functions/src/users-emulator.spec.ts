@@ -2340,6 +2340,108 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
   }, 60000);
 
+  it('AUD-FUN-001 cancela una sola vez con motivo, área actual, revisión de avances y sin perder la cita', async () => {
+    const f = await seedMaintenanceOverview(firestore);
+    const actor = await createIdentity('qa-cancelacion@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/cancel-35'),
+      asset = firestore.doc('activos/' + f.shared);
+    const visit = firestore.doc('mantenimientos/visita-' + f.shared);
+    const ledger = firestore.doc('mantenimiento_cupos/2026-01-02');
+    const run = (data: object) => callFunction('manageMaintenanceSchedule', data, actor.idToken);
+    const request = {
+      operation: 'cancelVisit',
+      visitaId: visit.id,
+      areaId: f.area,
+      version: 1,
+      versionActividades: 0,
+      solicitudId: randomUUID(),
+      motivo: 'Baja del equipo',
+    };
+    try {
+      await profile.set({
+        uid: actor.localId,
+        nombre: 'QA',
+        rol: 'usuario',
+        activo: true,
+        areaIds: [f.area],
+        permisos: { mantenimientos: ['programar'] },
+      });
+      await ledger.create({ ocupados: { '09:00-10:00': 2 } });
+      await visit.update({
+        franja: '09:00-10:00',
+        invitacionId: 'f'.repeat(48),
+        respuestaInvitacion: 'aceptada',
+      });
+      expect((await run(request)).status).toBe(403);
+      await profile.update({ 'permisos.mantenimientos': ['ver', 'programar'] });
+      expect((await run({ ...request, motivo: '   ' })).status).toBe(400);
+      const exceptions = (
+        await (
+          await callFunction('listMaintenanceVisits', { vista: 'regularizar' }, actor.idToken)
+        ).json()
+      ).result;
+      expect(exceptions.items.map((row: { placa: string }) => row.placa).sort()).toEqual(
+        [f.projector, f.archived].sort(),
+      );
+      const legacy = { ...request, visitaId: 'visita-' + f.archived, solicitudId: randomUUID() };
+      expect((await run(legacy)).ok).toBe(true);
+      expect((await run(legacy)).ok).toBe(true);
+      await asset.update({ areaId: f.otherArea });
+      expect((await run(request)).ok).toBe(false);
+      expect((await run({ ...request, areaId: f.otherArea })).status).toBe(403);
+      await asset.update({ areaId: f.area });
+      const activities = emptyActivities();
+      await visit.update({ versionActividades: 1, actividades: activities });
+      const reviewed = { ...request, versionActividades: 1 };
+      expect((await run(reviewed)).status).toBe(403);
+      await profile.update({ 'permisos.mantenimientos': ['ver', 'programar', 'registrar'] });
+      expect((await run(request)).status).toBe(400);
+      expect((await run({ ...reviewed, version: 2 })).status).toBe(400);
+      expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 2 });
+      const race = await Promise.all([
+        run(reviewed),
+        run(reviewed),
+        run({ ...reviewed, solicitudId: randomUUID() }),
+      ]);
+      expect(race.filter((r) => r.ok).length).toBe(race[0].ok ? 2 : 1);
+      expect(race[0].ok).toBe(race[1].ok);
+      expect(race[0].ok).not.toBe(race[2].ok);
+      const cancelled = await visit.get();
+      expect(cancelled.data()).toMatchObject({
+        estado: 'cancelada',
+        invitacionId: null,
+        version: 2,
+        actividades: activities,
+        cancelacion: { motivo: request.motivo, areaId: f.area, operadorUid: actor.localId },
+      });
+      expect(
+        (
+          await run({
+            ...reviewed,
+            solicitudId: cancelled.get('cancelacion.solicitudId'),
+            motivo: 'Otro motivo',
+          })
+        ).ok,
+      ).toBe(false);
+      expect((await visit.collection('eventos').get()).size).toBe(1);
+      expect((await asset.get()).get('mantenimientoProgramadoId')).toBeUndefined();
+      expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 1 });
+    } finally {
+      for (const ref of [visit, firestore.doc('mantenimientos/visita-' + f.archived)]) {
+        for (const row of (await ref.collection('eventos').get()).docs) await row.ref.delete();
+      }
+      await Promise.all([
+        profile.delete(),
+        ledger.delete(),
+        auth.deleteUser(actor.localId),
+        f.cleanup(),
+      ]);
+    }
+  }, 60000);
+
   it('MAN-007 MAN-008 scopes the general agenda before filters, counts and pagination and follows a moved asset', async () => {
     const fixture = await seedMaintenanceOverview(firestore);
     const user = await createIdentity('lector-man4@tecplayacar.edu.mx', {
@@ -3431,6 +3533,24 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     await profile.update({ areaIds: [a, b], 'permisos.activos': ['ver', 'crear'] });
     expect((await call(edit)).status).toBe(403);
     await profile.update({ 'permisos.activos': ['ver', 'editar'] });
+    await asset.update({ mantenimientoProgramadoId: 'qa-visita' });
+    for (const attempt of [
+      edit,
+      { ...edit, draft: { ...draft, estado: 'Utilizable' } },
+      {
+        operation: 'update',
+        id: asset.id,
+        estado: 'Archivado',
+        solicitudId: randomUUID(),
+        expectedVersion: 0,
+      },
+    ]) {
+      const rejected = await call(attempt);
+      expect(rejected.status).toBe(400);
+      expect((await rejected.json()).error.details.code).toBe('visita-pendiente');
+    }
+    expect((await asset.collection('cambios_estado').get()).size).toBe(0);
+    await asset.update({ mantenimientoProgramadoId: null });
     expect((await Promise.all([call(edit), call(edit)])).map((r) => r.status)).toEqual([200, 200]);
     expect((await asset.get()).data()).toMatchObject({
       ...draft,

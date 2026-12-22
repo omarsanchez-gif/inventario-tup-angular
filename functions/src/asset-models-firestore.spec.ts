@@ -190,6 +190,13 @@ emulatorSuite('asset models repositories and rules', () => {
       batch.set(firestore.doc('activos/transfer-' + type), { tipoEstado: type, modeloId: model });
     batch.update(firestore.doc('categorias/' + source), { cantidadActivos: 2 });
     await batch.commit();
+    const asset = firestore.doc('activos/transfer-deployable');
+    await asset.update({ mantenimientoProgramadoId: 'man-pendiente' });
+    await expect(
+      models.update(adminUid, { ...draft, documentId: model, categoriaId: destination }),
+    ).rejects.toMatchObject({ functionalCode: 'asset-model-visit-pending' });
+    expect((await firestore.doc('categorias/' + source).get()).get('cantidadActivos')).toBe(2);
+    await asset.update({ mantenimientoProgramadoId: null });
     await models.update(adminUid, { ...draft, documentId: model, categoriaId: destination });
     expect((await firestore.doc('categorias/' + source).get()).get('cantidadActivos')).toBe(0);
     expect((await firestore.doc('categorias/' + destination).get()).get('cantidadActivos')).toBe(2);

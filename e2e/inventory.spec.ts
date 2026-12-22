@@ -1331,6 +1331,43 @@ test('MAN-011 captures partial activities, explains exceptions, corrects progres
   }
 });
 
+test('AUD-FUN-001 regulariza una reserva anterior con motivo y sin captura a 320 px', async ({
+  page,
+}) => {
+  const f = await seedMaintenanceOverview(firestore);
+  const visit = firestore.doc('mantenimientos/visita-' + f.archived);
+  try {
+    await setSyntheticAccess('usuario', { mantenimientos: ['ver', 'programar'] });
+    await firestore.doc('usuarios/synthetic-admin-e2e').update({ areaIds: [f.area] });
+    await login(page);
+    await page.goto('/mantenimiento/generales');
+    await page.getByRole('button', { name: 'Visitas por regularizar (2)' }).click();
+    await page.setViewportSize({ width: 320, height: 740 });
+    await expect(page.getByRole('button', { name: /Registrar actividades de/ })).toHaveCount(0);
+    const cancel = page.getByRole('button', { name: 'Cancelar visita de ' + f.archived });
+    await cancel.click();
+    const dialog = page.getByRole('dialog');
+    const confirm = dialog.getByRole('button', { name: 'Confirmar cancelación' });
+    await expect(confirm).toBeDisabled();
+    await dialog.getByLabel('Motivo de cancelación').fill('Retiro QA');
+    await expect(confirm).toBeEnabled();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    ).toBe(0);
+    await confirm.click();
+    await expect(
+      page.getByText('Visita cancelada para ' + f.archived + '. Se conservó el historial.'),
+    ).toBeVisible();
+    await expect(cancel).toHaveCount(0);
+    expect((await visit.get()).get('cancelacion.motivo')).toBe('Retiro QA');
+  } finally {
+    for (const row of (await visit.collection('eventos').get()).docs) await row.ref.delete();
+    await f.cleanup();
+  }
+});
+
 test('MAN-007 MAN-008 lists maintenance by current area, searches, paginates and revokes access', async ({
   page,
 }) => {

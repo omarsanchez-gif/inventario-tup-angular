@@ -143,6 +143,12 @@ export const updateInventoryAssetStatus = onCall(
       if (previous || version !== input.expectedVersion)
         throw new HttpsError('failed-precondition', 'El estado cambió. Vuelva a abrir la edición.');
       const tipoNuevo = statusTypes.get(input.estado)!;
+      if (asset['mantenimientoProgramadoId'] && tipoNuevo === 'archived')
+        throw new HttpsError(
+          'failed-precondition',
+          'Cierre o cancele la visita antes de archivar.',
+          { code: 'visita-pendiente' },
+        );
       if (asset['custodiaId'] && tipoNuevo === 'archived')
         throw new HttpsError('failed-precondition', 'Registre la devolución antes de archivar.');
       if (input.estado === anterior && tipoAnterior === tipoNuevo) return result;

@@ -96,7 +96,11 @@ export class InventoryEditFacade {
         const code = (error as { code?: string })?.code;
         if (code === 'functions/failed-precondition') {
           this.options.set(null);
-          this.error.set('Actualice la ficha y sus opciones antes de volver a guardar.');
+          this.error.set(
+            (error as { details?: { code?: string } }).details?.code === 'visita-pendiente'
+              ? 'Solicite a Sistemas cerrar o cancelar la visita antes de archivar o reclasificar el equipo.'
+              : 'Actualice la ficha y sus opciones antes de volver a guardar.',
+          );
         } else if (code === 'functions/permission-denied' || code === 'functions/not-found') {
           this.options.set(null);
           this.error.set('El bien ya no está disponible con su acceso actual.');
