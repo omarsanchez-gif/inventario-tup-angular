@@ -1,5 +1,7 @@
 # Responsivas · Plan de implementación
 
+- [x] 3.3.4–5 · Conservar el expediente anterior e iniciar pendiente solo ante nueva entrega personal obligada. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.
+
 **10 de diciembre de 2026. Etapas 1 a 9 cerradas en staging para nuevas entregas.** La etapa 10 queda diferida. La siguiente especificación del proyecto corresponde a [Mantenimiento de equipos](../plan-siguientes-modulos.md#mantenimiento-de-equipos).
 
 ## Orden de desarrollo

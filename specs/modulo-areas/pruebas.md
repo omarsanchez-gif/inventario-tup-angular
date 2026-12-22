@@ -1,5 +1,7 @@
 # Pruebas: Áreas
 
+3.3.4–5 · Preservar referencias físicas y comprobar coberturas de ambos extremos. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.
+
 > Criterios aprobados — 12 de noviembre de 2026
 
 Los criterios siguientes son obligatorios. Su presencia en una prueba no acredita ejecución; el manifiesto registra estructura y la matriz vincula el SHA realmente validado.

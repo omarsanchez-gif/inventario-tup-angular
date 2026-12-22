@@ -25,17 +25,30 @@ export interface InventoryItem {
   responsableNombre: string | null;
 }
 export interface CustodyEntry {
+  procedencia?: 'historica' | 'tup';
+  tipoDestino?: 'area' | 'persona';
+  anterior?: string | null;
+  salida?: 'vigente' | 'devuelta' | 'transferida' | 'revision';
   id: string;
   nombre: string;
-  entrega: string;
+  entrega: string | null;
+  incorporacion?: string | null;
   devolucion: string | null;
   operadorEntrega: string | null;
   operadorDevolucion: string | null;
 }
+export interface CustodyImpact {
+  token: string;
+  review: boolean;
+  canReview: boolean;
+  fecha?: string;
+  franja?: string | null;
+}
 export interface Recipient {
   id: string;
   nombre: string;
-  correo: string;
+  correo?: string;
+  campus?: string;
 }
 export interface InventoryDetail extends InventoryItem {
   historial: readonly CustodyEntry[];
@@ -81,6 +94,8 @@ export interface AssetDraft {
 export interface AssetCreateCatalogs {
   placaAutomatica: boolean;
   areas: readonly AreaOption[];
+  next?: readonly string[] | null;
+  modeloAnterior?: string | null;
   modelos: readonly { id: string; nombre: string; modeloNo: string | null; fabricante: string }[];
   estados: readonly string[];
 }
@@ -100,17 +115,37 @@ export interface CreatedAsset {
 @Injectable({ providedIn: 'root' })
 export class InventoryGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
-  async recipients(id: string) {
+  async recipients(id: string, physical = false) {
     return (
       await stagingCallable<object, { items: Recipient[] }>(
         this.functions,
         'manageInventoryCustody',
-      )({ operation: 'recipients', id })
+      )({ operation: physical ? 'physical' : 'recipients', id })
     ).data;
   }
+  async impact(id: string) {
+    return (
+      await stagingCallable<object, { impact: CustodyImpact | null }>(
+        this.functions,
+        'manageInventoryCustody',
+      )({ operation: 'impact', id })
+    ).data.impact;
+  }
   async changeCustody(
-    input: { id: string; expectedVersion: number; solicitudId: string } & (
-      | { operation: 'assign'; recipientId: string; confirmarDisponibilidad: boolean }
+    input: {
+      id: string;
+      expectedVersion: number;
+      solicitudId: string;
+      revisionVisita?: string;
+      revisado?: boolean;
+    } & (
+      | { operation: 'transfer'; custodyId: string; recipientId: string; destination?: 'area' }
+      | {
+          operation: 'assign';
+          destination?: 'area';
+          recipientId: string;
+          confirmarDisponibilidad: boolean;
+        }
       | { operation: 'return'; custodyId: string }
     ),
   ) {
@@ -126,12 +161,12 @@ export class InventoryGateway {
     );
     return (await historical({ view, ids })).data.images;
   }
-  async prepareEdit(id: string) {
+  async prepareEdit(id: string, page: object = {}) {
     return (
       await httpsCallable<object, EditOptions>(
         this.functions,
         'updateInventoryAssetStatus',
-      )({ operation: 'prepareEdit', id })
+      )({ operation: 'prepareEdit', id, page })
     ).data;
   }
   async edit(id: string, draft: EditableDraft, expectedVersion: number, solicitudId: string) {
@@ -142,12 +177,12 @@ export class InventoryGateway {
       )({ operation: 'edit', id, draft, expectedVersion, solicitudId })
     ).data;
   }
-  async createCatalogs(): Promise<AssetCreateCatalogs> {
+  async createCatalogs(page: object = {}): Promise<AssetCreateCatalogs> {
     return (
-      await httpsCallable<Record<string, never>, AssetCreateCatalogs>(
+      await httpsCallable<object, AssetCreateCatalogs>(
         this.functions,
         'getInventoryAssetCreateCatalogs',
-      )({})
+      )(page)
     ).data;
   }
   async create(draft: AssetDraft): Promise<CreatedAsset> {

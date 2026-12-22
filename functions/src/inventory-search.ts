@@ -1,3 +1,4 @@
+import { isOpenCustody } from './custody-evidence.js';
 import { type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { validDocumentId } from './inventory-scope.js';
 import { documentLabels, type DeliveryScope } from './responsiva-scope.js';
@@ -52,13 +53,13 @@ export async function currentHolderNames(
   }
   for (let i = 0; i < missing.length; i += 100) {
     const records = await tx.getAll(...missing.slice(i, i + 100), {
-      fieldMask: ['nombre', 'fechaDevolucion'],
+      fieldMask: ['nombre', 'vigencia', 'procedencia', 'fechaDevolucion'],
     });
     observe?.(records);
     for (const record of records) {
       const id = record.ref.parent.parent?.id;
       const name = record.get('nombre');
-      if (id && typeof name === 'string' && name.trim() && !record.get('fechaDevolucion'))
+      if (id && typeof name === 'string' && name.trim() && isOpenCustody(record))
         names.set(id, name);
     }
   }

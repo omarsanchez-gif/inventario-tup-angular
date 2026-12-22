@@ -183,3 +183,7 @@ La ruta del mismo origen eliminó una petición en las cuatro visitas finales. E
 ## Evidencia de revocación en sesión — 11 de noviembre de 2026
 
 - CAT-026 aprobó en facade y página sobre `4013c35ae9e8d6eb95bbcefe9321706a876ce5af`: una edición pendiente se descarta y su diálogo se cierra sin vaciar el listado ni invalidar otro módulo.
+
+## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
+
+CA-19 en `asset-models-firestore.spec.ts` debe rechazar el cursor previo tras desactivar una categoría.

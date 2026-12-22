@@ -1,7 +1,12 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
-import { InventoryGateway, type InventoryItem, type Recipient } from './inventory.gateway';
+import {
+  InventoryGateway,
+  type InventoryItem,
+  type Recipient,
+  type CustodyImpact,
+} from './inventory.gateway';
 
 @Injectable()
 export class InventoryCustodyFacade {
@@ -14,6 +19,46 @@ export class InventoryCustodyFacade {
   readonly item = signal<InventoryItem | null>(null);
   readonly options = signal<Recipient[]>([]);
   readonly selected = signal<Recipient | null>(null);
+  readonly transferring = signal(false);
+  readonly impact = signal<CustodyImpact | null>(null);
+  readonly checking = signal(false);
+  readonly reviewed = signal(false);
+  readonly reviewRequired = computed(
+    () => !!this.impact() && (this.impact()!.review || this.physical()),
+  );
+  async loadImpact(item: InventoryItem) {
+    this.checking.set(true);
+    try {
+      const impact = await this.withSession(
+        () => this.gateway.impact(item.id),
+        () => this.current(item),
+      );
+      if (this.current(item)) this.impact.set(impact);
+    } catch (error) {
+      if (this.current(item)) {
+        await this.failed(error);
+        if (this.current(item)) this.stale.set(true);
+      }
+    } finally {
+      if (this.current(item)) this.checking.set(false);
+    }
+  }
+  transfer(enabled: boolean) {
+    this.transferring.set(enabled);
+    this.physical.set(false);
+    this.options.set([]);
+    this.choose('');
+    this.error.set('');
+    this.searched.set(false);
+    if (enabled) void this.listRecipients();
+  }
+  readonly physical = signal(false);
+  changeDestination(physical: boolean) {
+    this.physical.set(physical);
+    this.options.set([]);
+    this.choose('');
+    void this.listRecipients();
+  }
   readonly confirmed = signal(false);
   readonly saving = signal(false);
   readonly searching = signal(false);
@@ -32,6 +77,11 @@ export class InventoryCustodyFacade {
   }
   close() {
     this.item.set(null);
+    this.impact.set(null);
+    this.transferring.set(false);
+    this.checking.set(false);
+    this.reviewed.set(false);
+    this.physical.set(false);
     this.options.set([]);
     this.selected.set(null);
     this.confirmed.set(false);
@@ -48,6 +98,7 @@ export class InventoryCustodyFacade {
     this.coverage = JSON.stringify(this.auth.user()?.areaIds ?? []);
     this.requestId = crypto.randomUUID();
     this.item.set(item);
+    void this.loadImpact(item);
     if (!item.custodiaId) void this.listRecipients();
     else if (!item.responsableNombre) {
       this.stale.set(true);
@@ -59,6 +110,7 @@ export class InventoryCustodyFacade {
   private current(item: InventoryItem) {
     return (
       this.item() === item &&
+      this.auth.can('activos', 'ver') &&
       this.auth.can('activos', 'asignar') &&
       this.scope.isCapabilityCurrent(this.context) &&
       this.coverage === JSON.stringify(this.auth.user()?.areaIds ?? [])
@@ -78,7 +130,7 @@ export class InventoryCustodyFacade {
     const item = this.item();
     if (
       !item ||
-      item.custodiaId ||
+      (item.custodiaId && !this.transferring()) ||
       !this.current(item) ||
       this.stale() ||
       this.searching() ||
@@ -90,7 +142,7 @@ export class InventoryCustodyFacade {
     this.searching.set(true);
     try {
       const { items } = await this.withSession(
-        () => this.gateway.recipients(item.id),
+        () => this.gateway.recipients(item.id, this.physical()),
         () => this.current(item),
       );
       if (this.current(item)) {
@@ -104,6 +156,7 @@ export class InventoryCustodyFacade {
     }
   }
   choose(id: string) {
+    this.reviewed.set(false);
     this.selected.set(this.options().find((person) => person.id === id) ?? null);
     this.requestId = crypto.randomUUID();
   }
@@ -133,18 +186,35 @@ export class InventoryCustodyFacade {
       this.saving() ||
       this.stale() ||
       (item.custodiaId && !item.responsableNombre) ||
-      (!item.custodiaId && (!person || (item.asignado === null && !this.confirmed())))
+      this.checking() ||
+      (this.reviewRequired() && !this.reviewed()) ||
+      ((!item.custodiaId || this.transferring()) &&
+        (!person || (item.asignado === null && !this.confirmed())))
     )
       return false;
     this.saving.set(true);
     this.error.set('');
     try {
-      const common = { id: item.id, expectedVersion: item.version, solicitudId: this.requestId };
+      const common = {
+        ...(this.impact() ? { revisionVisita: this.impact()!.token } : {}),
+        ...(this.reviewed() ? { revisado: true } : {}),
+        id: item.id,
+        expectedVersion: item.version,
+        solicitudId: this.requestId,
+      };
       const operation = item.custodiaId
-        ? { operation: 'return' as const, custodyId: item.custodiaId }
+        ? this.transferring()
+          ? {
+              operation: 'transfer' as const,
+              custodyId: item.custodiaId,
+              recipientId: person!.id,
+              ...(this.physical() ? { destination: 'area' as const } : {}),
+            }
+          : { operation: 'return' as const, custodyId: item.custodiaId }
         : {
             operation: 'assign' as const,
             recipientId: person!.id,
+            ...(this.physical() ? { destination: 'area' as const } : {}),
             confirmarDisponibilidad: this.confirmed(),
           };
       const input = { ...common, ...operation };

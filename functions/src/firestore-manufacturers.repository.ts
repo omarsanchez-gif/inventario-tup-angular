@@ -1,3 +1,4 @@
+import { modelRevision } from './model-page.js';
 import { createHash } from 'node:crypto';
 
 import {
@@ -199,6 +200,12 @@ export function createAdminManufacturersRepository(
             nombreNormalizado: input.nombreNormalizado,
           });
         }
+        if (previous.nombre !== input.nombre)
+          transaction.set(
+            firestore.doc(modelRevision),
+            { version: FieldValue.increment(1) },
+            { merge: true },
+          );
         transaction.update(manufacturerReference, {
           nombre: input.nombre,
           nombreNormalizado: input.nombreNormalizado,
@@ -221,6 +228,11 @@ export function createAdminManufacturersRepository(
         }
         const previous = manufacturerFromData(snapshot.id, snapshot.data() ?? {});
         if (previous.activo !== activo) {
+          transaction.set(
+            firestore.doc(modelRevision),
+            { version: FieldValue.increment(1) },
+            { merge: true },
+          );
           transaction.update(reference, {
             activo,
             fechaActualizacion: FieldValue.serverTimestamp(),

@@ -1,5 +1,7 @@
 # Responsivas
 
+3.3.5 · RN-RESP-016 aplica también a transferencias. Conservar expediente, folio, área, PDF, titular y estado registrado a la salida. Solo una nueva entrega personal con categoría marcada inicia un pendiente. Ningún destino físico ni hecho importado reserva un folio.
+
 Las etapas 1 a 9 cubren las nuevas entregas. La migración histórica de Sheets sigue diferida. Las correcciones generales de la etapa 3 actualizan la vista personal y el aviso de firma y entrega. [Verificación en staging](pruebas.md#consulta-personal-y-aviso-de-entrega).
 
 [Plan de trabajo](tareas.md) · [Criterios de aceptación](pruebas.md) · [Datos](../modelo-datos.md#responsivas--etapa-4) · [Seguridad](../seguridad.md#responsivas--etapa-4) · [Contratos](../integraciones.md#responsivas--etapa-4)
@@ -30,7 +32,7 @@ Sustituir la recaptura en Sheets y Autocrat. Una persona puede tener varios equi
 
 - **RN-RESP-004. Menú.** «Responsivas» es un grupo desplegable del sidebar, con «Mis responsivas» y «Ver responsivas», en ese orden. Solo aparecen las rutas concedidas. Si el grupo queda vacío se oculta. «Configuraciones → Responsivas» queda reservado al administrador. Ninguna pantalla requiere un rol nuevo.
 - **RN-RESP-005. Titular.** «Mis responsivas» muestra solo los documentos emitidos a la persona autenticada, incluidas sus entregas cerradas. No muestra pendientes sin emitir, notas internas, directorios ni documentos ajenos. La lectura personal solo permite consultar registros. No concede descarga, acceso al archivo ni confirmación. Incluso para un administrador, esta vista es personal. Un usuario activo sin áreas o sin UID aún puede recibir el bien. Para entrar necesita identidad vinculada y lectura propia. Recibir el bien no concede permisos.
-- **RN-RESP-006. Gestión.** «Ver responsivas» muestra expedientes de las áreas autorizadas. El administrador activo tiene cobertura institucional. Generar, Confirmar entrega y Anular son independientes entre sí y requieren Ver generales. Ninguna sustituye Asignar o Editar de Activos. La comprobación del alcance se repite en el servidor para cada operación, incluidos totales, vista previa y descarga. Véase la [política de traslados](#decisiones-de-implantación-por-confirmar).
+- **RN-RESP-006. Gestión.** «Ver responsivas» muestra expedientes de las áreas autorizadas. El administrador activo tiene cobertura institucional. Generar, Confirmar entrega y Anular son independientes entre sí y requieren Ver generales. Ninguna sustituye Asignar o Editar de Activos. La comprobación del alcance se repite en el servidor para cada operación, incluidos totales, vista previa y descarga. Véase la [política de traslados](#decisiones-de-implantación-y-conciliación-pendiente).
 
 | Control en Usuarios → Asignar permisos | Capacidad técnica              | Alcance                                       |
 | -------------------------------------- | ------------------------------ | --------------------------------------------- |

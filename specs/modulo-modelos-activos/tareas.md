@@ -1,5 +1,9 @@
 # Tareas: Modelos de activos
 
+- [x] 3.3.7 · Completar la [validación A/B](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181) de selección por ID, búsqueda progresiva y paginación hasta 2.000 modelos.
+
+- [x] 3.3.1 · Aplicar RN-MOD-018 en servidor, administración y selección de Activos. [Alcance](../migracion/etapa-3-3.md).
+
 ## Especificación
 
 - [x] Confirmar los seis campos del formulario y los campos históricos excluidos.

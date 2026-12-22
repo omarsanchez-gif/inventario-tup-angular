@@ -1,5 +1,9 @@
 # Modelo de datos
 
+**3.3.5 · Idempotencia.** `activos/{activoId}/operaciones_custodia/{solicitudId}` vincula la huella del comando, operador, activo, versión, referencias y territorios. En un único commit se actualizan el puntero de custodia y `areaDestinoId`, versión, revisión de búsqueda, historial, pendiente aplicable y, si hay cita, versión e invitación. El evento `custodia-{solicitudId}` de la visita conserva respuesta anterior, técnico y estado de aviso. `programadoPor` conserva el destinatario de la respuesta. El cursor de Modelos comprueba `control_catalogos/modelos.version` al listar. Los comprobantes no tienen acceso directo desde cliente.
+
+**Custodia 3.3.2.** `activos/{id}/custodias/{vinculo}` conserva la entrega y, en su caso, la salida. El puntero vigente es `custodiaId`. Procedencia de cada extremo, tipo de destino, vigencia, vínculo anterior y salida permiten distinguir movimientos TUP e históricos sin exponer el lote a la vista. Hechos externos por instancia, clase e ID estable. El lote identifica recepción, nunca crea otra identidad. La transferencia une dos vínculos por un mismo hecho. Conservar operador, precisión, zona, referencia y literal acreditados sin inferirlos del área actual.
+
 ## Permisos de Responsivas · etapa 2
 
 En `usuarios/{id}.permisos`, `misResponsivas` solo admite `ver`. `responsivas` admite `ver`, `generar`, `confirmarEntrega` y `anular`. En el alta de `usuario` solo la lista personal de Responsivas recibe `ver` dentro de este par. La ausencia de una clave equivale a lista vacía. Se reutiliza `areaIds` para el alcance general. Sin migración masiva.

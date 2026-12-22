@@ -14,7 +14,7 @@ export const listAssetModels = onCall(
       return authorizeRequest({ ...request, data: {} });
     }
     return executeAssetModels(() =>
-      listRecords(adminIdentity(request.auth), assetModelDependencies()),
+      listRecords(adminIdentity(request.auth), assetModelDependencies(), request.data),
     );
   },
 );

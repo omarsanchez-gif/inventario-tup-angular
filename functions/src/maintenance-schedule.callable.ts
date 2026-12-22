@@ -1,3 +1,4 @@
+import { isOpenCustody } from './custody-evidence.js';
 import { validInterval, type HoursRequest, type WindowHours } from './maintenance-hours.js';
 import { hoursOperation, reserve } from './maintenance-capacity.js';
 import { currentHolderNames } from './inventory-search.js';
@@ -328,7 +329,10 @@ export const manageMaintenanceSchedule = onCall(
         const custody = validDocumentId(custodyId)
           ? await tx.get(asset.ref.collection('custodias').doc(custodyId))
           : null;
-        const holder = custody?.exists && !custody.get('fechaDevolucion') ? custody.data() : null;
+        const holder =
+          custody && isOpenCustody(custody) && custody.get('tipoDestino') !== 'area'
+            ? custody.data()
+            : null;
         const pendingId = asset.get('mantenimientoProgramadoId');
         if (pendingId != null && !validDocumentId(pendingId)) conflict();
         const visits = db.collection('mantenimientos');
@@ -427,6 +431,7 @@ export const manageMaintenanceSchedule = onCall(
           fechaProgramada: input.fecha,
           ...(input.franja ? { franja: input.franja, revisionHorario: input.revisionHorario } : {}),
           version,
+          programadoPor: identity.uid,
           actualizadoPor: identity.uid,
           fechaActualizacion: stamp,
         };

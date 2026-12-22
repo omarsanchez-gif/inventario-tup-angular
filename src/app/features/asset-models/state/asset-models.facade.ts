@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 
 import { SessionScope, type CapabilityContext } from '../../../core/auth/session-scope';
 import { AuthFacade } from '../../../core/auth/auth.facade';
@@ -38,13 +38,6 @@ function errorMessage(error: unknown): string {
     : 'No fue posible completar la operación.';
 }
 
-function searchable(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/\p{M}+/gu, '')
-    .toLocaleLowerCase('es-MX');
-}
-
 export interface AssetModelSaveResult {
   readonly documentId: string;
   readonly dataSaved: true;
@@ -71,16 +64,21 @@ export class AssetModelsFacade {
   readonly saving = this.savingState.asReadonly();
   readonly error = this.errorState.asReadonly();
   readonly success = this.successState.asReadonly();
-  readonly filteredModels = computed(() => {
-    const query = searchable(this.queryState().trim());
-    return query
-      ? this.modelsState().filter((model) =>
-          searchable(
-            `${model.nombre} ${model.categoria.nombre} ${model.fabricante.nombre} ${model.modeloNo ?? ''} ${model.notas ?? ''}`,
-          ).includes(query),
-        )
-      : this.modelsState();
-  });
+  readonly filteredModels = this.models;
+  readonly page = signal(1);
+  readonly hasNext = signal(false);
+  private cursors: (readonly string[] | null)[] = [null];
+  private readGeneration = 0;
+  private acceptPage(
+    page: number,
+    result: { items: readonly InventoryAssetModel[]; next: readonly string[] | null },
+  ) {
+    this.page.set(page);
+    this.modelsState.set(result.items);
+    this.cursors.length = page;
+    this.hasNext.set(!!result.next);
+    if (result.next) this.cursors.push(result.next);
+  }
 
   constructor() {
     this.sessionScope.registerInvalidationListener(() => this.resetPrivateState());
@@ -97,21 +95,33 @@ export class AssetModelsFacade {
 
   setQuery(query: string): void {
     this.queryState.set(query);
+    this.readGeneration++;
+    this.modelsState.set([]);
+    this.hasNext.set(false);
+    this.page.set(1);
+    this.loadingState.set(true);
   }
 
-  async load(): Promise<void> {
+  async load(page = 1): Promise<void> {
+    if (page < 1 || page > this.cursors.length) return;
+    const generation = ++this.readGeneration;
     const context = this.sessionScope.captureCapability('modelosActivos', 'ver');
     if (!this.auth.can('modelosActivos', 'ver')) return;
     this.loadingState.set(true);
     this.errorState.set(null);
     try {
-      const list = await this.gateway.list();
-      if (this.isCurrent(context)) this.modelsState.set(list.items);
+      const list = await this.gateway.list(this.queryState(), this.cursors[page - 1]);
+      if (generation === this.readGeneration && this.isCurrent(context))
+        this.acceptPage(page, list);
     } catch (error) {
       await this.revalidateDenial(error);
-      if (this.isCurrent(context)) this.errorState.set(errorMessage(error));
+      if (generation === this.readGeneration && this.isCurrent(context)) {
+        this.errorState.set(errorMessage(error));
+        this.acceptPage(1, { items: [], next: null });
+      }
     } finally {
-      if (this.isCurrent(context)) this.loadingState.set(false);
+      if (generation === this.readGeneration && this.isCurrent(context))
+        this.loadingState.set(false);
     }
   }
 
@@ -226,9 +236,13 @@ export class AssetModelsFacade {
   }
 
   private async reloadModels(context: CapabilityContext, operation: number): Promise<boolean> {
-    const result = await this.gateway.list();
+    const generation = ++this.readGeneration;
+    const result = await this.gateway.list(this.queryState());
     if (!this.isOperationCurrent(context, operation)) return false;
-    this.modelsState.set(result.items);
+    if (generation === this.readGeneration) {
+      this.acceptPage(1, result);
+      this.loadingState.set(false);
+    }
     return true;
   }
 
@@ -263,6 +277,10 @@ export class AssetModelsFacade {
   }
 
   private resetPrivateState(): void {
+    this.readGeneration++;
+    this.cursors = [null];
+    this.page.set(1);
+    this.hasNext.set(false);
     this.operationGeneration += 1;
     this.activeAction = null;
     this.modelsState.set([]);

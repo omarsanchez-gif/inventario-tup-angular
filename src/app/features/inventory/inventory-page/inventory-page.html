@@ -26,7 +26,13 @@
   }
   @if (custody.item(); as asset) {
     <app-dialog
-      [title]="asset.custodiaId ? 'Registrar devolución' : 'Asignar activo'"
+      [title]="
+        custody.transferring()
+          ? 'Transferir activo'
+          : asset.custodiaId
+            ? 'Registrar devolución'
+            : 'Asignar activo'
+      "
       [dismissible]="!custody.saving()"
       (dismissed)="custody.close()"
     >
@@ -37,7 +43,30 @@
         } @else if (!custody.error()) {
           <p role="status">Consultando responsable…</p>
         }
-      } @else if (!custody.stale()) {
+        @if (asset.tipoEstado === 'deployable' && !custody.stale()) {
+          <label
+            ><input
+              #transfer
+              type="checkbox"
+              [checked]="custody.transferring()"
+              [disabled]="custody.saving() || custody.searching()"
+              (change)="custody.transfer(transfer.checked)"
+            />
+            Transferir a otro destino</label
+          >
+        }
+      }
+      @if ((!asset.custodiaId || custody.transferring()) && !custody.stale()) {
+        <label
+          ><input
+            type="checkbox"
+            #physical
+            [disabled]="custody.searching() || custody.saving()"
+            [checked]="custody.physical()"
+            (change)="custody.changeDestination(physical.checked)"
+          />
+          Asignar a un área física</label
+        >
         @if (custody.searching()) {
           <p role="status">Cargando destinatarios…</p>
         }
@@ -50,14 +79,24 @@
               [disabled]="custody.saving()"
               (change)="custody.choose(recipient.value)"
             >
-              <option value="" disabled selected>Seleccione un usuario</option>
+              <option value="" disabled selected>
+                {{ custody.physical() ? 'Seleccione un área' : 'Seleccione un usuario' }}
+              </option>
               @for (person of custody.options(); track person.id) {
-                <option [value]="person.id">{{ person.nombre }} · {{ person.correo }}</option>
+                <option [value]="person.id">
+                  {{ person.nombre }} · {{ person.campus ?? person.correo }}
+                </option>
               }
             </select>
           </div>
         } @else if (custody.searched()) {
-          <p role="status">No hay usuarios activos disponibles.</p>
+          <p role="status">
+            {{
+              custody.physical()
+                ? 'No hay áreas disponibles.'
+                : 'No hay usuarios activos disponibles.'
+            }}
+          </p>
         }
         @if (custody.error() && !custody.selected()) {
           <button class="button button--secondary" type="button" (click)="custody.listRecipients()">
@@ -74,6 +113,33 @@
             />
             Confirmo que el activo está disponible para entregar.</label
           >
+        }
+      }
+      @if (custody.impact(); as visit) {
+        <p role="status">
+          Se conserva el mantenimiento programado{{ visit.fecha ? ' · ' + visit.fecha : ''
+          }}{{ visit.franja ? ' · ' + visit.franja : '' }}. La invitación anterior dejará de ser
+          válida.
+        </p>
+        @if (custody.reviewRequired()) {
+          @if (visit.canReview) {
+            <label
+              ><input
+                #technical
+                type="checkbox"
+                [disabled]="custody.saving()"
+                [checked]="custody.reviewed()"
+                (change)="custody.reviewed.set(technical.checked)"
+              />
+              Como técnico, revisé los avances, el acceso, el traslado y el horario. La visita es
+              viable en el nuevo destino.</label
+            >
+          } @else {
+            <p role="alert">
+              Este cambio requiere que un técnico con permisos de registro y asignación revise la
+              visita y lo confirme.
+            </p>
+          }
         }
       }
       @if (custody.error()) {
@@ -95,12 +161,20 @@
             custody.stale() ||
             (asset.custodiaId && !asset.responsableNombre) ||
             custody.saving() ||
-            (!asset.custodiaId &&
+            custody.checking() ||
+            (custody.reviewRequired() && !custody.reviewed()) ||
+            ((!asset.custodiaId || custody.transferring()) &&
               (!custody.selected() || (asset.asignado === null && !custody.confirmed())))
           "
           (click)="saveCustody()"
         >
-          {{ asset.custodiaId ? 'Confirmar devolución' : 'Confirmar entrega' }}
+          {{
+            custody.transferring()
+              ? 'Confirmar transferencia'
+              : asset.custodiaId
+                ? 'Confirmar devolución'
+                : 'Confirmar entrega'
+          }}
         </button>
       </div>
     </app-dialog>
@@ -232,7 +306,15 @@
                   : 'Sin asignar'
           }}
           @if (item.custodiaId && currentCustody(item); as current) {
-            · {{ current.nombre }} · {{ current.entrega | date: 'dd/MM/yyyy HH:mm' }}
+            · {{ current.nombre }} ·
+            {{
+              current.entrega
+                ? (current.entrega
+                  | date: (current.entrega.length === 10 ? 'dd/MM/yyyy' : 'dd/MM/yyyy HH:mm'))
+                : current.procedencia === 'historica'
+                  ? 'Fecha histórica desconocida'
+                  : 'Fecha por revisar'
+            }}
           }
         </dd>
         @if (canReadDocuments()) {
@@ -256,13 +338,35 @@
         <ul>
           @for (entry of item.historial; track entry.id) {
             <li>
-              {{ entry.nombre }} · Entrega {{ entry.entrega | date: 'dd/MM/yyyy HH:mm' }}
+              {{ entry.procedencia === 'historica' ? 'Histórico incorporado' : 'TUP' }} ·
+              {{ entry.tipoDestino === 'area' ? 'Área' : 'Persona' }} · {{ entry.nombre }} ·
+              {{ entry.anterior ? 'Transferencia recibida' : 'Entrega' }}
+              {{
+                entry.entrega
+                  ? (entry.entrega
+                    | date: (entry.entrega.length === 10 ? 'dd/MM/yyyy' : 'dd/MM/yyyy HH:mm'))
+                  : entry.procedencia === 'historica'
+                    ? 'Fecha histórica desconocida'
+                    : 'Fecha por revisar'
+              }}
               {{ entry.operadorEntrega ? 'por ' + entry.operadorEntrega : '' }} ·
               {{
                 entry.devolucion
-                  ? 'Devolución ' + (entry.devolucion | date: 'dd/MM/yyyy HH:mm')
-                  : 'Vigente'
+                  ? (entry.salida === 'transferida'
+                      ? 'Transferencia · Devolución '
+                      : 'Devolución ') +
+                    (entry.devolucion
+                      | date: (entry.devolucion.length === 10 ? 'dd/MM/yyyy' : 'dd/MM/yyyy HH:mm'))
+                  : entry.salida === 'devuelta' || entry.salida === 'transferida'
+                    ? (entry.salida === 'devuelta' ? 'Devolución' : 'Transferencia') +
+                      ' · Fecha histórica desconocida'
+                    : entry.salida === 'vigente'
+                      ? 'Vigente'
+                      : 'Por revisar'
               }}
+              @if (entry.incorporacion) {
+                · Incorporación {{ entry.incorporacion | date: 'dd/MM/yyyy HH:mm' }}
+              }
               {{ entry.operadorDevolucion ? 'por ' + entry.operadorDevolucion : '' }}
             </li>
           }
