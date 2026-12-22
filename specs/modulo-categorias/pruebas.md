@@ -187,3 +187,7 @@ La ruta del mismo origen eliminó una petición en las cuatro visitas finales. E
 ## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
 
 CA-19 en `asset-models-firestore.spec.ts` debe rechazar el cursor previo tras desactivar una categoría.
+
+## Etapa 3.5 · CA-21
+
+`admin-categories.spec.ts` compara el agregado administrativo y la ausencia de la propiedad para el lector. `asset-models-firestore.spec.ts` comprueba los saldos al reclasificar.

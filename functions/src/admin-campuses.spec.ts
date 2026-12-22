@@ -46,6 +46,14 @@ function dependencies(items: readonly ManagedCampus[] = []): AdminCampusesDepend
 }
 
 describe('admin campuses', () => {
+  it('CA-21 omite agregados institucionales del catálogo para usuario con ver', async () => {
+    const deps = dependencies([campus(1, { cantidadActivos: 87 })]);
+    const result = await listCampuses({ uid: 'lector', authorized: true, role: 'usuario' }, deps);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).not.toHaveProperty('cantidadActivos');
+    expect(result.items[0]).not.toHaveProperty('cantidadAreas');
+  });
+
   it('CAM-033 rejects requests without the exact canonical permission', async () => {
     await expect(listCampuses(null, dependencies())).rejects.toMatchObject({
       functionalCode: 'unauthenticated',
@@ -112,7 +120,7 @@ describe('admin campuses', () => {
     ]);
 
     const result = await listCampuses(admin, deps);
-    expect(deps.repository.hasCanonicalPermission).toHaveBeenCalledWith('uid-admin', 'ver');
+    expect(deps.repository.hasCanonicalPermission).toHaveBeenCalledWith('uid-admin', 'ver', true);
     expect(result.items.map((item) => item.nombre)).toEqual(['FCS', 'TUP']);
     expect(result.items[0]).toMatchObject({ cantidadAreas: 3, cantidadActivos: 0 });
     expect(result.items[0]).not.toHaveProperty('nombreNormalizado');

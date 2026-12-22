@@ -1,7 +1,11 @@
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
-import type { VisitFilters, VisitList } from '../../../../functions/src/maintenance-overview';
+import type {
+  VisitRow,
+  VisitFilters,
+  VisitList,
+} from '../../../../functions/src/maintenance-overview';
 import { GeneralMaintenanceGateway } from './general.gateway';
 const initial: VisitFilters = { page: 1, search: '', areaId: '' };
 @Injectable()
@@ -23,6 +27,82 @@ export class GeneralMaintenanceFacade {
   readonly canSchedule = computed(
     () => !!this.scope() && this.auth.can('mantenimientos', 'programar'),
   );
+  readonly cancellation = signal<VisitRow | null>(null);
+  readonly reason = signal('');
+  readonly cancelling = signal(false);
+  readonly cancelError = signal('');
+  readonly notice = signal('');
+  private requestId = '';
+  canCancel(row: VisitRow) {
+    return (
+      !row.cierre &&
+      !!row.version &&
+      this.canSchedule() &&
+      (!row.versionActividades || this.auth.can('mantenimientos', 'registrar'))
+    );
+  }
+  openCancellation(row: VisitRow) {
+    if (!this.canCancel(row) || this.cancelling()) return;
+    this.requestId = crypto.randomUUID();
+    this.reason.set('');
+    this.cancelError.set('');
+    this.notice.set('');
+    this.cancellation.set(row);
+  }
+  dismissCancellation() {
+    this.cancellation.set(null);
+    this.reason.set('');
+    this.cancelling.set(false);
+    this.cancelError.set('');
+  }
+  async confirmCancellation() {
+    const row = this.cancellation(),
+      motivo = this.reason().trim();
+    if (
+      !row ||
+      !row.version ||
+      !motivo ||
+      motivo.length > 500 ||
+      !this.canCancel(row) ||
+      this.cancelling()
+    )
+      return;
+    const scope = this.scope(),
+      solicitudId = this.requestId;
+    const current = () =>
+      this.scope() === scope &&
+      this.requestId === solicitudId &&
+      this.cancellation() === row &&
+      this.canCancel(row);
+    this.cancelling.set(true);
+    this.cancelError.set('');
+    try {
+      const result = await this.gateway.cancel({
+        operation: 'cancelVisit',
+        visitaId: row.id,
+        areaId: row.areaId,
+        version: row.version,
+        versionActividades: row.versionActividades ?? 0,
+        motivo,
+        solicitudId,
+      });
+      if (!result.cancelada) throw new Error();
+      if (current()) {
+        this.dismissCancellation();
+        this.notice.set('Visita cancelada para ' + row.placa + '. Se conservó el historial.');
+        this.refresh();
+      }
+    } catch (error) {
+      if (current()) {
+        this.cancelError.set(
+          'No se pudo confirmar la cancelación. Actualice la agenda y revise la visita.',
+        );
+        await this.auth.revalidatePermissionDenial(error);
+      }
+    } finally {
+      if (this.cancellation() === row) this.cancelling.set(false);
+    }
+  }
   readonly filters = signal(initial);
   readonly result = signal<VisitList | null>(null);
   readonly areas = signal<VisitList['areas']>([]);
@@ -40,6 +120,8 @@ export class GeneralMaintenanceFacade {
     destroy.onDestroy(
       this.session.registerCapabilityListener('mantenimientos', (c) => {
         if (c.action === 'ver' && !c.allowed) this.clear();
+        if (!c.allowed && (c.action === 'programar' || c.action === 'registrar'))
+          this.dismissCancellation();
       }),
     );
     destroy.onDestroy(() => this.clear());
@@ -53,6 +135,8 @@ export class GeneralMaintenanceFacade {
     });
   }
   private clear() {
+    this.dismissCancellation();
+    this.notice.set('');
     clearTimeout(this.timer);
     this.sequence++;
     this.result.set(null);

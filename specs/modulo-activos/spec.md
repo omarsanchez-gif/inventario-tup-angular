@@ -237,3 +237,7 @@ La tabla de inventario activo incorpora el filtro de equipos elegibles y la fich
 ## Historial de mantenimiento
 
 Las fichas activa e histórica ofrecen la consulta de [RN-MAN-036 a RN-MAN-039](../modulo-mantenimiento/spec.md#etapa-14-historial-en-activos). La elegibilidad para programar una visita es independiente de la conservación de los cierres.
+
+## Etapa 3.5 · CA-08, CA-20 y CA-21
+
+Cada página se vincula al perfil, áreas, orden, consulta y posición. La autorización se comprueba de nuevo en cada operación. La opción física lleva una revisión del área y campus mostrados. Si cambia el destino, se exige volver a consultar y confirmar. La adscripción permanece independiente. No se archiva ni se pierde elegibilidad con una visita programada.

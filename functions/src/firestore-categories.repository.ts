@@ -115,12 +115,13 @@ export function createAdminCategoriesRepository(firestore: Firestore): AdminCate
   }
 
   return {
-    async hasCanonicalPermission(uid, action) {
+    async hasCanonicalPermission(uid, action, requireAdmin) {
       return canonicalPermissionGranted(
         null,
         users.where('uid', '==', uid).limit(2),
         'categorias',
         action,
+        requireAdmin,
       );
     },
     async list(limit) {

@@ -5,7 +5,7 @@ import { catalogReadCallable, stagingCallable } from '../../core/firebase/catalo
 
 export const inventoryPageSize = 10;
 export type InventoryView = 'activo' | 'historico';
-export type Cursor = readonly [string, string];
+export type Cursor = readonly [string, string, string];
 export interface InventoryItem {
   responsiva?:
     'No requiere' | 'Pendiente' | 'Por revisar' | 'Por firmar y entregar' | 'Firmada y entregada';
@@ -49,6 +49,7 @@ export interface Recipient {
   nombre: string;
   correo?: string;
   campus?: string;
+  revisionDestino?: string;
 }
 export interface InventoryDetail extends InventoryItem {
   historial: readonly CustodyEntry[];
@@ -136,6 +137,7 @@ export class InventoryGateway {
       id: string;
       expectedVersion: number;
       solicitudId: string;
+      revisionDestino?: string;
       revisionVisita?: string;
       revisado?: boolean;
     } & (

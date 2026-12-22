@@ -200,3 +200,7 @@ En el primer ciclo publicado después de la escala a cero, Cloud Run registró c
 En el segundo ciclo publicado, Cloud Run registró cero instancias activas e inactivas a las 19:39 y 19:40 UTC. El POST de autorización arrancó otra instancia y tardó 2067 ms. El listado en esa instancia tardó 179 ms. En la repetición se midieron 253 y 134 ms en el servidor. Los cuatro POST devolvieron 200. En ambos ciclos de la versión publicada la lista se obtuvo sin preflight ni petición de selectores. La miniatura se solicitó después de la primera fila.
 
 El promedio hasta la primera fila en frío pasó de 6244 a 3216 ms, una reducción de 3028 ms (48,5 %). En las repeticiones, el promedio pasó de 1495 a 888 ms, una reducción de 607 ms (40,6 %). Los dos arranques nuevos terminaron antes que el más rápido de los controles anteriores. La muestra abarca dos ciclos por versión con una cuenta, un equipo y dos filas. Describe la experiencia observada en staging y deja abierta la variación entre redes, sesiones y volúmenes de datos.
+
+## Etapa 3.5 · ACT-004 y AUD-FUN-001
+
+`asset-models-firestore.spec.ts` conserva contador y modelo ante la cita. Tras retirarla mueve una unidad activa y una archivada.

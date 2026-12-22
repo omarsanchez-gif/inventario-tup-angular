@@ -87,3 +87,7 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 
 - [x] Rediseñar el detalle de visitas realizadas según RN-MAN-049 y validar MAN-051 con y sin hallazgos.
 - [x] Integrar por desarrollo y main, publicar Hosting, [revisar visualmente el detalle](pruebas.md#detalle-del-mantenimiento) y retirar la muestra.
+
+## Etapa 3.5 · AUD-FUN-001 y AUD-DAT-002
+
+- [x] Revalidar cobertura, versiones de agenda y captura, reserva y vínculo en servidor. Añadir confirmación accesible y gestionar citas fuera de elegibilidad sin alterar los totales de las elegibles.

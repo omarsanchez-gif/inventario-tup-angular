@@ -201,3 +201,9 @@ La captura requiere el permiso Registrar y Ver generales sobre el área actual. 
 ## Usuarios · Lecturas personales al alta
 
 Solo `createAuthorizedUser` persiste las dos concesiones de [RN-PER-005](reglas-negocio.md) dentro de la transacción autorizada por Administración. No se agregan claims, permisos implícitos al leer, campos de entrada ni migraciones. Las consultas personales exigen identidad vinculada, perfil activo y el permiso vigente. La ausencia o revocación de cada lectura se respeta incluso después de volver a iniciar sesión.
+
+## Etapa 3.5 · Alcance territorial
+
+El permiso de catálogo no concede cifras institucionales. Para devolverlas el servidor exige Administración activa, con rol coincidente. El cursor de Activos vincula posición, consulta, versión del perfil y áreas mediante una huella. Se autoriza cada solicitud antes de reutilizar resultados. La huella evita mezclar páginas y carece de valor como credencial. En una entrega física se comprueba de nuevo el destino y su campus. La persona receptora puede carecer de áreas. La cobertura para un expediente sigue siendo la original.
+
+Cancelar exige Ver generales y Programar en el área actual y Registrar si hay captura. Se revalidan el solicitante, la cobertura y ambas versiones en la transacción. Ningún rol nuevo, doble aprobación ni privilegio global para Sistemas. Aplican [las decisiones de 3.5](auditorias/etapa-3-5-integridad.md).

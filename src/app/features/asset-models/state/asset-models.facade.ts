@@ -23,6 +23,8 @@ function errorMessage(error: unknown): string {
     'asset-model-identity-exists': 'Ya existe un Modelo con esa identidad para el Fabricante.',
     'asset-model-category-unavailable': 'La Categoría seleccionada ya no está disponible.',
     'asset-model-manufacturer-unavailable': 'El Fabricante seleccionado ya no está disponible.',
+    'asset-model-visit-pending':
+      'Solicite a Sistemas cerrar o cancelar las visitas antes de reclasificar el modelo.',
     'asset-model-in-use': 'El Modelo está en uso y debe desactivarse en lugar de eliminarse.',
     'asset-model-capacity-exceeded': 'Se alcanzó el límite de Modelos soportado.',
     'asset-model-reconciliation-required': 'El Modelo requiere reconciliación antes de continuar.',

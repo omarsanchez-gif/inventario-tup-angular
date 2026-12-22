@@ -169,10 +169,13 @@ export class InventoryCustodyFacade {
       code === 'functions/unauthenticated'
     ) {
       this.stale.set(true);
+      this.reviewed.set(false);
       this.options.set([]);
       this.selected.set(null);
       this.error.set(
-        'El activo, el destinatario o su acceso cambiaron. Cierre y actualice los datos.',
+        this.physical()
+          ? 'Revise el destino y su campus. Cierre y vuelva a confirmar con los datos actuales.'
+          : 'El activo, el destinatario o su acceso cambiaron. Cierre y actualice los datos.',
       );
     } else this.error.set('No se pudo completar la solicitud. Puede reintentar.');
     await this.auth.revalidatePermissionDenial(error);
@@ -208,13 +211,17 @@ export class InventoryCustodyFacade {
               operation: 'transfer' as const,
               custodyId: item.custodiaId,
               recipientId: person!.id,
-              ...(this.physical() ? { destination: 'area' as const } : {}),
+              ...(this.physical()
+                ? { destination: 'area' as const, revisionDestino: person!.revisionDestino }
+                : {}),
             }
           : { operation: 'return' as const, custodyId: item.custodiaId }
         : {
             operation: 'assign' as const,
             recipientId: person!.id,
-            ...(this.physical() ? { destination: 'area' as const } : {}),
+            ...(this.physical()
+              ? { destination: 'area' as const, revisionDestino: person!.revisionDestino }
+              : {}),
             confirmarDisponibilidad: this.confirmed(),
           };
       const input = { ...common, ...operation };

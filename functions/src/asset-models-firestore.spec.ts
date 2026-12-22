@@ -1,3 +1,4 @@
+import { inventoryCursorKey } from './inventory-page-cache.js';
 import { consultInventory } from './inventory-query.js';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -189,6 +190,13 @@ emulatorSuite('asset models repositories and rules', () => {
       batch.set(firestore.doc('activos/transfer-' + type), { tipoEstado: type, modeloId: model });
     batch.update(firestore.doc('categorias/' + source), { cantidadActivos: 2 });
     await batch.commit();
+    const asset = firestore.doc('activos/transfer-deployable');
+    await asset.update({ mantenimientoProgramadoId: 'man-pendiente' });
+    await expect(
+      models.update(adminUid, { ...draft, documentId: model, categoriaId: destination }),
+    ).rejects.toMatchObject({ functionalCode: 'asset-model-visit-pending' });
+    expect((await firestore.doc('categorias/' + source).get()).get('cantidadActivos')).toBe(2);
+    await asset.update({ mantenimientoProgramadoId: null });
     await models.update(adminUid, { ...draft, documentId: model, categoriaId: destination });
     expect((await firestore.doc('categorias/' + source).get()).get('cantidadActivos')).toBe(0);
     expect((await firestore.doc('categorias/' + destination).get()).get('cantidadActivos')).toBe(2);
@@ -359,7 +367,15 @@ emulatorSuite('asset models repositories and rules', () => {
       expect(first.items.every((row) => row.area === 'room-A')).toBe(true);
     }
     const stamp = performance.now();
-    const end = await query('activo', ['room-a-3147', 'room-A-3147']);
+    const position = ['room-a-3147', 'room-A-3147'];
+    await expect(query('activo', position)).rejects.toMatchObject({ code: 'invalid-argument' });
+    const seal = inventoryCursorKey(
+      await profile.get(),
+      ['room-A'],
+      [uid, identity.role, 'activo', undefined, 'todos', '', 10, undefined, position],
+    );
+    await profile.update({ ultimoAcceso: new Date() });
+    const end = await query('activo', [...position, seal]);
     expect(end).toMatchObject({
       total: 3150,
       next: null,

@@ -46,12 +46,23 @@ async function deliveryDecision(
     db.collection('modelos_activos').doc(modelId),
     db.collection('campus').doc(campusId),
   );
-  if (!model?.exists || !campus?.exists) conflict('Revise el modelo y el campus del activo.');
+  if (
+    !model?.exists ||
+    !campus?.exists ||
+    area.get('activo') === false ||
+    model.get('activo') === false ||
+    campus.get('activo') === false
+  )
+    conflict('Revise el modelo y el campus del activo.');
   const categoryId = model.get('categoriaId');
   if (!validDocumentId(categoryId)) conflict('Revise el modelo y su categoría.');
   const category = await tx.get(db.collection('categorias').doc(categoryId));
   const required: unknown = category.get('requiereResponsiva');
-  if (!category.exists || (required !== undefined && typeof required !== 'boolean'))
+  if (
+    !category.exists ||
+    category.get('activo') === false ||
+    (required !== undefined && typeof required !== 'boolean')
+  )
     conflict('Revise la configuración de la categoría del activo.');
   return {
     requiereResponsiva: required === true,
@@ -139,6 +150,7 @@ export const manageInventoryCustody = onCall(
       if (operation === 'assign' || operation === 'transfer') {
         if (!validDocumentId(recipientId) || ('destination' in raw && !physical)) invalid();
         permitted.push('recipientId', 'destination');
+        if (physical) permitted.push('revisionDestino');
         if (operation === 'assign') {
           if (typeof confirmarDisponibilidad !== 'boolean') invalid();
           permitted.push('confirmarDisponibilidad');
@@ -243,6 +255,7 @@ export const manageInventoryCustody = onCall(
             confirmarDisponibilidad,
             raw['revisionVisita'],
             raw['revisado'],
+            ...(physical && raw['revisionDestino'] !== undefined ? [raw['revisionDestino']] : []),
           ]),
         )
         .digest('hex');
@@ -329,6 +342,11 @@ export const manageInventoryCustody = onCall(
           conflict('Revise el expediente.');
       }
       const target = targetId ? await destination(db, tx, scope, physical, targetId) : null;
+      if (
+        physical &&
+        (!target?.revisionDestino || target.revisionDestino !== raw['revisionDestino'])
+      )
+        conflict('El destino cambió. Vuelva a consultar el campus y confirme la entrega.');
       const decision = next
         ? await deliveryDecision(tx, areaRecord, asset['modeloId'], id, next.id)
         : null;
@@ -356,6 +374,7 @@ export const manageInventoryCustody = onCall(
         huella: digest,
         activoId: id,
         areas,
+        ...(physical ? { revisionDestino: target?.revisionDestino } : {}),
         operador: operator.uid,
         accion: operation,
         origen: previous?.id ?? null,
@@ -378,6 +397,8 @@ export const manageInventoryCustody = onCall(
               }
             : {}),
           areaDevolucion: area,
+          areaDevolucionNombre: areaRecord.get('nombre') ?? null,
+          campusDevolucionId: areaRecord.get('campusId') ?? null,
           uidDevolucion: operator.uid,
           operadorDevolucion: profile['nombre'] ?? null,
           fechaDevolucion: stamp,
@@ -391,6 +412,9 @@ export const manageInventoryCustody = onCall(
             custodiaId: next.id,
             usuarioId: target.doc.id,
             areaId: area,
+            campusId: decision.campusId,
+            areaNombre: decision.areaNombre,
+            campusNombre: decision.campusNombre,
             fechaEntrega: stamp,
             requiereResponsiva: true,
             estado: 'pendiente',

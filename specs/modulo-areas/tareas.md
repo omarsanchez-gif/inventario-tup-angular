@@ -68,3 +68,7 @@
 
 - [x] Verificar la autorización, el listado y el filtro en emuladores y navegador.
 - [x] Integrar por desarrollo a main, publicar en staging y registrar las mediciones antes y después.
+
+## Etapa 3.5 · ARE-018, ARE-020, ARE-021
+
+- [x] Consultar en transacción activos, coberturas, expedientes, visitas, cierres, custodias y cambios de estado. Mantener la reserva y el contador al rechazar.

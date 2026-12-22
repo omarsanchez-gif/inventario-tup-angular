@@ -146,12 +146,13 @@ export async function closeVisit(
   tx: Transaction,
   visit: DocumentSnapshot,
   asset: DocumentSnapshot,
-  area: string,
+  territory: DocumentSnapshot,
   input: Extract<ClosureRequest, { operation: 'closeVisit' }>,
   uid: string,
   tecnico: string,
   domain: string,
 ) {
+  const area = territory.get('nombre');
   const current = await record(tx, visit, input.areaId);
   if (current.versionActividades !== input.versionActividades) conflict();
   if (input.sinAnomalias && (!canConfirmAll(current) || input.hallazgos.length)) conflict();
@@ -171,13 +172,9 @@ export async function closeVisit(
     asset.get('asignado') === true && validDocumentId(custodyId)
       ? await tx.get(asset.ref.collection('custodias').doc(custodyId))
       : null;
-  const holder =
-    custody &&
-    isOpenCustody(custody) &&
-    accreditedDelivery(custody) &&
-    custody.get('tipoDestino') !== 'area'
-      ? custody
-      : null;
+  const activeCustody =
+    custody && isOpenCustody(custody) && accreditedDelivery(custody) ? custody : null;
+  const holder = activeCustody?.get('tipoDestino') === 'area' ? null : activeCustody;
   const personId = holder?.get('usuarioId');
   const user = validDocumentId(personId)
     ? await tx.get(visit.ref.firestore.collection('usuarios').doc(personId))
@@ -226,10 +223,13 @@ export async function closeVisit(
       ? { custodiaAcreditadaAlCerrar: true }
       : {}),
     usuarioCustodioId: identified ? user.id : null,
-    custodiaId: identified ? custodyId : null,
+    custodiaId: activeCustody ? custodyId : null,
+    areaDestinoId: activeCustody?.get('areaDestinoId') ?? null,
+    campusDestinoId: activeCustody?.get('campusDestinoId') ?? null,
     ...details,
     areaId: input.areaId,
     area,
+    campusId: territory.get('campusId') ?? null,
     placa: asset.get('placa'),
     equipo: asset.get('nombre') ?? '',
     custodio: holder ? holder.get('nombre') || asset.get('responsableNombre') || null : null,

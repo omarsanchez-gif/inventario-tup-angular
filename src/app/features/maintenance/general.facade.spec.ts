@@ -67,3 +67,53 @@ it('MAN-046 updates scheduling access independently of the general list and clea
   user.set(null);
   expect(facade.canSchedule()).toBe(false);
 });
+
+it('AUD-FUN-001 exige Registrar con avances, motivo y cobertura vigente al recibir la respuesta', async () => {
+  const user = signal({ uid: 'usuario', rol: 'usuario', areaIds: ['a'] });
+  const actions = signal(['ver', 'programar']);
+  const can = (_: string, action: string) => actions().includes(action);
+  let finish!: (v: object) => void;
+  const cancel = vi.fn().mockImplementation(() => new Promise((resolve) => (finish = resolve)));
+  const list = vi.fn().mockResolvedValue({ items: [], areas: [], total: 0, page: 1 });
+  TestBed.configureTestingModule({
+    providers: [
+      GeneralMaintenanceFacade,
+      { provide: AuthFacade, useValue: { user, can } },
+      { provide: GeneralMaintenanceGateway, useValue: { list, cancel } },
+    ],
+  });
+  const vm = TestBed.inject(GeneralMaintenanceFacade);
+  TestBed.tick();
+  const row = {
+    id: 'cita',
+    version: 2,
+    areaId: 'a',
+    area: 'QA',
+    fecha: '2099-01-01',
+    placa: 'PC',
+    equipo: 'QA',
+    custodio: null,
+    versionActividades: 1,
+  };
+  expect(vm.canCancel({ ...row, versionActividades: 0 })).toBe(true);
+  vm.openCancellation(row);
+  expect(vm.cancellation()).toBeNull();
+  actions.set(['ver', 'programar', 'registrar']);
+  vm.openCancellation(row);
+  vm.reason.set('  ');
+  await vm.confirmCancellation();
+  expect(cancel).not.toHaveBeenCalled();
+  vm.reason.set(' Retiro ');
+  const pending = vm.confirmCancellation();
+  await vm.confirmCancellation();
+  expect(cancel).toHaveBeenCalledTimes(1);
+  expect(cancel).toHaveBeenCalledWith(
+    expect.objectContaining({ motivo: 'Retiro', versionActividades: 1 }),
+  );
+  user.update((u) => ({ ...u, areaIds: [] }));
+  TestBed.tick();
+  finish({ cancelada: true });
+  await pending;
+  expect(vm.notice()).toBe('');
+  expect(vm.cancellation()).toBeNull();
+});

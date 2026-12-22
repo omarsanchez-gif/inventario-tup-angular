@@ -404,6 +404,9 @@ async function custody(id) {
     solicitudId: randomUUID(),
     recipientId: areas[0],
     destination: 'area',
+    revisionDestino: (await send({ operation: 'physical', id })).items.find(
+      (r) => r.id === areas[0],
+    ).revisionDestino,
   };
   await assert.rejects(send({ ...transfer, recipientId: areas[2] }), { code: 'permission-denied' });
   await send(transfer);

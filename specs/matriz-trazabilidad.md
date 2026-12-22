@@ -261,3 +261,7 @@ RN-MAN-049 se verificó en staging con el [detalle del mantenimiento, MAN-051](m
 RN-MAN-044 se verificó en staging con la [prueba de acceso a Programar mantenimiento, MAN-046](modulo-mantenimiento/pruebas.md#acceso-a-programar-mantenimiento).
 
 RN-MAN-007 y RN-MAN-008 se verificaron en emuladores, navegador y staging. [Resultados](modulo-mantenimiento/pruebas.md#verificación-de-la-etapa-4-en-staging).
+
+## Etapa 3.5 · Integridad territorial
+
+[Expediente y resultados](auditorias/etapa-3-5-integridad.md). DEC-MIG-025 a 028 y CA-08, CA-20 y CA-21 se verifican en las [pruebas de Activos](modulo-activos/pruebas.md), [Campus](modulo-campus/pruebas.md), [Categorías](modulo-categorias/pruebas.md) y [Modelos](modulo-modelos-activos/pruebas.md). AUD-DAT-002 vincula [Áreas](modulo-areas/pruebas.md) y [Responsivas](modulo-responsivas/pruebas.md) con la consulta de cierres. AUD-FUN-001 vincula asignaciones y elegibilidad con [Mantenimiento](modulo-mantenimiento/pruebas.md). Revisar también [modelo de datos](modelo-datos.md) y [seguridad](seguridad.md).

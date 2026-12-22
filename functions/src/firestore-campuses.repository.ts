@@ -134,12 +134,13 @@ export function createAdminCampusesRepository(firestore: Firestore): AdminCampus
   }
 
   return {
-    async hasCanonicalPermission(uid, action) {
+    async hasCanonicalPermission(uid, action, requireAdmin) {
       return canonicalPermissionGranted(
         null,
         users.where('uid', '==', uid).limit(2),
         'campus',
         action,
+        requireAdmin,
       );
     },
     async list(limit) {
@@ -303,7 +304,7 @@ export function createAdminCampusesRepository(firestore: Firestore): AdminCampus
         const areaSnapshot = await transaction.get(
           areas.where('campusId', '==', documentId).limit(1),
         );
-        if (!areaSnapshot.empty) {
+        if (!areaSnapshot.empty || campus.cantidadActivos > 0 || campus.cantidadAreas > 0) {
           throw new AdminCampusesError(
             'campus-in-use',
             'failed-precondition',

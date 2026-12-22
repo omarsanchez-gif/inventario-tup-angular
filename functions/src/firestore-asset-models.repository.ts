@@ -366,6 +366,19 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
             : 0;
         const categoryUpdates = [];
         if (moved > 0) {
+          const scheduled = await transaction.get(
+            firestore
+              .collection('activos')
+              .where('modeloId', '==', input.documentId)
+              .where('mantenimientoProgramadoId', '>', '')
+              .limit(1),
+          );
+          if (!scheduled.empty)
+            throw new AdminAssetModelsError(
+              'asset-model-visit-pending',
+              'failed-precondition',
+              'Cierre o cancele las visitas antes de reclasificar.',
+            );
           const [source, destination] = await transaction.getAll(
             categories.doc(previous.categoriaId),
             categories.doc(input.categoriaId),

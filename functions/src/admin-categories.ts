@@ -29,7 +29,11 @@ export interface CategoryUpdate extends CategoryDraft {
 }
 
 export interface AdminCategoriesRepository {
-  hasCanonicalPermission(uid: string, action: PermissionAction): Promise<boolean>;
+  hasCanonicalPermission(
+    uid: string,
+    action: PermissionAction,
+    requireAdmin?: boolean,
+  ): Promise<boolean>;
   list(limit: number): Promise<readonly ManagedCategory[]>;
   create(requesterUid: string, input: CategoryDraft): Promise<string>;
   update(requesterUid: string, input: CategoryUpdate): Promise<void>;
@@ -62,7 +66,11 @@ async function requirePermission(
   if (!identity.authorized) {
     throw new AdminCategoriesError('permission-denied', 'permission-denied', 'Acceso denegado.');
   }
-  if (!(await dependencies.repository.hasCanonicalPermission(identity.uid, action))) {
+  const allowed =
+    action === 'ver' && identity.role === 'admin'
+      ? await dependencies.repository.hasCanonicalPermission(identity.uid, action, true)
+      : await dependencies.repository.hasCanonicalPermission(identity.uid, action);
+  if (!allowed) {
     throw new AdminCategoriesError('permission-denied', 'permission-denied', 'Acceso denegado.');
   }
   return identity;
@@ -168,7 +176,7 @@ export async function listCategories(
   identity: AdminIdentity | null,
   dependencies: AdminCategoriesDependencies,
 ) {
-  await requirePermission(identity, dependencies, 'ver');
+  const viewer = await requirePermission(identity, dependencies, 'ver');
   const categories = await dependencies.repository.list(MAX_SUPPORTED_CATEGORIES + 1);
   if (categories.length > MAX_SUPPORTED_CATEGORIES) {
     throw new AdminCategoriesError(
@@ -189,7 +197,7 @@ export async function listCategories(
       notas: category.notas,
       requiereResponsiva: category.requiereResponsiva,
       activo: category.activo,
-      cantidadActivos: category.cantidadActivos,
+      ...(viewer.role === 'admin' ? { cantidadActivos: category.cantidadActivos } : {}),
       fechaCreacion: category.fechaCreacion,
       fechaActualizacion: category.fechaActualizacion,
     }));

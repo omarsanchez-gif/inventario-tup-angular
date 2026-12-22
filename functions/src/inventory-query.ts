@@ -20,6 +20,7 @@ import { documentLabels, type DeliveryScope } from './responsiva-scope.js';
 import { currentHolderNames, readLabels, searchInventory } from './inventory-search.js';
 import { inventoryImageKey } from './inventory-image-key.js';
 import {
+  inventoryCursorKey,
   InventoryPageCache,
   inventoryPageKey,
   type ObserveDocuments,
@@ -222,7 +223,9 @@ export async function consultInventory(
   if (
     cursor !== undefined &&
     (!Array.isArray(cursor) ||
-      cursor.length !== 2 ||
+      cursor.length !== 3 ||
+      typeof cursor[2] !== 'string' ||
+      !/^[0-9a-f]{64}$/u.test(cursor[2]) ||
       typeof cursor[0] !== 'string' ||
       cursor[0].length > 1500 ||
       !validDocumentId(cursor[1]))
@@ -340,6 +343,24 @@ export async function consultInventory(
           'Revisar la categoría configurada para mantenimiento.',
         );
       }
+      // El cursor solo posiciona una consulta autorizada. La cobertura se vuelve a leer en cada página.
+      const binding = (position: string[]) =>
+        inventoryCursorKey(profiles.docs[0]!, global ? [] : ids, [
+          identity.uid,
+          identity.role,
+          view,
+          areaId,
+          field,
+          search,
+          pageSize,
+          computerCategory,
+          position,
+        ]);
+      if (Array.isArray(cursor) && cursor[2] !== binding(cursor.slice(0, 2)))
+        throw new HttpsError(
+          'failed-precondition',
+          'La consulta cambió. Regrese a la primera página.',
+        );
       const cacheKey =
         view === 'activo'
           ? inventoryPageKey(profiles.docs[0]!, areas, [
@@ -363,10 +384,11 @@ export async function consultInventory(
       }
       const { observe, save } = pages.collect(cacheKey);
       const finish = async (docs: DocumentSnapshot[], total: number, next: string[] | null) => {
+        const seal = next && binding(next);
         const page = {
           items: await present(db, tx, docs, false, deliveryScope, areas, observe),
           total,
-          next,
+          next: next && seal ? [...next, seal] : null,
           sinAreas: !global && ids.length === 0,
         };
         if (view === 'activo') recordCache(save(page) ? 'miss' : 'bypass', search);
@@ -402,7 +424,7 @@ export async function consultInventory(
                 .where(key, '>=', prefix)
                 .where(key, '<=', prefix + String.fromCodePoint(0x10ffff));
             const ordered = base.orderBy(key).orderBy(FieldPath.documentId());
-            const page = Array.isArray(cursor) ? ordered.startAfter(...cursor) : ordered;
+            const page = Array.isArray(cursor) ? ordered.startAfter(cursor[0], cursor[1]) : ordered;
             const [records, total] = await Promise.all([
               tx.get(page.limit(pageSize + 1)),
               tx.get(ordered.count()),
