@@ -54,3 +54,7 @@
 
 - [x] Integrar la navegación y el listado en la callable de Campus y verificar permisos, transporte y aislamiento.
 - [x] Desplegar listado y Hosting en staging y registrar la primera apertura en frío y su repetición.
+
+## Etapa 3.5 · CA-21
+
+- [x] Revalidar rol al listar y comprobar referencias al eliminar. Representar el dato omitido con raya.

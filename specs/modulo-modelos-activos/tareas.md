@@ -82,3 +82,7 @@
 - [x] Validar autorización, paquete aislado y carga de las opciones al abrir el formulario.
 - [x] Integrar por desarrollo y main y verificar GitHub Actions.
 - [x] Publicar la función de listado y Hosting en staging y comparar frío y repetición.
+
+## Etapa 3.5 · ACT-004 y AUD-FUN-001
+
+- [x] Comprobar la dependencia antes de mover contadores o reservas de identidad y orientar al operador.

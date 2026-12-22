@@ -136,3 +136,7 @@ En el segundo arranque publicado, la autorización inició otra instancia. Sus P
 Los dos tiempos en frío publicados están dentro del rango de los controles anteriores. Las dos repeticiones publicadas superaron la repetición anterior más lenta. En las repeticiones, la suma media de los dos POST en Cloud Run pasó de 355 a 336 ms. La mayor espera visible quedó fuera de esos intervalos. Los registros disponibles no permiten atribuir la diferencia a Hosting, la red o el navegador por separado.
 
 La muestra confirmó el mínimo cero, los permisos canónicos y la eliminación del preflight de Campus. En esta cuenta, laptop y ubicación, con cuatro filas, el ajuste no demostró una mejora del tiempo hasta visualizar los datos.
+
+## Etapa 3.5 · CA-21
+
+`admin-campuses.spec.ts`, `campuses-firestore.spec.ts` y `areas-firestore.spec.ts` contrastan lector, administrador, referencias y movimientos.

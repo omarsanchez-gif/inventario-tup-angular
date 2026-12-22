@@ -220,3 +220,7 @@ Publicada y verificada en `inventario-stg` desde `main` en `2c6d20b`. [Evidencia
 ## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
 
 Un cambio de nombre o vigencia de una categoría modifica la revisión compartida de Modelos dentro de la misma transacción. Las páginas anteriores deben actualizarse antes de continuar.
+
+## Etapa 3.5 · CA-21
+
+El listado omite el total de activos para lectores sin administración. La categoría conserva los activos archivados en el contador.

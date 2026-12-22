@@ -142,3 +142,7 @@ En el segundo ciclo se observó cero a las 15:05 y 15:06 UTC. La autorización a
 En estas dos muestras por versión, la primera apertura siguió alrededor de cuatro segundos. Ambos tiempos en frío de la versión publicada quedaron dentro del rango anterior (3426–4701 ms). Las dos repeticiones publicadas superaron los 1180 ms del control más lento. Al repetir, la suma media de autorización y listado en Cloud Run pasó de 472 a 452 ms. La diferencia visible quedó fuera de esos dos intervalos. La medición no permite repartirla entre navegador, red y Hosting.
 
 Los controles se realizaron el 3 de diciembre y las mediciones posteriores el 4. La comparación corresponde a esta laptop, cuenta y conjunto de tres filas. El ajuste conservó el mínimo cero y la autorización canónica, pero la muestra no confirmó una mejora en el tiempo hasta ver los datos.
+
+## Etapa 3.5 · ARE-018, ARE-020, ARE-021
+
+`areas-firestore.spec.ts` prueba ocho referencias aisladas, baja, cambio de campus y eliminación, incluso sin activo actual.

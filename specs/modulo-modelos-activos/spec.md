@@ -362,3 +362,7 @@ En los dominios oficiales de inventario-stg ambas lecturas usan la ruta de Hosti
 Nuevo modelo y Editar solicitan los catálogos sanitizados al abrir el diálogo. Se indica la espera, se permite cancelar o reintentar una lectura fallida y se habilita guardar cuando las opciones están disponibles. Una lectura tardía solo se aplica al diálogo y sesión vigentes. Al editar se conserva la opción histórica inactiva conforme al contrato existente.
 
 La revisión `listassetmodels-00004-tov` y la versión de Hosting `9a7b4dd24091a5a9` sirven el incremento en inventario-stg. [Mediciones y verificación](pruebas.md#primera-fila-desde-dashboard).
+
+## Etapa 3.5 · ACT-004 y AUD-FUN-001
+
+Bloquear el cambio de categoría del modelo con una visita programada de sus activos. Sistemas debe cerrarla o cancelarla expresamente antes.
