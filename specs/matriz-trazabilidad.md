@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+**3.4 · AUD-SEG-001 cerrado técnicamente en `6f1b5c0`.** [ADR-011](decisiones/ADR-011-seguridad-dependencias.md) → [CAL-011](calidad/spec.md#cal-011--seguridad-de-dependencias-de-34) → [verificación por árbol](calidad/pruebas.md#cal-011--validación-de-34) → [expediente](auditorias/etapa-3-4-dependencias.md). Manifiesto raíz, ambos lockfiles y Java de CI. Se conserva CAL-010.
+
 **3.3 · [Cierre técnico aceptado](estado-actual.md).** [Expediente y contraste de CA](migracion/etapa-3-3.md). RN-MOD-018 → MOD-057 y CA-19 en `asset-models-firestore.spec.ts` y `asset-models.facade.spec.ts`. RN-ACT-012 a 015, RN-RESP-016 y DEC-MIG-025 a 028 → `users-emulator.spec.ts` CA-06 y CA-20 y `e2e/inventory.spec.ts` ACT-019. DEC-MIG-010, 012 y 013 → `custody-history.spec.ts` y `custody-isolation.spec.ts`. Autorización CA-08/15/21 → `custody-destination.spec.ts` y `asset-models-firestore.spec.ts`. La [comprobación de escala](migracion/etapa-3-3.md#validación-complementaria-del-pr-181) vincula CA-08, CA-19, CA-20 y CA-21 con [validate-scale-3-3.mjs](../scripts/validate-scale-3-3.mjs). Los criterios de migración conservan su numeración propia.
 
 **3.2 · Cierre administrativo.** [ADR-010](decisiones/ADR-010-cierre-administrativo-3-2.md) → [seguimiento](auditorias/seguimiento-hallazgos.md) → AUD-CON-001, AUD-INF-001 y AUD-INF-002 abiertos → CA-12 pendiente antes de fase 4. Módulo diferido a 2.0.
