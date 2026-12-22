@@ -157,8 +157,8 @@
               <td>{{ campus.codigo }}</td>
               <td>{{ campus.nombre }}</td>
               <td>{{ campus.notas || '—' }}</td>
-              <td>{{ campus.cantidadAreas }}</td>
-              <td>{{ campus.cantidadActivos }}</td>
+              <td>{{ campus.cantidadAreas ?? '—' }}</td>
+              <td>{{ campus.cantidadActivos ?? '—' }}</td>
               <td>
                 <span
                   class="badge"

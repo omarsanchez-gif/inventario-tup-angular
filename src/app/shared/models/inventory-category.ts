@@ -4,7 +4,7 @@ export interface InventoryCategory {
   readonly notas: string | null;
   readonly requiereResponsiva: boolean;
   readonly activo: boolean;
-  readonly cantidadActivos: number;
+  readonly cantidadActivos?: number;
   readonly fechaCreacion: string;
   readonly fechaActualizacion: string;
 }

@@ -116,9 +116,12 @@ export async function hasCanonicalPermission(
   query: Query,
   module: PermissionModule,
   action: PermissionAction,
+  requireAdmin = false,
 ): Promise<boolean> {
   const snapshot = transaction ? await transaction.get(query) : await query.get();
   return (
-    snapshot.size === 1 && canonicalPermissionFromData(snapshot.docs[0]?.data(), module, action)
+    snapshot.size === 1 &&
+    (!requireAdmin || snapshot.docs[0]?.get('rol') === 'admin') &&
+    canonicalPermissionFromData(snapshot.docs[0]?.data(), module, action)
   );
 }
