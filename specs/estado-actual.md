@@ -1,8 +1,8 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Etapa 3.5 · Validación técnica en curso · 22 de diciembre de 2026
+## Etapa 3.5 · Cierre técnico · 22 de diciembre de 2026
 
-[Expediente territorial y de agenda](auditorias/etapa-3-5-integridad.md). La autorización excepcional cubre únicamente 3.5 en GitHub. Los dos hallazgos esperan acreditación e integración completa. Sin despliegue. Las etapas 3.6 a 3.9 y fases 4 y 5 continúan bloqueadas.
+Se cierran técnicamente AUD-FUN-001 y AUD-DAT-002, ambos P2, con las pruebas de integración y navegador de la revisión funcional. Permanecen **15 hallazgos abiertos (5 P1, 7 P2 y 3 P3)** y **diez controles pendientes**. El [expediente de 3.5](auditorias/etapa-3-5-integridad.md) registra [PR #189](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/189) y [PR #190](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/190) y las 501 comprobaciones. Desarrollo `f9c7a2c` y main `4774536` quedaron con contenido idéntico antes de la formalización documental. Sin despliegues. Las etapas 3.6 a 3.9 y las fases 4 y 5 siguen bloqueadas.
 
 ## Etapa 3.4 · Seguridad de dependencias cerrada técnicamente · 22 de diciembre de 2026
 
