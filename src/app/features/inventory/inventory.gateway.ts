@@ -5,7 +5,7 @@ import { catalogReadCallable, stagingCallable } from '../../core/firebase/catalo
 
 export const inventoryPageSize = 10;
 export type InventoryView = 'activo' | 'historico';
-export type Cursor = readonly [string, string];
+export type Cursor = readonly [string, string, string];
 export interface InventoryItem {
   responsiva?:
     'No requiere' | 'Pendiente' | 'Por revisar' | 'Por firmar y entregar' | 'Firmada y entregada';

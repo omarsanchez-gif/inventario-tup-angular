@@ -3076,6 +3076,14 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await (await read(filtered)).json()).result.total).toBe(14);
     const second = (await (await read({ ...list, cursor: first.next })).json()).result;
     expect(second.items).toHaveLength(3);
+    for (const request of [
+      { ...filtered, cursor: first.next },
+      { ...list, cursor: ['otro', ...first.next.slice(1)] },
+      { ...list, cursor: first.next, view: 'historico' },
+    ]) {
+      expect((await read(request)).status).toBe(400);
+    }
+    expect((await read({ ...list, cursor: first.next }, admin.idToken)).status).toBe(400);
     expect((await (await read({ ...list, cursor: first.next })).json()).result).toEqual(second);
     expect(new Set([...first.items, ...second.items].map((x) => x.id)).size).toBe(28);
     expect((await (await read({ ...list, view: 'historico' })).json()).result.total).toBe(1);
@@ -3095,6 +3103,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       next: null,
     });
     expect((await read(detail)).status).toBe(404);
+    expect((await read({ ...list, cursor: first.next })).status).toBe(400);
     expect((await (await read(list)).json()).result.total).toBe(14);
     expect((await assign([])).status).toBe(200);
     expect((await (await read(list)).json()).result).toMatchObject({
