@@ -1,11 +1,6 @@
 import { accreditedDelivery, isOpenCustody } from './custody-evidence.js';
 import { createHash } from 'node:crypto';
-import {
-  FieldValue,
-  Timestamp,
-  type DocumentSnapshot,
-  type Transaction,
-} from 'firebase-admin/firestore';
+import { FieldValue, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { validDocumentId } from './inventory-scope.js';
 import {

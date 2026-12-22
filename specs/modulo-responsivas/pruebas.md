@@ -1,5 +1,7 @@
 # Responsivas · Criterios de aceptación y resultados
 
+3.3.4–5 · Conservar el expediente anterior e iniciar pendiente solo ante nueva entrega personal obligada. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.
+
 [Especificación](spec.md) · [Plan](tareas.md)
 
 El [plan por etapa](tareas.md) enlaza los resultados de las etapas 1 a 9. La comprobación más reciente corresponde a la [devolución, anulación e historial](#verificación-de-la-etapa-9). RESP-024 permanece pendiente para la preparación de la migración de Google Sheets.

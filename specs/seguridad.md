@@ -104,6 +104,8 @@ En la edición completa de un activo, el servidor revalida Editar y la cobertura
 
 Cada búsqueda de destinatarios y cada entrega o devolución se autoriza en el servidor contra el perfil activo y el área canónica actual del activo. La lectura de su historial requiere Ver en esa área. El destinatario se elige entre registros activos de Usuarios mediante una búsqueda acotada que devuelve únicamente identificador, nombre y el dato institucional necesario para distinguir homónimos. UID, roles, permisos y áreas del destinatario quedan fuera de la respuesta. El servidor vuelve a comprobar su actividad al entregar. Una devolución admite un destinatario que después fue desactivado.
 
+3.3.5 · El servidor comprueba el perfil activo, Ver y Asignar, adscripción y destinos físicos de entrada y salida. La intervención técnica exige además Ver y Registrar de Mantenimiento y una revisión de la visita vigente. El cliente no decide procedencia, efectos documentales ni destinatarios de avisos. Los comprobantes de operaciones y la revisión del catálogo quedan bajo la denegación por defecto de Firestore.
+
 La cobertura exigida es la del operador. El vínculo de custodia conserva los derechos previos de la persona que recibe el equipo. La autorización para una futura responsiva propia deberá comprobar en el servidor que el documento pertenece al usuario autenticado. [Criterios de aceptación](modulo-activos/pruebas.md#asignación-y-devolución-de-activos)
 
 ## Responsivas · etapa 5

@@ -431,6 +431,7 @@ export const manageMaintenanceSchedule = onCall(
           fechaProgramada: input.fecha,
           ...(input.franja ? { franja: input.franja, revisionHorario: input.revisionHorario } : {}),
           version,
+          programadoPor: identity.uid,
           actualizadoPor: identity.uid,
           fechaActualizacion: stamp,
         };

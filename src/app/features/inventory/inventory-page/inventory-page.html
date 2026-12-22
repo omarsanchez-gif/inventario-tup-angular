@@ -26,7 +26,13 @@
   }
   @if (custody.item(); as asset) {
     <app-dialog
-      [title]="asset.custodiaId ? 'Registrar devolución' : 'Asignar activo'"
+      [title]="
+        custody.transferring()
+          ? 'Transferir activo'
+          : asset.custodiaId
+            ? 'Registrar devolución'
+            : 'Asignar activo'
+      "
       [dismissible]="!custody.saving()"
       (dismissed)="custody.close()"
     >
@@ -37,7 +43,20 @@
         } @else if (!custody.error()) {
           <p role="status">Consultando responsable…</p>
         }
-      } @else if (!custody.stale()) {
+        @if (asset.tipoEstado === 'deployable' && !custody.stale()) {
+          <label
+            ><input
+              #transfer
+              type="checkbox"
+              [checked]="custody.transferring()"
+              [disabled]="custody.saving() || custody.searching()"
+              (change)="custody.transfer(transfer.checked)"
+            />
+            Transferir a otro destino</label
+          >
+        }
+      }
+      @if ((!asset.custodiaId || custody.transferring()) && !custody.stale()) {
         <label
           ><input
             type="checkbox"
@@ -96,6 +115,33 @@
           >
         }
       }
+      @if (custody.impact(); as visit) {
+        <p role="status">
+          Se conserva el mantenimiento programado{{ visit.fecha ? ' · ' + visit.fecha : ''
+          }}{{ visit.franja ? ' · ' + visit.franja : '' }}. La invitación anterior dejará de ser
+          válida.
+        </p>
+        @if (custody.reviewRequired()) {
+          @if (visit.canReview) {
+            <label
+              ><input
+                #technical
+                type="checkbox"
+                [disabled]="custody.saving()"
+                [checked]="custody.reviewed()"
+                (change)="custody.reviewed.set(technical.checked)"
+              />
+              Como técnico, revisé los avances, el acceso, el traslado y el horario. La visita es
+              viable en el nuevo destino.</label
+            >
+          } @else {
+            <p role="alert">
+              Este cambio requiere que un técnico con permisos de registro y asignación revise la
+              visita y lo confirme.
+            </p>
+          }
+        }
+      }
       @if (custody.error()) {
         <p class="alert alert--error" role="alert">{{ custody.error() }}</p>
       }
@@ -115,12 +161,20 @@
             custody.stale() ||
             (asset.custodiaId && !asset.responsableNombre) ||
             custody.saving() ||
-            (!asset.custodiaId &&
+            custody.checking() ||
+            (custody.reviewRequired() && !custody.reviewed()) ||
+            ((!asset.custodiaId || custody.transferring()) &&
               (!custody.selected() || (asset.asignado === null && !custody.confirmed())))
           "
           (click)="saveCustody()"
         >
-          {{ asset.custodiaId ? 'Confirmar devolución' : 'Confirmar entrega' }}
+          {{
+            custody.transferring()
+              ? 'Confirmar transferencia'
+              : asset.custodiaId
+                ? 'Confirmar devolución'
+                : 'Confirmar entrega'
+          }}
         </button>
       </div>
     </app-dialog>

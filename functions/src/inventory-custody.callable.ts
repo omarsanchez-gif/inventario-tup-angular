@@ -1,8 +1,12 @@
+import { visitImpact, changeVisitHolder } from './custody-visit.js';
+import { isOpenCustody, accreditedDelivery } from './custody-evidence.js';
+import { gmailSecret } from './maintenance-gmail.js';
+import { matchesCustody } from './responsiva-scope.js';
 import { physicalOptions, destination, requireDestination } from './custody-destination.js';
 import { createHash } from 'node:crypto';
 import { FieldValue, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { adminIdentity, firestore as db } from './authorization-runtime.js';
+import { adminIdentity, firestore as db, institutionalDomain } from './authorization-runtime.js';
 import { MAX_SUPPORTED_USERS } from './admin-users.js';
 import { canonicalPermissionFromData } from './catalog-permissions.js';
 import { assignedAreas, normalizeInventoryKey, validDocumentId } from './inventory-scope.js';
@@ -69,7 +73,17 @@ async function deliveryDecision(
 }
 
 export const manageInventoryCustody = onCall(
-  { region: 'us-central1', invoker: 'public', minInstances: 0, maxInstances: 20 },
+  {
+    region: 'us-central1',
+    invoker: 'public',
+    minInstances: 0,
+    maxInstances: 20,
+    secrets:
+      process.env['MANTENIMIENTO_GMAIL_INSTITUCIONAL'] === 'invitaciones' &&
+      process.env['FUNCTIONS_EMULATOR'] !== 'true'
+        ? [gmailSecret]
+        : [],
+  },
   async (request) => {
     const operator = adminIdentity(request.auth);
     if (!operator) throw new HttpsError('unauthenticated', 'Inicie sesión.');
@@ -90,7 +104,7 @@ export const manageInventoryCustody = onCall(
     const keys = Object.keys(raw).length;
     const requestedPage = raw['page'] === undefined ? 1 : raw['page'];
     const physical = raw['destination'] === 'area';
-    if (operation === 'physical' || operation === 'recipients') {
+    if (operation === 'impact' || operation === 'physical' || operation === 'recipients') {
       if (keys !== 2) invalid();
     } else if (operation === 'search') {
       if (
@@ -110,14 +124,34 @@ export const manageInventoryCustody = onCall(
         expectedVersion < 0
       )
         invalid();
-      if (operation === 'assign') {
-        if (
-          keys !== (physical ? 7 : 6) ||
-          !validDocumentId(recipientId) ||
-          typeof confirmarDisponibilidad !== 'boolean'
-        )
-          invalid();
-      } else if (operation !== 'return' || keys !== 5 || !validDocumentId(custodyId)) invalid();
+      const permitted = [
+        'id',
+        'operation',
+        'expectedVersion',
+        'solicitudId',
+        'revisionVisita',
+        'revisado',
+      ];
+      if (operation === 'transfer' || operation === 'return') {
+        if (!validDocumentId(custodyId)) invalid();
+        permitted.push('custodyId');
+      }
+      if (operation === 'assign' || operation === 'transfer') {
+        if (!validDocumentId(recipientId) || ('destination' in raw && !physical)) invalid();
+        permitted.push('recipientId', 'destination');
+        if (operation === 'assign') {
+          if (typeof confirmarDisponibilidad !== 'boolean') invalid();
+          permitted.push('confirmarDisponibilidad');
+        }
+      } else if (operation !== 'return') invalid();
+      if (
+        Object.keys(raw).some((k) => !permitted.includes(k)) ||
+        ('revisionVisita' in raw &&
+          (typeof raw['revisionVisita'] !== 'string' ||
+            !/^[a-f0-9]{64}$/u.test(raw['revisionVisita']))) ||
+        ('revisado' in raw && (!raw['revisionVisita'] || raw['revisado'] !== true))
+      )
+        invalid();
     }
     const result = db.runTransaction(async (tx) => {
       const profiles = await tx.get(
@@ -132,7 +166,8 @@ export const manageInventoryCustody = onCall(
       )
         denied();
       const ref = db.collection('activos').doc(id);
-      const asset = (await tx.get(ref)).data();
+      const assetSnapshot = await tx.get(ref);
+      const asset = assetSnapshot.data();
       const area = asset?.['areaId'];
       if (
         !asset ||
@@ -144,6 +179,8 @@ export const manageInventoryCustody = onCall(
       if (!areaRecord.exists) throw new HttpsError('not-found', 'Bien no disponible.');
       const scope = profile['rol'] === 'admin' ? null : assignedAreas(profile['areaIds']);
       if (asset['areaDestinoId'] != null) requireDestination(scope, asset['areaDestinoId']);
+      if (operation === 'impact')
+        return { impact: (await visitImpact(tx, assetSnapshot, profile))?.info ?? null };
       if (operation === 'physical') return physicalOptions(db, tx, scope);
       if (operation === 'recipients' || operation === 'search') {
         const users = await tx.get(
@@ -186,112 +223,153 @@ export const manageInventoryCustody = onCall(
           total: items.length,
         };
       }
-      const assignment = operation === 'assign';
-      if (physical) requireDestination(scope, recipientId);
-      const eventRef = ref
-        .collection('custodias')
-        .doc(String(assignment ? solicitudId : custodyId));
-      const event = (await tx.get(eventRef)).data();
+      if (!uuid(solicitudId) || typeof expectedVersion !== 'number') invalid();
+      const opening = operation !== 'return',
+        closing = operation !== 'assign';
+      const targetId = opening ? String(recipientId) : null;
+      if (physical) requireDestination(scope, targetId);
+      const requestRef = db.collection('operaciones_custodia').doc(solicitudId);
+      const digest = createHash('sha256')
+        .update(
+          JSON.stringify([
+            operator.uid,
+            id,
+            operation,
+            expectedVersion,
+            custodyId,
+            targetId,
+            physical,
+            confirmarDisponibilidad,
+            raw['revisionVisita'],
+            raw['revisado'],
+          ]),
+        )
+        .digest('hex');
+      const prior = await tx.get(requestRef);
+      if (prior.exists) {
+        if (prior.get('huella') !== digest) conflict('La solicitud ya se utilizó.');
+        for (const a of prior.get('areas')) requireDestination(scope, a);
+        return { id };
+      }
+      const history = ref.collection('custodias');
+      const previous = closing ? await tx.get(history.doc(String(custodyId))) : null;
+      const next = opening ? history.doc(solicitudId) : null;
+      const existing = next ? await tx.get(next) : null;
+      if (previous?.get('tipoDestino') === 'area')
+        requireDestination(scope, previous.get('areaDestinoId'));
+      // Prior releases stored the request on the delivery itself.
       if (
-        assignment &&
-        event &&
-        event['uidEntrega'] === operator.uid &&
-        event[physical ? 'areaDestinoId' : 'usuarioId'] === recipientId &&
-        event['versionEntrega'] === Number(expectedVersion) + 1 &&
-        event['confirmarDisponibilidad'] === confirmarDisponibilidad
+        !closing &&
+        existing?.exists &&
+        !existing.get('anterior') &&
+        existing.get('uidEntrega') === operator.uid &&
+        existing.get('usuarioId') === targetId &&
+        !physical &&
+        existing.get('versionEntrega') === expectedVersion + 1 &&
+        existing.get('confirmarDisponibilidad') === confirmarDisponibilidad
       )
         return { id };
       if (
-        !assignment &&
-        event?.['solicitudDevolucion'] === solicitudId &&
-        event?.['uidDevolucion'] === operator.uid &&
-        event?.['versionDevolucion'] === Number(expectedVersion) + 1
+        !opening &&
+        previous?.get('solicitudDevolucion') === solicitudId &&
+        previous.get('uidDevolucion') === operator.uid &&
+        previous.get('versionDevolucion') === expectedVersion + 1 &&
+        previous.get('vigencia') !== 'transferida'
       )
         return { id };
-      const version = asset['versionEstado'] === undefined ? 0 : asset['versionEstado'];
+      const version = asset['versionEstado'] ?? 0;
       if (
         version !== expectedVersion ||
-        !Number.isSafeInteger(version) ||
-        version >= Number.MAX_SAFE_INTEGER
+        expectedVersion >= Number.MAX_SAFE_INTEGER ||
+        asset['tipoEstado'] === 'archived' ||
+        existing?.exists
       )
         conflict('La ficha cambió. Vuelva a abrirla.');
-      let holderName: string | null = null;
-      const change = {
-        versionEstado: version + 1,
-        asignado: assignment,
-        areaDestinoId: assignment && physical ? recipientId : null,
-        custodiaId: assignment ? eventRef.id : null,
-      };
-      if (assignment) {
-        if (
-          event ||
-          asset['custodiaId'] ||
-          asset['tipoEstado'] !== 'deployable' ||
+      if (
+        !closing &&
+        (asset['custodiaId'] != null ||
+          asset['areaDestinoId'] != null ||
           (asset['asignado'] !== false &&
-            !(asset['asignado'] == null && confirmarDisponibilidad === true))
-        )
-          conflict('El activo no está disponible para entregar.');
-        const target = await destination(db, tx, scope, physical, String(recipientId));
-        const recipient = target.doc,
-          person = recipient.ref;
-        holderName = target.nombre;
-        const policy = await deliveryDecision(tx, areaRecord, asset['modeloId'], id, eventRef.id);
-        const decision = physical
-          ? { ...policy, requiereResponsiva: false, responsivaId: null }
-          : policy;
-        const fechaEntrega = FieldValue.serverTimestamp();
-        if (decision.responsivaId) {
-          tx.create(db.collection('responsivas').doc(decision.responsivaId), {
-            activoId: id,
-            custodiaId: eventRef.id,
-            usuarioId: person.id,
-            areaId: area,
-            fechaEntrega,
-            requiereResponsiva: true,
-            estado: 'pendiente',
-            version: 1,
-            emisionVigenteId: null,
-          });
-        }
-        tx.create(eventRef, {
-          procedencia: 'tup',
-          ...target.fields,
-          vigencia: 'vigente',
-          ...decision,
-
-          nombre: holderName,
-          areaEntrega: area,
-          uidEntrega: operator.uid,
-          operadorEntrega: profile['nombre'] ?? null,
-          fechaEntrega,
-          versionEntrega: version + 1,
-          confirmarDisponibilidad,
-        });
-        if (!physical && recipient.get('conHistorialCustodia') !== true)
-          tx.update(person, { conHistorialCustodia: true });
-      } else {
+            !(asset['asignado'] == null && confirmarDisponibilidad === true)))
+      )
+        conflict('El activo no está disponible para entregar.');
+      if (opening && asset['tipoEstado'] !== 'deployable')
+        conflict('El activo no está disponible para entregar.');
+      if (previous) {
+        const fromArea = previous.get('tipoDestino') === 'area';
         if (
-          !event ||
-          event['fechaDevolucion'] ||
-          (event['vigencia'] != null && event['vigencia'] !== 'vigente') ||
-          asset['custodiaId'] !== custodyId ||
-          asset['asignado'] !== true
+          asset['custodiaId'] !== previous.id ||
+          asset['asignado'] !== true ||
+          !isOpenCustody(previous) ||
+          !accreditedDelivery(previous) ||
+          (previous.get('areaDestinoId') ?? null) !== (asset['areaDestinoId'] ?? null) ||
+          (fromArea
+            ? previous.get('usuarioId') != null
+            : !validDocumentId(previous.get('usuarioId')) || previous.get('areaDestinoId') != null)
         )
-          conflict('La entrega ya no está vigente.');
-        if (event['tipoDestino'] === 'area') requireDestination(scope, event['areaDestinoId']);
-        const receiptId = event['responsivaId'];
-        const receipt =
-          typeof receiptId === 'string' &&
-          receiptId ===
-            createHash('sha256')
-              .update(JSON.stringify([id, eventRef.id]))
-              .digest('hex')
-            ? await tx.get(db.collection('responsivas').doc(receiptId))
-            : null;
-        tx.update(eventRef, {
+          conflict('La entrega ya no está vigente o requiere revisión.');
+        if (opening && previous.get(physical ? 'areaDestinoId' : 'usuarioId') === targetId)
+          conflict('Elija un destino distinto.');
+      }
+      const receiptId = previous?.get('responsivaId');
+      if (previous?.get('requiereResponsiva') === true && !validDocumentId(receiptId))
+        conflict('Revise el expediente.');
+      let receipt: DocumentSnapshot | null = null;
+      if (receiptId != null && previous) {
+        if (
+          receiptId !==
+          createHash('sha256')
+            .update(JSON.stringify([id, previous.id]))
+            .digest('hex')
+        )
+          conflict('Revise el expediente.');
+        receipt = await tx.get(db.collection('responsivas').doc(receiptId));
+        if (!receipt.exists || !matchesCustody(receipt, previous, id))
+          conflict('Revise el expediente.');
+      }
+      const target = targetId ? await destination(db, tx, scope, physical, targetId) : null;
+      const decision = next
+        ? await deliveryDecision(tx, areaRecord, asset['modeloId'], id, next.id)
+        : null;
+      const impact = await visitImpact(tx, assetSnapshot, profile);
+      if (impact?.info.token !== raw['revisionVisita'])
+        conflict('La agenda cambió. Revise el mantenimiento.');
+      const stamp = FieldValue.serverTimestamp();
+      const notify = impact
+        ? changeVisitHolder(tx, impact, assetSnapshot, {
+            operator: operator.uid,
+            requestId: solicitudId,
+            custody: next?.id ?? null,
+            person: physical ? null : (target?.doc ?? null),
+            physical,
+            reviewed: raw['revisado'] === true,
+            domain: institutionalDomain.value(),
+          })
+        : undefined;
+      const areas = [
+        ...new Set(
+          [area, asset['areaDestinoId'], target?.fields.areaDestinoId].filter(validDocumentId),
+        ),
+      ];
+      tx.create(requestRef, {
+        huella: digest,
+        activoId: id,
+        areas,
+        operador: operator.uid,
+        accion: operation,
+        origen: previous?.id ?? null,
+        destino: next?.id ?? null,
+        versionAnterior: version,
+        version: version + 1,
+        fecha: stamp,
+        procedencia: 'tup',
+      });
+      if (previous)
+        tx.update(previous.ref, {
           procedenciaSalida: 'tup',
-          vigencia: 'devuelta',
-          ...(receipt?.exists
+          vigencia: opening ? 'transferida' : 'devuelta',
+          siguiente: next?.id ?? null,
+          ...(receipt
             ? {
                 estadoDocumentalAlDevolver: receipt.get('estado'),
                 placaDevolucion: asset['placa'] ?? '',
@@ -301,22 +379,61 @@ export const manageInventoryCustody = onCall(
           areaDevolucion: area,
           uidDevolucion: operator.uid,
           operadorDevolucion: profile['nombre'] ?? null,
-          fechaDevolucion: FieldValue.serverTimestamp(),
+          fechaDevolucion: stamp,
           versionDevolucion: version + 1,
           solicitudDevolucion: solicitudId,
         });
+      if (target && decision && next) {
+        if (!physical && decision.responsivaId)
+          tx.create(db.collection('responsivas').doc(decision.responsivaId), {
+            activoId: id,
+            custodiaId: next.id,
+            usuarioId: target.doc.id,
+            areaId: area,
+            fechaEntrega: stamp,
+            requiereResponsiva: true,
+            estado: 'pendiente',
+            version: 1,
+            emisionVigenteId: null,
+          });
+        tx.create(next, {
+          ...decision,
+          ...target.fields,
+          ...(physical ? { requiereResponsiva: false, responsivaId: null } : {}),
+          anterior: previous?.id ?? null,
+          procedencia: 'tup',
+          vigencia: 'vigente',
+          nombre: target.nombre,
+          areaEntrega: area,
+          uidEntrega: operator.uid,
+          operadorEntrega: profile['nombre'] ?? null,
+          fechaEntrega: stamp,
+          versionEntrega: version + 1,
+          confirmarDisponibilidad: confirmarDisponibilidad ?? false,
+        });
+        if (!physical && target.doc.get('conHistorialCustodia') !== true)
+          tx.update(target.doc.ref, { conHistorialCustodia: true });
       }
-      tx.update(ref, { ...change, responsableNombre: holderName });
-      tx.update(db.collection('areas').doc(area), {
-        revisionBusquedaActivos: FieldValue.serverTimestamp(),
+      tx.update(ref, {
+        versionEstado: version + 1,
+        asignado: opening,
+        custodiaId: next?.id ?? null,
+        areaDestinoId: target?.fields.areaDestinoId ?? null,
+        responsableNombre: target?.nombre ?? null,
       });
-      return { id };
+      tx.update(areaRecord.ref, { revisionBusquedaActivos: stamp });
+      return { id, notify };
     });
-    return result.catch((error: unknown) => {
+    const saved = await result.catch((error: unknown) => {
       // Firestore ALREADY_EXISTS on a create must not replace the original record.
       if (error instanceof Error && 'code' in error && error.code === 6)
         conflict('La entrega ya tiene un registro. Actualice la ficha.');
       throw error;
     });
+    if ('notify' in saved) {
+      await saved.notify?.();
+      return { id };
+    }
+    return saved;
   },
 );

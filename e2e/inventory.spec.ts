@@ -2672,7 +2672,22 @@ test('RESP-003 ACT-012 ACT-013 ACT-014 ACT-018 ACT-019 ACT-020 assigns an asset 
         .nth(editColumn)
         .getByRole('button', { name: /Editar activo/ }),
     ).toBeVisible();
+    await assign.click();
+    const modal = page.getByRole('dialog');
+    await modal.getByRole('checkbox', { name: 'Asignar a un área física' }).check();
+    await modal.getByRole('combobox', { name: 'Destinatario' }).selectOption(area.id);
+    await modal.getByRole('button', { name: 'Confirmar entrega' }).click();
+    await expect(holderCell).toContainText('Área custodia');
+    await back.click();
+    await modal.getByRole('checkbox', { name: 'Transferir a otro destino' }).check();
+    await modal.getByRole('combobox', { name: 'Destinatario' }).selectOption(person.id);
+    await modal.getByRole('button', { name: 'Confirmar transferencia' }).click();
+    await expect(holderCell).toHaveText('Rosario Custodia QA');
+    await back.click();
+    await modal.getByRole('button', { name: 'Confirmar devolución' }).click();
+    await expect(assign).toBeVisible();
     await row.getByRole('link', { name: 'QA-CUSTODIA' }).click();
+    await expect(page.getByText(/Transferencia recibida/)).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Historial de asignaciones' })).toBeVisible();
     expect((await asset.get()).get('asignado')).toBe(false);
     expect((await person.get()).get('areaIds')).toEqual([]);

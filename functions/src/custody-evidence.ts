@@ -9,12 +9,9 @@ export function isOpenCustody(record: DocumentSnapshot) {
   );
 }
 export function accreditedDelivery(record: DocumentSnapshot) {
-  return (
-    record.get('fechaEntrega') instanceof Timestamp ||
-    (record.get('procedencia') === 'historica' &&
-      record.get('acreditada') === true &&
-      record.get('fechaIncorporacion') instanceof Timestamp)
-  );
+  return record.get('procedencia') === 'historica'
+    ? record.get('acreditada') === true && record.get('fechaIncorporacion') instanceof Timestamp
+    : record.get('fechaEntrega') instanceof Timestamp;
 }
 export function dateEvidence(row: DocumentSnapshot, field: string) {
   const value = row.get(field);

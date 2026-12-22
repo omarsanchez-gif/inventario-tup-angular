@@ -1,5 +1,7 @@
 # Activos individuales · pruebas propuestas
 
+3.3.4–5 · Validar ocho recorridos, competencia, fechas y reintentos. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.
+
 3.3 · [Protocolo sintético](../migracion/etapa-3-3.md). `custody-history.spec.ts` contrasta emparejamiento, vigencia, duplicados y referencias sin cuenta.
 
 ## Etapa 4 de Responsivas

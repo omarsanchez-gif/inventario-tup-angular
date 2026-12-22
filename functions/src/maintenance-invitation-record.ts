@@ -200,7 +200,13 @@ export async function respondToInvitation(
       // Read the canonical profile before reserve() writes the capacity documents.
       const notice = prepareReplyNotice(
         next,
-        await schedulerAddress(tx, db, visit.get('actualizadoPor'), areaId, domain),
+        await schedulerAddress(
+          tx,
+          db,
+          visit.get('programadoPor') ?? visit.get('actualizadoPor'),
+          areaId,
+          domain,
+        ),
         domain,
         noticeMode(
           process.env,
@@ -218,6 +224,11 @@ export async function respondToInvitation(
       if (moving) await reserve(tx, db, input, prior);
       const stamp = FieldValue.serverTimestamp();
       tx.update(visit.ref, {
+        programadoPor:
+          visit.get('programadoPor') ??
+          visit.get('actualizadoPor') ??
+          visit.get('creadoPor') ??
+          null,
         respuestaInvitacion: next.respuesta,
         version: version + 1,
         fechaActualizacion: stamp,

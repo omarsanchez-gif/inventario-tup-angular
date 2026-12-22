@@ -1,5 +1,7 @@
 # Consulta territorial de Activos
 
+- [x] 3.3.4–5 · Validar ocho recorridos, competencia, fechas y reintentos. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.
+
 - [x] 3.3.1–2 · Selectores paginados e historial diferenciado según [expediente](../migracion/etapa-3-3.md).
 
 ## Etapa 4 de Responsivas

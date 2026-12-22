@@ -33,3 +33,9 @@ CA-06. Lectores de ficha, historial, búsqueda, agenda y consulta personal. Los 
 ## 3.3.4 · Separar persona, área física y adscripción
 
 `custody-destination.ts`, custodia, repositorio de Áreas y diálogo de Activos. Selección y revalidación de destino por ID, coberturas y vigencia del Campus físico. Mismo calendario de acceso administrativo. Contrato de permisos 1/1, cobertura 1/1 y TypeScript correctos. CA-15 pendiente de equivalencias de Sistemas. Para revertir, retirar conjuntamente selección y escritura manteniendo la protección de referencias si existieran vínculos físicos.
+
+## 3.3.5 · Transferir y devolver sin interrumpir expedientes ni agenda
+
+CA-08, CA-15 y CA-20. La callable y el diálogo de Activos admiten los ocho recorridos. El comprobante vincula operador, versión, origen, destino y autorización territorial. Comprobar otra vez la visita y sus avances en la transacción. La revisión explícita la realiza un operador con ambos conjuntos de permisos antes de completar el movimiento. Cuando falta ese perfil o el técnico no confirma viabilidad, se conserva el estado previo. Cambiar el titular conserva cupo y plantilla e invalida el enlace anterior. Una respuesta previa se archiva. El envío queda reservado en el evento y solo se intenta tras el commit con destinatario vigente. Revisar manualmente el resultado incierto, sin reenvío automático.
+
+Validación dirigida en emuladores de Auth, Firestore y Functions, sin transporte real de correo. Se distingue el rechazo por falta de cobertura del rechazo por reutilización del ID dentro del área permitida. Evidencia de dos casos compuestos en `users-emulator.spec.ts` sobre recorridos y fechas, contadores, documentos, agenda y carrera entre devolución y transferencia. La revisión territorial completa y la pérdida de elegibilidad corresponden a 3.5. Revertir diálogo, callable y lectores conjuntamente, sin borrar comprobantes, reactivar invitaciones ni reproducir envíos.

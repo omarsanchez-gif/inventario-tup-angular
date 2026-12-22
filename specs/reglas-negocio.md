@@ -216,7 +216,7 @@ Editar permite modificar la ficha del bien y trasladarlo a otra área autorizada
 
 ### Custodia personal
 
-Asignar y registrar devoluciones requieren el permiso Asignar, Ver y cobertura del área vigente del bien para un operador ordinario. El administrador activo tiene alcance institucional. Todo usuario activo puede ser destinatario independientemente de sus propias áreas, rol o permisos. Cada bien admite una sola custodia abierta y cada persona puede recibir varios bienes. La entrega, la devolución y la compatibilidad siguen [RN-ACT-012 a RN-ACT-015](modulo-activos/spec.md#asignación-de-activos-a-usuarios).
+Asignar y registrar devoluciones requieren el permiso Asignar, Ver y cobertura del área vigente del bien para un operador ordinario. El administrador activo tiene alcance institucional. Todo usuario activo puede ser destinatario independientemente de sus propias áreas, rol o permisos. Cada bien admite una sola custodia abierta y cada persona puede recibir varios bienes. DEC-MIG-025 a 028 permiten también destinos físicos, transferencias atómicas con cobertura de adscripción y extremos, cierre del vínculo saliente y continuidad de agenda con revisión técnica cuando proceda. La entrega, la devolución y la compatibilidad siguen [RN-ACT-012 a RN-ACT-015](modulo-activos/spec.md#asignación-de-activos-a-usuarios).
 
 ## Responsivas · etapas 1 a 5 y diseño futuro
 

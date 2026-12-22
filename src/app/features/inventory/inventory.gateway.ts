@@ -37,6 +37,13 @@ export interface CustodyEntry {
   operadorEntrega: string | null;
   operadorDevolucion: string | null;
 }
+export interface CustodyImpact {
+  token: string;
+  review: boolean;
+  canReview: boolean;
+  fecha?: string;
+  franja?: string | null;
+}
 export interface Recipient {
   id: string;
   nombre: string;
@@ -116,8 +123,23 @@ export class InventoryGateway {
       )({ operation: physical ? 'physical' : 'recipients', id })
     ).data;
   }
+  async impact(id: string) {
+    return (
+      await stagingCallable<object, { impact: CustodyImpact | null }>(
+        this.functions,
+        'manageInventoryCustody',
+      )({ operation: 'impact', id })
+    ).data.impact;
+  }
   async changeCustody(
-    input: { id: string; expectedVersion: number; solicitudId: string } & (
+    input: {
+      id: string;
+      expectedVersion: number;
+      solicitudId: string;
+      revisionVisita?: string;
+      revisado?: boolean;
+    } & (
+      | { operation: 'transfer'; custodyId: string; recipientId: string; destination?: 'area' }
       | {
           operation: 'assign';
           destination?: 'area';
