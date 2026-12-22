@@ -337,7 +337,9 @@ export const listMaintenanceVisits = onCall(
             throw new HttpsError('failed-precondition', 'Revise la configuración de Computadora.');
           const own = await personalAppointments(
             tx,
-            await scheduledAssets(tx, null),
+            (await scheduledAssets(tx, null)).filter((asset) =>
+              inventoryViewTypes('activo').includes(asset.get('tipoEstado')),
+            ),
             category,
             person.id,
             !!email && address(profile['correo'], domain) === email,

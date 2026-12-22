@@ -117,10 +117,17 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       ultimoAcceso: null,
     });
 
-    const anonymous = await callFunction('listAuthorizedUsers', {});
+    // Las tres comprobaciones de acceso son independientes. El listado autenticado
+    // sí requiere que haya terminado la autorización canónica.
+    const [anonymous, bootstrap, directRead] = await Promise.all([
+      callFunction('listAuthorizedUsers', {}),
+      callFunction('bootstrapAuthorization', {}, admin.idToken),
+      fetch(
+        `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents/usuarios`,
+        { headers: { authorization: `Bearer ${admin.idToken}` } },
+      ),
+    ]);
     expect(anonymous.status).toBe(401);
-
-    const bootstrap = await callFunction('bootstrapAuthorization', {}, admin.idToken);
     expect(bootstrap.status).toBe(200);
 
     const list = await callFunction('listAuthorizedUsers', {}, admin.idToken);
@@ -128,10 +135,6 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     const listBody = (await list.json()) as { result?: { items?: readonly unknown[] } };
     expect(listBody.result?.items).toHaveLength(1);
 
-    const directRead = await fetch(
-      `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents/usuarios`,
-      { headers: { authorization: `Bearer ${admin.idToken}` } },
-    );
     expect(directRead.status).toBe(403);
   }, 15_000);
 
@@ -4011,6 +4014,9 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       custodiaId: delivery.id,
       usuarioId: other.id,
       areaId: b,
+      areaNombre: b,
+      campusId: campus.id,
+      campusNombre: 'Centro',
       fechaEntrega: delivery.get('fechaEntrega'),
       requiereResponsiva: true,
       estado: 'pendiente',
@@ -5479,6 +5485,39 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     ]);
     expect(race.map((r) => r.status).sort()).toEqual([200, 400]);
     expect((await asset.get()).get('versionEstado')).toBe(10);
+    if (!(await asset.get()).get('custodiaId')) {
+      expect((await op({ ...start, expectedVersion: 10, solicitudId: randomUUID() })).ok).toBe(
+        true,
+      );
+    }
+    const current = await asset.get();
+    const moves = await Promise.all(
+      [areas[0], areas[2]].map(async (destinationId) => ({
+        operation: 'transfer',
+        destination: 'area',
+        id,
+        custodyId: current.get('custodiaId'),
+        expectedVersion: current.get('versionEstado'),
+        recipientId: destinationId,
+        revisionDestino: await revision(destinationId),
+        solicitudId: randomUUID(),
+      })),
+    );
+    const attempts = await Promise.all(moves.map((input) => op(input)));
+    expect(attempts.map((r) => r.status).sort()).toEqual([200, 400]);
+    const winner = attempts[0].ok ? moves[0] : moves[1];
+    expect((await op(winner)).ok).toBe(true);
+    expect((await asset.get()).data()).toMatchObject({
+      custodiaId: winner.solicitudId,
+      areaDestinoId: winner.recipientId,
+      versionEstado: current.get('versionEstado') + 1,
+    });
+    expect(
+      (await asset.collection('custodias').doc(current.get('custodiaId')).get()).get('siguiente'),
+    ).toBe(winner.solicitudId);
+    expect(
+      (await asset.collection('custodias').where('vigencia', '==', 'vigente').get()).size,
+    ).toBe(1);
   }, 120000);
   it('CA-06 historical dates include null and absent rows and a current return keeps them unknown', async () => {
     const user = await createIdentity('qa-fecha@tecplayacar.edu.mx', {

@@ -1,4 +1,4 @@
-import { inventoryPageKey } from './inventory-page-cache.js';
+import { inventoryCursorKey } from './inventory-page-cache.js';
 import { consultInventory } from './inventory-query.js';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -369,12 +369,12 @@ emulatorSuite('asset models repositories and rules', () => {
     const stamp = performance.now();
     const position = ['room-a-3147', 'room-A-3147'];
     await expect(query('activo', position)).rejects.toMatchObject({ code: 'invalid-argument' });
-    const seal = inventoryPageKey(
+    const seal = inventoryCursorKey(
       await profile.get(),
-      [await firestore.doc('areas/room-A').get()],
+      ['room-A'],
       [uid, identity.role, 'activo', undefined, 'todos', '', 10, undefined, position],
     );
-    if (!seal) throw Error();
+    await profile.update({ ultimoAcceso: new Date() });
     const end = await query('activo', [...position, seal]);
     expect(end).toMatchObject({
       total: 3150,

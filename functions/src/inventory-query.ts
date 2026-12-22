@@ -20,6 +20,7 @@ import { documentLabels, type DeliveryScope } from './responsiva-scope.js';
 import { currentHolderNames, readLabels, searchInventory } from './inventory-search.js';
 import { inventoryImageKey } from './inventory-image-key.js';
 import {
+  inventoryCursorKey,
   InventoryPageCache,
   inventoryPageKey,
   type ObserveDocuments,
@@ -344,7 +345,7 @@ export async function consultInventory(
       }
       // El cursor solo posiciona una consulta autorizada. La cobertura se vuelve a leer en cada página.
       const binding = (position: string[]) =>
-        inventoryPageKey(profiles.docs[0]!, areas, [
+        inventoryCursorKey(profiles.docs[0]!, global ? [] : ids, [
           identity.uid,
           identity.role,
           view,

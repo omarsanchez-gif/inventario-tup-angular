@@ -21,6 +21,25 @@ export function inventoryPageKey(
     .digest('hex');
 }
 
+// El último acceso cambia al renovar la sesión de miniaturas. Solo el contexto
+// autorizado y la consulta determinan si una posición sigue siendo reutilizable.
+export function inventoryCursorKey(
+  profile: DocumentSnapshot,
+  coverage: readonly string[],
+  query: readonly unknown[],
+) {
+  return createHash('sha256')
+    .update(
+      JSON.stringify([
+        profile.ref.path,
+        profile.get('versionPermisos') ?? null,
+        [...coverage].sort(),
+        query,
+      ]),
+    )
+    .digest('hex');
+}
+
 export class InventoryPageCache<T> {
   private readonly entries = new Map<string, { expires: number; versions: Revision[]; page: T }>();
 
