@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Etapa 3.2 cerrada administrativamente · 22 de diciembre de 2026
+
+Por [ADR-010](decisiones/ADR-010-cierre-administrativo-3-2.md) termina el seguimiento paralelo de 3.2. El módulo administrativo pasa a 2.0. Se conservan el diagnóstico y las [reservas de infraestructura y recuperación](auditorias/seguimiento-hallazgos.md). CA-12 permanece pendiente y bloquea la fase 4. La integración documental de 3.3 quedó registrada en [#183](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/183) y [#184](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/184), con [CI integral aprobada](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51108791111) en `51b2b42`.
+
 ## Etapa 3.3 cerrada técnicamente · 22 de diciembre de 2026
 
 **Aceptada por la Coordinación de Sistemas dentro del alcance aprobado.** Se cumple la autorización condicionada de cierre al verificar la integración funcional en ambas ramas. El [expediente de 3.3](migracion/etapa-3-3.md) conserva las siete subetapas, las mediciones sintéticas y las restricciones de uso.
@@ -13,9 +17,9 @@
 
 Árbol funcional común `d5bf5c0ccf8bde90dd36e4492db155b94378b431`. La CI integral confirmó 488 pruebas. La prueba de capacidad independiente verificó 2.000 modelos y 15.000 bienes en el mayor escenario. Sistemas mantiene la [decisión de permisos y revisión técnica](seguridad.md). No se alteraron roles ni autorizaciones reales.
 
-Se conserva la evidencia previa de staging, sin publicación de 3.3. No se acredita rendimiento remoto ni recepción, conciliación o migración. AUD-DAT-001, AUD-MIG-002 y AUD-MIG-003 siguen pendientes de evidencia autorizada. La etapa 3.2 continúa abierta. La fase 4 exige respaldos y recuperación acreditada por restauración aislada, además de los demás criterios. El módulo administrativo de respaldos queda para 2.0. No se han iniciado las etapas 3.4–3.9 ni las fases 4 y 5.
+Se conserva la evidencia previa de staging, sin publicación de 3.3. No se acredita rendimiento remoto ni recepción, conciliación o migración. AUD-DAT-001, AUD-MIG-002 y AUD-MIG-003 siguen pendientes de evidencia autorizada. En ese corte no se habían iniciado las etapas 3.4–3.9 ni las fases 4 y 5.
 
-## Auditoría y migración · 21 de diciembre de 2026
+## Registro histórico de auditoría y migración · 21 de diciembre de 2026
 
 Fase 1 cerrada. [Fase 2 cerrada oficialmente con reservas](auditorias/cierre-fase-2.md) sobre `98b6f60`. Los [18 hallazgos abiertos y 10 controles pendientes](auditorias/seguimiento-hallazgos.md) conservan su estado. El cierre del diagnóstico no supone aceptación de riesgos ni preparación acreditada para producción.
 
@@ -23,7 +27,7 @@ Fase 1 cerrada. [Fase 2 cerrada oficialmente con reservas](auditorias/cierre-fas
 
 Coordinación de Sistemas cerró la [definición documental y funcional](migracion/contrato-migracion.md#10-cierre-oficial-de-la-etapa-31) el 21 de diciembre de 2026. Las [28 decisiones](migracion/decisiones-pendientes.md) incluyen las aprobaciones de cobertura territorial, responsivas personales y continuidad de mantenimientos durante transferencias (026–028). Se conservan las validaciones diferidas. No se acredita implementación ni acceso al origen.
 
-Sistemas reporta 6.000–7.000 bienes incluidos los archivados, 736 modelos y 50 usuarios. La etapa 3.2 sigue abierta con diagnóstico y recuperación pendiente. Por [ADR-009](decisiones/ADR-009-secuencia-3-3.md) se autoriza desarrollar 3.3 en paralelo, empezando por la [capacidad de Modelos](migracion/limites-catalogos.md). AUD-DAT-001 permanece abierto en P1.
+Sistemas reporta 6.000–7.000 bienes incluidos los archivados, 736 modelos y 50 usuarios. En ese corte seguía abierta 3.2 con diagnóstico y recuperación pendiente. Por [ADR-009](decisiones/ADR-009-secuencia-3-3.md) se autoriza desarrollar 3.3 en paralelo, empezando por la [capacidad de Modelos](migracion/limites-catalogos.md). AUD-DAT-001 permanece abierto en P1.
 
 Etapas 3.4 a 3.9 y fases 4 y 5 bloqueadas. `inventario-stg` continúa como staging. Su [futuro uso productivo](migracion/contrato-migracion.md#9-transición-del-proyecto-actual-a-producción) no altera autorizaciones operativas. Solo PR de 3.3 hacia desarrollo para revisión. Sin integración, despliegue, conversión ni migración.
 

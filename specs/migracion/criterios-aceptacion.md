@@ -65,6 +65,7 @@ Los 25 criterios forman parte del contrato aprobado. Su verificación técnica q
 ## Condiciones de parada y autoridad
 
 - **Cierre de 3.1.** Definición aprobada. Se conservan los criterios como condiciones de comprobación futura. La [excepción de secuencia](../decisiones/ADR-009-secuencia-3-3.md) conserva los controles de 3.2 antes del ensayo.
+- **Cierre administrativo de 3.2.** [ADR-010](../decisiones/ADR-010-cierre-administrativo-3-2.md) mantiene CA-12 pendiente, con independencia del módulo de 2.0. No acredita CA-23 a CA-25.
 - **Antes de fase 4.** Exigir revisión de 3.9, CA-12, CA-19 y evidencia de entorno aislado con correo simulado, sin capacidad de escritura en el destino. La prueba de recuperación debe ser independiente. Exigir autorización para el ensayo y otra para extraer el origen. MIG-5 continúa pendiente. No sanear ni convertir para simular.
 - **Antes de fase 5.** Aportar conciliación de fase 4, resultados de reversibilidad, revisión de riesgos residuales y controles de seguridad, costos y recuperación. Presentar el plan de saneamiento y evidencias de CA-23 y CA-24 para el dictamen, sin efectuar la transición. Condicionar toda recomendación favorable de conversión al retiro verificado de la autorización continua.
 - **Antes de una carga.** El dictamen favorable no autoriza convertir el proyecto, sanear, migrar ni abrir. Exigir permisos independientes, ventana, destino y nueva conciliación tras el saneamiento. Detener ante exposición, pérdida, duplicación, corrupción de relaciones, efecto externo o ausencia de retorno acreditado.

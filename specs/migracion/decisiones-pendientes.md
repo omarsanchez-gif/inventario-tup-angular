@@ -18,10 +18,10 @@ Las 23 originales y las cinco adicionales se cuentan una sola vez. 001 quedó re
 
 ## Alcance del cierre y decisiones diferidas
 
-- **Definición funcional cerrada.** La Coordinación aprobó 026, 027 y 028. Quedan fijados la autorización de las transferencias, el tratamiento de las responsivas y la continuidad del mantenimiento. La excepción posterior de orden [ADR-009](../decisiones/ADR-009-secuencia-3-3.md) permite 3.3 durante la apertura diagnóstica de 3.2.
+- **Definición funcional cerrada.** La Coordinación aprobó 026, 027 y 028. Quedan fijados la autorización de las transferencias, el tratamiento de las responsivas y la continuidad del mantenimiento. La excepción posterior de orden [ADR-009](../decisiones/ADR-009-secuencia-3-3.md) permitió 3.3 durante el diagnóstico de 3.2. El [ADR-010](../decisiones/ADR-010-cierre-administrativo-3-2.md) registra el cierre administrativo sin aceptar riesgos.
 
 - **Diseño técnico.** La transacción única viene exigida por 025. El control de versión, la clave de reintento, los cursores y la separación de las referencias se justifican en el [contrato](contrato-migracion.md). La consulta secundaria de fotos es una recomendación de interfaz. Ninguno de estos mecanismos está implementado por esta revisión.
-- **Antes del ensayo.** Concretar las políticas de catálogo, excepciones e identificación, crecimiento, ventana y recuperación (002, 006, 008, 009, 011, 016, 018, 021, 022). La verificación física del origen necesita autorización independiente. Los supuestos de 3.2 y las pruebas de 3.3 a 3.9 se acreditarán en su etapa, sin convertirlas en requisitos de cierre documental de 3.1.
+- **Antes del ensayo.** Concretar las políticas de catálogo, excepciones e identificación, crecimiento, ventana y recuperación (002, 006, 008, 009, 011, 016, 018, 021, 022). La verificación física del origen necesita autorización independiente. Los controles de 3.2 conservan su exigencia antes de la fase 4 y las pruebas de 3.3 a 3.9 se acreditan por etapa, sin convertirlas en requisitos de cierre documental de 3.1.
 - **Antes del corte definitivo.** Aprobar custodia y retención de soportes y saldo admisible (015 y 019). Establecer protección y plazo de cualquier copia antes de obtenerla. La evaluación de sincronización 023 es opcional.
 
 Los casos que necesiten dictamen quedan aislados con evidencia original y sin sustituciones automáticas. Sistemas es la autoridad resolutoria. Las alternativas aún abiertas incluyen su impacto y plazo. Se documentará cada resolución posterior con fecha, alcance, autoridad y fundamento, sin incorporar datos personales al repositorio.
@@ -258,7 +258,7 @@ El contrato se limita a un corte. Mantener dos sistemas editables a futuro serí
 
 ### DEC-MIG-024 · Destino definitivo
 
-**Aprobada.** Conservar el identificador `inventario-stg` como futuro proyecto de producción. No se prevé un segundo proyecto por ahora. La conversión y el saneamiento requieren autorizaciones separadas. Es obligatorio retirar previamente la autorización continua de staging. Después, solo despliegues productivos expresamente autorizados y pruebas con emuladores. Ver [transición](contrato-migracion.md#9-transición-del-proyecto-actual-a-producción). La verificación de estas condiciones corresponde a 3.2 y a las revisiones previas de las fases 4 y 5.
+**Aprobada.** Conservar el identificador `inventario-stg` como futuro proyecto de producción. No se prevé un segundo proyecto por ahora. La conversión y el saneamiento requieren autorizaciones separadas. Es obligatorio retirar previamente la autorización continua de staging. Después, solo despliegues productivos expresamente autorizados y pruebas con emuladores. Ver [transición](contrato-migracion.md#9-transición-del-proyecto-actual-a-producción). La verificación de estas condiciones sigue pendiente conforme a ADR-010 y a las revisiones previas de las fases 4 y 5.
 
 ### DEC-MIG-025 · Movimientos entre personas y áreas
 
