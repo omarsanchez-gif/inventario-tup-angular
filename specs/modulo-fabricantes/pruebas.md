@@ -90,3 +90,7 @@ En el primer ciclo posterior a la escala a cero, el POST de autorización inici�
 En el segundo ciclo publicado, el POST de autorización inició otra instancia y ocupó 2924 ms. La misma instancia entregó el listado en 168 ms. En ambos ciclos, la primera fila apareció después de un único arranque. Se conserva la comprobación canónica de fabricantes.ver antes de entregar los datos.
 
 **Resultado.** Las dos aperturas en frío anteriores promediaron 7233 ms y las dos posteriores 4335,5 ms. La reducción observada fue de 2897,5 ms (40,1 %). En las repeticiones emparejadas con esos ciclos, el promedio pasó de 1271 a 1548 ms, 277 ms más. Las cuatro visitas en frío corresponden a una cuenta, una laptop y una ubicación. Permiten constatar la eliminación del segundo arranque y la mejora observada en staging. Harían falta más muestras para fijar un objetivo general o estimar qué fracción de visitas cotidianas arranca en frío.
+
+## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
+
+CA-19 en `asset-models-firestore.spec.ts` debe rechazar el cursor previo tras desactivar un fabricante.

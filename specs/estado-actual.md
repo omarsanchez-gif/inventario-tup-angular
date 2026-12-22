@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Entrega para revisión · 22 de diciembre de 2026
+
+Rama `feature/etapa-3-3-capacidad-custodias-transferencias` desde desarrollo. El [expediente de 3.3](migracion/etapa-3-3.md) recoge pruebas locales, límites y reversión. Incluye Modelos paginados, destinos físicos, historial, transferencias, continuidad de agenda y aislamiento de la evidencia histórica. La CI del PR debe aprobar el SHA que se revise. Sin merge, despliegue, importación ni aceptación institucional. Se conserva sin cambios la evidencia de staging. Recuperación de 3.2 abierta y módulo administrativo de respaldos diferido a 2.0.
+
 ## Auditoría y migración · 21 de diciembre de 2026
 
 Fase 1 cerrada. [Fase 2 cerrada oficialmente con reservas](auditorias/cierre-fase-2.md) sobre `98b6f60`. Los [18 hallazgos abiertos y 10 controles pendientes](auditorias/seguimiento-hallazgos.md) conservan su estado. El cierre del diagnóstico no supone aceptación de riesgos ni preparación acreditada para producción.

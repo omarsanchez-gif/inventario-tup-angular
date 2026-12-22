@@ -50,3 +50,7 @@
 - [x] Medir el recorrido tras la escala natural a cero y decidir sobre Fabricantes. El resultado en frío de 4425 ms mantiene el ajuste limitado a Categorías.
 - [x] Verificar el paquete de arranque de `listCategories` y medir dos arranques en staging tras la escala natural a cero.
 - [x] Verificar la ruta de Hosting del mismo origen y medir dos arranques reales con sus repeticiones. La primera fila tardó 4051 y 3824 ms en frío, y 886 y 868 ms en la repetición.
+
+## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
+
+- [x] Invalidar los cursores de Modelos al modificar el nombre o la vigencia de una categoría.

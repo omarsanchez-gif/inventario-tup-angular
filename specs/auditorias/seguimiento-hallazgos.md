@@ -16,6 +16,10 @@
 | 3.8   | Accesibilidad y documentación                                                             | Bloqueada                                                                             | Revisar selectores, imágenes, cronología, accesibilidad y procedimientos de operación sin un staging remoto separado. Distinguir evidencia histórica e instrucciones vigentes.           |
 | 3.9   | Auditoría de regresión y cierre de hallazgos                                              | Bloqueada                                                                             | Contrastar evidencia por ID y actualizar solo los estados comprobados. Evaluar condiciones para fase 4 sin ensayar ni intervenir el destino.                                             |
 
+### Avance de 3.3 para revisión
+
+[Validación aislada y matriz](../migracion/etapa-3-3.md). AUD-DAT-001 conserva P1 hasta certificar cardinalidades y margen de los seis catálogos. AUD-MIG-002 mantiene pendiente el contraste del aislamiento con la futura recepción autorizada. AUD-MIG-003 conserva pendiente el cotejo de evidencias temporales y visibilidad en origen y destino. Las correcciones en rama no cierran hallazgos. Los controles y evidencias de fase 2 se conservan.
+
 ### Cierre documental de 3.1
 
 El [cierre de 3.1](../migracion/contrato-migracion.md#10-cierre-oficial-de-la-etapa-31) y las [28 decisiones](../migracion/decisiones-pendientes.md) complementan la evidencia inicial. Las menciones a decisiones pendientes y la etapa asignada en las tablas históricas siguientes corresponden al corte de fase 2. No representan una nueva evaluación. El plan superior fija la secuencia vigente.

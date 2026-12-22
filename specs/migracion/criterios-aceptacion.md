@@ -1,5 +1,7 @@
 # Criterios de aceptación y conciliación de la migración
 
+[Contraste sintético de 3.3](etapa-3-3.md). La conformidad de cada prueba se limita a la revisión local y su dato de prueba. La acreditación institucional sigue pendiente.
+
 **Etapa 3.1 cerrada documentalmente · Coordinación de Sistemas · 21 de diciembre de 2026**
 
 [Contrato](contrato-migracion.md) · [Correspondencias](matriz-equivalencias.md) · [Decisiones](decisiones-pendientes.md) · [Seguimiento de auditoría](../auditorias/seguimiento-hallazgos.md)

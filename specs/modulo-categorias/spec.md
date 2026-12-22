@@ -216,3 +216,7 @@ Publicada y verificada en `inventario-stg` desde `main` en `2c6d20b`. [Evidencia
 - Guardar la decisión únicamente en `categorias/{id}.requiereResponsiva`. La comprobación de esta etapa incluye verificar que cambiarla genera cero escrituras en custodias, expedientes y folios.
 
 [Casos de aceptación de la etapa 1](../modulo-responsivas/pruebas.md#etapa-1-categorías)
+
+## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
+
+Un cambio de nombre o vigencia de una categoría modifica la revisión compartida de Modelos dentro de la misma transacción. Las páginas anteriores deben actualizarse antes de continuar.

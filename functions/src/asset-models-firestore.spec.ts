@@ -1,3 +1,4 @@
+import { consultInventory } from './inventory-query.js';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -194,12 +195,16 @@ emulatorSuite('asset models repositories and rules', () => {
   });
   it('CA-19 bounds each page and preserves all keys, selectors, reservations and concurrent uniqueness', async () => {
     const admin = { uid: adminUid, authorized: true, role: 'admin' } as const;
-    const categoriaId = (
-      await firestore.collection('categorias').add({ nombre: 'Cómputo', activo: true })
-    ).id;
-    const fabricanteId = (
-      await firestore.collection('fabricantes').add({ nombre: 'Marca', activo: true })
-    ).id;
+    const categoriaId = await categories.create(adminUid, {
+      nombre: 'Cómputo',
+      nombreNormalizado: normalizeCategoryName('Cómputo'),
+      notas: null,
+    });
+    const fabricanteId = await manufacturers.create(adminUid, {
+      nombre: 'Marca',
+      nombreNormalizado: normalizeManufacturerName('Marca'),
+      notas: null,
+    });
     const draft = (i: number) => {
       const nombre = 'Serie ' + String(Math.floor(i / 2)).padStart(5, '0');
       return {
@@ -300,7 +305,74 @@ emulatorSuite('asset models repositories and rules', () => {
     await walk(737);
     await fill(738, 1000);
     await walk(1000);
+    const beforeCategory = await page();
+    await categories.setStatus(adminUid, categoriaId, false);
+    await expect(page(beforeCategory.next)).rejects.toMatchObject({ code: 'invalid-argument' });
+    await categories.setStatus(adminUid, categoriaId, true);
+    const beforeManufacturer = await page();
+    await manufacturers.setStatus(adminUid, fabricanteId, false);
+    await expect(page(beforeManufacturer.next)).rejects.toMatchObject({ code: 'invalid-argument' });
     await firestore.doc('usuarios/admin').update({ activo: false });
     await expect(page()).rejects.toMatchObject({ functionsCode: 'permission-denied' });
+  }, 120000);
+  it('CA-08 CA-21 reads the edges of 7000 synthetic assets without disclosing another area', async () => {
+    const uid = 'reader-boundary',
+      identity = { uid, authorized: true, role: 'usuario' } as const;
+    const profile = firestore.doc('usuarios/' + uid);
+    await profile.set({
+      uid,
+      rol: 'usuario',
+      activo: true,
+      areaIds: ['room-A'],
+      permisos: { activos: ['ver'] },
+    });
+    const query = (view = 'activo', cursor?: string[]) =>
+      consultInventory(firestore, identity, {
+        operation: 'list',
+        view,
+        pageSize: 10,
+        ...(cursor ? { cursor } : {}),
+      });
+    for (const room of ['room-A', 'room-B']) {
+      await firestore
+        .doc('areas/' + room)
+        .set({ activo: true, nombre: room, revisionBusquedaActivos: new Date() });
+      for (let start = 0; start < 3500; start += 350) {
+        const batch = firestore.batch();
+        for (let j = start; j < start + 350; j++) {
+          const placa = room + '-' + String(j).padStart(4, '0');
+          batch.create(firestore.collection('activos').doc(placa), {
+            placa,
+            placaClave: placa.toLowerCase(),
+            nombre: placa,
+            areaId: room,
+            asignado: false,
+            tipoEstado: j < 3150 ? 'deployable' : 'archived',
+          });
+        }
+        await batch.commit();
+      }
+      const first = await query();
+      expect(first).toMatchObject({ total: 3150, items: expect.any(Array) });
+      if (!('items' in first)) throw Error();
+      expect(first.items).toHaveLength(10);
+      expect(first.items.every((row) => row.area === 'room-A')).toBe(true);
+    }
+    const stamp = performance.now();
+    const end = await query('activo', ['room-a-3147', 'room-A-3147']);
+    expect(end).toMatchObject({
+      total: 3150,
+      next: null,
+      items: [{ id: 'room-A-3148' }, { id: 'room-A-3149' }],
+    });
+    expect(await query('historico')).toMatchObject({ total: 350 });
+    await profile.update({ areaIds: ['room-A', 'room-B'] });
+    expect(await query()).toMatchObject({ total: 6300 });
+    expect(await query('historico')).toMatchObject({ total: 700 });
+    await profile.update({ areaIds: [] });
+    expect(await query()).toMatchObject({ total: 0, items: [], sinAreas: true });
+    await profile.update({ activo: false });
+    await expect(query()).rejects.toMatchObject({ code: 'permission-denied' });
+    console.log('CA21 7000 six checks ms', Math.round(performance.now() - stamp));
   }, 120000);
 });

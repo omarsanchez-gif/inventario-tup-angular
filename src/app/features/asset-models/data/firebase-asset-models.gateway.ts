@@ -21,7 +21,7 @@ export class FirebaseAssetModelsGateway implements AssetModelsGateway {
       await catalogReadCallable<object, AssetModelsListResult>(
         this.functions,
         'listAssetModels',
-      )({ query, cursor })
+      )(query || cursor ? { query, cursor } : {})
     ).data;
   }
 

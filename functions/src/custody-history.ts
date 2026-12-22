@@ -103,7 +103,14 @@ export function custodyChain(
   for (const [id, link] of entries) {
     const source = exits.get(id);
     check(link.anterior === source);
-    if (source) check(entries.get(source)?.estado === 'transferida');
+    if (source) {
+      const prior = entries.get(source);
+      check(prior?.estado === 'transferida' && prior.salida);
+      check(
+        (prior.salida.fecha ?? null) === (link.entrega.fecha ?? null) &&
+          prior.salida.precision === link.entrega.precision,
+      );
+    }
     if (link.estado === 'transferida') check(entries.has(historicalKey(link.salida!)));
   }
   // Follow the explicit edges, never pair by proximity of dates.

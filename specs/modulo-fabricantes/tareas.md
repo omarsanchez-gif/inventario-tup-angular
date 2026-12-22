@@ -42,3 +42,7 @@
 - [x] Implementar y validar la autorización, el listado y el arranque aislado.
 - [x] Integrar por desarrollo y main y verificar CI.
 - [x] Publicar listManufacturers y Hosting en staging y comparar la primera apertura y la repetición.
+
+## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
+
+- [x] Invalidar los cursores de Modelos al modificar el nombre o la vigencia de un fabricante.

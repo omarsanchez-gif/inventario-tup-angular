@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+**3.3 · Validación para revisión.** [Expediente y contraste de CA](migracion/etapa-3-3.md). RN-MOD-018 → MOD-057 y CA-19 en `asset-models-firestore.spec.ts` y `asset-models.facade.spec.ts`. RN-ACT-012 a 015, RN-RESP-016 y DEC-MIG-025 a 028 → `users-emulator.spec.ts` CA-06 y CA-20 y `e2e/inventory.spec.ts` ACT-019. DEC-MIG-010, 012 y 013 → `custody-history.spec.ts` y `custody-isolation.spec.ts`. Autorización CA-08/15/21 → `custody-destination.spec.ts` y `asset-models-firestore.spec.ts`. Los criterios de migración conservan su numeración propia.
+
 **Secuencia posterior a 3.1.** [ADR-009](decisiones/ADR-009-secuencia-3-3.md) → 3.3.1–7 → AUD-DAT-001, AUD-MIG-002 y AUD-MIG-003 → CA-02, 04–08, 10, 14, 15 y 19–21. Validación sintética con 3.2 abierta. CA-12 sigue siendo requisito de fase 4.
 
 ## Auditoría y etapa 3.1 · seguimiento documental

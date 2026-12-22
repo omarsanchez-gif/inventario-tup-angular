@@ -203,7 +203,9 @@ export async function respondToInvitation(
         await schedulerAddress(
           tx,
           db,
-          visit.get('programadoPor') ?? visit.get('actualizadoPor'),
+          visit.get('programadoPor') === undefined
+            ? visit.get('actualizadoPor')
+            : visit.get('programadoPor'),
           areaId,
           domain,
         ),
@@ -225,10 +227,9 @@ export async function respondToInvitation(
       const stamp = FieldValue.serverTimestamp();
       tx.update(visit.ref, {
         programadoPor:
-          visit.get('programadoPor') ??
-          visit.get('actualizadoPor') ??
-          visit.get('creadoPor') ??
-          null,
+          visit.get('programadoPor') === undefined
+            ? (visit.get('actualizadoPor') ?? visit.get('creadoPor') ?? null)
+            : visit.get('programadoPor'),
         respuestaInvitacion: next.respuesta,
         version: version + 1,
         fechaActualizacion: stamp,

@@ -228,7 +228,8 @@ export const manageInventoryCustody = onCall(
         closing = operation !== 'assign';
       const targetId = opening ? String(recipientId) : null;
       if (physical) requireDestination(scope, targetId);
-      const requestRef = db.collection('operaciones_custodia').doc(solicitudId);
+      // A request belongs to a single asset, just like the custody it opens or closes.
+      const requestRef = ref.collection('operaciones_custodia').doc(solicitudId);
       const digest = createHash('sha256')
         .update(
           JSON.stringify([

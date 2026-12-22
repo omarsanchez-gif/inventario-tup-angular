@@ -84,4 +84,15 @@ describe('CA-02 CA-14 historical links', () => {
         custodyChain('bien', false, [{ ...closed, salida: { ...fact('b'), fecha } }], null),
       ).toThrow();
   });
+  it('rejects contradictory evidence about the same linked transfer', () => {
+    const previous: HistoricalLink = { ...closed, estado: 'transferida' };
+    const next = {
+      ...person,
+      anterior: id,
+      entrega: { ...fact('b'), fecha: '2024-12-01T11:11:11Z' },
+    };
+    expect(() =>
+      custodyChain('bien', false, [previous, next], historicalKey(next.entrega)),
+    ).toThrow();
+  });
 });

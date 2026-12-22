@@ -40,6 +40,19 @@ export async function visitImpact(tx: Transaction, asset: DocumentSnapshot, prof
     activities < 0
   )
     changed();
+  // Legacy replies overwrote actualizadoPor. Recover the scheduler from the last booking only.
+  let scheduler = visit.get('programadoPor');
+  if (scheduler == null && visit.get('respuestaInvitacion') != null) {
+    const events = await tx.get(
+      visit.ref
+        .collection('eventos')
+        .where('accion', 'in', ['programar', 'reprogramar'])
+        .select('operadorUid', 'version'),
+    );
+    scheduler =
+      events.docs.sort((a, b) => b.get('version') - a.get('version'))[0]?.get('operadorUid') ??
+      null;
+  } else scheduler ??= visit.get('actualizadoPor') ?? visit.get('creadoPor') ?? null;
   const canReview =
     canonicalPermissionFromData(profile, 'mantenimientos', 'ver') &&
     canonicalPermissionFromData(profile, 'mantenimientos', 'registrar');
@@ -63,6 +76,7 @@ export async function visitImpact(tx: Transaction, asset: DocumentSnapshot, prof
     visit,
     version,
     activities,
+    scheduler,
     info: {
       token,
       review,
@@ -144,6 +158,7 @@ export function changeVisitHolder(
     avisoCorreo: notice.status,
   });
   tx.update(visit.ref, {
+    programadoPor: impact.scheduler,
     ...context,
     invitacionId:
       notice.status === 'procesando' || notice.status === 'simulado' ? invitation : null,

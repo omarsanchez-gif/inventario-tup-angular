@@ -1,5 +1,7 @@
 # Contrato de migración de activos de Snipe-IT a Inventario TUP
 
+[Implementación parcial del contrato en 3.3](etapa-3-3.md). Los diagnósticos y números de línea siguientes describen la base de 3.1. La propuesta de evidencia histórica carece de acceso a sistemas de origen o destino.
+
 **Vigencia posterior al acta del apartado 10.** [ADR-009](../decisiones/ADR-009-secuencia-3-3.md) autoriza 3.3 en paralelo al diagnóstico abierto de 3.2. Conserva las condiciones de recuperación de los apartados 6 a 9 y el bloqueo de la fase 4.
 
 **ETAPA 3.1 — CONTRATO DE MIGRACIÓN, EQUIVALENCIAS Y DECISIONES FUNCIONALES CONSOLIDADAS Y APROBADAS**

@@ -223,6 +223,12 @@ export async function listAssetModels(
   const revision = await repository.revision?.();
   const window = modelWindow(raw, [caller.uid, caller.role, revision]);
   const models = await repository.list(window.limit, window.after);
+  if (repository.revision && revision !== (await repository.revision()))
+    throw new AdminAssetModelsError(
+      'asset-model-cursor-stale',
+      'failed-precondition',
+      'El catálogo cambió. Reinicie la búsqueda.',
+    );
   if (models.length > window.limit)
     throw new AdminAssetModelsError(
       'asset-model-capacity-exceeded',

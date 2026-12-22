@@ -26,9 +26,10 @@ export function modelWindow(raw: unknown, scope: unknown) {
   const { query = '', cursor = null } = raw as Record<string, unknown>;
   if (typeof query !== 'string' || query.length > 150) invalid();
   const term = foldModel(query);
-  const binding = createHash('sha256')
-    .update(JSON.stringify([scope, term]))
-    .digest('hex');
+  const binding = (key: ModelKey) =>
+    createHash('sha256')
+      .update(JSON.stringify([scope, term, key]))
+      .digest('hex');
   let after: ModelKey | undefined;
   if (cursor !== null) {
     if (
@@ -37,7 +38,7 @@ export function modelWindow(raw: unknown, scope: unknown) {
       typeof cursor[0] !== 'string' ||
       cursor[0].length > 1500 ||
       !validDocumentId(cursor[1]) ||
-      cursor[2] !== binding
+      cursor[2] !== binding([cursor[0], cursor[1]])
     )
       invalid();
     after = [cursor[0], cursor[1]];
@@ -53,7 +54,7 @@ export function modelWindow(raw: unknown, scope: unknown) {
         const value = searchable(row);
         if (value !== null && (!term || foldModel(value).includes(term))) items.push(row);
         if (items.length === 10 || i + 1 === size) {
-          if (i + 1 < rows.length) next = [...key(row), binding];
+          if (i + 1 < rows.length) next = [...key(row), binding(key(row))];
           break;
         }
       }
