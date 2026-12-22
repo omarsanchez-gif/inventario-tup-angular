@@ -140,7 +140,7 @@ La reescritura exacta de Hosting `/api/listCategories` precede a la ruta comodí
 
 ## Autorización del piloto de Categorías
 
-Firebase empaqueta el directorio `functions/` para Cloud Build. El lockfile de distribución `functions/package-lock.json` contiene las resoluciones del workspace necesarias para ese paquete, incluido `websocket-driver@0.8.1`. Antes de publicar se compararon las versiones e integridades con el lockfile raíz, se validó el plan de instalación con el manifiesto autónomo y se auditaron ambos árboles de runtime. La CLI compila TypeScript en el hook `predeploy` y sube el JavaScript generado.
+Firebase empaqueta el directorio `functions/` para Cloud Build. El lockfile de distribución `functions/package-lock.json` contiene las resoluciones del workspace necesarias para ese paquete, incluido `websocket-driver@0.8.3` en el corte de 3.4. Antes de publicar se compararon las versiones e integridades con el lockfile raíz, se validó el plan de instalación con el manifiesto autónomo y se auditaron ambos árboles de runtime. La CLI compila TypeScript en el hook `predeploy` y sube el JavaScript generado.
 
 `listCategories({ operation: 'authorizeNavigation' })` devuelve únicamente el perfil canónico personal y utiliza los mismos controles y errores que `bootstrapAuthorization({})`. Solo acepta la clave `operation` en esta modalidad. El listado habitual conserva su contrato `listCategories({})` y su comprobación de `categorias.ver`. Ambas solicitudes usan el mismo servicio de `us-central1` con `minInstances: 0`.
 

@@ -2,7 +2,7 @@
 
 ## Estado
 
-Aceptada para el despliegue inicial de autenticación en staging.
+Aceptada para el despliegue inicial de autenticación en staging. La [revisión de 3.4](ADR-011-seguridad-dependencias.md) sustituye las versiones de herramientas y el tratamiento de la cadena de Google para el nuevo corte. Se conserva la evidencia original.
 
 ## Contexto
 

@@ -34,9 +34,6 @@
   "overrides": {
     "@firebase/firestore": {
       "@grpc/grpc-js": "1.14.5"
-    },
-    "google-gax@5.0.8": {
-      "google-auth-library": "10.9.1"
     }
   },
   "packageManager": "npm@11.13.0",
@@ -61,14 +58,14 @@
     "@angular/compiler-cli": "^22.2.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.0",
-    "angular-eslint": "22.1.0",
+    "angular-eslint": "22.9.0",
     "esbuild": "0.28.2",
     "eslint": "^10.6.0",
-    "firebase-tools": "^15.27.0",
+    "firebase-tools": "^16.0.1",
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "typescript-eslint": "8.62.1",
+    "typescript-eslint": "8.77.0",
     "vitest": "^5.0.0"
   }
 }

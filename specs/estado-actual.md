@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Etapa 3.4 · Validación de dependencias · 22 de diciembre de 2026
+
+[Expediente de AUD-SEG-001](auditorias/etapa-3-4-dependencias.md). Las auditorías de ejecución y el paquete autónomo quedan sin avisos. El árbol completo conserva siete moderadas de herramientas. Cierre sujeto a validación integral. Sin despliegues. Las etapas 3.5–3.9 y las fases 4 y 5 siguen bloqueadas.
+
 ## Etapa 3.2 cerrada administrativamente · 22 de diciembre de 2026
 
 Por [ADR-010](decisiones/ADR-010-cierre-administrativo-3-2.md) termina el seguimiento paralelo de 3.2. El módulo administrativo pasa a 2.0. Se conservan el diagnóstico y las [reservas de infraestructura y recuperación](auditorias/seguimiento-hallazgos.md). CA-12 permanece pendiente y bloquea la fase 4. La integración documental de 3.3 quedó registrada en [#183](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/183) y [#184](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/184), con [CI integral aprobada](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51108791111) en `51b2b42`.

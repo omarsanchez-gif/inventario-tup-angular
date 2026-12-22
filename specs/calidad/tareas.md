@@ -12,3 +12,5 @@
 - CAL-009: aplicar la corrección 0.8.2 en ambos lockfiles y comprobar instalación, transporte local, auditoría y CI.
 
 - CAL-010: distinguir cambios documentales permitidos de los que exigen validación integral, comprobar la base y los enlaces, probar las dos rutas y registrar tiempos y límites.
+
+- CAL-011: comparar los dos lockfiles de 3.4 y sus cadenas efectivas, elegir resoluciones compatibles sin forzar rangos, validar regresión y empaquetado y vincular la evidencia de AUD-SEG-001.
