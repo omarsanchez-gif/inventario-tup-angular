@@ -108,7 +108,7 @@ Protocolo sintético de CA-08, CA-19, CA-20 y CA-21. Dos ejecuciones independien
 
 ### Método reproducible y alcance
 
-Desde la raíz del proyecto con Node 22, Java 21 y las dependencias del lockfile, compilar localmente con `npm run functions:build`. Ejecutar por separado en una máquina de pruebas con el emulador de Firestore libre y sin datos. Cada invocación se niega a escribir fuera del proyecto de demostración, en un host distinto del local o en una base con colecciones.
+Desde la raíz del proyecto con Node 22, Java 25 para Firebase CLI 16 (Java 21 para reproducir el corte original con CLI 15) y las dependencias del lockfile, compilar localmente con `npm run functions:build`. Ejecutar por separado en una máquina de pruebas con el emulador de Firestore libre y sin datos. Cada invocación se niega a escribir fuera del proyecto de demostración, en un host distinto del local o en una base con colecciones.
 
 ```powershell
 node node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --only firestore --project demo-inventario-tup "node scripts/validate-scale-3-3.mjs A"

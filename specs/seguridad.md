@@ -1,5 +1,7 @@
 # Seguridad
 
+**Dependencias.** [ADR-011](decisiones/ADR-011-seguridad-dependencias.md) exige evaluar también herramientas y paquete autónomo para 3.4. El [expediente de AUD-SEG-001](auditorias/etapa-3-4-dependencias.md) separa el riesgo residual de la CLI de las dependencias de ejecución. No cambia autenticación, autorización, permisos ni reglas.
+
 ## Decisión institucional de 3.3 · 22 de diciembre de 2026
 
 Solo la Coordinación de Sistemas está autorizada para administrar integralmente el inventario, expedir responsivas y programar mantenimientos. Corresponde a Sistemas reservar esos accesos a su personal mediante las capacidades existentes y revisar su asignación antes de la operación real. Esta decisión de gobierno no acredita el padrón real ni añade un rol o un permiso implícito por pertenencia. Se conservan la consulta personal, la cobertura territorial y la comprobación canónica en servidor para cada acción.
