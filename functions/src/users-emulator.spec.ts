@@ -5176,6 +5176,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect(new Set(options.map((r: { campus: string }) => r.campus))).toEqual(new Set(areas));
     let custody: string | null = null,
       version = 0;
+    const revision = async (target: string) =>
+      (await (await op({ id, operation: 'physical' })).json()).result.items.find(
+        (r: { id: string }) => r.id === target,
+      ).revisionDestino;
     const make = async (target?: string, review = false) => ({
       id,
       expectedVersion: version,
@@ -5183,7 +5187,9 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       operation: !target ? 'return' : custody ? 'transfer' : 'assign',
       ...(custody ? { custodyId: custody } : { confirmarDisponibilidad: false }),
       ...(target ? { recipientId: target } : {}),
-      ...(target && areas.includes(target) ? { destination: 'area' } : {}),
+      ...(target && areas.includes(target)
+        ? { destination: 'area', revisionDestino: await revision(target) }
+        : {}),
       revisionVisita: await impact(),
       ...(review ? { revisado: true } : {}),
     });
@@ -5278,6 +5284,18 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await doc.get()).updateTime).toEqual(signed);
     expect((await first.ref.get()).get('estadoDocumentalAlDevolver')).toBe('firmada_entregada');
     const toArea = await make(areas[1], true);
+    const location = firestore.doc('areas/' + areas[1]);
+    const intact = async () =>
+      Promise.all([visit, asset, doc, cup].map(async (ref) => (await ref.get()).updateTime));
+    const beforeChange = await intact();
+    await location.update({ campusId: areas[2] });
+    expect((await op(toArea)).status).toBe(400);
+    expect(await intact()).toEqual(beforeChange);
+    expect(
+      (await asset.collection('operaciones_custodia').doc(toArea.solicitudId).get()).exists,
+    ).toBe(false);
+    expect((await make(areas[1], true)).revisionDestino).not.toEqual(toArea.revisionDestino);
+    await location.update({ campusId: areas[1] });
     await profile.update({ areaIds: [areas[0]] });
     expect((await op(toArea)).status).toBe(403);
     await profile.update({ areaIds: areas });
@@ -5319,6 +5337,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         ...shared,
         operation: 'transfer',
         destination: 'area',
+        revisionDestino: await revision(areas[1]),
         recipientId: areas[1],
         solicitudId: randomUUID(),
       }),

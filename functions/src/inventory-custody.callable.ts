@@ -150,6 +150,7 @@ export const manageInventoryCustody = onCall(
       if (operation === 'assign' || operation === 'transfer') {
         if (!validDocumentId(recipientId) || ('destination' in raw && !physical)) invalid();
         permitted.push('recipientId', 'destination');
+        if (physical) permitted.push('revisionDestino');
         if (operation === 'assign') {
           if (typeof confirmarDisponibilidad !== 'boolean') invalid();
           permitted.push('confirmarDisponibilidad');
@@ -254,6 +255,7 @@ export const manageInventoryCustody = onCall(
             confirmarDisponibilidad,
             raw['revisionVisita'],
             raw['revisado'],
+            ...(physical && raw['revisionDestino'] !== undefined ? [raw['revisionDestino']] : []),
           ]),
         )
         .digest('hex');
@@ -340,6 +342,11 @@ export const manageInventoryCustody = onCall(
           conflict('Revise el expediente.');
       }
       const target = targetId ? await destination(db, tx, scope, physical, targetId) : null;
+      if (
+        physical &&
+        (!target?.revisionDestino || target.revisionDestino !== raw['revisionDestino'])
+      )
+        conflict('El destino cambió. Vuelva a consultar el campus y confirme la entrega.');
       const decision = next
         ? await deliveryDecision(tx, areaRecord, asset['modeloId'], id, next.id)
         : null;
@@ -367,6 +374,7 @@ export const manageInventoryCustody = onCall(
         huella: digest,
         activoId: id,
         areas,
+        ...(physical ? { revisionDestino: target?.revisionDestino } : {}),
         operador: operator.uid,
         accion: operation,
         origen: previous?.id ?? null,

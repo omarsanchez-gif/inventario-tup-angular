@@ -49,6 +49,7 @@ export interface Recipient {
   nombre: string;
   correo?: string;
   campus?: string;
+  revisionDestino?: string;
 }
 export interface InventoryDetail extends InventoryItem {
   historial: readonly CustodyEntry[];
@@ -136,6 +137,7 @@ export class InventoryGateway {
       id: string;
       expectedVersion: number;
       solicitudId: string;
+      revisionDestino?: string;
       revisionVisita?: string;
       revisado?: boolean;
     } & (
