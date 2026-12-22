@@ -28,12 +28,20 @@ export interface AreaReferenceInspector {
 function inventoryReferences(db: Firestore): AreaReferenceInspector {
   return {
     async hasReferences(tx, areaId) {
-      const [assets, users, physical] = await Promise.all([
+      const matches = await Promise.all([
         tx.get(db.collection('activos').where('areaId', '==', areaId).limit(1)),
         tx.get(db.collection('usuarios').where('areaIds', 'array-contains', areaId).limit(1)),
         tx.get(db.collection('activos').where('areaDestinoId', '==', areaId).limit(1)),
+        tx.get(db.collection('responsivas').where('areaId', '==', areaId).limit(1)),
+        tx.get(db.collection('mantenimientos').where('areaId', '==', areaId).limit(1)),
+        tx.get(db.collection('mantenimientos').where('cierre.areaId', '==', areaId).limit(1)),
+        tx.get(db.collectionGroup('custodias').where('areaEntrega', '==', areaId).limit(1)),
+        tx.get(db.collectionGroup('custodias').where('areaDevolucion', '==', areaId).limit(1)),
+        tx.get(db.collectionGroup('custodias').where('areaDestinoId', '==', areaId).limit(1)),
+        tx.get(db.collectionGroup('cambios_estado').where('areaAnterior', '==', areaId).limit(1)),
+        tx.get(db.collectionGroup('cambios_estado').where('areaId', '==', areaId).limit(1)),
       ]);
-      return !assets.empty || !users.empty || !physical.empty;
+      return matches.some((result) => !result.empty);
     },
   };
 }
@@ -90,8 +98,14 @@ function area(id: string, data: DocumentData, campus: AreaCampusSummary): Manage
 
 function count(data: DocumentData): number {
   const value = data['cantidadAreas'];
-  if (!Number.isInteger(value) || value < 0) throw fail();
+  if (!Number.isSafeInteger(value) || value < 0) throw fail();
   return value;
+}
+
+function increment(data: DocumentData) {
+  const next = count(data) + 1;
+  if (!Number.isSafeInteger(next)) throw fail();
+  return next;
 }
 
 type AreaCountDiagnostic =
@@ -238,7 +252,7 @@ export function createAdminAreasRepository(
             'resource-exhausted',
             'Se alcanzó el límite de Áreas.',
           );
-        const previousCount = count(campusSnapshot.data() ?? {});
+        const nextCount = increment(campusSnapshot.data() ?? {});
         transaction.create(reference, {
           ...input,
           activo: true,
@@ -251,7 +265,7 @@ export function createAdminAreasRepository(
           nombreNormalizado: input.nombreNormalizado,
         });
         transaction.update(campusReference, {
-          cantidadAreas: previousCount + 1,
+          cantidadAreas: nextCount,
           fechaActualizacion: FieldValue.serverTimestamp(),
         });
       });
@@ -332,7 +346,7 @@ export function createAdminAreasRepository(
             fechaActualizacion: FieldValue.serverTimestamp(),
           });
           transaction.update(destinationReference, {
-            cantidadAreas: count(destinationSnapshot.data() ?? {}) + 1,
+            cantidadAreas: increment(destinationSnapshot.data() ?? {}),
             fechaActualizacion: FieldValue.serverTimestamp(),
           });
         }

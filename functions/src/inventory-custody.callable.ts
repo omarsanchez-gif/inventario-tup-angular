@@ -46,12 +46,23 @@ async function deliveryDecision(
     db.collection('modelos_activos').doc(modelId),
     db.collection('campus').doc(campusId),
   );
-  if (!model?.exists || !campus?.exists) conflict('Revise el modelo y el campus del activo.');
+  if (
+    !model?.exists ||
+    !campus?.exists ||
+    area.get('activo') === false ||
+    model.get('activo') === false ||
+    campus.get('activo') === false
+  )
+    conflict('Revise el modelo y el campus del activo.');
   const categoryId = model.get('categoriaId');
   if (!validDocumentId(categoryId)) conflict('Revise el modelo y su categoría.');
   const category = await tx.get(db.collection('categorias').doc(categoryId));
   const required: unknown = category.get('requiereResponsiva');
-  if (!category.exists || (required !== undefined && typeof required !== 'boolean'))
+  if (
+    !category.exists ||
+    category.get('activo') === false ||
+    (required !== undefined && typeof required !== 'boolean')
+  )
     conflict('Revise la configuración de la categoría del activo.');
   return {
     requiereResponsiva: required === true,
