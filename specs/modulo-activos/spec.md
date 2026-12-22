@@ -1,5 +1,7 @@
 # Activos individuales
 
+**3.3.6 · Evidencia histórica.** La reconciliación recibe únicamente hechos acreditados del mismo bien. Debe distinguir recepción y operación, detectar discrepancias de identidad, duplicados entre lotes e intervención local y devolver una propuesta sin efectos operativos. No exponer al cliente una vía de incorporación histórica ni un selector para omitir la autorización.
+
 **3.3.3 · Fecha histórica desconocida.** Mantener separada la incorporación técnica. Ordenar las entregas fechadas primero, las desconocidas por ID. Un estado de salida acreditado basta para distinguir un cierre sin fecha. La devolución posterior lleva hora de servidor. El acceso personal a un cierre sin intervalo exige constancia explícita del titular en el propio cierre posterior a la incorporación.
 
 **3.3.1 · Selección de Modelo.** Buscar por nombre, fabricante y número con espera de 300 ms y continuación de servidor. Conservar selección por ID. Una referencia inactiva se identifica sin habilitarse para una nueva selección. Revalidar referencias y cobertura al guardar.
