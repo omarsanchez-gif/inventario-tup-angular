@@ -197,6 +197,7 @@
       >
       <input
         id="asset-model-search"
+        maxlength="150"
         type="search"
         autocomplete="off"
         placeholder="Escriba para filtrar automáticamente"
@@ -211,7 +212,13 @@
   } @else if (assetModels.filteredModels().length === 0) {
     <div class="card empty-state">
       <h2>
-        {{ assetModels.query() ? 'No se encontraron modelos' : 'No hay modelos registrados' }}
+        {{
+          assetModels.hasNext()
+            ? 'Sin coincidencias en este tramo. Continúe con la página siguiente.'
+            : assetModels.query()
+              ? 'No se encontraron modelos en este tramo'
+              : 'No hay modelos registrados'
+        }}
       </h2>
     </div>
   } @else {
@@ -307,9 +314,12 @@
         </tbody>
       </table>
     </div>
+  }
+  @if (!assetModels.loading()) {
     <app-pagination
       [totalItems]="assetModels.filteredModels().length"
-      [page]="activePage()"
+      [page]="assetModels.page()"
+      [hasNext]="assetModels.hasNext()"
       [pageSize]="pageSize"
       (pageChange)="setPage($event)"
     />

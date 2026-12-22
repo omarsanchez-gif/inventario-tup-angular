@@ -1,5 +1,9 @@
 # Pruebas: Modelos de activos
 
+CA-19 · [Prueba local A/B](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181) de recorrido completo, homónimos y selección más allá de la primera página en ambos formularios.
+
+CA-19 · `asset-models-firestore.spec.ts` recorre los cortes, comprueba la última ficha, unicidad, bajas y revocación. `asset-models.facade.spec.ts` controla carreras entre filtros y navegación. [Evidencia sintética](../migracion/etapa-3-3.md).
+
 El 7 de noviembre de 2026 aprobaron 27 pruebas Angular, 28 pruebas unitarias de Functions y 9 pruebas integrales con Auth, Firestore, Functions y Storage Emulator. También aprobaron lint, guardia visual, formato, compilación de Functions y build de staging; `npm audit --omit=dev --audit-level=high` no reportó vulnerabilidades altas o críticas y conservó cuatro moderadas transitivas ya documentadas en ADR-002.
 
 La automatización cubre autorización, sanitización, límites de payload, transformación real a WebP, unicidad transaccional, conservación de catálogos inactivos vigentes, bloqueo de Categoría/Fabricante en uso, reglas cerradas, modales, columnas, acciones, búsqueda, paginación, descarte de miniaturas fuera de página y renovación de URLs vencidas. La prueba remota autenticada de carga, sustitución, retirada, eliminación y expiración de imagen quedó aceptada el 13 de noviembre de 2026; la revisión visual móvil integral permanece pendiente.

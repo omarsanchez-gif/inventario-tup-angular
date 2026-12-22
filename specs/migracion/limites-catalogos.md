@@ -15,7 +15,9 @@ Análisis estático de `98b6f60` para [3.1](contrato-migracion.md). DAT-5 sigue 
 | Activos         | El límite de Modelos no es un límite de bienes.                       | Los 6.000–7.000 bienes dependen de relaciones consultables. Pueden quedar sin modelo administrable aunque la lista de Activos esté paginada.                                            |
 | Otros catálogos | Sin recuentos certificados.                                           | Validar con el mismo corte los cuatro saldos restantes y sus selectores, sin inferirlos del número de activos.                                                                          |
 
-**Secuencia aprobada.** La corrección de la capacidad de Modelos será el primer incremento de la etapa 3.3, después de acreditar la recuperación de 3.2. Precede a los recorridos integrados de Activos, custodias e imágenes. Los demás catálogos se evaluarán por sus saldos. 3.7 conserva la validación de crecimiento y consumo y 3.9 la regresión. DAT-5 permanece pendiente y AUD-DAT-001 sigue abierto en P1. Ninguna corrección se ejecuta en 3.1.
+**Secuencia vigente.** [ADR-009](../decisiones/ADR-009-secuencia-3-3.md) autoriza empezar por Modelos en 3.3 con 3.2 abierta. Se conserva la línea base de 3.1 a continuación. DAT-5 y AUD-DAT-001 permanecen abiertos. 3.7 conserva crecimiento y consumo y 3.9 la regresión.
+
+[Incremento 3.3.1](etapa-3-3.md). La rama sustituye el tope y los selectores de Modelos. La [validación adicional de 3.3](etapa-3-3.md#validación-complementaria-del-pr-181) alcanza 2.000 modelos y 15.000 bienes sintéticos. Los cinco límites restantes siguen vigentes. Exigir los saldos de corte y la reserva de crecimiento antes de aceptar DAT-5.
 
 ## Techos administrativos
 

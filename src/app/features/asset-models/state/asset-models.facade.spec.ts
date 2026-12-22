@@ -33,6 +33,36 @@ const model: InventoryAssetModel = {
 };
 
 describe('AssetModelsFacade save recovery', () => {
+  it('CA-19 ignores a superseded query and navigates a bound cursor in both directions', async () => {
+    const slow = deferred<{ items: InventoryAssetModel[] }>();
+    const list = vi
+      .fn()
+      .mockReturnValueOnce(slow.promise)
+      .mockResolvedValueOnce({ items: [model], next: ['token'] })
+      .mockResolvedValueOnce({ items: [], next: null })
+      .mockResolvedValueOnce({ items: [model], next: ['token'] });
+    TestBed.configureTestingModule({
+      providers: [
+        AssetModelsFacade,
+        { provide: ASSET_MODELS_GATEWAY, useValue: { list } },
+        { provide: AuthFacade, useValue: { can: () => true } },
+      ],
+    });
+    const facade = TestBed.inject(AssetModelsFacade);
+    facade.setQuery('mo');
+    const first = facade.load();
+    facade.setQuery('modelo');
+    await facade.load();
+    slow.resolve({ items: [] });
+    await first;
+    expect(facade.models()).toEqual([model]);
+    await facade.load(2);
+    expect(list).toHaveBeenLastCalledWith('modelo', ['token']);
+    expect(facade.page()).toBe(2);
+    await facade.load(1);
+    expect(list).toHaveBeenLastCalledWith('modelo', null);
+    expect(facade.hasNext()).toBe(true);
+  });
   it('MOD-061 keeps a pending edit saving when an unrelated delete grant is revoked', async () => {
     const update = deferred<void>();
     const allowed = new Set<PermissionAction>(['ver', 'editar', 'eliminar']);

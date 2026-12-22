@@ -1,5 +1,11 @@
 # Activos individuales · pruebas propuestas
 
+CA-08, CA-20 y CA-21 · [Prueba local A/B](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181) de IDs, contadores, caché, selección, entrega, traslado, devolución y alcance tras revocar permisos.
+
+3.3.4–5 · Validar ocho recorridos, competencia, fechas y reintentos. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.
+
+3.3 · [Protocolo sintético](../migracion/etapa-3-3.md). `custody-history.spec.ts` contrasta emparejamiento, vigencia, duplicados y referencias sin cuenta.
+
 ## Etapa 4 de Responsivas
 
 [Resultados en staging desde `1246b46`](../modulo-responsivas/pruebas.md#verificación-de-la-etapa-4).

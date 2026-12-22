@@ -1,5 +1,7 @@
 # Tareas: Áreas
 
+- [x] 3.3.4–5 · Preservar referencias físicas y comprobar coberturas de ambos extremos. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.
+
 > Incremento autorizado — 12 de noviembre de 2026
 
 ## Especificación e implementación

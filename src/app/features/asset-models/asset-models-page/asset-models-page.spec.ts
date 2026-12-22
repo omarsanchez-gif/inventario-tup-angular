@@ -47,6 +47,8 @@ describe('AssetModelsPage', () => {
     imageAccess: ReturnType<typeof vi.fn>;
     reportImageReadError: ReturnType<typeof vi.fn>;
     clearMessages: ReturnType<typeof vi.fn>;
+    page: WritableSignal<number>;
+    hasNext: WritableSignal<boolean>;
     setQuery: ReturnType<typeof vi.fn>;
     models: WritableSignal<readonly InventoryAssetModel[]>;
     filteredModels: WritableSignal<readonly InventoryAssetModel[]>;
@@ -79,6 +81,8 @@ describe('AssetModelsPage', () => {
       imageAccess: vi.fn(),
       reportImageReadError: vi.fn(),
       clearMessages: vi.fn(),
+      page: signal(1),
+      hasNext: signal(false),
       setQuery: vi.fn(),
       models: signal([model]),
       filteredModels: signal([model]),
@@ -377,7 +381,13 @@ describe('AssetModelsPage', () => {
       nombre: `Modelo ${index + 1}`,
     }));
     assetModels.models.set(records);
-    assetModels.filteredModels.set(records);
+    assetModels.filteredModels.set(records.slice(0, 10));
+    assetModels.hasNext.set(true);
+    assetModels.load.mockImplementation(async (page: number) => {
+      assetModels.page.set(page);
+      assetModels.hasNext.set(page === 1);
+      assetModels.filteredModels.set(records.slice((page - 1) * 10, page * 10));
+    });
     fixture.detectChanges();
     expect(element.querySelectorAll('tbody tr')).toHaveLength(10);
     element.querySelector<HTMLButtonElement>('[aria-label="Página siguiente"]')!.click();
@@ -401,7 +411,13 @@ describe('AssetModelsPage', () => {
       imagenVersion: 'version-1',
     }));
     assetModels.models.set(records);
-    assetModels.filteredModels.set(records);
+    assetModels.filteredModels.set(records.slice(0, 10));
+    assetModels.hasNext.set(true);
+    assetModels.load.mockImplementation(async (page: number) => {
+      assetModels.page.set(page);
+      assetModels.hasNext.set(page === 1);
+      assetModels.filteredModels.set(records.slice((page - 1) * 10, page * 10));
+    });
     assetModels.imageAccess.mockImplementation(async (documentId: string) => ({
       thumbnailUrl: `https://signed.example/${documentId}`,
       originalUrl: null,

@@ -5,7 +5,6 @@ import {
   deleteAssetModel,
   getAssetModelCatalogs,
   listAssetModels,
-  MAX_SUPPORTED_ASSET_MODELS,
   normalizeAssetModelText,
   setAssetModelStatus,
   updateAssetModel,
@@ -148,9 +147,7 @@ describe('admin asset models', () => {
   });
 
   it('never returns a partial list above the supported limit', async () => {
-    const items = Array.from({ length: MAX_SUPPORTED_ASSET_MODELS + 1 }, (_, index) =>
-      assetModel(index),
-    );
+    const items = Array.from({ length: 500 + 1 }, (_, index) => assetModel(index));
     await expect(listAssetModels(admin, dependencies(items))).rejects.toMatchObject({
       functionalCode: 'asset-model-capacity-exceeded',
     });

@@ -16,12 +16,12 @@ import type {
 export class FirebaseAssetModelsGateway implements AssetModelsGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
 
-  async list(): Promise<AssetModelsListResult> {
+  async list(query = '', cursor: readonly string[] | null = null): Promise<AssetModelsListResult> {
     return (
-      await catalogReadCallable<Record<string, never>, AssetModelsListResult>(
+      await catalogReadCallable<object, AssetModelsListResult>(
         this.functions,
         'listAssetModels',
-      )({})
+      )(query || cursor ? { query, cursor } : {})
     ).data;
   }
 

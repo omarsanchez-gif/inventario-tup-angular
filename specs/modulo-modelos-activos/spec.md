@@ -1,5 +1,7 @@
 # Spec: Modelos de activos
 
+En 3.3 el volumen sintético comprobado se registra en el [expediente de capacidad](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181). La paginación debe mantener el orden de pares de nombre e ID, sin establecer otro tope global.
+
 ## Estado
 
 Especificación base y autorización granular aprobadas, implementadas y desplegadas únicamente a `inventario-stg`. Producción, migración y datos reales permanecen fuera de alcance. La validación local, la verificación técnica remota y la aceptación funcional autenticada del ciclo completo de imagen están aprobadas; la revisión visual móvil integral permanece separada.
@@ -11,8 +13,8 @@ Permitir que un `admin` o un `usuario` expresamente autorizado gestione el catá
 ## Alcance
 
 - Ruta privada `/configuraciones/modelos-activos`, visible a `admin` o a `usuario` con `modelosActivos.ver` cuando el incremento granular sea implementado.
-- Listado administrativo completo, ordenado por nombre y limitado inicialmente a 500 registros.
-- Búsqueda automática local por nombre, categoría, fabricante, Modelo No. o notas.
+- Listado paginado por servidor en orden de nombre normalizado e ID. Conservar inactivos y permitir continuar la búsqueda incluso en tramos sin coincidencias.
+- Búsqueda progresiva en servidor por nombre, categoría, fabricante, Modelo No. o notas.
 - Alta, edición, activación, desactivación y eliminación condicionada.
 - Selector sanitizado de Categorías y Fabricantes.
 - Reserva transaccional de identidad normalizada.
@@ -129,7 +131,7 @@ Estado, identificadores, normalización, claves de unicidad, metadata de imagen 
 
 ### Acceso temporal
 
-- `listAssetModels` expone `tieneImagen` y `imagenVersion`, pero no genera URLs para los 500 registros.
+- `listAssetModels` expone `tieneImagen` y `imagenVersion`, pero no genera URLs para el conjunto.
 - La interfaz solicita acceso únicamente para los registros visibles.
 - `getAssetModelImageAccess` revalida al administrador canónico y entrega URLs firmadas de original y miniatura con vigencia máxima de cinco minutos.
 - Una URL vencida se descarta y puede solicitarse de nuevo; nunca se persiste en Firestore, estado duradero del navegador o registros.
@@ -170,7 +172,7 @@ items[]
 
 - Devuelve la colección completa ordenada por `nombreNormalizado` ascendente.
 - Resuelve Categorías y Fabricantes por lotes desde sus identificadores canónicos.
-- Si existen más de 500 documentos, responde `asset-model-capacity-exceeded` y no devuelve una lista parcial.
+- Devolver diez como máximo y continuidad explícita. Invalidar el cursor al cambiar consulta, identidad o revisión del catálogo. Mantener reserva transaccional de identidad sin recuento del catálogo.
 - No expone campos normalizados, hashes, rutas de Storage ni documentos de índices técnicos.
 
 ### `getAssetModelCatalogs`

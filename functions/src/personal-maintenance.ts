@@ -1,3 +1,4 @@
+import { accreditedDelivery, isOpenCustody } from './custody-evidence.js';
 import { Timestamp, type DocumentSnapshot, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { firestore as db } from './authorization-runtime.js';
@@ -37,13 +38,18 @@ const custodyRef = (assetId: string, custodyId: string) =>
   db.collection('activos').doc(assetId).collection('custodias').doc(custodyId);
 
 async function deliveries(tx: Transaction, refs: ReturnType<typeof custodyRef>[], person: string) {
-  const records = await batchRead(tx, refs, ['usuarioId', 'fechaEntrega', 'fechaDevolucion']);
+  const records = await batchRead(tx, refs, [
+    'usuarioId',
+    'fechaEntrega',
+    'fechaDevolucion',
+    'vigencia',
+    'procedencia',
+    'acreditada',
+    'fechaIncorporacion',
+  ]);
   return new Map(
     records
-      .filter(
-        (c) =>
-          c.exists && c.get('usuarioId') === person && c.get('fechaEntrega') instanceof Timestamp,
-      )
+      .filter((c) => c.exists && c.get('usuarioId') === person && accreditedDelivery(c))
       .map((c) => [c.ref.path, c]),
   );
 }
@@ -92,7 +98,7 @@ export async function personalAppointments(
   const own = await deliveries(tx, candidates.map(ref), person);
   const current = candidates.filter((a) => {
     const record = own.get(ref(a).path);
-    return record && record.get('fechaDevolucion') == null;
+    return record && isOpenCustody(record);
   });
   if (!current.length) return [];
   const [models, areas, visits, kind] = await Promise.all([
@@ -199,7 +205,10 @@ export async function personalCompletions(
     if (
       !delivery ||
       !(closed instanceof Timestamp) ||
-      delivery.get('fechaEntrega').toMillis() > closed.toMillis() ||
+      (delivery.get('fechaEntrega') instanceof Timestamp
+        ? delivery.get('fechaEntrega').toMillis() > closed.toMillis()
+        : c.custodiaAcreditadaAlCerrar !== true ||
+          delivery.get('fechaIncorporacion').toMillis() > closed.toMillis()) ||
       (returned != null &&
         (!(returned instanceof Timestamp) || returned.toMillis() < closed.toMillis())) ||
       !validVisitDate(c.fechaRealizada)

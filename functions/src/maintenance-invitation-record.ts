@@ -1,3 +1,4 @@
+import { isOpenCustody } from './custody-evidence.js';
 import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import type { AdminIdentity } from './admin-users.js';
@@ -128,7 +129,8 @@ export async function respondToInvitation(
         asset.get('custodiaId') !== custodyId ||
         asset.get('mantenimientoProgramadoId') !== visit.id ||
         custody.get('usuarioId') !== profile.id ||
-        custody.get('fechaDevolucion') ||
+        !isOpenCustody(custody) ||
+        custody.get('tipoDestino') === 'area' ||
         !inventoryViewTypes('activo').includes(asset.get('tipoEstado')) ||
         !validDocumentId(modelId) ||
         !validDocumentId(areaId)
@@ -198,7 +200,15 @@ export async function respondToInvitation(
       // Read the canonical profile before reserve() writes the capacity documents.
       const notice = prepareReplyNotice(
         next,
-        await schedulerAddress(tx, db, visit.get('actualizadoPor'), areaId, domain),
+        await schedulerAddress(
+          tx,
+          db,
+          visit.get('programadoPor') === undefined
+            ? visit.get('actualizadoPor')
+            : visit.get('programadoPor'),
+          areaId,
+          domain,
+        ),
         domain,
         noticeMode(
           process.env,
@@ -216,6 +226,10 @@ export async function respondToInvitation(
       if (moving) await reserve(tx, db, input, prior);
       const stamp = FieldValue.serverTimestamp();
       tx.update(visit.ref, {
+        programadoPor:
+          visit.get('programadoPor') === undefined
+            ? (visit.get('actualizadoPor') ?? visit.get('creadoPor') ?? null)
+            : visit.get('programadoPor'),
         respuestaInvitacion: next.respuesta,
         version: version + 1,
         fechaActualizacion: stamp,

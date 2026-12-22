@@ -1,5 +1,7 @@
 # Mantenimiento de equipos · Plan por etapas
 
+- [x] 3.3.4–5 · Comprobar bloqueo por avances, cambio de invitación y conservación de reservas. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.
+
 | Etapa | Entrega                                                             |
 | ----- | ------------------------------------------------------------------- |
 | 1     | Identificar en Activos los equipos de la categoría Computadora.     |

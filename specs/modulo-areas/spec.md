@@ -1,5 +1,7 @@
 # Spec: Áreas
 
+3.3.4 · Una referencia física vigente en Activos impide retirar el área, desactivarla o cambiar su Campus. La referencia histórica conserva el nombre y la sede de entrega.
+
 > Contrato aprobado e implementado — 12 de noviembre de 2026; autorización granular ordinaria aprobada el 20 de noviembre de 2026
 
 ## Estado
