@@ -417,3 +417,7 @@ La primera publicación recibió un 401 de Cloud Run en la búsqueda autenticada
 Las pruebas de permisos de operador ordinario se realizaron en emuladores. Cubrieron la entrega sin Editar ni Crear, la revocación con el diálogo abierto, los límites por área, el traslado con custodia vigente, la desactivación del destinatario, la protección del historial ante eliminación, las solicitudes simultáneas y los reintentos. Chromium verificó la cancelación, la entrega y la devolución. La comprobación autenticada de staging usó el perfil administrador.
 
 La cobertura del historial de la ficha corresponde a [MAN-037 a MAN-040](../modulo-mantenimiento/pruebas.md#etapa-14-historial-en-activos).
+
+## Etapa 3.5 · CA-08, CA-20 y CA-21
+
+`users-emulator.spec.ts` ACT-001, ACT-011 y CA-20 prueban alteración del cursor, cambio de cobertura, revisiones, entregas, reintentos y carreras. La prueba CA-21 de 7.000 activos verifica extremos y totales.

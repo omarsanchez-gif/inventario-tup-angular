@@ -85,3 +85,7 @@ La importación y las mediciones de rendimiento con volumen corresponden a incre
 - [x] Verificar la revisión de la función, mínimo cero, tiempos y reutilización antes y después en inventario-stg. [Resultados y límites del piloto](pruebas.md#act-022--caché-de-consultas).
 
 La integración del historial en ambas fichas se sigue en [Mantenimiento, etapa 14](../modulo-mantenimiento/tareas.md#etapa-14-historial-en-activos).
+
+## Etapa 3.5 · CA-08, CA-20 y CA-21
+
+- [x] Actualizar contrato del cursor y del destino, conservar el recibo idempotente y la evidencia territorial de entrega, traslado y devolución. Proteger edición y cambio simple de estado.

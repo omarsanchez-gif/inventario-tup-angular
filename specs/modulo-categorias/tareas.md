@@ -54,3 +54,7 @@
 ## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
 
 - [x] Invalidar los cursores de Modelos al modificar el nombre o la vigencia de una categoría.
+
+## Etapa 3.5 · CA-21
+
+- [x] Validar rol en el perfil canónico y distinguir un cero real de una cifra reservada.

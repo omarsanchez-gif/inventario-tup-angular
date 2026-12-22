@@ -342,6 +342,36 @@ suite('areas firestore repository', () => {
     expect((await areas.list(10))[0]).toMatchObject({ documentId: areaId, campusId: source });
   });
 
+  it.each([
+    ['responsivas/r', 'areaId'],
+    ['mantenimientos/m', 'areaId'],
+    ['mantenimientos/m', 'cierre.areaId'],
+    ['activos/a/custodias/h', 'areaEntrega'],
+    ['activos/a/custodias/h', 'areaDevolucion'],
+    ['activos/a/custodias/h', 'areaDestinoId'],
+    ['activos/a/cambios_estado/h', 'areaAnterior'],
+    ['activos/a/cambios_estado/h', 'areaId'],
+  ])(
+    'AUD-DAT-002 mantiene el área retirada por %s %s sin un activo actual',
+    async (path, field) => {
+      const source = await campuses.create(uid, campus('H', 'Historia'));
+      const target = await campuses.create(uid, campus('D', 'Destino'));
+      const id = await areas.create(uid, area(source, 'Taller'));
+      const ref = firestore.doc(path);
+      await ref.set(field === 'cierre.areaId' ? { cierre: { areaId: id } } : { [field]: id });
+      await areas.setStatus(uid, id, false);
+      await expect(
+        areas.update(uid, { documentId: id, ...area(target, 'Taller') }),
+      ).rejects.toMatchObject({ functionalCode: 'area-transfer-not-allowed' });
+      await expect(areas.delete(uid, id)).rejects.toMatchObject({ functionalCode: 'area-in-use' });
+      expect((await ref.get()).get(field)).toBe(id);
+      expect((await firestore.doc('areas/' + id).get()).data()).toMatchObject({
+        activo: false,
+        campusId: source,
+      });
+    },
+  );
+
   it('ARE-022 blocks Campus deletion for active and inactive Areas', async () => {
     const campusId = await campuses.create(uid, campus('TUP', 'Tecnológico'));
     const areaId = await areas.create(uid, area(campusId, 'Laboratorio'));

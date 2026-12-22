@@ -43,7 +43,12 @@ export class GeneralMaintenancePage {
 
   protected readonly findingSummary = findingSummary;
   protected changeMode(value: string) {
-    if (value === 'realizadas' || value === 'programadas' || value === 'pendientes') {
+    if (
+      value === 'regularizar' ||
+      value === 'realizadas' ||
+      value === 'programadas' ||
+      value === 'pendientes'
+    ) {
       this.capture.close();
       this.closure.dismiss();
       this.vm.change({ vista: value, areaId: '', search: '' });

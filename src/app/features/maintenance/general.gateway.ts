@@ -7,6 +7,7 @@ import type {
   AssetMaintenanceHistory,
   PersonalVisitFilters,
   PersonalVisitList,
+  CancelVisit,
   VisitFilters,
   VisitList,
   VisitPdfRequest,
@@ -19,6 +20,14 @@ import type {
 @Injectable({ providedIn: 'root' })
 export class GeneralMaintenanceGateway {
   private readonly functions = inject(FIREBASE_FUNCTIONS);
+  async cancel(input: CancelVisit) {
+    return (
+      await stagingCallable<CancelVisit, { cancelada: true }>(
+        this.functions,
+        'manageMaintenanceSchedule',
+      )(input)
+    ).data;
+  }
   async closure(input: ClosureRequest) {
     return (
       await stagingCallable<ClosureRequest, ClosureDetails>(

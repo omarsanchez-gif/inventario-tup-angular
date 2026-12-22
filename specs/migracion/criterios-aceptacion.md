@@ -70,3 +70,7 @@ Los 25 criterios forman parte del contrato aprobado. Su verificación técnica q
 - **Antes de fase 5.** Aportar conciliación de fase 4, resultados de reversibilidad, revisión de riesgos residuales y controles de seguridad, costos y recuperación. Presentar el plan de saneamiento y evidencias de CA-23 y CA-24 para el dictamen, sin efectuar la transición. Condicionar toda recomendación favorable de conversión al retiro verificado de la autorización continua.
 - **Antes de una carga.** El dictamen favorable no autoriza convertir el proyecto, sanear, migrar ni abrir. Exigir permisos independientes, ventana, destino y nueva conciliación tras el saneamiento. Detener ante exposición, pérdida, duplicación, corrupción de relaciones, efecto externo o ausencia de retorno acreditado.
 - **Antes de abrir.** Aplicar DEC-MIG-019 y 021. La recomendación es cero pendientes. Una excepción de saldo no autoriza duplicar placas, perder referencias, adjudicar custodias dudosas ni ampliar permisos. Ninguna propuesta en este documento concede autoridad para intervenir sistemas.
+
+## Contraste territorial de 3.5
+
+La [evidencia sintética de CA-08, CA-20 y CA-21](../auditorias/etapa-3-5-integridad.md) cubre el contrato operativo. Un cambio de campus invalida la confirmación anterior. La pérdida de elegibilidad exige resolución explícita de la cita. Las áreas con historia se retienen inactivas con su campus. La evidencia no certifica los datos de origen, sus equivalencias ni una restauración.

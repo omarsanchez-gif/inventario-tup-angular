@@ -43,6 +43,14 @@ function dependencies(items: readonly ManagedCategory[] = []): AdminCategoriesDe
 }
 
 describe('admin categories', () => {
+  it('CA-21 omite agregados institucionales del catálogo para usuario con ver', async () => {
+    const deps = dependencies([category(1, { cantidadActivos: 87 })]);
+    const result = await listCategories({ uid: 'lector', authorized: true, role: 'usuario' }, deps);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).not.toHaveProperty('cantidadActivos');
+    expect(result.items[0]).not.toHaveProperty('cantidadAreas');
+  });
+
   it('requires the canonical permission and allows an authorized user', async () => {
     await expect(listCategories(null, dependencies())).rejects.toMatchObject({
       functionalCode: 'unauthenticated',

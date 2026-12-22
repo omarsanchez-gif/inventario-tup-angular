@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { validDocumentId } from './inventory-scope.js';
@@ -16,7 +17,10 @@ function physicalLabel(area: DocumentSnapshot, campus: DocumentSnapshot | undefi
     code = campus.get('codigo');
   if (typeof name !== 'string' || !name.trim() || typeof code !== 'string' || !code.trim())
     return null;
-  return { id: area.id, nombre: name as string, campus: code as string };
+  const revisionDestino = createHash('sha256')
+    .update(JSON.stringify([area.id, name, campus.id, code, campus.get('nombre')]))
+    .digest('hex');
+  return { revisionDestino, id: area.id, nombre: name as string, campus: code as string };
 }
 export async function physicalOptions(db: Firestore, tx: Transaction, scope: string[] | null) {
   if (scope?.length === 0) return { items: [] };
@@ -63,6 +67,7 @@ export async function destination(
   return {
     doc,
     nombre,
+    revisionDestino: place?.revisionDestino,
     fields: {
       tipoDestino: physical ? 'area' : 'persona',
       usuarioId: physical ? null : id,

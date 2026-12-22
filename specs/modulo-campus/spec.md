@@ -249,3 +249,7 @@ El guard usa el perfil canónico para comprobar `campus.ver`. Reutiliza el token
 En los dos dominios oficiales de inventario-stg, Hosting dirige ambas solicitudes a `/api/listCampuses` en us-central1. El proceso dirigido a Campus usa un paquete dedicado con mínimo cero y máximo 20. El formulario de Campus solo requiere Código, Nombre y Notas. La apertura de la tabla no requiere consultar catálogos auxiliares.
 
 La entrega de `28fd933` se publicó en staging con la revisión `listcampuses-00003-zeh` y la versión de Hosting `15be5e2d622b8d82`. [Publicación y mediciones](pruebas.md#publicación-y-mediciones-en-staging).
+
+## Etapa 3.5 · CA-21
+
+Solo Administración activa recibe los contadores institucionales. Una referencia territorial o un contador positivo impide eliminar el campus.

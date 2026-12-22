@@ -4,8 +4,8 @@ export interface InventoryCampus {
   readonly nombre: string;
   readonly notas: string | null;
   readonly activo: boolean;
-  readonly cantidadAreas: number;
-  readonly cantidadActivos: number;
+  readonly cantidadAreas?: number;
+  readonly cantidadActivos?: number;
   readonly fechaCreacion: string;
   readonly fechaActualizacion: string;
 }

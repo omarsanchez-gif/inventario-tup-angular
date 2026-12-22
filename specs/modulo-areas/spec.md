@@ -275,3 +275,7 @@ La navegación consulta el perfil canónico mediante `listAreas({operation: 'aut
 En los dos dominios oficiales de staging, el guard y el listado usan la ruta de Hosting `/api/listAreas`. El proceso de lectura dirigido usa Node 22 en us-central1 con mínimo cero y máximo 20. El listado agrupa la lectura de Campus referenciados. El filtro solicita en paralelo su catálogo habitual, incluidos los Campus activos sin áreas. Alta y edición vuelven a consultar el catálogo aplicable a su operación.
 
 La revisión `listareas-00003-xib` y la versión de Hosting `68093b2e64932b02` se publicaron en inventario-stg desde el merge `cf06cdc`. [Publicación y mediciones](pruebas.md#publicación-y-mediciones-en-staging).
+
+## Etapa 3.5 · ARE-018, ARE-020, ARE-021
+
+Al retirar el área se conserva inactiva con su ID y campus. Traslado y eliminación requieren ausencia comprobada de referencias vigentes e históricas. Un destino físico vigente sigue impidiendo la baja. Los errores del inspector bloquean la operación.

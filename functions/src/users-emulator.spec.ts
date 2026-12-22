@@ -117,10 +117,17 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       ultimoAcceso: null,
     });
 
-    const anonymous = await callFunction('listAuthorizedUsers', {});
+    // Las tres comprobaciones de acceso son independientes. El listado autenticado
+    // sí requiere que haya terminado la autorización canónica.
+    const [anonymous, bootstrap, directRead] = await Promise.all([
+      callFunction('listAuthorizedUsers', {}),
+      callFunction('bootstrapAuthorization', {}, admin.idToken),
+      fetch(
+        `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents/usuarios`,
+        { headers: { authorization: `Bearer ${admin.idToken}` } },
+      ),
+    ]);
     expect(anonymous.status).toBe(401);
-
-    const bootstrap = await callFunction('bootstrapAuthorization', {}, admin.idToken);
     expect(bootstrap.status).toBe(200);
 
     const list = await callFunction('listAuthorizedUsers', {}, admin.idToken);
@@ -128,10 +135,6 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     const listBody = (await list.json()) as { result?: { items?: readonly unknown[] } };
     expect(listBody.result?.items).toHaveLength(1);
 
-    const directRead = await fetch(
-      `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents/usuarios`,
-      { headers: { authorization: `Bearer ${admin.idToken}` } },
-    );
     expect(directRead.status).toBe(403);
   }, 15_000);
 
@@ -1407,6 +1410,12 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       next = (await booked.json()).result.visita.id;
       expect(next).not.toBe(visit.id);
       await asset.update({ areaId: f.otherArea });
+      await firestore.doc('areas/' + f.area).update({ activo: false, nombre: 'Área retirada' });
+      expect((await visit.get()).get('cierre')).toMatchObject({
+        areaId: f.area,
+        campusId: 'synthetic-campus',
+        area: 'Laboratorio MAN',
+      });
       expect((await run(read)).ok).toBe(true);
       expect((await run(solution)).status).toBe(403);
       await profile.update({
@@ -2334,6 +2343,108 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     }
   }, 60000);
 
+  it('AUD-FUN-001 cancela una sola vez con motivo, área actual, revisión de avances y sin perder la cita', async () => {
+    const f = await seedMaintenanceOverview(firestore);
+    const actor = await createIdentity('qa-cancelacion@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/cancel-35'),
+      asset = firestore.doc('activos/' + f.shared);
+    const visit = firestore.doc('mantenimientos/visita-' + f.shared);
+    const ledger = firestore.doc('mantenimiento_cupos/2026-01-02');
+    const run = (data: object) => callFunction('manageMaintenanceSchedule', data, actor.idToken);
+    const request = {
+      operation: 'cancelVisit',
+      visitaId: visit.id,
+      areaId: f.area,
+      version: 1,
+      versionActividades: 0,
+      solicitudId: randomUUID(),
+      motivo: 'Baja del equipo',
+    };
+    try {
+      await profile.set({
+        uid: actor.localId,
+        nombre: 'QA',
+        rol: 'usuario',
+        activo: true,
+        areaIds: [f.area],
+        permisos: { mantenimientos: ['programar'] },
+      });
+      await ledger.create({ ocupados: { '09:00-10:00': 2 } });
+      await visit.update({
+        franja: '09:00-10:00',
+        invitacionId: 'f'.repeat(48),
+        respuestaInvitacion: 'aceptada',
+      });
+      expect((await run(request)).status).toBe(403);
+      await profile.update({ 'permisos.mantenimientos': ['ver', 'programar'] });
+      expect((await run({ ...request, motivo: '   ' })).status).toBe(400);
+      const exceptions = (
+        await (
+          await callFunction('listMaintenanceVisits', { vista: 'regularizar' }, actor.idToken)
+        ).json()
+      ).result;
+      expect(exceptions.items.map((row: { placa: string }) => row.placa).sort()).toEqual(
+        [f.projector, f.archived].sort(),
+      );
+      const legacy = { ...request, visitaId: 'visita-' + f.archived, solicitudId: randomUUID() };
+      expect((await run(legacy)).ok).toBe(true);
+      expect((await run(legacy)).ok).toBe(true);
+      await asset.update({ areaId: f.otherArea });
+      expect((await run(request)).ok).toBe(false);
+      expect((await run({ ...request, areaId: f.otherArea })).status).toBe(403);
+      await asset.update({ areaId: f.area });
+      const activities = emptyActivities();
+      await visit.update({ versionActividades: 1, actividades: activities });
+      const reviewed = { ...request, versionActividades: 1 };
+      expect((await run(reviewed)).status).toBe(403);
+      await profile.update({ 'permisos.mantenimientos': ['ver', 'programar', 'registrar'] });
+      expect((await run(request)).status).toBe(400);
+      expect((await run({ ...reviewed, version: 2 })).status).toBe(400);
+      expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 2 });
+      const race = await Promise.all([
+        run(reviewed),
+        run(reviewed),
+        run({ ...reviewed, solicitudId: randomUUID() }),
+      ]);
+      expect(race.filter((r) => r.ok).length).toBe(race[0].ok ? 2 : 1);
+      expect(race[0].ok).toBe(race[1].ok);
+      expect(race[0].ok).not.toBe(race[2].ok);
+      const cancelled = await visit.get();
+      expect(cancelled.data()).toMatchObject({
+        estado: 'cancelada',
+        invitacionId: null,
+        version: 2,
+        actividades: activities,
+        cancelacion: { motivo: request.motivo, areaId: f.area, operadorUid: actor.localId },
+      });
+      expect(
+        (
+          await run({
+            ...reviewed,
+            solicitudId: cancelled.get('cancelacion.solicitudId'),
+            motivo: 'Otro motivo',
+          })
+        ).ok,
+      ).toBe(false);
+      expect((await visit.collection('eventos').get()).size).toBe(1);
+      expect((await asset.get()).get('mantenimientoProgramadoId')).toBeUndefined();
+      expect((await ledger.get()).get('ocupados')).toEqual({ '09:00-10:00': 1 });
+    } finally {
+      for (const ref of [visit, firestore.doc('mantenimientos/visita-' + f.archived)]) {
+        for (const row of (await ref.collection('eventos').get()).docs) await row.ref.delete();
+      }
+      await Promise.all([
+        profile.delete(),
+        ledger.delete(),
+        auth.deleteUser(actor.localId),
+        f.cleanup(),
+      ]);
+    }
+  }, 60000);
+
   it('MAN-007 MAN-008 scopes the general agenda before filters, counts and pagination and follows a moved asset', async () => {
     const fixture = await seedMaintenanceOverview(firestore);
     const user = await createIdentity('lector-man4@tecplayacar.edu.mx', {
@@ -3076,6 +3187,14 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect((await (await read(filtered)).json()).result.total).toBe(14);
     const second = (await (await read({ ...list, cursor: first.next })).json()).result;
     expect(second.items).toHaveLength(3);
+    for (const request of [
+      { ...filtered, cursor: first.next },
+      { ...list, cursor: ['otro', ...first.next.slice(1)] },
+      { ...list, cursor: first.next, view: 'historico' },
+    ]) {
+      expect((await read(request)).status).toBe(400);
+    }
+    expect((await read({ ...list, cursor: first.next }, admin.idToken)).status).toBe(400);
     expect((await (await read({ ...list, cursor: first.next })).json()).result).toEqual(second);
     expect(new Set([...first.items, ...second.items].map((x) => x.id)).size).toBe(28);
     expect((await (await read({ ...list, view: 'historico' })).json()).result.total).toBe(1);
@@ -3095,6 +3214,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       next: null,
     });
     expect((await read(detail)).status).toBe(404);
+    expect((await read({ ...list, cursor: first.next })).status).toBe(400);
     expect((await (await read(list)).json()).result.total).toBe(14);
     expect((await assign([])).status).toBe(200);
     expect((await (await read(list)).json()).result).toMatchObject({
@@ -3416,6 +3536,24 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     await profile.update({ areaIds: [a, b], 'permisos.activos': ['ver', 'crear'] });
     expect((await call(edit)).status).toBe(403);
     await profile.update({ 'permisos.activos': ['ver', 'editar'] });
+    await asset.update({ mantenimientoProgramadoId: 'qa-visita' });
+    for (const attempt of [
+      edit,
+      { ...edit, draft: { ...draft, estado: 'Utilizable' } },
+      {
+        operation: 'update',
+        id: asset.id,
+        estado: 'Archivado',
+        solicitudId: randomUUID(),
+        expectedVersion: 0,
+      },
+    ]) {
+      const rejected = await call(attempt);
+      expect(rejected.status).toBe(400);
+      expect((await rejected.json()).error.details.code).toBe('visita-pendiente');
+    }
+    expect((await asset.collection('cambios_estado').get()).size).toBe(0);
+    await asset.update({ mantenimientoProgramadoId: null });
     expect((await Promise.all([call(edit), call(edit)])).map((r) => r.status)).toEqual([200, 200]);
     expect((await asset.get()).data()).toMatchObject({
       ...draft,
@@ -3434,6 +3572,9 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         (await firestore.doc('areas/' + id).get()).get('revisionBusquedaActivos'),
       ).toBeTruthy();
     expect((await asset.collection('cambios_estado').get()).size).toBe(1);
+    expect(
+      (await asset.collection('cambios_estado').doc(edit.solicitudId).get()).data(),
+    ).toMatchObject({ areaAnterior: a, campusAnteriorId: a, areaId: b, campusId: b });
     expect((await call({ ...edit, solicitudId: randomUUID() })).status).toBe(400);
     const clear = {
       ...draft,
@@ -3873,6 +4014,9 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       custodiaId: delivery.id,
       usuarioId: other.id,
       areaId: b,
+      areaNombre: b,
+      campusId: campus.id,
+      campusNombre: 'Centro',
       fechaEntrega: delivery.get('fechaEntrega'),
       requiereResponsiva: true,
       estado: 'pendiente',
@@ -4668,7 +4812,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect((await pdf('download', 1)).status).toBe(404);
       expect((await annul(1, second.folio, version + 1)).status).toBe(404);
       await person.update({ areaIds: [fixture.a] });
+      await firestore.doc('areas/' + fixture.a).update({ activo: false });
+      expect((await ok(pdf('download', 1, { folio: second.folio }))).pdf).toEqual(active.pdf);
       expect((await detail(1)).cierre).toBe('Cerrada');
+      await firestore.doc('areas/' + fixture.a).update({ activo: true });
       const done = await Promise.all([
         annul(1, second.folio, version + 1),
         annul(1, second.folio, version + 1),
@@ -5167,6 +5314,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect(new Set(options.map((r: { campus: string }) => r.campus))).toEqual(new Set(areas));
     let custody: string | null = null,
       version = 0;
+    const revision = async (target: string) =>
+      (await (await op({ id, operation: 'physical' })).json()).result.items.find(
+        (r: { id: string }) => r.id === target,
+      ).revisionDestino;
     const make = async (target?: string, review = false) => ({
       id,
       expectedVersion: version,
@@ -5174,7 +5325,9 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       operation: !target ? 'return' : custody ? 'transfer' : 'assign',
       ...(custody ? { custodyId: custody } : { confirmarDisponibilidad: false }),
       ...(target ? { recipientId: target } : {}),
-      ...(target && areas.includes(target) ? { destination: 'area' } : {}),
+      ...(target && areas.includes(target)
+        ? { destination: 'area', revisionDestino: await revision(target) }
+        : {}),
       revisionVisita: await impact(),
       ...(review ? { revisado: true } : {}),
     });
@@ -5228,6 +5381,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       folio: 'QA-SINTETICO',
     });
     const signed = (await doc.get()).updateTime;
+    expect((await doc.get()).get('campusId')).toBe(areas[0]);
     expect((await op(await make(person.id))).status).toBe(400);
     const obsolete = await make(other.id);
     await visit.update({ respuestaInvitacion: 'aceptada', version: 3 }); // a reply competes with the prepared change
@@ -5268,7 +5422,20 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
     expect((await doc.get()).updateTime).toEqual(signed);
     expect((await first.ref.get()).get('estadoDocumentalAlDevolver')).toBe('firmada_entregada');
+    expect((await first.ref.get()).get('campusDevolucionId')).toBe(areas[0]);
     const toArea = await make(areas[1], true);
+    const location = firestore.doc('areas/' + areas[1]);
+    const intact = async () =>
+      Promise.all([visit, asset, doc, cup].map(async (ref) => (await ref.get()).updateTime));
+    const beforeChange = await intact();
+    await location.update({ campusId: areas[2] });
+    expect((await op(toArea)).status).toBe(400);
+    expect(await intact()).toEqual(beforeChange);
+    expect(
+      (await asset.collection('operaciones_custodia').doc(toArea.solicitudId).get()).exists,
+    ).toBe(false);
+    expect((await make(areas[1], true)).revisionDestino).not.toEqual(toArea.revisionDestino);
+    await location.update({ campusId: areas[1] });
     await profile.update({ areaIds: [areas[0]] });
     expect((await op(toArea)).status).toBe(403);
     await profile.update({ areaIds: areas });
@@ -5310,6 +5477,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         ...shared,
         operation: 'transfer',
         destination: 'area',
+        revisionDestino: await revision(areas[1]),
         recipientId: areas[1],
         solicitudId: randomUUID(),
       }),
@@ -5317,6 +5485,39 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     ]);
     expect(race.map((r) => r.status).sort()).toEqual([200, 400]);
     expect((await asset.get()).get('versionEstado')).toBe(10);
+    if (!(await asset.get()).get('custodiaId')) {
+      expect((await op({ ...start, expectedVersion: 10, solicitudId: randomUUID() })).ok).toBe(
+        true,
+      );
+    }
+    const current = await asset.get();
+    const moves = await Promise.all(
+      [areas[0], areas[2]].map(async (destinationId) => ({
+        operation: 'transfer',
+        destination: 'area',
+        id,
+        custodyId: current.get('custodiaId'),
+        expectedVersion: current.get('versionEstado'),
+        recipientId: destinationId,
+        revisionDestino: await revision(destinationId),
+        solicitudId: randomUUID(),
+      })),
+    );
+    const attempts = await Promise.all(moves.map((input) => op(input)));
+    expect(attempts.map((r) => r.status).sort()).toEqual([200, 400]);
+    const winner = attempts[0].ok ? moves[0] : moves[1];
+    expect((await op(winner)).ok).toBe(true);
+    expect((await asset.get()).data()).toMatchObject({
+      custodiaId: winner.solicitudId,
+      areaDestinoId: winner.recipientId,
+      versionEstado: current.get('versionEstado') + 1,
+    });
+    expect(
+      (await asset.collection('custodias').doc(current.get('custodiaId')).get()).get('siguiente'),
+    ).toBe(winner.solicitudId);
+    expect(
+      (await asset.collection('custodias').where('vigencia', '==', 'vigente').get()).size,
+    ).toBe(1);
   }, 120000);
   it('CA-06 historical dates include null and absent rows and a current return keeps them unknown', async () => {
     const user = await createIdentity('qa-fecha@tecplayacar.edu.mx', {

@@ -407,3 +407,7 @@ La entrega siguió pendiente, sin folio ni emisión. Se cotejaron las marcas de 
 **Verificación visual y correo.** Con sesión administrativa sin áreas, Vigentes e Histórico mostraron cinco encabezados, sin botones ni enlaces en la tabla. Se comprobó el nombre de la emisión aunque el activo había cambiado, la placa, «Seminuevo» y «Usado» según el original, y la exclusión de la emisión ajena y la entrega pendiente de emisión. El folio ficticio `QA-R3-65E2C1CB-V` pasó de «Por firmar y entregar» a «Firmada y entregada» el 17/12/2026 y conservó la fecha de custodia del 16/12/2026. Gestión mantuvo la descarga. Se comprobó un solo evento y un solo aviso aceptado por Gmail, limitado a `inventario@tecplayacar.edu.mx`. El usuario confirmó la recepción única con folio y botón «Ver mis responsivas», sin adjuntos.
 
 **Retirada.** Se comprobaron las generaciones y huellas de los tres originales ficticios. Se retiraron 17 documentos de prueba y tres PDF privados, sin residuos. La versión 4 de la plantilla y la serie oficial permanecieron intactas. Se consumieron cero folios oficiales.
+
+## Etapa 3.5 · CA-08 y AUD-DAT-002
+
+`users-emulator.spec.ts` RESP-019 compara el PDF tras traslado y baja, deniega consulta al área de destino y mantiene la historia del receptor.

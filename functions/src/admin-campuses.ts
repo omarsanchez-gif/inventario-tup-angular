@@ -32,7 +32,11 @@ export interface CampusUpdate extends CampusDraft {
 }
 
 export interface AdminCampusesRepository {
-  hasCanonicalPermission(uid: string, action: PermissionAction): Promise<boolean>;
+  hasCanonicalPermission(
+    uid: string,
+    action: PermissionAction,
+    requireAdmin?: boolean,
+  ): Promise<boolean>;
   list(limit: number): Promise<readonly ManagedCampus[]>;
   create(requesterUid: string, input: CampusDraft): Promise<string>;
   update(requesterUid: string, input: CampusUpdate): Promise<void>;
@@ -65,7 +69,11 @@ async function requirePermission(
   if (!identity.authorized) {
     throw new AdminCampusesError('permission-denied', 'permission-denied', 'Acceso denegado.');
   }
-  if (!(await dependencies.repository.hasCanonicalPermission(identity.uid, action))) {
+  const allowed =
+    action === 'ver' && identity.role === 'admin'
+      ? await dependencies.repository.hasCanonicalPermission(identity.uid, action, true)
+      : await dependencies.repository.hasCanonicalPermission(identity.uid, action);
+  if (!allowed) {
     throw new AdminCampusesError('permission-denied', 'permission-denied', 'Acceso denegado.');
   }
   return identity;
@@ -198,7 +206,7 @@ export async function listCampuses(
   identity: AdminIdentity | null,
   dependencies: AdminCampusesDependencies,
 ) {
-  await requirePermission(identity, dependencies, 'ver');
+  const viewer = await requirePermission(identity, dependencies, 'ver');
   const campuses = await dependencies.repository.list(MAX_SUPPORTED_CAMPUSES + 1);
   if (campuses.length > MAX_SUPPORTED_CAMPUSES) {
     throw new AdminCampusesError(
@@ -219,8 +227,9 @@ export async function listCampuses(
       nombre: campus.nombre,
       notas: campus.notas,
       activo: campus.activo,
-      cantidadAreas: campus.cantidadAreas,
-      cantidadActivos: campus.cantidadActivos,
+      ...(viewer.role === 'admin'
+        ? { cantidadAreas: campus.cantidadAreas, cantidadActivos: campus.cantidadActivos }
+        : {}),
       fechaCreacion: campus.fechaCreacion,
       fechaActualizacion: campus.fechaActualizacion,
     }));
