@@ -1,8 +1,19 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Validación complementaria del PR #181 · 22 de diciembre de 2026
+## Etapa 3.3 cerrada técnicamente · 22 de diciembre de 2026
 
-Rama `feature/etapa-3-3-capacidad-custodias-transferencias` desde desarrollo. El [expediente de 3.3](migracion/etapa-3-3.md) recoge pruebas locales, límites y reversión. Incluye Modelos paginados, destinos físicos, historial, transferencias, continuidad de agenda y aislamiento de la evidencia histórica. Se aprobaron los escenarios locales A y B hasta 2.000 modelos y 15.000 bienes. Sistemas ratificó el [alcance del operador](seguridad.md). El cierre técnico queda condicionado a integrar y verificar la CI de ambas ramas sin cambios ajenos. Sin despliegue ni importación. Se conserva sin cambios la evidencia de staging. Recuperación de 3.2 abierta y módulo administrativo de respaldos diferido a 2.0.
+**Aceptada por la Coordinación de Sistemas dentro del alcance aprobado.** Se cumple la autorización condicionada de cierre al verificar la integración funcional en ambas ramas. El [expediente de 3.3](migracion/etapa-3-3.md) conserva las siete subetapas, las mediciones sintéticas y las restricciones de uso.
+
+| Paso                                                                                       | SHA       | GitHub Actions                                                                                          |
+| ------------------------------------------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------- |
+| [PR #181](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/181) a desarrollo | `a766168` | [Integral aprobada](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51099158349) |
+| Integración en desarrollo                                                                  | `732eca2` | [Integral aprobada](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51101188532) |
+| [PR #182](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/182) a main       | `732eca2` | [Integral aprobada](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51103481597) |
+| Integración en main                                                                        | `2ae82d8` | [Integral aprobada](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51105444118) |
+
+Árbol funcional común `d5bf5c0ccf8bde90dd36e4492db155b94378b431`. La CI integral confirmó 488 pruebas. La prueba de capacidad independiente verificó 2.000 modelos y 15.000 bienes en el mayor escenario. Sistemas mantiene la [decisión de permisos y revisión técnica](seguridad.md). No se alteraron roles ni autorizaciones reales.
+
+Se conserva la evidencia previa de staging, sin publicación de 3.3. No se acredita rendimiento remoto ni recepción, conciliación o migración. AUD-DAT-001, AUD-MIG-002 y AUD-MIG-003 siguen pendientes de evidencia autorizada. La etapa 3.2 continúa abierta. La fase 4 exige respaldos y recuperación acreditada por restauración aislada, además de los demás criterios. El módulo administrativo de respaldos queda para 2.0. No se han iniciado las etapas 3.4–3.9 ni las fases 4 y 5.
 
 ## Auditoría y migración · 21 de diciembre de 2026
 
