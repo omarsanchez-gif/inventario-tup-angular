@@ -8,6 +8,8 @@ Solo 3.3.1 a 3.3.7 en `feature/etapa-3-3-capacidad-custodias-transferencias` des
 
 La recuperación incompleta implica riesgo de pérdida irreversible ante escrituras y de efectos externos ante reintentos. No acceder a origen, datos reales ni servicios remotos de infraestructura. Sin importador, ensayo, saneamiento, respaldo real, despliegue o cambio de plataforma. Exigir aislamiento de efectos históricos, control de versiones, contadores, cobertura territorial y validación integral antes de revisión. Ante conflicto institucional, posibilidad de pérdida o incompatibilidad grave, detener la operación afectada y escalar. Revertir cambios de la rama en orden inverso con revisión y sin alterar evidencias.
 
-## Vigencia
+## Vigencia original
+
+Excepción concluida al entregar el PR #181. Para el estado posterior de 3.2 rige [ADR-010](ADR-010-cierre-administrativo-3-2.md).
 
 La excepción termina al entregar el PR validado para revisión o por revocación de Sistemas. No se extiende a 3.4–3.9 ni a fases 4 y 5. La etapa 3.2 permanece abierta con diagnóstico previo y sin intervención operativa autorizada. Antes de fase 4 siguen siendo indispensables respaldos, recuperación integral acreditada por restauración independiente aislada, CA-12, CA-19, revisión de 3.9 y autorizaciones separadas. El módulo administrativo de respaldos queda para la versión 2.0. La fecha objetivo no dispensa estos controles.

@@ -1,5 +1,9 @@
 # Plan de siguientes módulos
 
+## Versión 2.0 · Respaldos y recuperación
+
+Módulo administrativo diferido según [ADR-010](decisiones/ADR-010-cierre-administrativo-3-2.md). Objetivo de costo adicional de $0 MXN mensuales sujeto a infraestructura y cuotas. La acreditación previa de CA-12 sigue siendo obligatoria para la fase 4 de la versión 1.0.
+
 ## Estado
 
 Al 10 de diciembre de 2026, las etapas 1 a 9 de Responsivas están publicadas en `inventario-stg` para la operación con nuevas entregas. La etapa 10, preparación de la migración de Google Sheets, queda diferida. [Estado publicado](modulo-responsivas/pruebas.md#verificación-de-la-etapa-9) · [Seguimiento de Responsivas](modulo-responsivas/tareas.md).
