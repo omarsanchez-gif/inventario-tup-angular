@@ -1407,6 +1407,12 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       next = (await booked.json()).result.visita.id;
       expect(next).not.toBe(visit.id);
       await asset.update({ areaId: f.otherArea });
+      await firestore.doc('areas/' + f.area).update({ activo: false, nombre: 'Área retirada' });
+      expect((await visit.get()).get('cierre')).toMatchObject({
+        areaId: f.area,
+        campusId: 'synthetic-campus',
+        area: 'Laboratorio MAN',
+      });
       expect((await run(read)).ok).toBe(true);
       expect((await run(solution)).status).toBe(403);
       await profile.update({
@@ -3443,6 +3449,9 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         (await firestore.doc('areas/' + id).get()).get('revisionBusquedaActivos'),
       ).toBeTruthy();
     expect((await asset.collection('cambios_estado').get()).size).toBe(1);
+    expect(
+      (await asset.collection('cambios_estado').doc(edit.solicitudId).get()).data(),
+    ).toMatchObject({ areaAnterior: a, campusAnteriorId: a, areaId: b, campusId: b });
     expect((await call({ ...edit, solicitudId: randomUUID() })).status).toBe(400);
     const clear = {
       ...draft,
@@ -4677,7 +4686,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect((await pdf('download', 1)).status).toBe(404);
       expect((await annul(1, second.folio, version + 1)).status).toBe(404);
       await person.update({ areaIds: [fixture.a] });
+      await firestore.doc('areas/' + fixture.a).update({ activo: false });
+      expect((await ok(pdf('download', 1, { folio: second.folio }))).pdf).toEqual(active.pdf);
       expect((await detail(1)).cierre).toBe('Cerrada');
+      await firestore.doc('areas/' + fixture.a).update({ activo: true });
       const done = await Promise.all([
         annul(1, second.folio, version + 1),
         annul(1, second.folio, version + 1),
@@ -5243,6 +5255,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       folio: 'QA-SINTETICO',
     });
     const signed = (await doc.get()).updateTime;
+    expect((await doc.get()).get('campusId')).toBe(areas[0]);
     expect((await op(await make(person.id))).status).toBe(400);
     const obsolete = await make(other.id);
     await visit.update({ respuestaInvitacion: 'aceptada', version: 3 }); // a reply competes with the prepared change
@@ -5283,6 +5296,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     });
     expect((await doc.get()).updateTime).toEqual(signed);
     expect((await first.ref.get()).get('estadoDocumentalAlDevolver')).toBe('firmada_entregada');
+    expect((await first.ref.get()).get('campusDevolucionId')).toBe(areas[0]);
     const toArea = await make(areas[1], true);
     const location = firestore.doc('areas/' + areas[1]);
     const intact = async () =>

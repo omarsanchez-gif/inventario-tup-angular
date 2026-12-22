@@ -317,7 +317,7 @@ export const manageMaintenanceSchedule = onCall(
               tx,
               activityVisit,
               asset,
-              area.get('nombre'),
+              area,
               input,
               identity.uid,
               operator,
@@ -420,6 +420,8 @@ export const manageMaintenanceSchedule = onCall(
         const stamp = FieldValue.serverTimestamp();
         const context = {
           areaId,
+          areaNombre: area.get('nombre') ?? null,
+          campusId: area.get('campusId') ?? null,
           custodiaId: holder ? custodyId : null,
           usuarioCustodioId: holder?.['usuarioId'] ?? null,
         };

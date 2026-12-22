@@ -118,6 +118,11 @@ export async function saveAssetEdit(
   tx.update(asset.ref, { ...draft, versionEstado: version + 1 });
   tx.create(event, {
     areaAnterior: source.id,
+    campusAnteriorId: source.get('campusId') ?? null,
+    areaAnteriorNombre: source.get('nombre') ?? null,
+    campusId: campus.id,
+    campusNombre: campus.get('nombre') ?? null,
+    areaNombre: area.get('nombre') ?? null,
     areaId: area.id,
     campos: changed,
     huella: hash,

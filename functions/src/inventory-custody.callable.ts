@@ -397,6 +397,8 @@ export const manageInventoryCustody = onCall(
               }
             : {}),
           areaDevolucion: area,
+          areaDevolucionNombre: areaRecord.get('nombre') ?? null,
+          campusDevolucionId: areaRecord.get('campusId') ?? null,
           uidDevolucion: operator.uid,
           operadorDevolucion: profile['nombre'] ?? null,
           fechaDevolucion: stamp,
@@ -410,6 +412,9 @@ export const manageInventoryCustody = onCall(
             custodiaId: next.id,
             usuarioId: target.doc.id,
             areaId: area,
+            campusId: decision.campusId,
+            areaNombre: decision.areaNombre,
+            campusNombre: decision.campusNombre,
             fechaEntrega: stamp,
             requiereResponsiva: true,
             estado: 'pendiente',

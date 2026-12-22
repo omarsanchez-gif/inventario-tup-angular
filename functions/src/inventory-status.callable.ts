@@ -156,6 +156,8 @@ export const updateInventoryAssetStatus = onCall(
         nuevo: input.estado,
         tipoNuevo,
         areaId: area,
+        campusId: source.get('campusId') ?? null,
+        areaNombre: source.get('nombre') ?? null,
         uid: caller.uid,
         fecha: FieldValue.serverTimestamp(),
         version: version + 1,
