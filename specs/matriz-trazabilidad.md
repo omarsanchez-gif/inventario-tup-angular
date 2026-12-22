@@ -264,4 +264,6 @@ RN-MAN-007 y RN-MAN-008 se verificaron en emuladores, navegador y staging. [Resu
 
 ## Etapa 3.5 · Integridad territorial
 
+Cierre técnico de AUD-FUN-001 y AUD-DAT-002 en [PR #189](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/189) y [PR #190](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/190), con 501 comprobaciones por ejecución integral y controles de acceso separados por ámbito.
+
 [Expediente y resultados](auditorias/etapa-3-5-integridad.md). DEC-MIG-025 a 028 y CA-08, CA-20 y CA-21 se verifican en las [pruebas de Activos](modulo-activos/pruebas.md), [Campus](modulo-campus/pruebas.md), [Categorías](modulo-categorias/pruebas.md) y [Modelos](modulo-modelos-activos/pruebas.md). AUD-DAT-002 vincula [Áreas](modulo-areas/pruebas.md) y [Responsivas](modulo-responsivas/pruebas.md) con la consulta de cierres. AUD-FUN-001 vincula asignaciones y elegibilidad con [Mantenimiento](modulo-mantenimiento/pruebas.md). Revisar también [modelo de datos](modelo-datos.md) y [seguridad](seguridad.md).
