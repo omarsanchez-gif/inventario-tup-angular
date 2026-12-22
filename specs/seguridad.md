@@ -1,5 +1,11 @@
 # Seguridad
 
+## Decisión institucional de 3.3 · 22 de diciembre de 2026
+
+Solo la Coordinación de Sistemas está autorizada para administrar integralmente el inventario, expedir responsivas y programar mantenimientos. Corresponde a Sistemas reservar esos accesos a su personal mediante las capacidades existentes y revisar su asignación antes de la operación real. Esta decisión de gobierno no acredita el padrón real ni añade un rol o un permiso implícito por pertenencia. Se conservan la consulta personal, la cobertura territorial y la comprobación canónica en servidor para cada acción.
+
+Un mismo operador de Sistemas puede revisar y ejecutar la transferencia cuando reúna Ver y Asignar de Activos y, si corresponde revisión técnica, Ver generales y Registrar mantenimiento. Conservar el control de versiones, la constancia de revisión y todo el historial. No se requiere una segunda autorización. Véase el [expediente de 3.3](migracion/etapa-3-3.md).
+
 ## Estado
 
 El endurecimiento y las restricciones administrativas desplegadas se describen en `estado-actual.md`. SEC-045–052 y las referencias a acciones granulares en SEC-012/013, SEC-022/023, SEC-027/028 y Campus pertenecen al incremento de ADR-007 autorizado. La publicación se limita a staging.

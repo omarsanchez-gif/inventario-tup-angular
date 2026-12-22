@@ -1,5 +1,7 @@
 # Spec: Modelos de activos
 
+En 3.3 el volumen sintético comprobado se registra en el [expediente de capacidad](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181). La paginación debe mantener el orden de pares de nombre e ID, sin establecer otro tope global.
+
 ## Estado
 
 Especificación base y autorización granular aprobadas, implementadas y desplegadas únicamente a `inventario-stg`. Producción, migración y datos reales permanecen fuera de alcance. La validación local, la verificación técnica remota y la aceptación funcional autenticada del ciclo completo de imagen están aprobadas; la revisión visual móvil integral permanece separada.

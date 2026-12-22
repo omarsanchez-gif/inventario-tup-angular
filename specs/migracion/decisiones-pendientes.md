@@ -277,3 +277,7 @@ El contrato se limita a un corte. Mantener dos sistemas editables a futuro serí
 **Aprobada.** Conservar la visita, fecha, horario y cupo. Invalidar la invitación anterior aunque se hubiera aceptado, y pedir confirmación al nuevo custodio personal mediante una sola invitación válida. Sin correo personal cuando el destino sea un área. Si hay actividades registradas, preservar avances y exigir intervención técnica antes de completar la transferencia. Evaluar cualquier cambio físico y documentar las situaciones que requieren revisión. Los cierres conservan custodio, área y datos del momento de realización. Los hallazgos siguen vinculados al bien y conservan su seguimiento.
 
 El [contrato de movimientos](contrato-migracion.md#movimientos-operativos-después-de-la-migración) detalla las ocho rutas y sus efectos. CA-20 exige comprobarlas con control de concurrencia, permisos y avisos antes de acreditar su implementación.
+
+## Aplicación posterior de DEC-MIG-026 y 028
+
+Se conserva el acta de las 28 decisiones. En la validación de 3.3, Sistemas ratificó el [alcance institucional de los permisos y la revisión técnica](../seguridad.md).

@@ -99,3 +99,70 @@ CA-19. Mediciones del 22 de diciembre con verificación final de revisión. Mism
 CA-08 y CA-21. Con 7.000 activos sintéticos en dos áreas se comprobaron primera y última página de la cobertura inicial y el recuento de Histórico. Añadir el segundo conjunto de datos fuera de cobertura mantuvo 3.150 activos visibles. Se acreditaron 350 archivados en la misma cobertura, 6.300 y 700 al conceder ambas áreas, cero al revocarlas y denegación tras desactivar la cuenta. Las seis comprobaciones finales de ese escenario, incluidas las actualizaciones del perfil, tardaron conjuntamente 1.021 ms. Prueba de límites y aislamiento, sin recorrido masivo de todas las fichas ni medición de carga concurrente institucional.
 
 Reversión previa a integrar mediante descarte de la propuesta completa conservando el registro de decisión. Si se integra en el futuro, revisar dependencias y revertir en orden inverso, preservar referencias, comprobantes e historial y bloquear cualquier cliente incompatible con el volumen o los destinos nuevos. No retroceder a una lectura que omita registros. No se ejecutó una reversión.
+
+## Validación complementaria del PR #181
+
+Autorización de Sistemas sobre `ef98953` posterior a la entrega prevista por ADR-009. Incluye pruebas locales adicionales, documentación, integración condicionada y cierre técnico tras verificar ambas ramas. La [decisión institucional](../seguridad.md) conserva el control granular. Seguimiento de 3.5 sin adelantarla. Si un área física cambia de campus durante la revisión, comprobar la vigencia del punto de atención al confirmar y evaluar vincular la revisión al campus observado. En 3.3 se valida el destino vigente en servidor. No se acredita que coincida con la vista previa.
+
+Protocolo sintético de CA-08, CA-19, CA-20 y CA-21. Dos ejecuciones independientes de `scripts/validate-scale-3-3.mjs` contra Firestore local vacío en demo-inventario-tup. A con 1.500 modelos y 10.000 activos distribuidos. B con 2.000 modelos y 15.000 activos concentrados. Comparar IDs y orden con una lista esperada independiente, medir páginas completas, totales, contadores y búsqueda sin acortar el recorrido, incluida la caché de 8.000 filas. Probar selección, alta, edición, custodia, historia y revocación con perfiles ficticios. Mantener el presupuesto local de Modelos. Para Activos registrar latencia y memoria sin convertirlas en un compromiso de producción. Detener la integración ante fallos de integridad, acceso o funcionalidad.
+
+### Método reproducible y alcance
+
+Desde la raíz del proyecto con Node 22, Java 21 y las dependencias del lockfile, compilar localmente con `npm run functions:build`. Ejecutar por separado en una máquina de pruebas con el emulador de Firestore libre y sin datos. Cada invocación se niega a escribir fuera del proyecto de demostración, en un host distinto del local o en una base con colecciones.
+
+```powershell
+node node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --only firestore --project demo-inventario-tup "node scripts/validate-scale-3-3.mjs A"
+node node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --only firestore --project demo-inventario-tup "node scripts/validate-scale-3-3.mjs B"
+```
+
+Se ejercitan las funciones compiladas y los manejadores callable en el proceso local, con perfiles canónicos ficticios en Firestore y contexto de sesión sintético. Las pruebas de transporte y autenticación se mantienen en las suites habituales. Se construyen directamente registros de prueba del sistema y se reserva el último para una creación ordinaria. No se usa adaptador de origen ni se lleva a cabo una simulación de importación.
+
+### Resultado de la ampliación del 22 de diciembre de 2026
+
+Ambas ejecuciones terminaron con código 0. Los archivados están incluidos en el total. Las cinco cifras de distribución incluyen las dos vistas. La memoria es el máximo residente del proceso Node de validación, incluidas sus estructuras de prueba. No suma Java ni mide necesidades de Functions. Los segundos incluyen preparación y comprobaciones, sin el arranque del emulador.
+
+| Caso | Modelos | Bienes | Disponibles | Asignados | Archivados | Distribución por área            | Pico MiB | Segundos |
+| ---- | ------: | -----: | ----------: | --------: | ---------: | -------------------------------- | -------: | -------: |
+| A    |    1500 |  10000 |        6000 |      3000 |       1000 | 2000 / 2000 / 2000 / 2000 / 2000 |    169,2 |    318,2 |
+| B    |    2000 |  15000 |        9000 |      4500 |       1500 | 12000 / 750 / 750 / 750 / 750    |    252,6 |    696,2 |
+
+Se comparó la secuencia completa de IDs con el orden esperado, incluidos homónimos de Modelos, tamaño de página, cursor final y total de cada vista de inventario. Diez modelos por página y 25 bienes por página. Cero duplicados u omisiones. Las respuestas corresponden al dominio local. Primera, mediana y p95 por página en milisegundos. Los segundos son el tiempo del recorrido. Bytes máximos de la respuesta JSON.
+
+| Vista     | Caso | Registros | Páginas | Primera | Mediana |    p95 | Segundos | Bytes |
+| --------- | ---- | --------: | ------: | ------: | ------: | -----: | -------: | ----: |
+| Modelos   | A    |      1500 |     150 |   435,2 |    90,9 |  121,9 |     13,7 |  3886 |
+| Modelos   | B    |      2000 |     200 |   661,3 |    95,2 |  136,9 |     20,3 |  3886 |
+| Activos   | A    |      9000 |     360 |   775,7 |   727,6 |  882,7 |      262 |  6898 |
+| Activos   | B    |     13500 |     540 |  1235,1 |  1110,4 | 1318,9 |    598,3 |  6899 |
+| Histórico | A    |      1000 |      40 |   390,9 |   464,6 |  633,5 |     18,8 |  6373 |
+| Histórico | B    |      1500 |      60 |  1116,1 |   821,1 | 1191,1 |     50,4 |  6373 |
+
+El p95 de Modelos y el tamaño de página quedaron dentro de 500 ms y 64 KiB. No se acreditan latencias, costos ni capacidad de infraestructura remota. La consulta sin filtro de Activos recalcula agregados por estado y cobertura en cada página. Revisar ese trabajo en 3.7.
+
+### Búsqueda, caché y cobertura
+
+Se contaron las filas proyectadas de Activos que el SDK entregó a la búsqueda, con y sin acento para evitar reutilizar la página final. Se anotaron por separado los documentos de Modelos devueltos por lecturas agrupadas en la repetición, incluidas referencias que pueden repetirse al presentar las filas. No son lecturas facturadas ni operaciones de índice. Global 1 y global 2 usan la misma consulta administrativa. Entre ambas se consultan Histórico y el perfil limitado. Todos los tiempos en ms.
+
+| Caso | Filas 1 | Área 1 | Filas 2 | Área 2 | Referencias 2 | Global 1 | Global 2 |
+| ---- | ------: | -----: | ------: | -----: | ------------: | -------: | -------: |
+| A    |    1800 |  786,9 |       0 |  150,2 |          1352 |   1317,6 |   1092,1 |
+| B    |   10800 | 1188,4 |   10800 |  804,1 |          1811 |   1280,4 |   1113,5 |
+
+La caché de búsqueda retiene hasta 8.000 filas acumuladas, 128 segmentos y 60 s por instancia. La de página es independiente. En A se reutilizaron las 1.800 filas del área al repetir. En B la concentración de 10.800 activos en una sola área rebasó el límite de un segmento y la segunda búsqueda volvió a proyectarlos todos. Las dos búsquedas obtuvieron los mismos resultados esperados. Los totales globales y por área coincidieron también al alternar identidades y al buscar registros archivados y custodios. Una placa ajena produjo cero resultados y la ficha fue rechazada. Retirar cobertura devolvió cero. Desactivar al operador denegó el acceso.
+
+### Selectores, contadores y movimientos
+
+Se buscó el último modelo en el alta. La edición recuperó ese ID fuera de la primera página y seleccionó el penúltimo. Se cambió de área, campus y categoría, repitiendo el comando de edición. Se verificaron los contadores antes del alta, después del alta, después del cambio y tras devolver. La duración de selección incluye escrituras y verificaciones. La última columna incluye pruebas negativas y consulta del historial.
+
+| Caso | Pasos alta | Pasos edición | Selección y cambios en s | Contadores Campus | Contadores Categoría | Custodia en ms |
+| ---- | ---------: | ------------: | -----------------------: | ----------------- | -------------------- | -------------: |
+| A    |         30 |            30 |                      9,5 | 6000 / 4000       | 5001 / 4999          |         1327,2 |
+| B    |         40 |            40 |                       12 | 13500 / 1500      | 7501 / 7499          |         1193,1 |
+
+Cuatro operaciones por caso y tres vínculos históricos. Entrega a persona activa sin áreas, transferencia a área física, transferencia a persona y devolución. Se rechazaron operaciones sin cobertura de la adscripción, el destino y la salida. Los reintentos no duplicaron hechos ni modificaron los saldos.
+
+El máximo probado es 2.000 modelos y 15.000 bienes sintéticos. No fija un máximo de diseño ni la reserva institucional. Persisten los límites de Categorías, Fabricantes, Usuarios y Áreas de 500 y de Campus de 100. Los formularios de Modelos también consultan padres con centinela en 501. En 3.7 evaluar búsquedas por tramos de 50, relecturas y agregados. En 3.5 revisar totales transversales y el campus observado durante una transferencia. Ninguna de estas actuaciones se ejecuta en esta validación.
+
+### Dependencias y reservas
+
+`npm audit --omit=dev --audit-level=high` terminó con código 0, seis avisos moderados y ninguno alto ni crítico. `npm audit --audit-level=high` sobre el árbol completo terminó con código 1, 34 avisos, 28 moderados, cuatro altos y dos críticos. Los dos críticos corresponden a Vite y @angular/build. Los cuatro altos corresponden a minimatch, parse5, tar y ws en el árbol completo. No extrapolar esa severidad al árbol de ejecución. Correcciones reservadas para 3.4. Se mantienen AUD-DAT-001, AUD-MIG-002 y AUD-MIG-003 abiertos a la espera de acreditación de origen.

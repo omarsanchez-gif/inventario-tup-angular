@@ -1,5 +1,7 @@
 # Activos individuales
 
+**3.3 · Transferencias.** Se admite la revisión técnica por el mismo operador autorizado de Sistemas, con la [comprobación conjunta de permisos](../seguridad.md#decisión-institucional-de-33--22-de-diciembre-de-2026). El destino físico no concede acceso administrativo.
+
 **3.3.6 · Evidencia histórica.** La reconciliación recibe únicamente hechos acreditados del mismo bien. Debe distinguir recepción y operación, detectar discrepancias de identidad, duplicados entre lotes e intervención local y devolver una propuesta sin efectos operativos. No exponer al cliente una vía de incorporación histórica ni un selector para omitir la autorización.
 
 **3.3.3 · Fecha histórica desconocida.** Mantener separada la incorporación técnica. Ordenar las entregas fechadas primero, las desconocidas por ID. Un estado de salida acreditado basta para distinguir un cierre sin fecha. La devolución posterior lleva hora de servidor. El acceso personal a un cierre sin intervalo exige constancia explícita del titular en el propio cierre posterior a la incorporación.
