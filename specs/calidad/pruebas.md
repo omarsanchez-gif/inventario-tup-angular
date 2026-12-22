@@ -32,4 +32,6 @@ La comparación de los dos YAML confirmó los 16 pasos anteriores, disparadores,
 
 ## CAL-011 · Validación de 3.4
 
+- CAL-011: [resultado técnico verificado en 6f1b5c0](../auditorias/etapa-3-4-dependencias.md#346--regresión-e-integridad).
+
 Comparar `npm audit --json --audit-level=high` completo y con `--omit=dev` en raíz, con `--workspace functions` y con `--prefix functions --workspaces=false`. Comparar versiones e integridades de la distribución, instalar con `npm ci`, contrastar hashes y ejecutar los controles de CAL-010 y la suite integral. Verificar carga del paquete compilado y, si cambia Firestore, repetir los dos escenarios de [capacidad](../migracion/etapa-3-3.md). Registrar intentos, riesgos y resultado por árbol en el [expediente de 3.4](../auditorias/etapa-3-4-dependencias.md).

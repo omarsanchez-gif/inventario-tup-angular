@@ -1,8 +1,8 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Etapa 3.4 · Validación de dependencias · 22 de diciembre de 2026
+## Etapa 3.4 · Seguridad de dependencias cerrada técnicamente · 22 de diciembre de 2026
 
-[Expediente de AUD-SEG-001](auditorias/etapa-3-4-dependencias.md). Las auditorías de ejecución y el paquete autónomo quedan sin avisos. El árbol completo conserva siete moderadas de herramientas. Cierre sujeto a validación integral. Sin despliegues. Las etapas 3.5–3.9 y las fases 4 y 5 siguen bloqueadas.
+[Expediente de AUD-SEG-001](auditorias/etapa-3-4-dependencias.md). Las auditorías de ejecución y el paquete autónomo quedan sin avisos. El árbol completo conserva siete moderadas de herramientas. Cierre técnico de AUD-SEG-001 sobre `6f1b5c0`, con [CI integral](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51126079007) y 488 pruebas aprobadas. La [matriz vigente](auditorias/seguimiento-hallazgos.md) conserva 17 hallazgos y diez controles pendientes. Integración por [PR #187](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/187) y posterior promoción a main condicionadas a CI. Sin despliegues. Las etapas 3.5–3.9 y las fases 4 y 5 siguen bloqueadas.
 
 ## Etapa 3.2 cerrada administrativamente · 22 de diciembre de 2026
 
@@ -25,7 +25,7 @@ Se conserva la evidencia previa de staging, sin publicación de 3.3. No se acred
 
 ## Registro histórico de auditoría y migración · 21 de diciembre de 2026
 
-Fase 1 cerrada. [Fase 2 cerrada oficialmente con reservas](auditorias/cierre-fase-2.md) sobre `98b6f60`. Los [18 hallazgos abiertos y 10 controles pendientes](auditorias/seguimiento-hallazgos.md) conservan su estado. El cierre del diagnóstico no supone aceptación de riesgos ni preparación acreditada para producción.
+Fase 1 cerrada. [Fase 2 cerrada oficialmente con reservas](auditorias/cierre-fase-2.md) sobre `98b6f60`. El corte inicial registró [18 hallazgos abiertos y 10 controles pendientes](auditorias/seguimiento-hallazgos.md). El cierre del diagnóstico no supone aceptación de riesgos ni preparación acreditada para producción.
 
 **ETAPA 3.1 — CONTRATO DE MIGRACIÓN, EQUIVALENCIAS Y DECISIONES FUNCIONALES CONSOLIDADAS Y APROBADAS**
 
