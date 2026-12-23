@@ -1799,6 +1799,10 @@ test('RESP-021 RESP-018 RESP-013 RESP-029 RESP-033 reviews the official PDF, iss
     await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await page.getByLabel('Estado documental').selectOption('pendiente');
+    // A loading table also has zero rows. Require the completed, empty response.
+    await expect(
+      page.getByRole('heading', { name: 'No se encontraron responsivas' }),
+    ).toBeVisible();
     await expect(row).toHaveCount(0);
     await page.getByLabel('Estado documental').selectOption('');
     await row.getByRole('button', { name: 'Anular folio QA-233' }).click();
