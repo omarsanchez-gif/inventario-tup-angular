@@ -87,7 +87,7 @@
 
 - [x] Comprobar la dependencia antes de mover contadores o reservas de identidad y orientar al operador.
 
-## 3.6 · CA-09
+## 3.6 · CA-09 · Verificada en local y CI
 
 1. Mantener la barrera de MOD-036 y el límite total de MOD-063. Validar la ruta antes de borrar, exigir generación conocida y extender acuse físico al tercer objeto.
 2. Registrar solicitudes por operador, titular y operación. Comparar el corte privado, reparar derivados desde nativo acreditado y conservar los orígenes no admitidos en aislamiento.

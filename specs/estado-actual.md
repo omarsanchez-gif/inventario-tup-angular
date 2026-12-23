@@ -1,12 +1,12 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Etapa 3.6 · En validación técnica
+## Etapa 3.6 · Cierre técnico · 23 de diciembre de 2026
 
-[Expediente de imágenes y estabilidad documental](auditorias/etapa-3-6-estabilidad-imagenes.md). Inicio con 15 hallazgos abiertos y diez controles pendientes. Autorizada únicamente la validación sintética e integración. Sin publicación en Firebase. Etapas 3.7 a 3.9 y fases 4 y 5 bloqueadas.
+Se cierran técnicamente AUD-CAL-001 y AUD-CAL-002, ambos P2. De 18 hallazgos de origen, cinco tienen cierre técnico y **13 permanecen abiertos (5 P1, 5 P2 y 3 P3)**. Los **diez controles pendientes** conservan su estado. [Expediente con las series y los primeros intentos](auditorias/etapa-3-6-estabilidad-imagenes.md) y [seguimiento](auditorias/seguimiento-hallazgos.md). La revisión funcional 5acaaee acreditó dos series de diez, con 520 comprobaciones únicas. [PR #193](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/193) a desarrollo (9de9964) y [PR #194](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/194) a main (6bb17be) integraron contenido idéntico. Se verificaron las dos ramas antes de la formalización documental. No se publicó en Firebase. No se reabre 3.2 y permanecen bloqueadas 3.7 a 3.9 y las fases 4 y 5.
 
 ## Etapa 3.5 · Cierre técnico · 22 de diciembre de 2026
 
-Se cierran técnicamente AUD-FUN-001 y AUD-DAT-002, ambos P2, con las pruebas de integración y navegador de la revisión funcional. Permanecen **15 hallazgos abiertos (5 P1, 7 P2 y 3 P3)** y **diez controles pendientes**. El [expediente de 3.5](auditorias/etapa-3-5-integridad.md) registra [PR #189](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/189) y [PR #190](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/190) y las 501 comprobaciones. Desarrollo `f9c7a2c` y main `4774536` quedaron con contenido idéntico antes de la formalización documental. Sin despliegues. En ese corte quedaron bloqueadas las etapas 3.6 a 3.9 y las fases 4 y 5.
+Se cierran técnicamente AUD-FUN-001 y AUD-DAT-002, ambos P2, con las pruebas de integración y navegador de la revisión funcional. En el corte de 3.5 permanecían **15 hallazgos abiertos (5 P1, 7 P2 y 3 P3)** y **diez controles pendientes**. El [expediente de 3.5](auditorias/etapa-3-5-integridad.md) registra [PR #189](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/189) y [PR #190](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/190) y las 501 comprobaciones. Desarrollo `f9c7a2c` y main `4774536` quedaron con contenido idéntico antes de la formalización documental. Sin despliegues. En ese corte quedaron bloqueadas las etapas 3.6 a 3.9 y las fases 4 y 5.
 
 ## Etapa 3.4 · Seguridad de dependencias cerrada técnicamente · 22 de diciembre de 2026
 
