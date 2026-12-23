@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Etapa 3.7 · Validación técnica local · 23 de diciembre de 2026
+
+[Resultados, datos y reservas de 3.7](auditorias/etapa-3-7-rendimiento-costos.md). Base `8eb7dca` en desarrollo y `a8852f6` en main tras #195 y #196. Revisión funcional `4623de9`. Sobre 230 pares de consultas sintéticas se observaron 72,5 % menos documentos y 52,0 % menos llamadas de lectura del SDK, con el mismo contenido comprobado de lista. Referencia obligatoria hasta 2 000 modelos y 15 000 activos. Prueba exploratoria hasta 5 000 y 30 000. Primera búsqueda proporcional al alcance, costos condicionados y autorización institucional de objetivos aún pendiente. [Seguimiento](auditorias/seguimiento-hallazgos.md) con 13 hallazgos abiertos, 5 cierres técnicos y 10 controles pendientes. Sin despliegue, migración ni acceso a datos reales. Las etapas 3.8 y 3.9 y fases 4 y 5 siguen bloqueadas.
+
 ## Etapa 3.6 · Cierre técnico · 23 de diciembre de 2026
 
 Se cierran técnicamente AUD-CAL-001 y AUD-CAL-002, ambos P2. De 18 hallazgos de origen, cinco tienen cierre técnico y **13 permanecen abiertos (5 P1, 5 P2 y 3 P3)**. Los **diez controles pendientes** conservan su estado. [Expediente con las series y los primeros intentos](auditorias/etapa-3-6-estabilidad-imagenes.md) y [seguimiento](auditorias/seguimiento-hallazgos.md). La revisión funcional 5acaaee acreditó dos series de diez, con 520 comprobaciones únicas. [PR #193](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/193) a desarrollo (9de9964) y [PR #194](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/194) a main (6bb17be) integraron contenido idéntico. Se verificaron las dos ramas antes de la formalización documental. No se publicó en Firebase. No se reabre 3.2 y permanecen bloqueadas 3.7 a 3.9 y las fases 4 y 5.

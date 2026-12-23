@@ -116,3 +116,7 @@ Protocolo de CA-19 propuesto para un entorno aislado con datos sintéticos, excl
 | Rendimiento y Firebase  | Antes de medir, fijar presupuesto por ruta para percentil 95, lecturas, operaciones de índice, invocaciones y bytes. Comparar 500, 736 y crecimiento con perfil, filtro y página equivalentes, en frío y repetición. Evidenciar consultas acotadas a página más control de continuación y referencias distintas solicitadas, sin barrido total por página o pulsación. Separar costo de conteos, registrar errores y validar contra los presupuestos aprobados en 3.7. |
 
 No aceptar como corrección un aumento de constante, un recorte en el navegador o la división de la futura carga en lotes. La comprobación local de capacidad y la posterior conciliación de DAT-5 con agregados de origen son evidencias diferentes.
+
+## Etapa 3.7 · Vigencia de límites
+
+El valor 500 de Modelos en el diagnóstico de 3.1 es histórico. Se mantienen las ventanas de 3.3 y el contrato de referencias fuera de página. Los otros cinco límites continúan vigentes. En el selector de campus para Áreas se rechaza el exceso antes de filtrar inactivos. Las altas de Categorías, Fabricantes, Áreas y Campus comprueban si alcanzaron el máximo mediante claves bajo la misma transacción. [Fronteras y resultados sintéticos de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md). No se determina el saldo del origen.

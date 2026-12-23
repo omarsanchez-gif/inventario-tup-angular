@@ -83,10 +83,16 @@ async function checkModels() {
     },
   };
   let prior = 0;
-  for (const n of [499, 500, 501, 5000]) {
+  for (const n of [499, 500, 501, 736, 5000]) {
     await seed('modelos_activos', prior + 1, n);
     prior = n;
+    const stamp = performance.now();
     const page = await listAssetModels(admin, { repository });
+    const firstMs = performance.now() - stamp;
+    const repeatedAt = performance.now();
+    const same = await listAssetModels(admin, { repository });
+    const repeatedMs = performance.now() - repeatedAt;
+    assert.deepEqual(page, same);
     assert.equal(page.items.length, 10);
     assert.equal(page.items[1].activo, false);
     const next = await listAssetModels(admin, { repository }, { cursor: page.next });
@@ -94,7 +100,17 @@ async function checkModels() {
     await assert.rejects(
       listAssetModels(admin, { repository }, { cursor: page.next, query: 'otra' }),
     );
-    console.log('models', n, 'first and next', sizes.slice(-2));
+    console.log(
+      'models',
+      n,
+      'first, repeat, next',
+      sizes.slice(-3),
+      'ms',
+      firstMs.toFixed(1),
+      repeatedMs.toFixed(1),
+      'bytes',
+      Buffer.byteLength(JSON.stringify(page)),
+    );
   }
   let cursor = null,
     reads = 0;
