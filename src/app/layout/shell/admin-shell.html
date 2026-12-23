@@ -1,25 +1,43 @@
 <div class="shell" [class.shell--navigation-open]="navigationOpen()">
-  @if (!desktop() && navigationOpen()) {
+  <button class="skip-content" type="button" [hidden]="mobileMenu()" (click)="main.focus()">
+    Saltar al contenido principal
+  </button>
+  @if (mobileMenu()) {
     <button
       class="navigation-backdrop"
       type="button"
-      aria-label="Cerrar menú principal"
+      tabindex="-1"
+      aria-label="Cerrar navegación"
       (click)="closeNavigationOnMobile()"
     ></button>
   }
 
-  <aside
+  <div
+    #sidebar
+    (keydown)="mobileMenu() && cycleFocus($event, sidebar)"
+    [attr.role]="mobileMenu() ? 'dialog' : 'complementary'"
+    [attr.aria-modal]="mobileMenu() ? 'true' : null"
     class="sidebar"
     id="navigation-sidebar"
     aria-label="Navegación principal"
     [attr.aria-hidden]="!navigationOpen()"
     [attr.inert]="navigationOpen() ? null : ''"
   >
-    <a class="brand" routerLink="/dashboard">
+    @if (mobileMenu()) {
+      <button
+        class="icon-button sidebar__close"
+        type="button"
+        aria-label="Cerrar menú principal"
+        (click)="closeNavigationOnMobile()"
+      >
+        <app-icon name="close" />
+      </button>
+    }
+    <a class="brand" routerLink="/dashboard" (click)="closeNavigationOnMobile()">
       <span class="brand__mark" aria-hidden="true">TUP</span>
       <span class="brand__name">Sistema de<br />Inventario TUP</span>
     </a>
-    <nav class="navigation">
+    <nav class="navigation" aria-label="Módulos">
       <a
         class="navigation__link"
         routerLink="/dashboard"
@@ -207,11 +225,12 @@
         </div>
       }
     </div>
-  </aside>
+  </div>
 
-  <div class="workspace">
+  <div class="workspace" [attr.inert]="mobileMenu() ? '' : null">
     <header class="topbar">
       <button
+        #menuButton
         class="icon-button topbar__menu"
         type="button"
         aria-controls="navigation-sidebar"
@@ -224,11 +243,15 @@
       </button>
       <span class="topbar__title">Sistema de Inventario TUP</span>
       <span class="topbar__spacer"></span>
-      <span class="avatar avatar--brand" aria-label="Usuario actual: {{ auth.user()?.nombre }}">
+      <span
+        class="avatar avatar--brand"
+        role="img"
+        aria-label="Usuario actual: {{ auth.user()?.nombre }}"
+      >
         {{ initials() }}
       </span>
     </header>
-    <main class="content" id="contenido-principal">
+    <main #main tabindex="-1" class="content" id="contenido-principal">
       <div class="content__inner"><router-outlet /></div>
     </main>
   </div>

@@ -3,7 +3,7 @@
   class="dialog"
   [class.dialog--wide]="wide()"
   aria-modal="true"
-  tabindex="-1"
+  (keydown)="cycleFocus($event, dialog)"
   [attr.aria-labelledby]="titleId"
   (cancel)="requestDismissal($event)"
   (click)="dismissFromBackdrop($event)"

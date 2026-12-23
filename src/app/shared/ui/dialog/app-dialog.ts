@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 
+import { cycleFocus } from '../cycle-focus';
 import { AppIcon } from '../icon/app-icon';
 
 let dialogSequence = 0;
@@ -33,6 +34,8 @@ export class AppDialog implements AfterViewInit, OnDestroy {
   readonly dismissed = output<void>();
   protected readonly titleId = `app-dialog-title-${++dialogSequence}`;
 
+  protected readonly cycleFocus = cycleFocus;
+
   ngAfterViewInit(): void {
     this.returnFocusTo =
       this.document.activeElement instanceof HTMLElement ? this.document.activeElement : null;
@@ -42,7 +45,15 @@ export class AppDialog implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     const element = this.dialog().nativeElement;
     if (element.open) element.close();
-    this.returnFocusTo?.focus();
+    const trigger = this.returnFocusTo;
+    if (trigger?.isConnected && trigger !== this.document.body && !trigger.matches(':disabled'))
+      trigger.focus();
+    // A mutation or a revocation may have removed the original row.
+    if (this.document.activeElement === this.document.body) {
+      this.document
+        .querySelector<HTMLElement>('dialog[open] button:enabled, main[tabindex="-1"]:not([inert])')
+        ?.focus({ preventScroll: true });
+    }
   }
 
   protected requestDismissal(event?: Event): void {
