@@ -1,3 +1,4 @@
+import { inventoryProjections } from './inventory-projection-cache.js';
 import { dateEvidence } from './custody-evidence.js';
 import {
   FieldPath,
@@ -17,7 +18,12 @@ import {
 } from './inventory-scope.js';
 
 import { documentLabels, type DeliveryScope } from './responsiva-scope.js';
-import { currentHolderNames, readLabels, searchInventory } from './inventory-search.js';
+import {
+  currentHolderNames,
+  readLabels,
+  searchInventory,
+  inventoryFields,
+} from './inventory-search.js';
 import { inventoryImageKey } from './inventory-image-key.js';
 import {
   inventoryCursorKey,
@@ -27,6 +33,7 @@ import {
 } from './inventory-page-cache.js';
 
 type Page = {
+  areas?: ReturnType<typeof areaOptions>;
   items: Awaited<ReturnType<typeof present>>;
   total: number;
   sinAreas: boolean;
@@ -72,6 +79,16 @@ function textValue(value: unknown) {
   return typeof value === 'string' ? value : null;
 }
 
+function areaOptions(areas: DocumentSnapshot[], campuses: Awaited<ReturnType<typeof names>>) {
+  return areas
+    .filter((a) => a.exists)
+    .map((a) => ({
+      id: a.id,
+      nombre: textValue(a.get('nombre')),
+      campus: textValue(campuses.get(a.get('campusId'))?.['codigo']),
+    }));
+}
+
 async function present(
   db: Firestore,
   tx: Transaction,
@@ -80,6 +97,7 @@ async function present(
   deliveryScope: DeliveryScope | undefined,
   scope?: DocumentSnapshot[],
   observe?: ObserveDocuments,
+  knownCampuses?: Awaited<ReturnType<typeof names>>,
 ) {
   observe?.(docs);
   const areas = scope
@@ -98,13 +116,14 @@ async function present(
       docs.map((d) => d.get('modeloId')),
       observe,
     ),
-    names(
-      db,
-      tx,
-      'campus',
-      docs.map((d) => areas.get(d.get('areaId'))?.['campusId']),
-      observe,
-    ),
+    knownCampuses ??
+      names(
+        db,
+        tx,
+        'campus',
+        docs.map((d) => areas.get(d.get('areaId'))?.['campusId']),
+        observe,
+      ),
     currentHolderNames(tx, docs, observe),
     documentLabels(
       db,
@@ -180,12 +199,19 @@ export async function consultInventory(
   db: Firestore,
   identity: AdminIdentity | null,
   raw: unknown,
+  session?: number,
 ) {
   if (!identity) throw new HttpsError('unauthenticated', 'Se requiere una sesión.');
   if (!identity.authorized) throw new HttpsError('permission-denied', 'Acceso denegado.');
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) invalid();
   const request = raw as Record<string, unknown>;
   const { operation, view, areaId, search = '', field = 'todos', cursor, id } = request;
+  const includeAreas = request['includeAreas'];
+  if (
+    includeAreas !== undefined &&
+    (includeAreas !== true || areaId !== undefined || operation !== 'list')
+  )
+    invalid();
   const soloMantenimiento = request['soloMantenimiento'];
   if (
     soloMantenimiento !== undefined &&
@@ -208,6 +234,7 @@ export async function consultInventory(
             'cursor',
             'pageSize',
             'soloMantenimiento',
+            'includeAreas',
           ];
   if (Object.keys(request).some((key) => !allowed.includes(key))) invalid();
   if (operation !== 'areas' && view !== 'activo' && view !== 'historico') invalid();
@@ -258,20 +285,16 @@ export async function consultInventory(
           : ids.length
             ? await tx.getAll(...ids.map((key) => db.collection('areas').doc(key)))
             : [];
-        const campuses = await names(
-          db,
-          tx,
-          'campus',
-          areas.map((a) => a.get('campusId')),
-        );
         return {
-          areas: areas
-            .filter((a) => a.exists)
-            .map((a) => ({
-              id: a.id,
-              nombre: textValue(a.get('nombre')),
-              campus: textValue(campuses.get(a.get('campusId'))?.['codigo']),
-            })),
+          areas: areaOptions(
+            areas,
+            await names(
+              db,
+              tx,
+              'campus',
+              areas.map((a) => a.get('campusId')),
+            ),
+          ),
         };
       }
       const types = inventoryViewTypes(view === 'historico' ? 'historico' : 'activo');
@@ -290,7 +313,7 @@ export async function consultInventory(
         const history = await tx.get(doc.ref.collection('custodias'));
         return {
           item: {
-            ...(await present(db, tx, [doc], true, deliveryScope))[0],
+            ...(await present(db, tx, [doc], true, deliveryScope, [area]))[0],
             historial: history.docs
               .map((record) => ({
                 id: record.id,
@@ -373,6 +396,8 @@ export async function consultInventory(
               cursor,
               pageSize,
               computerCategory,
+              session,
+              includeAreas,
             ])
           : null;
       if (cacheKey) {
@@ -385,10 +410,20 @@ export async function consultInventory(
       const { observe, save } = pages.collect(cacheKey);
       const finish = async (docs: DocumentSnapshot[], total: number, next: string[] | null) => {
         const seal = next && binding(next);
+        const campuses = includeAreas
+          ? await names(
+              db,
+              tx,
+              'campus',
+              areas.map((a) => a.get('campusId')),
+              observe,
+            )
+          : undefined;
         const page = {
-          items: await present(db, tx, docs, false, deliveryScope, areas, observe),
+          items: await present(db, tx, docs, false, deliveryScope, areas, observe, campuses),
           total,
           next: next && seal ? [...next, seal] : null,
+          ...(campuses ? { areas: areaOptions(areas, campuses) } : {}),
           sinAreas: !global && ids.length === 0,
         };
         if (view === 'activo') recordCache(save(page) ? 'miss' : 'bypass', search);
@@ -406,6 +441,14 @@ export async function consultInventory(
           observe,
           deliveryScope,
           computerCategory,
+          inventoryPageKey(profiles.docs[0]!, areas, [
+            identity.uid,
+            identity.role,
+            session,
+            view,
+            areaId,
+            computerCategory,
+          ]),
         );
         return finish(found.docs, found.total, found.next);
       }
@@ -415,6 +458,19 @@ export async function consultInventory(
       );
       const key = field === 'nombre' ? 'nombreClave' : 'placaClave';
       const prefix = normalizeInventoryKey(search);
+      const totalsKey =
+        view === 'activo' && areas.every((a) => a.get('revisionBusquedaActivos'))
+          ? inventoryPageKey(profiles.docs[0]!, areas, [
+              identity.uid,
+              identity.role,
+              session,
+              view,
+              areaId,
+              field,
+              prefix,
+              pageSize,
+            ])
+          : null;
       const batches = await Promise.all(
         types.flatMap((type) =>
           groups.map(async (group) => {
@@ -426,10 +482,13 @@ export async function consultInventory(
             const ordered = base.orderBy(key).orderBy(FieldPath.documentId());
             const page = Array.isArray(cursor) ? ordered.startAfter(cursor[0], cursor[1]) : ordered;
             const [records, total] = await Promise.all([
-              tx.get(page.limit(pageSize + 1)),
-              tx.get(ordered.count()),
+              tx.get(page.limit(pageSize + 1).select(...inventoryFields)),
+              inventoryProjections.read(
+                totalsKey ? JSON.stringify(['count', totalsKey, type, group]) : null,
+                async () => (await tx.get(ordered.count())).data().count,
+              ),
             ]);
-            return { docs: records.docs, total: total.data().count };
+            return { docs: records.docs, total };
           }),
         ),
       );

@@ -1,3 +1,4 @@
+import { modelRevision } from './model-page.js';
 import { createHash, randomUUID } from 'node:crypto';
 
 import {
@@ -900,6 +901,12 @@ function createImageService(
           if (previous) queueCleanup(transaction, documentId, previous);
           if (area)
             transaction.update(area, { revisionBusquedaActivos: FieldValue.serverTimestamp() });
+          else
+            transaction.set(
+              firestore.doc(modelRevision),
+              { revisionImagenes: FieldValue.serverTimestamp() },
+              { merge: true },
+            );
           if (receipt)
             transaction.create(receipt, {
               hash,
@@ -997,6 +1004,12 @@ function createImageService(
           queueCleanup(transaction, documentId, previous);
           if (area)
             transaction.update(area, { revisionBusquedaActivos: FieldValue.serverTimestamp() });
+          else
+            transaction.set(
+              firestore.doc(modelRevision),
+              { revisionImagenes: FieldValue.serverTimestamp() },
+              { merge: true },
+            );
           transaction.update(reference, {
             imagen: null,
             fechaActualizacion: FieldValue.serverTimestamp(),
