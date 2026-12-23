@@ -98,3 +98,7 @@ Verificar un único panel de cinco permisos, independencia de las lecturas y con
 ## Etapa 3.7 · Límites
 
 Verificar la capacidad del directorio sin almacenar usuarios en caché. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## Arranque de 3.7
+
+Extraer los controladores de acceso del índice manteniendo la implementación usada en descubrimiento. Separar las llamadas independientes en las pruebas sin anticipar la lectura concedida ni la revocación.

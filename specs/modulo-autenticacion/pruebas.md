@@ -60,3 +60,7 @@
 ## Evidencia de generación administrativa — 23 de noviembre de 2026
 
 - Sobre `161aabd271e2d6d79935b85470572a230097ae8b`, USR-041, USR-042 y LAY-033 aplicaron el contexto `captureAdminAccess` / `isAdminAccessCurrent` a Usuarios y comprobaron `admin → usuario → admin` sin cerrar la sesión ni rehabilitar datos, operaciones, diálogos o ruta anteriores.
+
+## Arranque de 3.7
+
+AUT-017. Iniciar el objetivo en proceso limpio, comprobar las exportaciones, la exclusión de módulos pesados y los límites de instancia. Validar el acceso autorizado, rechazo de lectura directa, revocación y actualización de permisos en los emuladores. [Incidencias y resultados](../auditorias/etapa-3-7-rendimiento-costos.md).

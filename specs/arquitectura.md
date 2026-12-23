@@ -223,3 +223,7 @@ Un solo protocolo de escritura privada por titular, verificación de nativo y de
 [ADR-012](decisiones/ADR-012-proyecciones-inventario.md) regula el ahorro en búsqueda y los límites de memoria. La lectura normal usa el cursor existente. No se altera la configuración de Functions ni la retención.
 
 [Expediente de 3.7](auditorias/etapa-3-7-rendimiento-costos.md).
+
+## Inicio dirigido de autorización y usuarios en 3.7
+
+El empaquetador de ACT-025 también genera users.bundle.mjs. El punto de entrada dirige bootstrapAuthorization, listAuthorizedUsers y setAuthorizedUserPermissions a una exportación única. El índice conserva el catálogo completo para descubrimiento. No se crean Functions ni se elevan mínimos.

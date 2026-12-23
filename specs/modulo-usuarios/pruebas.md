@@ -165,3 +165,7 @@ Al volver a abrir el perfil en staging, los dos paneles explicaban el acceso per
 ## Etapa 3.7 · Límites
 
 Ejecutar `validate-catalog-bounds-3-7.mjs` con 499, 500 y 501 registros. Comprobar inactivos, alta al límite y rechazo explícito del exceso. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## Arranque de 3.7
+
+AUT-017 y USR-022 validan paquetes dirigidos en procesos nuevos y confrontan autorización, concesión, lecturas, rechazo de modificación y revocación. Mantener los tiempos originales de 15 y 20 segundos y no solapar cambios de permisos.

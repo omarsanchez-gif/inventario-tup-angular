@@ -195,3 +195,7 @@ Un perfil activo vinculado puede entrar en Mis responsivas y Mis mantenimientos 
 ## Etapa 3.7 · Límites
 
 Usuarios conserva el límite institucional de 500 incluyendo inactivos. La paginación local requiere el conjunto administrativo ordenado y comprobado. El exceso se informa explícitamente. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## Arranque de 3.7
+
+El proceso de listAuthorizedUsers y setAuthorizedUserPermissions conserva las comprobaciones, transacciones y errores canónicos al arrancar de manera independiente. No almacenar decisiones de autorización en caché.

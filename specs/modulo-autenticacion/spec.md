@@ -51,3 +51,7 @@ Registro público, contraseña, MFA, otros proveedores, invitaciones y alcance p
 ## Compatibilidad del mapa de cinco módulos
 
 `bootstrapAuthorization` entrega el mapa sanitizado de Categorías, Fabricantes, Modelos de activos, Campus y Áreas. Para un perfil `usuario` anterior sin `permisos.areas`, la respuesta contiene `areas: []`; `admin` recibe las cinco capacidades completas por rol. Los Custom Claims permanecen limitados a `authorized` y `role`. La reconciliación de una reducción de Áreas usa las generaciones de `SessionScope` y nunca rehabilita respuestas de una concesión anterior.
+
+## Arranque de 3.7
+
+La autorización inicial mantiene la solicitud vacía, los claims y el perfil canónico del servidor. Su proceso dirigido carga únicamente el objetivo solicitado con las dependencias de acceso. No inicializar imágenes, documentos ni correo.
