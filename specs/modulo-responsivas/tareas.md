@@ -131,3 +131,7 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 ## Etapa 3.5 · CA-08 y AUD-DAT-002
 
 - [x] Conservar el contexto de campus y área de la entrega, sin regenerar emisiones o firmas.
+
+## 3.6 · Estabilidad documental
+
+Acreditar E1605 y R4-15 con devolución real en emuladores, sin emisión para el ejemplar devuelto. Identificar la respuesta de lista y probar historial, foco durante búsqueda, filtros y descarte de respuestas obsoletas. Conservar el ciclo PDF de R4-00 y la reserva R4-01.

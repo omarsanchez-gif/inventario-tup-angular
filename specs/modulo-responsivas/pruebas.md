@@ -411,3 +411,7 @@ La entrega siguió pendiente, sin folio ni emisión. Se cotejaron las marcas de 
 ## Etapa 3.5 · CA-08 y AUD-DAT-002
 
 `users-emulator.spec.ts` RESP-019 compara el PDF tras traslado y baja, deniega consulta al área de destino y mantiene la historia del receptor.
+
+## 3.6 · RESP-013, RESP-018, RESP-021, RESP-029 y RESP-033
+
+La devolución de R4-15 se contrasta con su operación, activo, vínculo de custodia, expediente sin emisión, consulta exacta de página uno y dos eventos ordenados. Las otras entregas mantienen la generación, descarga, firma, anulación y sustitución. Prueba de señal con respuesta invertida y foco durante los 300 ms de búsqueda. Las diez repeticiones conjuntas cuentan como diez recorridos y un caso único. [Diagnóstico](../auditorias/etapa-3-6-estabilidad-imagenes.md).

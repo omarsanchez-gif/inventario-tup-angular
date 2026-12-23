@@ -5,6 +5,7 @@ import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 export async function seedPending(
   db: Firestore,
   delivery = Timestamp.fromDate(new Date('2026-12-08T04:30:00Z')),
+  returnInBrowser = false,
 ) {
   if (db.projectId !== 'demo-inventario-tup' || !process.env.FIRESTORE_EMULATOR_HOST)
     throw new Error('Se requiere el emulador');
@@ -48,8 +49,8 @@ export async function seedPending(
       modeloId: model,
       tipoEstado: 'deployable',
       estado: 'Utilizable',
-      asignado: i !== 14,
-      custodiaId: i === 14 ? null : custody,
+      asignado: i !== 14 && (i !== 15 || returnInBrowser),
+      custodiaId: i === 14 || (i === 15 && !returnInBrowser) ? null : custody,
       notas: 'privadas',
       responsableNombre: 'Persona QA',
     });
@@ -71,7 +72,7 @@ export async function seedPending(
       modeloId: model,
       modeloNombre: 'Modelo cuatro',
       responsivaId: required ? id : null,
-      ...(i === 15 ? { fechaDevolucion: Timestamp.now() } : {}),
+      ...(i === 15 && !returnInBrowser ? { fechaDevolucion: Timestamp.now() } : {}),
     });
     if (required)
       put('responsivas/' + id, {
@@ -92,6 +93,10 @@ export async function seedPending(
     category,
     async cleanup() {
       const remove = db.batch();
+      if (returnInBrowser) {
+        const requests = await db.collection('activos/r4-asset-15/operaciones_custodia').get();
+        for (const request of requests.docs) remove.delete(request.ref);
+      }
       for (const path of paths) remove.delete(db.doc(path));
       await remove.commit();
     },

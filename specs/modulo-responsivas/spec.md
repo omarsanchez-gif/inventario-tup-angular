@@ -164,3 +164,7 @@ Ver generales y Anular en el área original permiten anular una emisión por fir
 ## Etapa 3.5 · CA-08 y AUD-DAT-002
 
 La consulta general conserva el área original de entrega y requiere la operación autorizada y cobertura aún vigente, incluso al retirar el área. La consulta personal conserva su contrato independiente. El traslado no modifica originales ni concede acceso al destino.
+
+## 3.6 · RN-RESP-016
+
+Una devolución confirmada sin emisión muestra una única custodia cerrada, estado «Cerrada sin emisión» e historial con devolución. Filtros de búsqueda y custodia se aplican juntos desde página uno, incluso si llegan respuestas invertidas. El PDF conserva la imagen del modelo y las emisiones previas.

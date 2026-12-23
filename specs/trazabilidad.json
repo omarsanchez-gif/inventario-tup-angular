@@ -1110,6 +1110,22 @@
       "command": "firebase deploy --only functions:setAssetModelImage,functions:removeAssetModelImage,functions:deleteAssetModel --project staging; firebase deploy --only hosting --project staging; remote technical verification",
       "result": "Tres Functions ACTIVE en nodejs22/us-central1 y HTTP 401 anónimo; Hosting HTTP 200 con main-HXAPQR7E.js y styles-TYZCJRJC.css idénticos al build local. Sin aceptación autenticada nueva.",
       "criteria": []
+    },
+    {
+      "id": "fotos-integridad-5acaaee",
+      "sha": "5acaaee4dc1fc1cf581ac6810f80dad029b2b489",
+      "status": "passed",
+      "command": "npm run test:emulators (suites en demo) y 10 ejecuciones de asset-model-images-emulator y asset-model-storage-emulator con --retry=0",
+      "result": "25 pruebas de imágenes por proceso, 10/10 directos. Firestore con FakeBucket y Storage Emulator. Generaciones, integridad, sustitución y recuperación documentadas en specs/auditorias/etapa-3-6-estabilidad-imagenes.md.",
+      "criteria": ["MOD-036", "MOD-049", "MOD-063", "ACT-021"]
+    },
+    {
+      "id": "custodia-estado-5acaaee",
+      "sha": "5acaaee4dc1fc1cf581ac6810f80dad029b2b489",
+      "status": "passed",
+      "command": "npm run test:e2e -- --grep RESP-021 --repeat-each=10 --retries=0 --reporter=list",
+      "result": "10/10 recorridos conjuntos de E1605 y R4-15 en Chromium y emuladores. Coinciden devolución, custodia, expediente, filtro, fila e historial. Evidencia local complementaria a los cortes anteriores.",
+      "criteria": ["RESP-021", "RESP-018", "RESP-013", "RESP-029", "RESP-033"]
     }
   ],
   "entries": [
@@ -1669,7 +1685,11 @@
       "requirement": "RN-RESP-017",
       "criterion": "RESP-021",
       "verification": "emulator",
-      "tests": ["functions/src/users-emulator.spec.ts", "e2e/inventory.spec.ts"],
+      "tests": [
+        "functions/src/users-emulator.spec.ts",
+        "e2e/inventory.spec.ts",
+        "src/app/features/responsivas/responsivas.facade.spec.ts"
+      ],
       "state": "deployed-staging",
       "evidenceId": "devoluciones-anulaciones-6d7e9e6"
     },
@@ -2030,7 +2050,8 @@
       "tests": [
         "src/app/features/inventory/inventory.facade.spec.ts",
         "functions/src/users-emulator.spec.ts",
-        "e2e/inventory.spec.ts"
+        "e2e/inventory.spec.ts",
+        "functions/src/inventory-photo-resolver.spec.ts"
       ],
       "state": "deployed-staging",
       "evidenceId": "miniaturas-30112c6"
@@ -2295,7 +2316,7 @@
       "verification": "emulator",
       "tests": ["functions/src/asset-model-images-emulator.spec.ts"],
       "state": "verified-local",
-      "evidenceId": "emulators-1706695"
+      "evidenceId": "fotos-integridad-5acaaee"
     },
     {
       "requirement": "RN-MOD-021",
@@ -2399,7 +2420,7 @@
       "verification": "emulator",
       "tests": ["functions/src/asset-model-storage-emulator.spec.ts"],
       "state": "verified-local",
-      "evidenceId": "emulators-1706695"
+      "evidenceId": "fotos-integridad-5acaaee"
     },
     {
       "requirement": "RN-MOD-027",
@@ -3310,7 +3331,7 @@
       "verification": "emulator",
       "tests": ["functions/src/asset-model-images-emulator.spec.ts"],
       "state": "verified-local",
-      "evidenceId": "image-cleanup-emulator-161aabd"
+      "evidenceId": "fotos-integridad-5acaaee"
     }
   ]
 }

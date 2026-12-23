@@ -12,6 +12,9 @@ export interface AssetModelImageInput {
   readonly fileName: string;
   readonly contentType: string;
   readonly bytes: Buffer;
+  readonly operationId?: string;
+  readonly sourceRef?: string;
+  readonly expectedVersion?: string;
 }
 
 export interface AssetModelImageAccess {
@@ -40,6 +43,12 @@ const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const ALLOWED_CONTENT_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
 function decodeBase64(value: unknown): Buffer {
+  if (typeof value === 'string' && value.length > 4 * Math.ceil(MAX_IMAGE_BYTES / 3))
+    throw new AdminAssetModelsError(
+      'asset-model-image-too-large',
+      'invalid-argument',
+      'La imagen supera 2 MiB.',
+    );
   if (typeof value !== 'string' || !value || !/^[A-Za-z0-9+/]+={0,2}$/u.test(value)) {
     throw new AdminAssetModelsError(
       'asset-model-image-invalid',
@@ -72,7 +81,20 @@ export async function setAssetModelImage(
 ) {
   const requester = await requireAssetModelAdmin(identity, dependencies, 'editar');
   const request = assetModelRequestObject(data);
-  allowAssetModelFields(request, ['documentId', 'fileName', 'contentType', 'base64']);
+  allowAssetModelFields(request, [
+    'documentId',
+    'fileName',
+    'contentType',
+    'base64',
+    'operationId',
+  ]);
+  const operationId = request['operationId'];
+  if (
+    operationId !== undefined &&
+    (typeof operationId !== 'string' ||
+      !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/iu.test(operationId))
+  )
+    throw new AdminAssetModelsError('invalid-argument', 'invalid-argument', 'Operación inválida.');
   const documentId = assetModelDocumentId(request['documentId']);
   if (typeof request['fileName'] !== 'string' || !request['fileName'].trim()) {
     throw new AdminAssetModelsError(
@@ -95,6 +117,7 @@ export async function setAssetModelImage(
     fileName: request['fileName'].trim().slice(0, 255),
     contentType: request['contentType'],
     bytes: decodeBase64(request['base64']),
+    ...(operationId ? { operationId } : {}),
   });
   return { documentId, status: 'completed' as const };
 }

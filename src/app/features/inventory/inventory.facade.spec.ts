@@ -98,6 +98,26 @@ describe('ACT-021 miniaturas de Activos', () => {
     await load(['a']);
     expect(thumbnails).toHaveBeenCalledTimes(2);
   });
+  it('distingue al titular, descarta alternativas por daño y no cruza claves del mismo lote', async () => {
+    const { load, facade, thumbnails } = setup();
+    thumbnails.mockResolvedValueOnce([{ ids: ['0', '1'], webp: 'compartida', keys: ['a', 'b'] }]);
+    await load(['a', 'b']);
+    await load(['b', 'a']);
+    expect(thumbnails).toHaveBeenCalledTimes(1);
+    thumbnails.mockResolvedValueOnce([
+      { ids: ['0'], webp: 'privada', imagenClave: 'c', individual: true, noCache: true },
+      { ids: ['1'], webp: '', fallback: true },
+    ]);
+    await load(['c', 'd']);
+    expect(facade.individual().has('0')).toBe(true);
+    expect(facade.defaults().has('1')).toBe(true);
+    thumbnails.mockResolvedValueOnce([{ ids: ['0'], webp: 'modelo', imagenClave: 'c' }]);
+    await load(['c']);
+    expect(facade.images()['0']).toContain('modelo');
+    expect(facade.individual().size).toBe(0);
+    expect(facade.defaults().size).toBe(0);
+    expect(thumbnails).toHaveBeenCalledTimes(3);
+  });
   it('conserva las 32 más recientes', () => {
     setup();
     const cache = TestBed.inject(InventoryImageCache);

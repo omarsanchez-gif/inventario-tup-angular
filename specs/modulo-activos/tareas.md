@@ -89,3 +89,7 @@ La integración del historial en ambas fichas se sigue en [Mantenimiento, etapa 
 ## Etapa 3.5 · CA-08, CA-20 y CA-21
 
 - [x] Actualizar contrato del cursor y del destino, conservar el recibo idempotente y la evidencia territorial de entrega, traslado y devolución. Proteger edición y cambio simple de estado.
+
+## 3.6 · CA-16
+
+Mantener el lote de ACT-024 y la invalidación de ACT-021. Resolver por titular y área, revalidar tras Storage, adaptar el texto alternativo y mostrar marcador institucional. La consulta secundaria queda pendiente. [Expediente](../auditorias/etapa-3-6-estabilidad-imagenes.md).

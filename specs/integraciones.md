@@ -298,3 +298,9 @@ Etapa 12, RN-MAN-029 a RN-MAN-031. El aviso de conclusión se simula siempre en 
 **Mis mantenimientos.** La callable `listMaintenanceVisits` admite `operation: 'listMine'` con `vista` (programadas o realizadas), `page` y `search`. Devuelve solo la página del titular, el total personal filtrado y la página efectiva según [RN-MAN-032 a RN-MAN-035](modulo-mantenimiento/spec.md#etapa-13-mis-mantenimientos). El enlace usa la invitación vigente de la etapa 10. La consulta no envía correo.
 
 **Historial en Activos.** `listMaintenanceVisits` acepta `operation: 'assetHistory'`, `activoId`, `view` (activo o historico) y `page` entera positiva. Devuelve `programada` (fecha y franja opcional o null si no hay visita), `items`, `total` de cierres visibles y `page` efectiva según [RN-MAN-037](modulo-mantenimiento/spec.md#etapa-14-historial-en-activos). No invoca el envío de avisos.
+
+## 3.6 · Fotografías
+
+Sin ampliar las entradas de las callables de consulta. Resolver por lote, sin originales, dentro de cada vista. Los bytes WebP de una alternativa por daño no se reutilizan al volver a consultar. El acceso de los PDF no cambia. La incorporación individual es una primitiva interna, sin abrir otro acceso de importación.
+
+setAssetModelImage admite además operationId opcional en formato UUID. La aplicación envía una identidad de operación por solicitud. Repetir la misma operación con los mismos bytes no publica otra versión. Un identificador con otra huella se rechaza. El servicio interno privado permite preserve, reconcile y repair sin exponerlos como callables.

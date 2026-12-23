@@ -508,16 +508,18 @@
         width="48"
         height="48"
         [src]="url"
-        [alt]="'Imagen del modelo ' + (item.modelo || '')"
+        [alt]="
+          inventory.individual().has(item.id)
+            ? 'Fotografía del activo ' + item.placa
+            : 'Imagen del modelo ' + (item.modelo || '')
+        "
         (error)="inventory.hideImage(item.id)"
       />
+    } @else if (!item.tieneImagen || inventory.defaults().has(item.id)) {
+      <img class="model-image" width="48" height="48" src="/sin-imagen.svg" alt="Sin imagen" />
     } @else {
       <span class="model-image-placeholder">{{
-        item.tieneImagen
-          ? inventory.imagesLoading()
-            ? 'Cargando…'
-            : 'No disponible'
-          : 'Sin imagen'
+        inventory.imagesLoading() ? 'Cargando…' : 'No disponible'
       }}</span>
     }
   </ng-template>

@@ -154,14 +154,29 @@ export class InventoryGateway {
     await stagingCallable(this.functions, 'manageInventoryCustody')(input);
   }
   async thumbnails(view: InventoryView, ids: string[]) {
-    type Thumbnails = { images: { ids: string[]; webp: string; imagenClave?: string }[] };
+    type Thumbnails = {
+      defaults?: string[];
+      images: {
+        ids: string[];
+        webp: string;
+        imagenClave?: string;
+        keys?: string[];
+        individual?: boolean;
+        noCache?: boolean;
+        fallback?: boolean;
+      }[];
+    };
+    function images({ images, defaults }: Thumbnails) {
+      if (defaults?.length) images.push({ ids: defaults, webp: '', fallback: true });
+      return images;
+    }
     if (view === 'activo')
-      return (await this.read<Thumbnails>({ operation: 'thumbnails', ids })).images;
+      return images(await this.read<Thumbnails>({ operation: 'thumbnails', ids }));
     const historical = catalogReadCallable<object, Thumbnails>(
       this.functions,
       'getInventoryAssetThumbnails',
     );
-    return (await historical({ view, ids })).data.images;
+    return images((await historical({ view, ids })).data);
   }
   async prepareEdit(id: string, page: object = {}) {
     return (

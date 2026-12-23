@@ -134,7 +134,7 @@ async function present(
       area = areas.get(a['areaId']),
       model = models.get(a['modeloId']);
     const image = model?.['imagen'];
-    const tieneImagen = validDocumentId(image?.version);
+    const tieneImagen = image != null || a['imagen'] != null;
     const value = {
       id: doc.id,
       custodiaId: a['custodiaId'] ?? null,
@@ -151,7 +151,7 @@ async function present(
       modelo: textValue(model?.['nombre']),
       tieneImagen,
       ...(tieneImagen && a['tipoEstado'] !== 'archived'
-        ? { imagenClave: inventoryImageKey(a['modeloId'], image) }
+        ? { imagenClave: inventoryImageKey(doc.id, a, image) }
         : {}),
     };
     if (!detail) return value;

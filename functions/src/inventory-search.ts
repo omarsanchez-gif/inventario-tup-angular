@@ -13,6 +13,7 @@ type Row = {
   custodiaId: unknown;
   areaId: string;
   modeloId: string;
+  individual: boolean;
   placaClave: string;
   text: string;
 };
@@ -98,6 +99,7 @@ async function areaRows(
               'custodiaId',
               'asignado',
               'responsableNombre',
+              'imagen.version',
             ]
           : ['placaClave', 'modeloId']),
       ),
@@ -112,6 +114,7 @@ async function areaRows(
     areaId: area.id,
     custodiaId: doc.get('custodiaId'),
     modeloId: doc.get('modeloId'),
+    individual: !!doc.get('imagen.version'),
     placaClave: doc.get('placaClave') ?? '',
     text: [
       doc.get('placa'),
@@ -193,12 +196,8 @@ export async function searchInventory(
   const eligibleModels = computerCategory
     ? new Set(models.filter((m) => m.get('categoriaId') === computerCategory).map((m) => m.id))
     : undefined;
-  const modelNames = new Map(
-    models.map((m) => [
-      m.id,
-      normalized(m.get('nombre')) + ' ' + (m.get('imagen.version') ? 'con imagen' : 'sin imagen'),
-    ]),
-  );
+  const modelNames = new Map(models.map((m) => [m.id, normalized(m.get('nombre'))]));
+  const withPhoto = new Set(models.filter((m) => m.get('imagen.version')).map((m) => m.id));
   const codes = new Map(campuses.map((c) => [c.id, normalized(c.get('codigo'))]));
   const areaNames = new Map(
     areas.map((a) => [
@@ -220,7 +219,8 @@ export async function searchInventory(
       const text = [
         row.text,
         normalized(labels?.get(row.id)),
-        modelNames.get(row.modeloId) ?? 'sin imagen',
+        modelNames.get(row.modeloId) ?? '',
+        row.individual || withPhoto.has(row.modeloId) ? 'con imagen' : 'sin imagen',
         areaNames.get(row.areaId),
       ].join(' ');
       return words.every((w) => text.includes(w));

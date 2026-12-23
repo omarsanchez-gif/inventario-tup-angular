@@ -33,6 +33,35 @@ describe('RESP-010 consulta general', () => {
     TestBed.tick();
     return { facade, user, allowed, list, detail, preview, issue, recover };
   }
+  it('RESP-021 conserva la última búsqueda de cerradas aun con foco y respuestas invertidas', async () => {
+    vi.useFakeTimers();
+    try {
+      const { facade, list } = setup();
+      await facade.list(2);
+      let finish!: (result: object) => void;
+      list.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+      facade.change({ vista: 'cerradas', estado: 'pendiente' });
+      list.mockResolvedValueOnce({ total: 1, page: 1, items: [{ placa: 'R4-15' }] });
+      facade.change({ search: 'R4-15' }, true);
+      facade.refresh();
+      const count = list.mock.calls.length;
+      await vi.advanceTimersByTimeAsync(300);
+      expect(list.mock.calls.length).toBe(count + 1);
+      expect(list).toHaveBeenLastCalledWith(
+        expect.objectContaining({ vista: 'cerradas', search: 'R4-15' }),
+        1,
+      );
+      finish({ items: [], page: 2, total: 0 });
+      await Promise.resolve();
+      expect(facade.results()?.items[0]?.placa).toBe('R4-15');
+      expect(facade.loading()).toBe(false);
+      facade.reset();
+      expect(facade.filtered()).toBe(false);
+      expect(list).toHaveBeenLastCalledWith(facade.filters(), 1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('RESP-033 bloquea accesorios vacíos localmente y conserva la recuperación de folios', async () => {
     const { facade, preview, issue, recover } = setup();
     const row = {
