@@ -20,6 +20,10 @@ let dialogSequence = 0;
   selector: 'app-dialog',
   imports: [AppIcon],
   templateUrl: './app-dialog.html',
+  host: {
+    '(click)': 'dismissFromBackdrop($event)',
+    '(keydown)': 'onDialogKey($event)',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppDialog implements AfterViewInit, OnDestroy {
@@ -34,7 +38,11 @@ export class AppDialog implements AfterViewInit, OnDestroy {
   readonly dismissed = output<void>();
   protected readonly titleId = `app-dialog-title-${++dialogSequence}`;
 
-  protected readonly cycleFocus = cycleFocus;
+  protected onDialogKey(event: KeyboardEvent): void {
+    if (event.defaultPrevented) return;
+    if (event.key === 'Escape') this.requestDismissal(event);
+    else cycleFocus(event, this.dialog().nativeElement);
+  }
 
   ngAfterViewInit(): void {
     this.returnFocusTo =

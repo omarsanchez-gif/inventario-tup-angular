@@ -43,3 +43,5 @@ En la base apareció una alta de desarrollo en `domutils` 4.0.2. Se fijó 4.1.0 
 ## CAL-012 · Comprobaciones
 
 Medir las mismas rutas y anchos antes y después. Contrastar DOM, árbol accesible, teclado, estilos calculados y capturas. Comprobar los entregables generados y cada ruta de CI. No deducir conformidad WCAG de los resultados automáticos.
+
+La [bitácora de CAL-012](../auditorias/etapa-3-8-accesibilidad-documentacion.md) separa los casos únicos de las mediciones adicionales. Las pruebas de entrada son `app-pagination.spec.ts` y los dos escenarios CAL-012 de `e2e/inventory.spec.ts`. Verificar los avisos con `node scripts/inventario-atribuciones.mjs --check` después de las compilaciones documentadas.

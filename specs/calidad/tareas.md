@@ -18,3 +18,6 @@
 ## CAL-012 · Alcance de 3.8
 
 Inventariar riesgos transversales, corregir primitivas y consumidores, probar con información sintética, conciliar entregas, responsabilidades y avisos sin cambiar permisos, operación ni despliegues.
+
+- [x] Registrar diagnóstico y correcciones de componentes, pruebas, mapa de responsabilidades, continuidad y procedencia en el [expediente](../auditorias/etapa-3-8-accesibilidad-documentacion.md).
+- [ ] Acreditar lector real y comprobaciones manuales restantes, derechos y excepciones de distribución y decisión institucional DOC-5.
