@@ -199,3 +199,7 @@ Usuarios conserva el límite institucional de 500 incluyendo inactivos. La pagin
 ## Arranque de 3.7
 
 El proceso de listAuthorizedUsers y setAuthorizedUserPermissions conserva las comprobaciones, transacciones y errores canónicos al arrancar de manera independiente. No almacenar decisiones de autorización en caché.
+
+## CAL-012 · Accesibilidad transversal
+
+Vincular los mensajes de nombre y correo a sus campos tras interacción, retirar el vínculo al corregirlos y dar acceso de teclado a la tabla. [Criterios y límites](../calidad/spec.md).

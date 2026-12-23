@@ -197,3 +197,7 @@ Programadas sigue el área actual. Por regularizar identifica reservas anteriore
 El selector de computadoras conserva categoría configurada, autorización y filtros. La reutilización de referencias se limita al contexto verificado de Activos.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Accesibilidad transversal
+
+Identificar tablas de programación, generales y personales. El texto del botón para recuperar borradores identifica la versión. Permitir ajuste del acceso a programar al ampliar el texto. [Criterios y límites](../calidad/spec.md).

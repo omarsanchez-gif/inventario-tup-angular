@@ -33,7 +33,12 @@
           </p>
         }
         @if (result.items.length) {
-          <div class="data-table-region">
+          <div
+            class="data-table-region"
+            tabindex="0"
+            role="region"
+            aria-label="Tabla desplazable · Historial de mantenimiento"
+          >
             <table class="data-table" aria-label="Mantenimientos realizados">
               <thead>
                 <tr>

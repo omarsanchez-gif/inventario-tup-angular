@@ -358,6 +358,54 @@ test('MOD-041 recovers an image failure without creating the model twice', async
   expect(createCalls).toBe(1);
 });
 
+test('CAL-012 traps both dialog boundaries, explains an invalid field and restores focus', async ({
+  page,
+}) => {
+  await login(page);
+  await page.getByRole('button', { name: 'Configuraciones' }).press('Enter');
+  await page.getByRole('link', { name: 'Categorías' }).press('Enter');
+  const trigger = page.getByRole('button', { name: 'Nueva categoría' });
+  await trigger.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Nueva categoría' });
+  const close = dialog.getByRole('button', { name: 'Cerrar diálogo' });
+  const save = dialog.getByRole('button', { name: 'Guardar categoría' });
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(save).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await save.press('Space');
+  const name = dialog.getByLabel('Nombre de la categoría');
+  await expect(name).toHaveAttribute('aria-invalid', 'true');
+  await expect(name).toHaveAccessibleDescription(/Capture un nombre/u);
+  await name.fill('Ejemplo local');
+  await expect(name).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(name).not.toHaveAttribute('aria-describedby', /.+/u);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
+
+test('CAL-012 skips the navigation and isolates the mobile drawer at 320 px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await login(page);
+  await page.getByRole('button', { name: 'Saltar al contenido principal' }).press('Enter');
+  const main = page.getByRole('main');
+  await expect(main).toBeFocused();
+  const menu = page.getByRole('button', { name: 'Mostrar menú principal' });
+  await menu.press('Space');
+  const drawer = page.getByRole('dialog', { name: 'Navegación principal' });
+  await expect(drawer).toBeVisible();
+  await expect(main).toHaveCount(0);
+  const close = drawer.getByRole('button', { name: 'Cerrar menú principal' });
+  await close.press('Shift+Tab');
+  await expect(drawer.locator(':focus')).toHaveCount(1);
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(main).toBeVisible();
+});
+
 test('LAY-020 keeps mobile navigation and forms usable at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await login(page);

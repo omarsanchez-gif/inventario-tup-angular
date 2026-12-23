@@ -421,3 +421,7 @@ La devolución de R4-15 se contrasta con su operación, activo, vínculo de cust
 Verificar listados con y sin texto, marca en ficha, búsquedas por folio previo, filtros de estado, área y categoría.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Regresión
+
+Revisar borrador, selección, emisión y listado personal manteniendo los permisos actuales. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).

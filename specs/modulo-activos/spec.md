@@ -251,3 +251,7 @@ RN-ACT-010 se amplía en tabla y ficha. Seleccionar miniatura válida del modelo
 La apertura sin filtro de área permite recibir las opciones en la misma consulta. Se comparten solo proyecciones verificadas de bienes y referencias de modelos según ADR-012. Cada búsqueda conserva sus términos, total, orden por placa e ID y posición. Histórico permanece independiente.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Accesibilidad transversal
+
+Describir errores por campo y fechas desconocidas. En Activos, Histórico e historial de mantenimiento, conservar la tabla desplazable por teclado y comunicar la falta de operación sin depender del guion. [Criterios y límites](../calidad/spec.md).

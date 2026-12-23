@@ -50,3 +50,7 @@
 ## Etapa 3.7 · Límites
 
 Reducir los campos transferidos en el control de capacidad del alta sin alterar el bloqueo transaccional. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Aplicación
+
+- [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.

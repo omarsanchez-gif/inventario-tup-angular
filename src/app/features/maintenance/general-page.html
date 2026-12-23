@@ -131,7 +131,12 @@
     @if (result.sinAreas) {
       <p role="status">No tiene áreas asignadas para consultar mantenimientos generales.</p>
     } @else if (result.items.length) {
-      <div class="card data-table-region">
+      <div
+        class="card data-table-region"
+        tabindex="0"
+        role="region"
+        aria-label="Tabla desplazable · Mantenimientos generales"
+      >
         <table
           class="data-table"
           [attr.aria-label]="completed ? 'Visitas realizadas' : 'Visitas programadas'"

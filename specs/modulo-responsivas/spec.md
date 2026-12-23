@@ -174,3 +174,7 @@ Una devolución confirmada sin emisión muestra una única custodia cerrada, est
 El listado sin texto conserva opciones, visibilidad por área de entrega, filtros y totales sin resolver la marca que solo requieren el detalle y la búsqueda.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Accesibilidad transversal
+
+Distinguir las tablas personal, general y de versiones. Mantener visible el nombre accesible completo al recuperar una versión. [Criterios y límites](../calidad/spec.md).

@@ -431,3 +431,7 @@ Probar las combinaciones de DEC-MIG-014 en inventory-photo-resolver.spec.ts. Exi
 Verificar carga con áreas y filtro, vencimiento, concurrencia, cambio de versiones, revocación, búsquedas multicolumna y acceso con cero áreas. Contrastar ambos inventarios y cada tamaño con la matriz E/C.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Regresión
+
+Probar creación, edición, consulta, imagen alternativa, custodia y consulta histórica sin variar los filtros de alcance. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).

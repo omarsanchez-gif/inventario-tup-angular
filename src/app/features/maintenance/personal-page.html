@@ -47,7 +47,12 @@
     </button>
   } @else if (vm.result(); as result) {
     @if (result.items.length) {
-      <div class="card data-table-region">
+      <div
+        class="card data-table-region"
+        tabindex="0"
+        role="region"
+        aria-label="Tabla desplazable · Mis mantenimientos"
+      >
         <table
           class="data-table"
           [attr.aria-label]="completed ? 'Mis visitas realizadas' : 'Mis visitas programadas'"

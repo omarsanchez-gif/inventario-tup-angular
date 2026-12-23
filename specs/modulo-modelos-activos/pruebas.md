@@ -214,3 +214,7 @@ En asset-model-images-emulator.spec.ts verificar ahora tres objetos, misma entra
 Probar seleccionado dentro y fuera de ventana, fronteras de 500, versión de imagen y búsqueda progresiva del último modelo en los cinco tamaños.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Regresión
+
+Revisar nombre, categoría, fabricante, número y notas en el formulario y el recorrido de la tabla con encabezados. Conservar búsqueda y alcance de consulta. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).

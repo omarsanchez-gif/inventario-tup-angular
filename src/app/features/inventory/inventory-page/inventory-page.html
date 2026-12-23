@@ -328,9 +328,9 @@
         <dt>Precio de compra</dt>
         <dd>{{ item.precioCompra ?? '—' }}</dd>
         <dt>Fecha de compra</dt>
-        <dd>{{ item.fechaCompra ?? '—' }}</dd>
+        <dd>{{ item.fechaCompra ?? 'Fecha no registrada' }}</dd>
         <dt>Última verificación física</dt>
-        <dd>{{ item.fechaVerificacion ?? '—' }}</dd>
+        <dd>{{ item.fechaVerificacion ?? 'Fecha no registrada' }}</dd>
       </dl>
       <app-maintenance-history />
       @if (item.historial.length) {
@@ -390,7 +390,12 @@
         </h2>
       </div>
     } @else {
-      <div class="card data-table-region">
+      <div
+        class="card data-table-region"
+        tabindex="0"
+        role="region"
+        aria-label="Tabla desplazable · Inventario"
+      >
         <table class="data-table">
           <caption class="sr-only">
             {{
@@ -471,7 +476,8 @@
                         <app-icon [name]="item.custodiaId ? 'return' : 'user-plus'" />
                       </button>
                     } @else {
-                      <span aria-label="Sin operación de custodia disponible">—</span>
+                      <span aria-hidden="true">—</span>
+                      <span class="sr-only">Sin operación de custodia disponible</span>
                     }
                   </td>
                 }
