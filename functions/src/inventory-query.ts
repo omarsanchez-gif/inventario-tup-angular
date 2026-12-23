@@ -441,12 +441,13 @@ export async function consultInventory(
           observe,
           deliveryScope,
           computerCategory,
+          // El alcance incluye los IDs y las revisiones de las áreas efectivamente seleccionadas.
+          // Con una sola área, «Todas» y esa misma área comparten proyección, nunca página.
           inventoryPageKey(profiles.docs[0]!, areas, [
             identity.uid,
             identity.role,
             session,
             view,
-            areaId,
             computerCategory,
           ]),
         );
