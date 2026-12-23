@@ -457,3 +457,7 @@ En `inventario-stg` se cotejaron 37 archivos de Hosting `ccce4b76145944ac`. Las 
 Comprobar elegibilidad, cambios de área y permiso, fechas y reservas con las regresiones de agenda.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Regresión
+
+Contrastar plantilla, programación, cierre y consultas con MAN-039, MAN-046 y MAN-051. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).

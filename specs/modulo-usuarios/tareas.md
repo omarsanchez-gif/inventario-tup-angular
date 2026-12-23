@@ -102,3 +102,7 @@ Verificar la capacidad del directorio sin almacenar usuarios en caché. [Expedie
 ## Arranque de 3.7
 
 Extraer los controladores de acceso del índice manteniendo la implementación usada en descubrimiento. Separar las llamadas independientes en las pruebas sin anticipar la lectura concedida ni la revocación.
+
+## CAL-012 · Aplicación
+
+- [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.

@@ -8,6 +8,9 @@
 .access {
   display: grid;
   place-items: center;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   padding: clamp(2rem, 6vw, 6rem);
 }
 
@@ -61,7 +64,7 @@ h1 {
 
 @media (max-width: 760px) {
   .login-page {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .identity {

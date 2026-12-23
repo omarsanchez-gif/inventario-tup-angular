@@ -47,3 +47,7 @@ Comprobar el desplegable por permiso, la retirada del último acceso y las opcio
 - [x] Incorporar Campus al registro del shell y probar combinaciones de cero a cuatro submenús.
 - [x] Derivar submenús, resolución de ruta y listeners de revocación del registro tipado y probar dinámicamente cada módulo vigente.
 - [x] Abandonar `/usuarios` al perder `admin` sin cerrar la sesión ni rehabilitar la ruta al restaurar el rol.
+
+## CAL-012 · Aplicación
+
+- [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.

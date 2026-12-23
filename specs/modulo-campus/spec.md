@@ -257,3 +257,7 @@ Solo Administración activa recibe los contadores institucionales. Una referenci
 ## Etapa 3.7 · Límites
 
 Campus conserva el límite institucional de 100 incluyendo inactivos. La paginación local requiere el conjunto administrativo ordenado y comprobado. El exceso se informa explícitamente. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Accesibilidad transversal
+
+Vincular los mensajes de código, nombre y notas a sus campos tras interacción, retirar el vínculo al corregirlos y dar acceso de teclado a la tabla. [Criterios y límites](../calidad/spec.md).

@@ -97,3 +97,7 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 Aplicar el contrato del selector de Activos sin retener agendas, cupos ni respuestas personales.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Aplicación
+
+- [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.

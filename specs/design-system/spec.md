@@ -168,3 +168,7 @@ La muestra carta del editor de Responsivas escala la separación de título y fi
 ## Mantenimiento · Programación de visitas
 
 La búsqueda por placa presenta la computadora y su visita. Programar y Reprogramar usan AppDialog con fecha etiquetada, confirmación de guardado y mensajes de estado. [Especificación](../modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).
+
+## CAL-012 · Accesibilidad transversal
+
+El foco contrasta con fondos claros y oscuros. Los campos distinguen su borde e identifican el mensaje de error. AppDialog conserva Tab y Mayús+Tab, Escape según bloqueo y retorno al origen. AppPagination anuncia página y rango en conjunto. AppIcon sigue siendo decorativo dentro de controles con nombre. Mantener orden DOM en móvil. [Criterios y límites](../calidad/spec.md).

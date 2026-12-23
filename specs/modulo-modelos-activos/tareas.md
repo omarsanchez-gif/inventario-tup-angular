@@ -98,3 +98,7 @@
 Evitar referencias duplicadas. Proyectar campos consumidos. Confirmar la revisión compartida de la búsqueda con la fotografía del modelo.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Aplicación
+
+- [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.

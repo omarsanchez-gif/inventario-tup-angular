@@ -141,3 +141,7 @@ Acreditar E1605 y R4-15 con devolución real en emuladores, sin emisión para el
 Diferir marcas y limitar la consulta de folios anteriores a filas compatibles con los filtros.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Aplicación
+
+- [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.

@@ -36,16 +36,45 @@
         <div class="form-grid form-grid--single">
           <div class="field">
             <label for="manufacturer-name">Nombre</label>
-            <input id="manufacturer-name" formControlName="nombre" maxlength="120" />
+            <input
+              id="manufacturer-name"
+              formControlName="nombre"
+              aria-required="true"
+              [attr.aria-invalid]="
+                form.controls.nombre.touched && form.controls.nombre.invalid ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                form.controls.nombre.touched && form.controls.nombre.invalid
+                  ? 'manufacturer-name-error'
+                  : null
+              "
+              maxlength="120"
+            />
             @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
-              <small role="alert">Capture un nombre de máximo 120 caracteres.</small>
+              <small id="manufacturer-name-error" role="alert"
+                >Capture un nombre de máximo 120 caracteres.</small
+              >
             }
           </div>
           <div class="field">
             <label for="manufacturer-notes">Notas</label>
-            <textarea id="manufacturer-notes" formControlName="notas" maxlength="1000"></textarea>
+            <textarea
+              id="manufacturer-notes"
+              formControlName="notas"
+              [attr.aria-invalid]="
+                form.controls.notas.touched && form.controls.notas.invalid ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                form.controls.notas.touched && form.controls.notas.invalid
+                  ? 'manufacturer-notes-error'
+                  : null
+              "
+              maxlength="1000"
+            ></textarea>
             @if (form.controls.notas.touched && form.controls.notas.invalid) {
-              <small role="alert">Las notas admiten máximo 1,000 caracteres.</small>
+              <small id="manufacturer-notes-error" role="alert"
+                >Las notas admiten máximo 1,000 caracteres.</small
+              >
             }
           </div>
         </div>
@@ -126,7 +155,12 @@
       </h2>
     </div>
   } @else {
-    <div class="card data-table-region">
+    <div
+      class="card data-table-region"
+      tabindex="0"
+      role="region"
+      aria-label="Tabla desplazable · Fabricantes"
+    >
       <table class="data-table">
         <caption class="sr-only">
           Fabricantes del Sistema de Inventario TUP

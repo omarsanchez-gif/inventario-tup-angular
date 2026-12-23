@@ -16,6 +16,7 @@
   --color-success-bright: #4ade80;
   --color-on-brand: #ffffff;
   --color-focus: #f4b942;
+  --color-control-edge: #687a8c;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
@@ -76,8 +77,34 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
+  outline: 3px solid var(--color-brand-strong);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-focus);
+  scroll-margin-block: 1rem;
+}
+html {
+  scroll-padding-top: calc(var(--topbar-height) + 1rem);
+}
+@media (max-height: 25rem) {
+  html {
+    scroll-padding-top: 0;
+  }
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+:where(h1, h2, h3, button, label, .alert, .empty-state, .dialog__message) {
+  overflow-wrap: anywhere;
+}
+.data-table-region:focus-visible {
+  outline-offset: -3px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
 }
 
 .button {
@@ -158,6 +185,7 @@ a {
 }
 
 .field {
+  min-width: 0;
   display: grid;
   gap: 0.35rem;
 }
@@ -171,13 +199,17 @@ a {
 .field textarea {
   min-height: var(--control-size);
   width: 100%;
-  border: 1px solid var(--color-border);
+  min-width: 0;
+  border: 1px solid var(--color-control-edge);
   border-radius: 0.55rem;
   padding: 0.65rem 0.75rem;
   color: var(--color-text);
   background: #fff;
 }
 
+.field [aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
 .field textarea {
   min-height: 8rem;
   resize: vertical;
@@ -207,7 +239,7 @@ a {
 }
 
 .form-grid--single {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .alert {
@@ -235,8 +267,14 @@ a {
   box-shadow: var(--shadow);
 }
 
+.page-header > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
 .page-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4);
@@ -359,7 +397,7 @@ a {
 }
 
 .pagination__status {
-  min-width: 7rem;
+  min-width: min(7rem, 40%);
   text-align: center;
 }
 
@@ -426,6 +464,7 @@ a {
 
 .dialog__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
@@ -551,7 +590,7 @@ a {
 
   .dialog__actions {
     align-items: stretch;
-    flex-direction: column-reverse;
+    flex-direction: column;
   }
 
   .dialog__actions .button {
@@ -559,7 +598,7 @@ a {
   }
 
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .disclosure__trigger {

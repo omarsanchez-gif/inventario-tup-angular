@@ -48,47 +48,120 @@
         <div class="form-grid form-grid--single">
           <div class="field">
             <label for="asset-model-name">Nombre del modelo de activo</label>
-            <input id="asset-model-name" formControlName="nombre" maxlength="120" />
+            <input
+              id="asset-model-name"
+              formControlName="nombre"
+              aria-required="true"
+              [attr.aria-invalid]="
+                form.controls.nombre.touched && form.controls.nombre.invalid ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                form.controls.nombre.touched && form.controls.nombre.invalid
+                  ? 'asset-model-name-error'
+                  : null
+              "
+              maxlength="120"
+            />
             @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
-              <small role="alert">Capture un nombre de máximo 120 caracteres.</small>
+              <small id="asset-model-name-error" role="alert"
+                >Capture un nombre de máximo 120 caracteres.</small
+              >
             }
           </div>
           <div class="field">
             <label for="asset-model-category">Nombre de la categoría</label>
-            <select id="asset-model-category" formControlName="categoriaId">
+            <select
+              id="asset-model-category"
+              formControlName="categoriaId"
+              aria-required="true"
+              [attr.aria-invalid]="
+                form.controls.categoriaId.touched && form.controls.categoriaId.invalid
+                  ? 'true'
+                  : null
+              "
+              [attr.aria-describedby]="
+                form.controls.categoriaId.touched && form.controls.categoriaId.invalid
+                  ? 'asset-model-category-error'
+                  : null
+              "
+            >
               <option value="">Seleccione una categoría</option>
               @for (category of categoryOptions(); track category.documentId) {
                 <option [value]="category.documentId">{{ category.nombre }}</option>
               }
             </select>
             @if (form.controls.categoriaId.touched && form.controls.categoriaId.invalid) {
-              <small role="alert">Seleccione una categoría.</small>
+              <small id="asset-model-category-error" role="alert">Seleccione una categoría.</small>
             }
           </div>
           <div class="field">
             <label for="asset-model-manufacturer">Fabricante</label>
-            <select id="asset-model-manufacturer" formControlName="fabricanteId">
+            <select
+              id="asset-model-manufacturer"
+              formControlName="fabricanteId"
+              aria-required="true"
+              [attr.aria-invalid]="
+                form.controls.fabricanteId.touched && form.controls.fabricanteId.invalid
+                  ? 'true'
+                  : null
+              "
+              [attr.aria-describedby]="
+                form.controls.fabricanteId.touched && form.controls.fabricanteId.invalid
+                  ? 'asset-model-manufacturer-error'
+                  : null
+              "
+            >
               <option value="">Seleccione un fabricante</option>
               @for (manufacturer of manufacturerOptions(); track manufacturer.documentId) {
                 <option [value]="manufacturer.documentId">{{ manufacturer.nombre }}</option>
               }
             </select>
             @if (form.controls.fabricanteId.touched && form.controls.fabricanteId.invalid) {
-              <small role="alert">Seleccione un fabricante.</small>
+              <small id="asset-model-manufacturer-error" role="alert"
+                >Seleccione un fabricante.</small
+              >
             }
           </div>
           <div class="field">
             <label for="asset-model-number">Modelo No.</label>
-            <input id="asset-model-number" formControlName="modeloNo" maxlength="120" />
+            <input
+              id="asset-model-number"
+              formControlName="modeloNo"
+              [attr.aria-invalid]="
+                form.controls.modeloNo.touched && form.controls.modeloNo.invalid ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                form.controls.modeloNo.touched && form.controls.modeloNo.invalid
+                  ? 'asset-model-number-error'
+                  : null
+              "
+              maxlength="120"
+            />
             @if (form.controls.modeloNo.touched && form.controls.modeloNo.invalid) {
-              <small role="alert">El Modelo No. admite máximo 120 caracteres.</small>
+              <small id="asset-model-number-error" role="alert"
+                >El Modelo No. admite máximo 120 caracteres.</small
+              >
             }
           </div>
           <div class="field">
             <label for="asset-model-notes">Notas</label>
-            <textarea id="asset-model-notes" formControlName="notas" maxlength="1000"></textarea>
+            <textarea
+              id="asset-model-notes"
+              formControlName="notas"
+              [attr.aria-invalid]="
+                form.controls.notas.touched && form.controls.notas.invalid ? 'true' : null
+              "
+              [attr.aria-describedby]="
+                form.controls.notas.touched && form.controls.notas.invalid
+                  ? 'asset-model-notes-error'
+                  : null
+              "
+              maxlength="1000"
+            ></textarea>
             @if (form.controls.notas.touched && form.controls.notas.invalid) {
-              <small role="alert">Las notas admiten máximo 1,000 caracteres.</small>
+              <small id="asset-model-notes-error" role="alert"
+                >Las notas admiten máximo 1,000 caracteres.</small
+              >
             }
           </div>
           @if (auth.can('modelosActivos', 'editar')) {
@@ -222,7 +295,12 @@
       </h2>
     </div>
   } @else {
-    <div class="card data-table-region">
+    <div
+      class="card data-table-region"
+      tabindex="0"
+      role="region"
+      aria-label="Tabla desplazable · Modelos"
+    >
       <table class="data-table">
         <caption class="sr-only">
           Modelos de activos del Sistema de Inventario TUP
@@ -249,7 +327,7 @@
                     [alt]="'Imagen del modelo ' + model.nombre"
                   />
                 } @else {
-                  <span class="model-image-placeholder" aria-label="Sin imagen">Sin imagen</span>
+                  <span class="model-image-placeholder">Sin imagen</span>
                 }
               </td>
               <td>{{ model.nombre }}</td>

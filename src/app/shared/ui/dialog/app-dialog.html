@@ -3,11 +3,8 @@
   class="dialog"
   [class.dialog--wide]="wide()"
   aria-modal="true"
-  tabindex="-1"
   [attr.aria-labelledby]="titleId"
   (cancel)="requestDismissal($event)"
-  (click)="dismissFromBackdrop($event)"
-  (keydown.escape)="requestDismissal($event)"
 >
   <section class="dialog__surface">
     <header class="dialog__header">

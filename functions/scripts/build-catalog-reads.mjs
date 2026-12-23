@@ -1,8 +1,26 @@
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+
+// Opt-in local para vincular cada paquete al código que realmente emitió esbuild.
+// Fuera de functions/ y del directorio servido por Hosting.
+async function bundle(options) {
+  if (!process.argv.includes('--report-inputs')) return build(options);
+  const { metafile, outputFiles } = await build({ ...options, metafile: true, write: false });
+  for (const output of outputFiles) {
+    if (!(await readFile(output.path)).equals(output.contents)) {
+      throw new Error(
+        'El bundle en disco no coincide con la compilación de auditoría: ' + output.path,
+      );
+    }
+  }
+  const dir = new URL('../../dist/atribuciones/', import.meta.url);
+  await mkdir(dir, { recursive: true });
+  const name = Object.keys(options.entryPoints)[0];
+  await writeFile(new URL(name + '.json', dir), JSON.stringify(metafile));
+}
 
 const common = {
   absWorkingDir: fileURLToPath(new URL('../', import.meta.url)),
@@ -23,7 +41,7 @@ const common = {
   },
 };
 
-await build({
+await bundle({
   ...common,
   entryPoints: {
     'inventory-status.bundle': 'lib/inventory-status.callable.js',
@@ -73,7 +91,7 @@ function protocolDirectories() {
   };
 }
 
-await build({
+await bundle({
   ...common,
   entryPoints: {
     'list-inventory.bundle': 'lib/list-inventory.callable.js',

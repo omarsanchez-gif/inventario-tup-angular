@@ -31,3 +31,7 @@
 ## Arranque de 3.7
 
 Aislar bootstrapAuthorization mediante el empaquetado de lectura existente y conservar el descubrimiento completo de Functions, región, invocación y escalado.
+
+## CAL-012 · Aplicación
+
+- [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.

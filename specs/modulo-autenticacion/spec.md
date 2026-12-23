@@ -55,3 +55,7 @@ Registro público, contraseña, MFA, otros proveedores, invitaciones y alcance p
 ## Arranque de 3.7
 
 La autorización inicial mantiene la solicitud vacía, los claims y el perfil canónico del servidor. Su proceso dirigido carga únicamente el objetivo solicitado con las dependencias de acceso. No inicializar imágenes, documentos ni correo.
+
+## CAL-012 · Accesibilidad transversal
+
+Permitir que la tarjeta y el botón de acceso se ajusten al ancho útil y al texto ampliado. [Criterios y límites](../calidad/spec.md).

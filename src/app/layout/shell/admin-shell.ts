@@ -1,4 +1,8 @@
 import {
+  afterNextRender,
+  ElementRef,
+  Injector,
+  viewChild,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -20,6 +24,7 @@ import {
   responsivaModuleDefinitions,
   type PermissionModule,
 } from '../../shared/models/catalog-permissions';
+import { cycleFocus } from '../../shared/ui/cycle-focus';
 import { AppIcon } from '../../shared/ui/icon/app-icon';
 
 @Component({
@@ -30,6 +35,11 @@ import { AppIcon } from '../../shared/ui/icon/app-icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminShell implements OnDestroy {
+  private readonly injector = inject(Injector);
+  private readonly menu = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
+  private readonly sidebar = viewChild.required<ElementRef<HTMLElement>>('sidebar');
+  protected readonly mobileMenu = computed(() => !this.desktop() && this.navigationOpen());
+  protected readonly cycleFocus = cycleFocus;
   protected readonly auth = inject(AuthFacade);
   private readonly router = inject(Router);
   private readonly sessionScope = inject(SessionScope);
@@ -157,7 +167,7 @@ export class AdminShell implements OnDestroy {
 
   @HostListener('document:keydown.escape')
   protected closeNavigationWithEscape(): void {
-    if (!this.desktop() && this.navigationOpen()) this.navigationOpen.set(false);
+    if (this.mobileMenu()) this.closeNavigationOnMobile();
   }
 
   @HostListener('window:focus')
@@ -166,11 +176,28 @@ export class AdminShell implements OnDestroy {
   }
 
   protected toggleNavigation(): void {
+    if (this.mobileMenu()) return this.closeNavigationOnMobile();
     this.navigationOpen.update((open) => !open);
+    if (this.navigationOpen()) {
+      afterNextRender(
+        () => {
+          if (this.navigationOpen())
+            this.sidebar().nativeElement.querySelector<HTMLElement>('.navigation__link')?.focus();
+        },
+        { injector: this.injector },
+      );
+    }
   }
 
   protected closeNavigationOnMobile(): void {
-    if (!this.desktop()) this.navigationOpen.set(false);
+    if (!this.mobileMenu()) return;
+    this.navigationOpen.set(false);
+    afterNextRender(
+      () => {
+        if (!this.navigationOpen()) this.menu().nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected toggleSettings(): void {

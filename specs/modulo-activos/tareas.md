@@ -99,3 +99,7 @@ Mantener el lote de ACT-024 y la invalidación de ACT-021. Resolver por titular 
 ACT-021, ACT-022 y ACT-024. Consolidar la apertura y acotar la retención. Mantener el lote diferido de miniaturas de la página y descartar respuestas fuera de sesión.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Aplicación
+
+- [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.

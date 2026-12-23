@@ -18,11 +18,13 @@
   transform: translateX(-100%);
   transition:
     transform 180ms ease,
-    visibility 180ms ease;
+    visibility 0s linear 180ms;
   visibility: hidden;
 }
 
 .shell--navigation-open .sidebar {
+  // El primer enlace debe aceptar foco en el mismo render que abre el menú.
+  transition-delay: 0s;
   transform: translateX(0);
   visibility: visible;
 }
@@ -322,6 +324,54 @@
   .sidebar {
     box-shadow: none;
   }
+}
+
+.skip-content {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 40;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  transform: translateY(-200%);
+}
+
+.skip-content:focus {
+  transform: none;
+}
+
+.sidebar__close {
+  align-self: flex-end;
+  color: var(--color-on-brand);
+  background: var(--color-brand);
+}
+.sidebar__close:hover {
+  color: var(--color-brand);
+}
+
+.sidebar > * {
+  flex-shrink: 0;
+}
+.sidebar,
+.topbar__title {
+  overflow-wrap: anywhere;
+}
+.navigation,
+.navigation__link,
+.navigation-group,
+.navigation__subnav {
+  min-width: 0;
+}
+@media (max-height: 25rem) {
+  .topbar {
+    position: static;
+  }
+}
+
+.sidebar :focus-visible {
+  outline-color: var(--color-focus);
+  box-shadow: 0 0 0 2px var(--color-brand-strong);
 }
 
 @media (max-width: 40rem) {

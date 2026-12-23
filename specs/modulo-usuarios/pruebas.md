@@ -169,3 +169,7 @@ Ejecutar `validate-catalog-bounds-3-7.mjs` con 499, 500 y 501 registros. Comprob
 ## Arranque de 3.7
 
 AUT-017 y USR-022 validan paquetes dirigidos en procesos nuevos y confrontan autorización, concesión, lecturas, rechazo de modificación y revocación. Mantener los tiempos originales de 15 y 20 segundos y no solapar cambios de permisos.
+
+## CAL-012 · Regresión
+
+Revisar nombre y correo en el formulario y el recorrido de la tabla con encabezados. Conservar búsqueda y alcance de consulta. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).

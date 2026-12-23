@@ -48,4 +48,15 @@ describe('AppPagination', () => {
     );
     expect(element.querySelector('.pagination__status')?.textContent).toContain('Página 2 de 3');
   });
+
+  it('CAL-012 announces the page and range together after keyboard-compatible activation', () => {
+    const summary = element.querySelector('.pagination__summary[aria-live="polite"]')!;
+    expect(summary.getAttribute('aria-atomic')).toBe('true');
+    expect(summary.textContent).toContain('Página 1.');
+    element.querySelector<HTMLButtonElement>('[aria-label="Página siguiente"]')!.click();
+    fixture.detectChanges();
+    expect(summary.textContent).toContain('Página 2.');
+    expect(summary.textContent).toContain('11–20');
+    expect(element.querySelector('[aria-current="page"]')?.textContent).toContain('Página 2');
+  });
 });

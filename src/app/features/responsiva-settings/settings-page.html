@@ -76,7 +76,12 @@
     }
     <h2 class="section-title history">Historial de versiones</h2>
     @if (state.historial.length) {
-      <div class="card data-table-region">
+      <div
+        class="card data-table-region"
+        tabindex="0"
+        role="region"
+        aria-label="Tabla desplazable · Versiones de plantilla"
+      >
         <table class="data-table">
           <caption class="sr-only">
             Versiones publicadas
@@ -105,10 +110,9 @@
                     class="button button--secondary"
                     type="button"
                     [disabled]="view.busy()"
-                    [attr.aria-label]="'Recuperar versión ' + v.version + ' como borrador'"
                     (click)="restore(v.version)"
                   >
-                    Recuperar como borrador
+                    Recuperar versión {{ v.version }} como borrador
                   </button>
                 </td>
               </tr>

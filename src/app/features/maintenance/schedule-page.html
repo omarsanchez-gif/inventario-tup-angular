@@ -100,7 +100,12 @@
     <p role="status">Consultando equipos…</p>
   }
   @if (visible().length) {
-    <div class="card data-table-region">
+    <div
+      class="card data-table-region"
+      tabindex="0"
+      role="region"
+      aria-label="Tabla desplazable · Equipos disponibles"
+    >
       <table class="data-table" aria-label="Equipos para mantenimiento">
         <thead>
           <tr>
