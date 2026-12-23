@@ -10,6 +10,7 @@ describe('ACT-021 miniaturas de Activos', () => {
   function setup() {
     const user = signal({ uid: 'u', rol: 'usuario', areaIds: ['a'] });
     const list = vi.fn(),
+      areas = vi.fn(),
       detail = vi.fn(),
       thumbnails = vi.fn();
     const auth = { user, can: () => true, revalidatePermissionDenial: vi.fn() };
@@ -17,7 +18,7 @@ describe('ACT-021 miniaturas de Activos', () => {
       providers: [
         InventoryFacade,
         { provide: AuthFacade, useValue: auth },
-        { provide: InventoryGateway, useValue: { list, detail, thumbnails } },
+        { provide: InventoryGateway, useValue: { list, areas, detail, thumbnails } },
       ],
     });
     const facade = TestBed.inject(InventoryFacade);
@@ -32,8 +33,24 @@ describe('ACT-021 miniaturas de Activos', () => {
     function respond(imagenClave?: string, id = '0') {
       thumbnails.mockResolvedValueOnce([{ ids: [id], webp: 'foto', imagenClave }]);
     }
-    return { facade, scope, load, respond, user, detail, thumbnails };
+    return { facade, scope, load, respond, user, detail, list, areas, thumbnails };
   }
+  it('ACT-023 recibe todas las opciones sin segunda llamada y respeta el filtro territorial', async () => {
+    const { facade, list, areas } = setup();
+    const options = [{ id: 'a', nombre: 'Prueba', campus: 'T' }];
+    list.mockResolvedValueOnce({ items: [], areas: options }).mockResolvedValueOnce({ items: [] });
+    const filter = { view: 'activo', search: '' } as const;
+    await facade.load(filter, null, null, true);
+    expect(list).toHaveBeenCalledWith(filter, null, true);
+    expect(areas).not.toHaveBeenCalled();
+    expect(facade.areas()).toEqual(options);
+    areas.mockResolvedValueOnce({ areas: options });
+    const filtered = { ...filter, areaId: 'a' };
+    await facade.load(filtered, null, null, true);
+    expect(list).toHaveBeenLastCalledWith(filtered, null, false);
+    expect(areas).toHaveBeenCalledTimes(1);
+    expect(facade.areas()).toEqual(options);
+  });
   it('reutiliza la imagen entre bienes y ficha, y descarga solo los faltantes', async () => {
     const { load, respond, facade, detail, thumbnails } = setup();
     respond('a');

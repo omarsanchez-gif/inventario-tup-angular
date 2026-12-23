@@ -2269,7 +2269,12 @@ test('ACT-023 restores direct Activos once and rejects a revoked user before rea
   page.on('request', (request) => {
     if (request.method() !== 'POST') return;
     const path = new URL(request.url()).pathname;
-    if (path.endsWith('/listInventoryAssets')) calls.push(request.postDataJSON().data.operation);
+    if (path.endsWith('/listInventoryAssets')) {
+      const data = request.postDataJSON().data;
+      calls.push(
+        data.operation === 'list' && data.includeAreas === true ? 'list+areas' : data.operation,
+      );
+    }
     if (path.endsWith('/bootstrapAuthorization') || path.endsWith('/v1/token')) calls.push(path);
   });
   await page.goto('/activos');
@@ -2279,14 +2284,14 @@ test('ACT-023 restores direct Activos once and rejects a revoked user before rea
     .or(page.getByRole('heading', { name: 'No hay activos registrados' }));
   await expect(results).toBeVisible();
   expect(calls[0]).toBe('authorizeNavigation');
-  expect(calls.slice(1).sort()).toEqual(['areas', 'list']);
+  expect(calls.slice(1)).toEqual(['list+areas']);
   await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
   await expect(page).toHaveURL(/\/dashboard$/u);
   calls.length = 0;
   await page.getByRole('link', { name: 'Activos', exact: true }).click();
   await expect(results).toBeVisible();
   expect(calls[0]).toBe('authorizeNavigation');
-  expect(calls.slice(1).sort()).toEqual(['areas', 'list']);
+  expect(calls.slice(1)).toEqual(['list+areas']);
   await setSyntheticAccess('usuario');
   calls.length = 0;
   await page.reload();
