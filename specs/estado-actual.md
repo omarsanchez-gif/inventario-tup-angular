@@ -1,8 +1,12 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Corte vigente · 3.8 en validación · 23 de diciembre de 2026
+## Corte vigente · 3.8 cerrada técnicamente con reservas · 23 de diciembre de 2026
 
-[Expediente de accesibilidad y documentación](auditorias/etapa-3-8-accesibilidad-documentacion.md) y [estado de hallazgos](auditorias/seguimiento-hallazgos.md). Base integrada verificada tras #200, desarrollo `d9d39c6` y main `25fed85`, igual contenido. Cambios locales de interfaz `f449e63` y `d50f66d`. Integración y aceptación de 3.8 pendientes. La etapa no permite desplegar, ni siquiera en staging.
+[Expediente de accesibilidad y documentación](auditorias/etapa-3-8-accesibilidad-documentacion.md) y [estado de hallazgos](auditorias/seguimiento-hallazgos.md). Base integrada verificada tras #200, desarrollo `d9d39c6` y main `25fed85`, igual contenido.
+
+Incremento integrado por #201 y #202 en desarrollo `4619d7d5de620cc804dee398ca73afc2368fd785` y main `439a839d40c3435b20387eac954585214ca77125`, mismo árbol y controles de GitHub Actions satisfactorios. Los SHA del trámite documental posterior se consultan en sus PR y en el informe local de Sistemas.
+
+AUD-ARQ-001 y AUD-DOC-001 cerrados técnicamente. AUD-UX-001 y AUD-DOC-002 siguen abiertos. De 18 hallazgos quedan **11 abiertos (5 P1, 5 P2 y 1 P3)** y siete con cierre técnico. Se conservan los diez controles institucionales pendientes. No hay aprobación para 3.9, migrar o desplegar, incluso en staging.
 
 **Lectura de los estados.** Implementado significa código presente. Validado indica las pruebas enumeradas para esa revisión. Integrado requiere el SHA y CI de destino. Desplegado exige evidencia separada del servicio. Aceptado requiere decisión de Sistemas para el alcance probado. La última evidencia de Hosting aquí consignada es la del 18 de diciembre, release `6ea7f68e3ae1fca3` desde `dad6911`. No se reconsultó Firebase. La cabecera de trazabilidad y los párrafos siguientes son cortes históricos, no autorizaciones vigentes.
 
