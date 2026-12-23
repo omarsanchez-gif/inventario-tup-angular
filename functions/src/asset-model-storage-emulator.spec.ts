@@ -98,6 +98,10 @@ emulatorSuite('real Storage Emulator adapter', () => {
     const [firstOriginal] = await bucket.file(firstPaths.original).download();
     const [firstThumbnail] = await bucket.file(firstPaths.thumbnail).download();
 
+    expect((await bucket.file(firstPaths.native).download())[0]).toEqual(firstSource);
+    expect((await bucket.file(firstPaths.native).getMetadata())[0].generation).toBe(
+      firstImage['nativeGeneration'],
+    );
     expect(firstOriginalMetadata.generation).toBe(firstImage['originalGeneration']);
     expect(firstThumbnailMetadata.generation).toBe(firstImage['thumbnailGeneration']);
     expect((await sharp(firstOriginal).metadata()).format).toBe('webp');
@@ -119,11 +123,26 @@ emulatorSuite('real Storage Emulator adapter', () => {
     });
 
     expect(secondImage['version']).not.toBe(firstImage['version']);
+    await expect(bucket.file(firstPaths.native).exists()).resolves.toEqual([false]);
     await expect(bucket.file(firstPaths.original).exists()).resolves.toEqual([false]);
     await expect(bucket.file(firstPaths.thumbnail).exists()).resolves.toEqual([false]);
     await expect(bucket.file(secondPaths.original).exists()).resolves.toEqual([true]);
     await expect(bucket.file(secondPaths.thumbnail).exists()).resolves.toEqual([true]);
 
+    expect((await bucket.file(secondPaths.native).download())[0]).toEqual(secondSource);
+    expect(await service.reconcile(adminUid, documentId)).toMatchObject({
+      damaged: [],
+      unreferenced: [],
+    });
+    console.info(
+      'CAL-001 Storage',
+      JSON.stringify([
+        secondImage.version,
+        secondImage.nativeGeneration,
+        secondImage.originalGeneration,
+        secondImage.thumbnailGeneration,
+      ]),
+    );
     await service.remove(adminUid, documentId);
     const [remaining] = await bucket.getFiles({ prefix: `modelos-activos/${documentId}/` });
     expect(remaining).toHaveLength(0);

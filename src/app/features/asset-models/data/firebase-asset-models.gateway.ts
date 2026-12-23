@@ -62,9 +62,18 @@ export class FirebaseAssetModelsGateway implements AssetModelsGateway {
     });
   }
 
+  private readonly uploads = new WeakMap<File, string>();
   async setImage(documentId: string, file: File, base64: string): Promise<void> {
+    const operationId = this.uploads.get(file) ?? crypto.randomUUID();
+    this.uploads.set(file, operationId);
     await httpsCallable<
-      { documentId: string; fileName: string; contentType: string; base64: string },
+      {
+        documentId: string;
+        fileName: string;
+        contentType: string;
+        operationId: string;
+        base64: string;
+      },
       unknown
     >(
       this.functions,
@@ -72,9 +81,11 @@ export class FirebaseAssetModelsGateway implements AssetModelsGateway {
     )({
       documentId,
       fileName: file.name,
+      operationId,
       contentType: file.type,
       base64,
     });
+    this.uploads.delete(file);
   }
 
   async removeImage(documentId: string): Promise<void> {

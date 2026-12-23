@@ -16,16 +16,24 @@ import {
   assetModelCleanupId,
   assetModelImagePaths,
   type StoredImageDescriptor,
+  type PhotoOwner,
 } from './asset-model-image-storage.js';
 import type {
   AssetModelImageAccess,
   AssetModelImageInput,
   AssetModelImagesService,
 } from './asset-model-images.js';
+import { canonicalPermissionFromData, type PermissionAction } from './catalog-permissions.js';
+
+import { assignedAreas, validDocumentId } from './inventory-scope.js';
 import {
-  hasCanonicalPermission as canonicalPermissionGranted,
-  type PermissionAction,
-} from './catalog-permissions.js';
+  digest,
+  checkNative,
+  checkObject,
+  assertCut,
+  inspectCut,
+  type ImageManifest,
+} from './photo-integrity.js';
 
 const MAX_PIXELS = 40_000_000;
 const MAX_DIMENSION = 10_000;
@@ -43,6 +51,7 @@ type OperationState = 'cargando' | 'lista' | 'cancelada' | 'limpiando';
 
 interface CleanupRecord extends StoredImageDescriptor {
   readonly documentId: string;
+  readonly nativePath?: string;
   readonly originalPath: string;
   readonly thumbnailPath: string;
 }
@@ -55,28 +64,11 @@ interface ImageOperation extends CleanupRecord {
 
 export interface AssetModelImagesServiceHooks {
   readonly now?: () => number;
+  readonly afterConfirm?: () => Promise<void> | void;
   readonly beforeMarkReady?: () => Promise<void> | void;
   readonly beforeConfirm?: () => Promise<void> | void;
   readonly beforeCancel?: () => Promise<void> | void;
   readonly beforeFinalizeRecovery?: () => Promise<void> | void;
-}
-
-async function requireCanonicalPermission(
-  transaction: Transaction,
-  firestore: Firestore,
-  uid: string,
-  action: PermissionAction,
-): Promise<void> {
-  if (
-    !(await canonicalPermissionGranted(
-      transaction,
-      firestore.collection('usuarios').where('uid', '==', uid).limit(2),
-      'modelosActivos',
-      action,
-    ))
-  ) {
-    throw new AdminAssetModelsError('permission-denied', 'permission-denied', 'Acceso denegado.');
-  }
 }
 
 function imageState(data: DocumentData | undefined): StoredImageDescriptor | null {
@@ -84,8 +76,8 @@ function imageState(data: DocumentData | undefined): StoredImageDescriptor | nul
     throw new AdminAssetModelsError('asset-model-not-found', 'not-found', 'El Modelo no existe.');
   }
   const image = data['imagen'];
-  if (image === null) return null;
-  if (!image || typeof image !== 'object' || typeof image['version'] !== 'string') {
+  if (image === null || image === undefined) return null;
+  if (!image || typeof image !== 'object' || !validDocumentId(image['version'])) {
     throw new AdminAssetModelsError(
       'asset-model-image-reconciliation-required',
       'failed-precondition',
@@ -94,6 +86,8 @@ function imageState(data: DocumentData | undefined): StoredImageDescriptor | nul
   }
   return {
     version: image['version'],
+    nativeGeneration:
+      typeof image['nativeGeneration'] === 'string' ? image['nativeGeneration'] : null,
     storageLayout: image['storageLayout'] === 'versioned-v2' ? 'versioned-v2' : 'legacy-v1',
     originalGeneration:
       typeof image['originalGeneration'] === 'string' ? image['originalGeneration'] : null,
@@ -108,6 +102,12 @@ function actualContentType(metadata: Metadata): string | null {
 }
 
 export async function processAssetModelImage(input: AssetModelImageInput) {
+  if (!input.bytes.length || input.bytes.length > 2 * 1024 * 1024)
+    throw new AdminAssetModelsError(
+      'asset-model-image-too-large',
+      'invalid-argument',
+      'Revise el tamaño.',
+    );
   let metadata: Metadata;
   try {
     metadata = await sharp(input.bytes, {
@@ -124,6 +124,7 @@ export async function processAssetModelImage(input: AssetModelImageInput) {
   const detectedContentType = actualContentType(metadata);
   if (
     detectedContentType !== input.contentType ||
+    (metadata.pages ?? 1) > 1 ||
     !metadata.width ||
     !metadata.height ||
     metadata.width > MAX_DIMENSION ||
@@ -149,7 +150,8 @@ export async function processAssetModelImage(input: AssetModelImageInput) {
         .webp({ quality: 76 })
         .toBuffer(),
     ]);
-    return { original, thumbnail };
+    if (thumbnail.length > 256 * 1024) throw new Error('Miniatura fuera de límite');
+    return { original, thumbnail, width: metadata.width, height: metadata.height };
   } catch {
     throw new AdminAssetModelsError(
       'asset-model-image-invalid',
@@ -160,13 +162,88 @@ export async function processAssetModelImage(input: AssetModelImageInput) {
 }
 
 export function createAssetModelImagesService(
-  firestore: Firestore,
+  db: Firestore,
   bucket: StorageBucket,
   hooks: AssetModelImagesServiceHooks = {},
-): AssetModelImagesService {
-  const models = firestore.collection('modelos_activos');
-  const cleanups = firestore.collection('modelos_activos_limpiezas');
-  const operations = firestore.collection('modelos_activos_operaciones_imagen');
+) {
+  return createImageService(db, bucket, hooks, 'modelo');
+}
+
+// Backend only. No signed access or client-selected owner class for an individual photograph.
+export function createAssetImagesService(
+  db: Firestore,
+  bucket: StorageBucket,
+  hooks: AssetModelImagesServiceHooks = {},
+) {
+  const { set, remove, reconcile, repair, preserve } = createImageService(
+    db,
+    bucket,
+    hooks,
+    'activo',
+  );
+  return { set, remove, reconcile, repair, preserve };
+}
+type PhotoService = AssetModelImagesService & {
+  reconcile(uid: string, id: string): ReturnType<typeof inspectCut>;
+  repair(uid: string, id: string): Promise<void>;
+  preserve(
+    uid: string,
+    id: string,
+    source: string,
+    input: AssetModelImageInput,
+  ): Promise<'preserved' | 'quarantined'>;
+};
+
+function createImageService(
+  firestore: Firestore,
+  bucket: StorageBucket,
+  hooks: AssetModelImagesServiceHooks,
+  owner: PhotoOwner,
+): PhotoService {
+  const individual = owner === 'activo';
+  const group = individual ? 'activos' : 'modelos_activos';
+  const models = firestore.collection(group);
+  const cleanups = firestore.collection(group + '_limpiezas');
+  const operations = firestore.collection(group + '_operaciones_imagen');
+  const idField = individual ? 'activoId' : 'modeloId';
+  async function authorize(tx: Transaction, uid: string, id: string, action: PermissionAction) {
+    const snapshot = await tx.get(
+      firestore.collection('usuarios').where('uid', '==', uid).limit(2),
+    );
+    const profile = snapshot.size === 1 ? snapshot.docs[0]?.data() : undefined;
+    const deny = () =>
+      new AdminAssetModelsError('permission-denied', 'permission-denied', 'Acceso denegado.');
+    if (
+      !validDocumentId(id) ||
+      !profile ||
+      !canonicalPermissionFromData(profile, individual ? 'activos' : 'modelosActivos', action)
+    )
+      throw deny();
+    if (individual) {
+      const item = await tx.get(models.doc(id));
+      const area = item.get('areaId');
+      if (
+        !canonicalPermissionFromData(profile, 'activos', 'ver') ||
+        !validDocumentId(area) ||
+        (profile['rol'] !== 'admin' && !assignedAreas(profile['areaIds']).includes(area)) ||
+        !(await tx.get(firestore.doc('areas/' + area))).exists
+      )
+        throw deny();
+      return firestore.doc('areas/' + area);
+    }
+    return null;
+  }
+  const pendingError = () =>
+    new AdminAssetModelsError(
+      'asset-model-image-reconciliation-required',
+      'failed-precondition',
+      'La fotografía requiere conciliación.',
+    );
+  const pathsFor = (
+    id: string,
+    descriptor: Pick<StoredImageDescriptor, 'version' | 'storageLayout'>,
+  ) => assetModelImagePaths(id, descriptor, owner);
+
   const now = hooks.now ?? Date.now;
 
   function queueCleanup(
@@ -174,10 +251,13 @@ export function createAssetModelImagesService(
     documentId: string,
     descriptor: StoredImageDescriptor,
   ): void {
-    const paths = assetModelImagePaths(documentId, descriptor);
+    const paths = pathsFor(documentId, descriptor);
     transaction.set(cleanups.doc(assetModelCleanupId(documentId, descriptor.version)), {
-      modeloId: documentId,
+      [idField]: documentId,
       version: descriptor.version,
+      ...(descriptor.nativeGeneration
+        ? { nativePath: paths.native, nativeGeneration: descriptor.nativeGeneration }
+        : {}),
       originalPath: paths.original,
       thumbnailPath: paths.thumbnail,
       originalGeneration: descriptor.originalGeneration,
@@ -189,10 +269,10 @@ export function createAssetModelImagesService(
   }
 
   function cleanupRecord(documentId: string, data: DocumentData): CleanupRecord {
-    const required = ['modeloId', 'version', 'originalPath', 'thumbnailPath'] as const;
+    const required = [idField, 'version', 'originalPath', 'thumbnailPath'] as const;
     if (
       required.some((field) => typeof data[field] !== 'string' || !data[field]) ||
-      data['modeloId'] !== documentId
+      data[idField] !== documentId
     ) {
       throw new AdminAssetModelsError(
         'asset-model-image-reconciliation-required',
@@ -200,8 +280,24 @@ export function createAssetModelImagesService(
         'La limpieza de imagen requiere reconciliación.',
       );
     }
+    const version = data['version'];
+    if (!validDocumentId(version)) throw pendingError();
+    const storageLayout = (data['originalPath'] as string).includes('/versiones/')
+      ? 'versioned-v2'
+      : 'legacy-v1';
+    const expected = pathsFor(documentId, { version, storageLayout });
+    if (
+      data['originalPath'] !== expected.original ||
+      data['thumbnailPath'] !== expected.thumbnail ||
+      (data['nativePath'] !== undefined &&
+        (storageLayout !== 'versioned-v2' || data['nativePath'] !== expected.native))
+    )
+      throw pendingError();
     return {
       documentId,
+      nativePath: data['nativePath'] as string | undefined,
+      nativeGeneration:
+        typeof data['nativeGeneration'] === 'string' ? data['nativeGeneration'] : null,
       version: data['version'] as string,
       storageLayout: (data['originalPath'] as string).includes('/versiones/')
         ? 'versioned-v2'
@@ -241,6 +337,10 @@ export function createAssetModelImagesService(
   }
 
   async function deleteObject(path: string, generation: string | null): Promise<void> {
+    if (!generation) {
+      if (!(await bucket.file(path).exists())[0]) return;
+      throw pendingError();
+    }
     await bucket.file(path).delete({
       ignoreNotFound: true,
       ...(generation ? { ifGenerationMatch: generation } : {}),
@@ -259,7 +359,7 @@ export function createAssetModelImagesService(
   }
 
   async function processPendingCleanups(documentId: string): Promise<boolean> {
-    const pending = cleanups.where('modeloId', '==', documentId);
+    const pending = cleanups.where(idField, '==', documentId);
     let remaining = CLEANUP_BATCH_SIZE;
     let snapshot = await pending.limit(remaining).get();
     do {
@@ -270,6 +370,9 @@ export function createAssetModelImagesService(
           continue;
         }
         await Promise.all([
+          ...(cleanup.nativePath
+            ? [deleteObject(cleanup.nativePath, cleanup.nativeGeneration ?? null)]
+            : []),
           deleteObject(cleanup.originalPath, cleanup.originalGeneration),
           deleteObject(cleanup.thumbnailPath, cleanup.thumbnailGeneration),
         ]);
@@ -319,16 +422,23 @@ export function createAssetModelImagesService(
     const claimed = await claimRecoverableOperation(reference, documentId);
     if (claimed === 'canonical') return true;
     if (claimed === 'active' || claimed === 'missing') return false;
-    const [originalGeneration, thumbnailGeneration] = await Promise.all([
+    const [nativeGeneration, originalGeneration, thumbnailGeneration] = await Promise.all([
+      claimed.nativePath
+        ? objectGeneration(claimed.nativePath, claimed.nativeGeneration ?? null)
+        : null,
       objectGeneration(claimed.originalPath, claimed.originalGeneration),
       objectGeneration(claimed.thumbnailPath, claimed.thumbnailGeneration),
     ]);
     await Promise.all([
+      ...(claimed.nativePath ? [deleteObject(claimed.nativePath, nativeGeneration)] : []),
       deleteObject(claimed.originalPath, originalGeneration),
       deleteObject(claimed.thumbnailPath, thumbnailGeneration),
     ]);
     const cleanupCoveredFinishedWriter =
-      claimed.uploadFinished || (originalGeneration !== null && thumbnailGeneration !== null);
+      claimed.uploadFinished ||
+      (originalGeneration !== null &&
+        thumbnailGeneration !== null &&
+        (!claimed.nativePath || !!nativeGeneration));
     await hooks.beforeFinalizeRecovery?.();
     return firestore.runTransaction(async (transaction) => {
       const [operationSnapshot, modelSnapshot] = await Promise.all([
@@ -351,6 +461,7 @@ export function createAssetModelImagesService(
         return true;
       }
       transaction.update(reference, {
+        nativeGeneration: nativeGeneration ?? operation.nativeGeneration ?? null,
         originalGeneration: originalGeneration ?? operation.originalGeneration,
         thumbnailGeneration: thumbnailGeneration ?? operation.thumbnailGeneration,
         estado: 'cancelada',
@@ -362,34 +473,48 @@ export function createAssetModelImagesService(
   }
 
   async function recoverAbandonedOperations(documentId: string): Promise<boolean> {
-    const snapshot = await operations.where('modeloId', '==', documentId).limit(50).get();
+    const snapshot = await operations.where(idField, '==', documentId).limit(50).get();
     let complete = true;
     for (const document of snapshot.docs) {
       if (!(await recoverOperation(document.ref, documentId))) complete = false;
     }
-    return complete;
+    return (
+      complete &&
+      (snapshot.size < 50 ||
+        (await operations.where(idField, '==', documentId).limit(1).get()).empty)
+    );
   }
 
-  async function saveObject(path: string, bytes: Buffer): Promise<string> {
+  async function saveObject(
+    path: string,
+    bytes: Buffer,
+    contentType = 'image/webp',
+  ): Promise<string> {
     const file = bucket.file(path);
     await file.save(bytes, {
       resumable: false,
+      preconditionOpts: { ifGenerationMatch: 0 },
       validation: 'crc32c',
       metadata: {
-        contentType: 'image/webp',
-        cacheControl: 'private,max-age=300,no-transform',
+        contentType,
+        cacheControl: path.endsWith('/native')
+          ? 'private,no-store'
+          : 'private,max-age=300,no-transform',
       },
     });
     const [metadata] = await file.getMetadata();
     if (typeof metadata.generation !== 'string' || !metadata.generation) {
       throw new Error('Storage no devolvió la generación del objeto.');
     }
+    const [stored] = await file.download({ start: 0, end: bytes.length });
+    if (!stored.equals(bytes) || (await file.getMetadata())[0].generation !== metadata.generation)
+      throw new Error('No se verificó la carga.');
     return metadata.generation;
   }
 
   async function preflight(requesterUid: string, documentId: string): Promise<void> {
     await firestore.runTransaction(async (transaction) => {
-      await requireCanonicalPermission(transaction, firestore, requesterUid, 'editar');
+      await authorize(transaction, requesterUid, documentId, 'editar');
       const snapshot = await transaction.get(models.doc(documentId));
       if (!snapshot.exists) {
         throw new AdminAssetModelsError(
@@ -405,8 +530,12 @@ export function createAssetModelImagesService(
   async function recordUploadCompletion(
     reference: DocumentReference,
     documentId: string,
-    paths: { original: string; thumbnail: string },
-    generations: { originalGeneration: string | null; thumbnailGeneration: string | null },
+    paths: { native: string; original: string; thumbnail: string },
+    generations: {
+      nativeGeneration: string | null;
+      originalGeneration: string | null;
+      thumbnailGeneration: string | null;
+    },
     allowReady: boolean,
   ): Promise<boolean> {
     return firestore.runTransaction(async (transaction) => {
@@ -421,8 +550,9 @@ export function createAssetModelImagesService(
       }
       if (!operationSnapshot.exists) {
         transaction.set(reference, {
-          modeloId: documentId,
+          [idField]: documentId,
           version: reference.id,
+          nativePath: paths.native,
           originalPath: paths.original,
           thumbnailPath: paths.thumbnail,
           ...generations,
@@ -451,8 +581,12 @@ export function createAssetModelImagesService(
   async function markCanceled(
     reference: DocumentReference,
     documentId: string,
-    paths: { original: string; thumbnail: string },
-    generations: { originalGeneration: string | null; thumbnailGeneration: string | null },
+    paths: { native: string; original: string; thumbnail: string },
+    generations: {
+      nativeGeneration: string | null;
+      originalGeneration: string | null;
+      thumbnailGeneration: string | null;
+    },
   ): Promise<void> {
     await hooks.beforeCancel?.();
     await firestore.runTransaction(async (transaction) => {
@@ -467,8 +601,9 @@ export function createAssetModelImagesService(
       }
       if (!snapshot.exists) {
         transaction.set(reference, {
-          modeloId: documentId,
+          [idField]: documentId,
           version: reference.id,
+          nativePath: paths.native,
           originalPath: paths.original,
           thumbnailPath: paths.thumbnail,
           ...generations,
@@ -482,6 +617,7 @@ export function createAssetModelImagesService(
       }
       const operation = operationRecord(documentId, snapshot.data() ?? {});
       transaction.update(reference, {
+        nativeGeneration: generations.nativeGeneration ?? operation.nativeGeneration ?? null,
         originalGeneration: generations.originalGeneration ?? operation.originalGeneration,
         thumbnailGeneration: generations.thumbnailGeneration ?? operation.thumbnailGeneration,
         estado: 'cancelada',
@@ -495,8 +631,12 @@ export function createAssetModelImagesService(
   async function cancelAndRecover(
     reference: DocumentReference,
     documentId: string,
-    paths: { original: string; thumbnail: string },
-    generations: { originalGeneration: string | null; thumbnailGeneration: string | null },
+    paths: { native: string; original: string; thumbnail: string },
+    generations: {
+      nativeGeneration: string | null;
+      originalGeneration: string | null;
+      thumbnailGeneration: string | null;
+    },
   ): Promise<boolean> {
     try {
       await markCanceled(reference, documentId, paths, generations);
@@ -506,23 +646,144 @@ export function createAssetModelImagesService(
     }
   }
 
-  return {
+  const service: PhotoService = {
+    // Secondary source takes are immutable and never participate in the public selector.
+    async preserve(uid, id, source, input) {
+      await preflight(uid, id);
+      if (!validDocumentId(source) || !input.bytes.length || input.bytes.length > 2 * 1024 * 1024)
+        throw pendingError();
+      const token = createHash('sha256')
+        .update(JSON.stringify([owner, id, source]))
+        .digest('hex');
+      const hash = digest(input.bytes);
+      const doc = models.doc(id).collection('fuentes_foto').doc(token);
+      const path = 'fuentes-foto/' + token + '/native';
+      const record = {
+        owner,
+        ownerId: id,
+        sourceRef: source,
+        hash,
+        size: input.bytes.length,
+        version: token,
+      };
+      const reserve = await firestore.runTransaction(async (tx) => {
+        await authorize(tx, uid, id, 'editar');
+        const old = await tx.get(doc);
+        if (old.exists && old.get('hash') !== hash) throw pendingError();
+        if (!old.exists) tx.create(doc, { ...record, status: 'pending' });
+        return old.get('generation');
+      });
+      let status: 'quarantined' | 'preserved' = 'preserved';
+      let shape: object = {};
+      try {
+        const { width, height } = await processAssetModelImage(input);
+        shape = { width, height, nativeType: input.contentType };
+      } catch (error) {
+        if (!(error instanceof AdminAssetModelsError)) throw error;
+        status = 'quarantined';
+      }
+      const file = bucket.file(path);
+      if (!reserve && !(await file.exists())[0]) {
+        await saveObject(path, input.bytes, 'application/octet-stream');
+      }
+      const [meta] = await file.getMetadata();
+      const generation = meta.generation;
+      if (typeof generation !== 'string' || !generation || (reserve && generation !== reserve))
+        throw pendingError();
+      await checkObject(bucket, path, generation, input.bytes.length, hash);
+      await firestore.runTransaction(async (tx) => {
+        await authorize(tx, uid, id, 'editar');
+        const current = await tx.get(doc);
+        if (
+          current.get('hash') !== hash ||
+          (current.get('generation') && current.get('generation') !== generation)
+        )
+          throw pendingError();
+        if (!current.get('generation'))
+          tx.update(doc, { ...shape, generation, status, fecha: FieldValue.serverTimestamp() });
+        else if (current.get('status') !== status) throw pendingError();
+      });
+      return status;
+    },
+    async reconcile(uid, id) {
+      await preflight(uid, id);
+      const recovered = await recoverAbandonedOperations(id);
+      const drained = await processPendingCleanups(id);
+      const ref = models.doc(id);
+      const snap = await ref.get();
+      const descriptor = imageState(snap.data());
+      const [objects] = await bucket.getFiles({
+        prefix: (individual ? 'activos/' : 'modelos-activos/') + id + '/',
+      });
+      const report = await inspectCut(
+        bucket,
+        owner,
+        id,
+        descriptor ? (snap.get('imagen') as ImageManifest) : null,
+        objects.map((file) => file.name),
+      );
+      const stable = await firestore.runTransaction(async (tx) => {
+        await authorize(tx, uid, id, 'editar');
+        const current = await tx.get(ref);
+        return current.updateTime?.isEqual(snap.updateTime!) === true;
+      });
+      if (!stable || !recovered || !drained) throw pendingError();
+      return report;
+    },
+    async repair(uid, id) {
+      await preflight(uid, id);
+      const snap = await models.doc(id).get();
+      const manifest = snap.get('imagen') as ImageManifest;
+      assertCut(manifest, owner, id);
+      const state = await service.reconcile(uid, id);
+      if (state.version !== manifest.version) throw pendingError();
+      if (!state.damaged.length) return;
+      const bytes = await checkNative(bucket, manifest);
+      await service.set(uid, id, {
+        bytes,
+        fileName: 'private',
+        contentType: manifest.nativeType,
+        sourceRef: manifest.sourceRef,
+        expectedVersion: manifest.version,
+      });
+    },
     async set(requesterUid, documentId, input) {
       await preflight(requesterUid, documentId);
       await recoverAbandonedOperations(documentId);
+      if (input.sourceRef !== undefined && !validDocumentId(input.sourceRef)) throw pendingError();
       const processed = await processAssetModelImage(input);
       const version = randomUUID();
+      const hash = digest(input.bytes);
+      const ref = models.doc(documentId);
+      const receipt = input.operationId
+        ? ref.collection('operaciones_foto').doc(
+            createHash('sha256')
+              .update(JSON.stringify([requesterUid, input.operationId]))
+              .digest('hex'),
+          )
+        : null;
+      const checkReceipt = (value: DocumentData | undefined) => {
+        if (value && (value['hash'] !== hash || value['source'] !== (input.sourceRef ?? null)))
+          throw pendingError();
+        return !!value;
+      };
+      if (receipt && checkReceipt((await receipt.get()).data())) {
+        if (!(await processPendingCleanups(documentId))) throw pendingError();
+        return;
+      }
       const descriptorBase: StoredImageDescriptor = {
         version,
         storageLayout: 'versioned-v2',
         originalGeneration: null,
         thumbnailGeneration: null,
       };
-      const paths = assetModelImagePaths(documentId, descriptorBase);
+      const paths = pathsFor(documentId, descriptorBase);
       const operationReference = operations.doc(version);
       await operationReference.create({
-        modeloId: documentId,
+        [idField]: documentId,
         version,
+        nativePath: paths.native,
+        nativeGeneration: null,
         originalPath: paths.original,
         thumbnailPath: paths.thumbnail,
         originalGeneration: null,
@@ -537,8 +798,10 @@ export function createAssetModelImagesService(
       const uploads = await Promise.allSettled([
         saveObject(paths.original, processed.original),
         saveObject(paths.thumbnail, processed.thumbnail),
+        saveObject(paths.native, input.bytes, input.contentType),
       ]);
       const generations = {
+        nativeGeneration: uploads[2].status === 'fulfilled' ? uploads[2].value : null,
         originalGeneration: uploads[0].status === 'fulfilled' ? uploads[0].value : null,
         thumbnailGeneration: uploads[1].status === 'fulfilled' ? uploads[1].value : null,
       };
@@ -588,8 +851,16 @@ export function createAssetModelImagesService(
         }
 
         await hooks.beforeConfirm?.();
-        await firestore.runTransaction(async (transaction) => {
-          await requireCanonicalPermission(transaction, firestore, requesterUid, 'editar');
+        // An expired writer or a replaced generation cannot become the active manifest.
+        await Promise.all(
+          (['native', 'original', 'thumbnail'] as const).map(async (variant) => {
+            const [meta] = await bucket.file(paths[variant]).getMetadata();
+            if (meta.generation !== generations[`${variant}Generation`]) throw pendingError();
+          }),
+        );
+        const published = await firestore.runTransaction(async (transaction) => {
+          const area = await authorize(transaction, requesterUid, documentId, 'editar');
+          if (receipt && checkReceipt((await transaction.get(receipt)).data())) return false;
           const [modelSnapshot, operationSnapshot] = await Promise.all([
             transaction.get(models.doc(documentId)),
             transaction.get(operationReference),
@@ -617,10 +888,40 @@ export function createAssetModelImagesService(
             );
           }
           const previous = imageState(modelSnapshot.data());
+          if (input.expectedVersion !== undefined && previous?.version !== input.expectedVersion)
+            throw pendingError();
+          if (
+            operation.version !== version ||
+            operation.nativeGeneration !== generations.nativeGeneration ||
+            operation.originalGeneration !== generations.originalGeneration ||
+            operation.thumbnailGeneration !== generations.thumbnailGeneration
+          )
+            throw pendingError();
           if (previous) queueCleanup(transaction, documentId, previous);
+          if (area)
+            transaction.update(area, { revisionBusquedaActivos: FieldValue.serverTimestamp() });
+          if (receipt)
+            transaction.create(receipt, {
+              hash,
+              source: input.sourceRef ?? null,
+              version,
+              fecha: FieldValue.serverTimestamp(),
+            });
           transaction.update(models.doc(documentId), {
             imagen: {
               contentType: 'image/webp',
+              owner,
+              ownerId: documentId,
+              sourceRef: input.sourceRef ?? version,
+              transform: 'webp-1',
+              status: 'ready',
+              nativeGeneration: generations.nativeGeneration,
+              nativeSha256: hash,
+              nativeSize: input.bytes.length,
+              nativeType: input.contentType,
+              width: processed.width,
+              height: processed.height,
+              thumbnailSha256: digest(processed.thumbnail),
               originalSize: processed.original.length,
               thumbnailSize: processed.thumbnail.length,
               sha256: createHash('sha256').update(processed.original).digest('hex'),
@@ -633,7 +934,13 @@ export function createAssetModelImagesService(
             fechaActualizacion: FieldValue.serverTimestamp(),
           });
           transaction.delete(operationReference);
+          return true;
         });
+        if (
+          !published &&
+          !(await cancelAndRecover(operationReference, documentId, paths, generations))
+        )
+          throw pendingError();
       } catch (error) {
         const recovered = await cancelAndRecover(
           operationReference,
@@ -652,6 +959,7 @@ export function createAssetModelImagesService(
       }
 
       try {
+        await hooks.afterConfirm?.();
         if (!(await processPendingCleanups(documentId))) {
           throw new Error('La limpieza anterior permanece pendiente.');
         }
@@ -674,7 +982,7 @@ export function createAssetModelImagesService(
         );
       }
       await firestore.runTransaction(async (transaction) => {
-        await requireCanonicalPermission(transaction, firestore, requesterUid, 'editar');
+        const area = await authorize(transaction, requesterUid, documentId, 'editar');
         const reference = models.doc(documentId);
         const snapshot = await transaction.get(reference);
         if (!snapshot.exists) {
@@ -687,6 +995,8 @@ export function createAssetModelImagesService(
         const previous = imageState(snapshot.data());
         if (previous) {
           queueCleanup(transaction, documentId, previous);
+          if (area)
+            transaction.update(area, { revisionBusquedaActivos: FieldValue.serverTimestamp() });
           transaction.update(reference, {
             imagen: null,
             fechaActualizacion: FieldValue.serverTimestamp(),
@@ -711,7 +1021,7 @@ export function createAssetModelImagesService(
 
     async access(requesterUid, documentId, variant): Promise<AssetModelImageAccess> {
       const descriptor = await firestore.runTransaction(async (transaction) => {
-        await requireCanonicalPermission(transaction, firestore, requesterUid, 'ver');
+        await authorize(transaction, requesterUid, documentId, 'ver');
         const snapshot = await transaction.get(models.doc(documentId));
         if (!snapshot.exists) {
           throw new AdminAssetModelsError(
@@ -738,7 +1048,7 @@ export function createAssetModelImagesService(
         return image;
       });
       const expires = new Date(now() + SIGNED_URL_DURATION_MS);
-      const paths = assetModelImagePaths(documentId, descriptor);
+      const paths = pathsFor(documentId, descriptor);
       try {
         const [thumbnailUrl, originalUrl] = await Promise.all([
           variant === 'thumbnail' || variant === 'both'
@@ -774,8 +1084,8 @@ export function createAssetModelImagesService(
         const operationsComplete = await recoverAbandonedOperations(documentId);
         const cleanupsComplete = await processPendingCleanups(documentId);
         const [pendingOperations, pendingCleanups] = await Promise.all([
-          operations.where('modeloId', '==', documentId).limit(1).get(),
-          cleanups.where('modeloId', '==', documentId).limit(1).get(),
+          operations.where(idField, '==', documentId).limit(1).get(),
+          cleanups.where(idField, '==', documentId).limit(1).get(),
         ]);
         if (
           !operationsComplete ||
@@ -794,4 +1104,5 @@ export function createAssetModelImagesService(
       }
     },
   };
+  return service;
 }

@@ -507,6 +507,12 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
             thumbnailPath: imagePaths.thumbnail,
             originalGeneration: descriptor.originalGeneration,
             thumbnailGeneration: descriptor.thumbnailGeneration,
+            ...(typeof snapshot.get('imagen.nativeGeneration') === 'string'
+              ? {
+                  nativePath: imagePaths.native,
+                  nativeGeneration: snapshot.get('imagen.nativeGeneration'),
+                }
+              : {}),
             estado: 'pendiente',
             fechaCreacion: FieldValue.serverTimestamp(),
             fechaActualizacion: FieldValue.serverTimestamp(),
