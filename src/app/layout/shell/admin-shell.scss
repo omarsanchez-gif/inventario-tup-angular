@@ -18,11 +18,13 @@
   transform: translateX(-100%);
   transition:
     transform 180ms ease,
-    visibility 180ms ease;
+    visibility 0s linear 180ms;
   visibility: hidden;
 }
 
 .shell--navigation-open .sidebar {
+  // El primer enlace debe aceptar foco en el mismo render que abre el menú.
+  transition-delay: 0s;
   transform: translateX(0);
   visibility: visible;
 }

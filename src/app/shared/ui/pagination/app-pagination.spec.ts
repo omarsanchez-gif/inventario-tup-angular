@@ -50,7 +50,7 @@ describe('AppPagination', () => {
   });
 
   it('CAL-012 announces the page and range together after keyboard-compatible activation', () => {
-    const summary = element.querySelector('[role="status"]')!;
+    const summary = element.querySelector('.pagination__summary[aria-live="polite"]')!;
     expect(summary.getAttribute('aria-atomic')).toBe('true');
     expect(summary.textContent).toContain('Página 1.');
     element.querySelector<HTMLButtonElement>('[aria-label="Página siguiente"]')!.click();

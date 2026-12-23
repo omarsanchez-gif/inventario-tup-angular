@@ -14,7 +14,7 @@
 
   <div
     #sidebar
-    (keydown)="mobileMenu() && cycleFocus($event, sidebar)"
+    (keydown)="mobileMenu() ? cycleFocus($event, sidebar) : null"
     [attr.role]="mobileMenu() ? 'dialog' : 'complementary'"
     [attr.aria-modal]="mobileMenu() ? 'true' : null"
     class="sidebar"

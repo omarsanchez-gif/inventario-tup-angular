@@ -395,7 +395,11 @@ test('CAL-012 skips the navigation and isolates the mobile drawer at 320 px', as
   await menu.press('Space');
   const drawer = page.getByRole('dialog', { name: 'Navegación principal' });
   await expect(drawer).toBeVisible();
-  await expect(main).toHaveCount(0);
+  // Role locators can still match inert nodes. Verify the browser rejects focus on the background.
+  expect(await main.evaluate((el) => el.closest('[inert]') !== null)).toBe(true);
+  await main.evaluate((el) => el.focus());
+  await expect(main).not.toBeFocused();
+  await expect(drawer.locator(':focus')).toHaveCount(1);
   const close = drawer.getByRole('button', { name: 'Cerrar menú principal' });
   await close.press('Shift+Tab');
   await expect(drawer.locator(':focus')).toHaveCount(1);
