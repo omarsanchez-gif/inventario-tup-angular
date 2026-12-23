@@ -132,7 +132,7 @@ export function createAdminManufacturersRepository(
       await firestore.runTransaction(async (transaction) => {
         await requireCanonicalPermission(transaction, requesterUid, 'crear');
         const [manufacturerSnapshot, indexSnapshot] = await Promise.all([
-          transaction.get(manufacturers.limit(MAX_SUPPORTED_MANUFACTURERS + 1)),
+          transaction.get(manufacturers.limit(MAX_SUPPORTED_MANUFACTURERS).select()),
           transaction.get(indexReference),
         ]);
         if (manufacturerSnapshot.size >= MAX_SUPPORTED_MANUFACTURERS) {

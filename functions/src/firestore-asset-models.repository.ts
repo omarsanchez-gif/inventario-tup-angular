@@ -206,7 +206,8 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
         references.set(`m:${model.fabricanteId}`, manufacturers.doc(model.fabricanteId));
       }
       const refs = [...references.values()];
-      const catalogSnapshots = refs.length > 0 ? await firestore.getAll(...refs) : [];
+      const catalogSnapshots =
+        refs.length > 0 ? await firestore.getAll(...refs, { fieldMask: ['nombre', 'activo'] }) : [];
       const catalogData = new Map(
         catalogSnapshots.map((item) => [item.ref.path, item.exists ? item.data() : undefined]),
       );
@@ -242,8 +243,8 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
     },
     async listCatalogs() {
       const [categorySnapshot, manufacturerSnapshot] = await Promise.all([
-        categories.limit(501).get(),
-        manufacturers.limit(501).get(),
+        categories.limit(501).select('nombre', 'nombreNormalizado', 'activo').get(),
+        manufacturers.limit(501).select('nombre', 'nombreNormalizado', 'activo').get(),
       ]);
       if (categorySnapshot.size > 500 || manufacturerSnapshot.size > 500) {
         throw new AdminAssetModelsError(

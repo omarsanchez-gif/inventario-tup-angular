@@ -1,3 +1,4 @@
+import { MAX_SUPPORTED_CAMPUSES } from './admin-campuses.js';
 import { createHash } from 'node:crypto';
 import {
   FieldValue,
@@ -215,7 +216,11 @@ export function createAdminAreasRepository(
       });
     },
     async catalogs(currentCampusId) {
-      const snapshot = await campuses.get();
+      const snapshot = await campuses
+        .limit(MAX_SUPPORTED_CAMPUSES + 1)
+        .select('activo', 'nombre', 'codigo')
+        .get();
+      if (snapshot.size > MAX_SUPPORTED_CAMPUSES) throw fail();
       return snapshot.docs
         .filter((document) => document.data()['activo'] === true || document.id === currentCampusId)
         .map((document) => campusSummary(document.id, document.data()))
@@ -230,7 +235,7 @@ export function createAdminAreasRepository(
         const [campusSnapshot, keySnapshot, areaSnapshot] = await Promise.all([
           transaction.get(campusReference),
           transaction.get(keyReference),
-          transaction.get(areas.limit(MAX_SUPPORTED_AREAS + 1)),
+          transaction.get(areas.limit(MAX_SUPPORTED_AREAS).select()),
         ]);
         if (!campusSnapshot.exists)
           throw new AdminAreasError('area-campus-not-found', 'not-found', 'El Campus no existe.');
