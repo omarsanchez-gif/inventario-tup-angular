@@ -227,3 +227,7 @@ Un solo protocolo de escritura privada por titular, verificación de nativo y de
 ## Inicio dirigido de autorización y usuarios en 3.7
 
 El empaquetador de ACT-025 también genera users.bundle.mjs. El punto de entrada dirige bootstrapAuthorization, listAuthorizedUsers y setAuthorizedUserPermissions a una exportación única. El índice conserva el catálogo completo para descubrimiento. No se crean Functions ni se elevan mínimos.
+
+## CAL-012 · Localización de operaciones de mantenimiento
+
+El [mapa de la etapa 3.8](auditorias/etapa-3-8-accesibilidad-documentacion.md) relaciona páginas, fachadas, gateways, inicialización, callables, transacciones, notificaciones, PDF y pruebas por operación. Se mantienen los límites de los ADR y los inicializadores existentes. La opción local de inventario del empaquetador solo recoge la procedencia de los bytes y no cambia los puntos de entrada.

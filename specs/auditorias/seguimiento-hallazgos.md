@@ -13,7 +13,7 @@
 | 3.5   | Integridad territorial, permisos, contadores y agenda                                     | [Cerrada técnicamente](etapa-3-5-integridad.md)                             | Se acreditan las correcciones de AUD-FUN-001 y AUD-DAT-002 en GitHub. Sin publicación en Firebase.                                                                             |
 | 3.6   | Fotografías individuales y estabilidad de imágenes                                        | [Cerrada técnicamente](etapa-3-6-estabilidad-imagenes.md)                   | AUD-CAL-001 y AUD-CAL-002 con cierre técnico. La consulta secundaria sigue pendiente de decisión.                                                                              |
 | 3.7   | Rendimiento, escalabilidad, paginación y costos                                           | [Cierre técnico con reservas](etapa-3-7-rendimiento-costos.md)              | Cobertura sintética y costos proyectados. Pendientes objetivos aprobados, presupuesto, retención y contraste del servicio.                                                     |
-| 3.8   | Accesibilidad y documentación                                                             | Bloqueada                                                                   | Revisar selectores, imágenes, cronología, accesibilidad y procedimientos de operación sin un staging remoto separado. Distinguir evidencia histórica e instrucciones vigentes. |
+| 3.8   | Accesibilidad y documentación                                                             | [En validación](etapa-3-8-accesibilidad-documentacion.md)                   | Revisar selectores, imágenes, cronología, accesibilidad y procedimientos de operación sin un staging remoto separado. Distinguir evidencia histórica e instrucciones vigentes. |
 | 3.9   | Auditoría de regresión y cierre de hallazgos                                              | Bloqueada                                                                   | Contrastar evidencia por ID y actualizar solo los estados comprobados. Evaluar condiciones para fase 4 sin ensayar ni intervenir el destino.                                   |
 
 ### Reservas de 3.2 · 22 de diciembre de 2026
@@ -34,6 +34,10 @@ El [cierre de 3.1](../migracion/contrato-migracion.md#10-cierre-oficial-de-la-et
 - **AUD-CON-001, AUD-INF-001 y AUD-INF-002.** El [plan de transición](../migracion/contrato-migracion.md#9-transición-del-proyecto-actual-a-producción) requiere acreditar recuperación, permisos efectivos y barreras de publicación. El destino elegido no prueba la seguridad ni permite publicar en producción (CA-12, CA-18 y CA-23 a CA-25).
 
 **Separación de trabajos.** La auditoría registra el diagnóstico. Las correcciones requieren autorización y evidencia independiente. La fase 4 solo evaluará una simulación aislada sin escritura operativa. La fase 5 revisará el dictamen y las condiciones para el corte. Exigir permisos específicos para saneamiento, conversión del entorno, carga y apertura. No cerrar un hallazgo por haber definido su criterio. Corte histórico de 3.4 con 17 abiertos y diez controles pendientes.
+
+## Etapa 3.8 · Validación de CAL-012
+
+[Expediente de 3.8](etapa-3-8-accesibilidad-documentacion.md). Se conserva la matriz original de 18 hallazgos. La decisión de cada etapa queda en su corte más reciente. AUD-ARQ-001 y AUD-DOC-001 disponen de mapa y conciliación en revisión. AUD-UX-001 requiere validación asistida y AUD-DOC-002 evidencia de derechos y excepciones. DOC-5 requiere aprobación versionada. Los diez controles pendientes conservan su condición.
 
 ## Etapa 3.7 · Cierre del incremento con reservas · 23 de diciembre de 2026
 

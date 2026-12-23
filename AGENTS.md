@@ -36,7 +36,8 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 - No utilizar datos reales ni producción para desarrollo o pruebas manuales.
 - `demo-inventario-tup` es exclusivamente el proyecto local de Emulator Suite.
 - `staging` se usa únicamente como alias explícito de `inventario-stg`.
-- Todo cambio implementado y validado debe desplegarse también en `inventario-stg`, limitando `firebase deploy` mediante `--only` al servicio afectado y usando siempre `--project staging`.
+- En 3.8 se suspende la autorización continua de despliegue por instrucción expresa. Solo se autorizan demo local e integración GitHub. Compruebe la autorización específica de cada intervención y [el estado vigente](specs/estado-actual.md).
+- Regla de publicación de los incrementos con autorización continua vigente en su momento. Todo cambio implementado y validado debe desplegarse también en `inventario-stg`, limitando `firebase deploy` mediante `--only` al servicio afectado y usando siempre `--project staging`.
 - La autorización continua de staging no amplía el alcance funcional ni autoriza producción, datos reales o servicios no afectados por el cambio.
 - El proyecto `inventario-stg` está autorizado exclusivamente para los módulos incluidos en el alcance vigente y su infraestructura documentada.
 - El plan Blaze está habilitado únicamente en `inventario-stg`; toda creación de recursos con costo debe limitarse al alcance solicitado y documentarse.
@@ -54,7 +55,9 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 - Signal Forms, SSR, Angular Aria, MCP, migraciones y demás recomendaciones opcionales requieren un incremento especificado y aprobado; su presencia en la skill no implica adopción automática.
 - Para cambios de código, ejecutar las validaciones proporcionales del repositorio. Instalar o actualizar esta skill no es un servicio Firebase desplegable.
 
-## Alcance autorizado inicial
+## Alcance autorizado inicial · archivo histórico
+
+Las siguientes autorizaciones y estados corresponden a sus cortes. ARE-033 quedó aceptado el 13 de noviembre de 2026 para la revisión `5e645de` según [las pruebas de Áreas](specs/modulo-areas/pruebas.md). Las menciones previas de revisión pendiente se conservan como antecedentes. Ningún SHA de esta sección acredita el HEAD actual.
 
 - Base Angular standalone estricta.
 - Firebase Authentication con Google, autorización canónica y emuladores.
