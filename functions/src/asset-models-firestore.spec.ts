@@ -391,4 +391,78 @@ emulatorSuite('asset models repositories and rules', () => {
     await expect(query()).rejects.toMatchObject({ code: 'permission-denied' });
     console.log('CA21 7000 six checks ms', Math.round(performance.now() - stamp));
   }, 120000);
+  it('ACT-022 ACT-023 revalidates projected models, rows, active session and bundled area coverage', async () => {
+    const uid = 'projected-user';
+    const identity = { uid, role: 'usuario', authorized: true };
+    const profile = firestore.doc('usuarios/' + uid);
+    const area = firestore.doc('areas/projected');
+    const revision = firestore.doc('control_catalogos/modelos');
+    const batch = firestore.batch();
+    batch.set(profile, {
+      uid,
+      rol: 'usuario',
+      activo: true,
+      permisos: { activos: ['ver'] },
+      areaIds: [area.id],
+    });
+    batch.set(area, { nombre: 'Equipo', campusId: 'projected', revisionBusquedaActivos: 1 });
+    batch.set(firestore.doc('campus/projected'), { codigo: 'SIT' });
+    batch.set(revision, { version: 301 }, { merge: true });
+    for (let i = 0; i < 110; i++) {
+      const key = 'proj' + String(i).padStart(3, '0');
+      batch.set(firestore.doc('modelos_activos/' + key), { nombre: 'Lápiz' });
+      batch.set(firestore.doc('activos/' + key), {
+        modeloId: key,
+        placa: key,
+        placaClave: key,
+        areaId: area.id,
+        tipoEstado: 'deployable',
+        nombre: 'Original',
+      });
+    }
+    await batch.commit();
+    const read = (search: string, session = 1) =>
+      consultInventory(
+        firestore,
+        identity,
+        { operation: 'list', view: 'activo', includeAreas: true, search },
+        session,
+      );
+    const results = await Promise.all([read('lapiz'), read('lapiz')]);
+    expect(results[0]).toMatchObject({ total: 110, areas: [{ id: area.id, campus: 'SIT' }] });
+    expect(results[1]).toEqual(results[0]);
+    await expect(
+      consultInventory(firestore, identity, {
+        operation: 'list',
+        view: 'activo',
+        includeAreas: true,
+        areaId: area.id,
+      }),
+    ).rejects.toMatchObject({ code: 'invalid-argument' });
+    await firestore
+      .batch()
+      .update(firestore.doc('modelos_activos/proj109'), { nombre: 'Pluma' })
+      .update(revision, { version: 302 })
+      .commit();
+    expect(await read('lapiz')).toMatchObject({ total: 109 });
+    expect(await read('pluma')).toMatchObject({ total: 1 });
+    expect(await read('con imagen')).toMatchObject({ total: 0 });
+    await firestore
+      .batch()
+      .update(firestore.doc('modelos_activos/proj109'), { imagen: { version: 'photo' } })
+      .update(revision, { revisionImagenes: 3 })
+      .commit();
+    expect(await read('con imagen')).toMatchObject({ total: 1 });
+    await firestore
+      .batch()
+      .update(firestore.doc('activos/proj000'), { nombre: 'Actualizado' })
+      .update(area, { revisionBusquedaActivos: 2 })
+      .commit();
+    expect(await read('original')).toMatchObject({ total: 109 });
+    expect(await read('actualizado', 2)).toMatchObject({ total: 1 });
+    await profile.update({ areaIds: [] });
+    expect(await read('lapiz')).toMatchObject({ areas: [], total: 0, items: [] });
+    await profile.update({ permisos: {} });
+    await expect(read('pluma')).rejects.toMatchObject({ code: 'permission-denied' });
+  });
 });

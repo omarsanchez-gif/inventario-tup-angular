@@ -253,3 +253,7 @@ La entrega de `28fd933` se publicó en staging con la revisión `listcampuses-00
 ## Etapa 3.5 · CA-21
 
 Solo Administración activa recibe los contadores institucionales. Una referencia territorial o un contador positivo impide eliminar el campus.
+
+## Etapa 3.7 · Límites
+
+Campus conserva el límite institucional de 100 incluyendo inactivos. La paginación local requiere el conjunto administrativo ordenado y comprobado. El exceso se informa explícitamente. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

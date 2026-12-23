@@ -135,3 +135,9 @@ La regularización de custodias anteriores queda fuera de esta etapa.
 ## 3.6 · Estabilidad documental · Verificada en local y CI
 
 Acreditar E1605 y R4-15 con devolución real en emuladores, sin emisión para el ejemplar devuelto. Identificar la respuesta de lista y probar historial, foco durante búsqueda, filtros y descarte de respuestas obsoletas. Conservar el ciclo PDF de R4-00 y la reserva R4-01.
+
+## Etapa 3.7 · Rendimiento y costos
+
+Diferir marcas y limitar la consulta de folios anteriores a filas compatibles con los filtros.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

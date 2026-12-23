@@ -415,3 +415,9 @@ La entrega siguió pendiente, sin folio ni emisión. Se cotejaron las marcas de 
 ## 3.6 · RESP-013, RESP-018, RESP-021, RESP-029 y RESP-033
 
 La devolución de R4-15 se contrasta con su operación, activo, vínculo de custodia, expediente sin emisión, consulta exacta de página uno y dos eventos ordenados. Las otras entregas mantienen la generación, descarga, firma, anulación y sustitución. Prueba de señal con respuesta invertida y foco durante los 300 ms de búsqueda. Las diez repeticiones conjuntas cuentan como diez recorridos y un caso único. [Diagnóstico](../auditorias/etapa-3-6-estabilidad-imagenes.md).
+
+## Etapa 3.7 · Rendimiento y costos
+
+Verificar listados con y sin texto, marca en ficha, búsquedas por folio previo, filtros de estado, área y categoría.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

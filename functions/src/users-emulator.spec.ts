@@ -7,7 +7,8 @@ import { newTemplate } from './responsiva-template.js';
 import { seedPdfTemplate } from '../../e2e/responsiva-pdf-fixture.js';
 import { seedPersonal } from '../../e2e/personal-responsivas-fixture.js';
 import { seedPending } from '../../e2e/responsivas-fixture.js';
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { deleteApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore';
@@ -19,6 +20,9 @@ import { initializePlateSeries, seriesPath } from './inventory-series.js';
 import { emptyPermissionMap } from './catalog-permissions.js';
 import { createAdminUsersRepository } from './firestore-repositories.js';
 
+// Mantener libre el bucle de eventos para que fetch procese el cierre de conexiones
+// del emulador mientras se inspeccionan los procesos independientes.
+const runProcess = promisify(execFile);
 const authHost = process.env['FIREBASE_AUTH_EMULATOR_HOST'];
 const firestoreHost = process.env['FIRESTORE_EMULATOR_HOST'];
 const projectId = 'demo-inventario-tup';
@@ -103,40 +107,78 @@ emulatorSuite('users auth, functions and firestore integration', () => {
   });
 
   it('allows only a canonical admin callable and denies every direct client read', async () => {
-    const admin = await createIdentity('admin@tecplayacar.edu.mx', {
-      authorized: true,
-      role: 'admin',
-    });
-    await firestore.collection('usuarios').doc('admin').set({
-      uid: admin.localId,
-      nombre: 'Administración',
-      correo: 'admin@tecplayacar.edu.mx',
-      rol: 'admin',
-      activo: true,
-      fechaCreacion: new Date(),
-      ultimoAcceso: null,
-    });
+    // El rechazo anónimo puede ejecutarse mientras se prepara la identidad de prueba.
+    // Solo la consulta autenticada depende de la validación canónica, no de la lectura directa.
+    const prepare = async () => {
+      const admin = await createIdentity('admin@tecplayacar.edu.mx', {
+        authorized: true,
+        role: 'admin',
+      });
+      await firestore.collection('usuarios').doc('admin').set({
+        uid: admin.localId,
+        nombre: 'Administración',
+        correo: 'admin@tecplayacar.edu.mx',
+        rol: 'admin',
+        activo: true,
+        fechaCreacion: new Date(),
+        ultimoAcceso: null,
+      });
 
-    // Las tres comprobaciones de acceso son independientes. El listado autenticado
-    // sí requiere que haya terminado la autorización canónica.
-    const [anonymous, bootstrap, directRead] = await Promise.all([
+      return admin;
+    };
+    const ready = prepare();
+    const [anonymous, directRead, list] = await Promise.all([
       callFunction('listAuthorizedUsers', {}),
-      callFunction('bootstrapAuthorization', {}, admin.idToken),
-      fetch(
-        `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents/usuarios`,
-        { headers: { authorization: `Bearer ${admin.idToken}` } },
+      ready.then((admin) =>
+        fetch(
+          `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents/usuarios`,
+          { headers: { authorization: `Bearer ${admin.idToken}` } },
+        ),
       ),
+      ready.then(async (admin) => {
+        const bootstrap = await callFunction('bootstrapAuthorization', {}, admin.idToken);
+        expect(bootstrap.status).toBe(200);
+        return callFunction('listAuthorizedUsers', {}, admin.idToken);
+      }),
     ]);
     expect(anonymous.status).toBe(401);
-    expect(bootstrap.status).toBe(200);
-
-    const list = await callFunction('listAuthorizedUsers', {}, admin.idToken);
     expect(list.status).toBe(200);
     const listBody = (await list.json()) as { result?: { items?: readonly unknown[] } };
     expect(listBody.result?.items).toHaveLength(1);
-
     expect(directRead.status).toBe(403);
   }, 15_000);
+
+  it.each(['bootstrapAuthorization', 'listAuthorizedUsers', 'setAuthorizedUserPermissions'])(
+    'AUT-017 USR-022 starts %s without images or document services',
+    async (target) => {
+      const { stdout: output } = await runProcess(
+        process.execPath,
+        [
+          '-e',
+          `
+       const functions=require('./functions');
+       const loaded=Object.keys(require.cache).map(file=>file.split(require('node:path').sep).join('/'));
+       const endpoint=functions[process.env.FUNCTION_TARGET].__endpoint;
+       console.log(JSON.stringify({
+         names:Object.keys(functions),
+         bundle:loaded.some(file=>file.endsWith('/users.bundle.mjs')),
+         extra:loaded.some(file=>['/sharp/','/pdfkit/','/firebase-admin/lib/storage/','/firebase-asset-model-images.service.js','/nodemailer/','/functions/lib/index.js'].some(part=>file.includes(part))),
+         min:endpoint.minInstances?.constructor?.name==='ResetValue'?0:endpoint.minInstances??0,
+         max:endpoint.maxInstances,
+       }));
+    `,
+        ],
+        { env: { ...process.env, FUNCTION_TARGET: target }, encoding: 'utf8' },
+      );
+      expect(JSON.parse(output)).toEqual({
+        names: [target],
+        bundle: true,
+        extra: false,
+        min: 0,
+        max: 20,
+      });
+    },
+  );
 
   describe.each([
     ['listCategories', 'categorias', 'list-categories'],
@@ -145,7 +187,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     ['listCampuses', 'campus', 'list-campuses'],
     ['listAreas', 'areas', 'list-areas'],
   ] as const)('CAT-030 FAB-026 MOD-065 CAM-041 ARE-061 %s', (name, module, bundle) => {
-    it('loads only its bootstrap in the targeted process', () => {
+    it('loads only its bootstrap in the targeted process', async () => {
       const probe = `
       const functions = require('./functions');
       const loaded = Object.keys(require.cache).map(file => file.split(require('node:path').sep).join('/'));
@@ -157,7 +199,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         loadsStorageTrigger: loaded.some(file => file.endsWith('/firebase-functions/lib/v2/providers/storage.js')),
       }));
     `;
-      const output = execFileSync(process.execPath, ['-e', probe], {
+      const { stdout: output } = await runProcess(process.execPath, ['-e', probe], {
         env: { ...process.env, FUNCTION_TARGET: name },
         encoding: 'utf8',
       });
@@ -204,7 +246,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         console.log(JSON.stringify({ permissions: profile.permisos[process.env.CATALOG_TEST_MODULE], hasItems: Array.isArray(list.items) }));
       })().catch(error => { console.error(error); process.exitCode = 1; });
     `;
-      const bundledResult = execFileSync(
+      const { stdout: bundledResult } = await runProcess(
         process.execPath,
         ['--env-file=functions/.env.demo-inventario-tup', '-e', checkBundle],
         {
@@ -2724,14 +2766,10 @@ emulatorSuite('users auth, functions and firestore integration', () => {
   }, 60000);
 
   it('AUT-017 USR-022 USR-024 USR-025 USR-026 USR-030 USR-034 CAM-032 CAM-037 CAT-025 CAT-026 CAT-027 applies canonical permissions immediately', async () => {
-    const admin = await createIdentity('permissions-admin@tecplayacar.edu.mx', {
-      authorized: true,
-      role: 'admin',
-    });
-    const regular = await createIdentity('permissions-user@tecplayacar.edu.mx', {
-      authorized: true,
-      role: 'usuario',
-    });
+    const [admin, regular] = await Promise.all([
+      createIdentity('permissions-admin@tecplayacar.edu.mx', { authorized: true, role: 'admin' }),
+      createIdentity('permissions-user@tecplayacar.edu.mx', { authorized: true, role: 'usuario' }),
+    ]);
     await Promise.all([
       firestore.collection('usuarios').doc('permissions-admin').set({
         uid: admin.localId,
@@ -2784,21 +2822,20 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       admin.idToken,
     );
     expect(granted.status).toBe(200);
-    expect((await callFunction('listCategories', {}, regular.idToken)).status).toBe(200);
-    expect((await callFunction('listCampuses', {}, regular.idToken)).status).toBe(403);
-    expect((await callFunction('listAreas', {}, regular.idToken)).status).toBe(200);
-    expect((await callFunction('getAreaCatalogs', {}, regular.idToken)).status).toBe(200);
-    expect(
-      (
-        await callFunction(
-          'createCategory',
-          { nombre: 'Sin permiso', notas: null },
-          regular.idToken,
-        )
-      ).status,
-    ).toBe(403);
-
-    const bootstrap = await callFunction('bootstrapAuthorization', {}, regular.idToken);
+    // Toda la matriz comprueba la misma concesión antes de intentar cambiarla.
+    const [categories, campuses, areas, options, creation, bootstrap] = await Promise.all([
+      callFunction('listCategories', {}, regular.idToken),
+      callFunction('listCampuses', {}, regular.idToken),
+      callFunction('listAreas', {}, regular.idToken),
+      callFunction('getAreaCatalogs', {}, regular.idToken),
+      callFunction('createCategory', { nombre: 'Sin permiso', notas: null }, regular.idToken),
+      callFunction('bootstrapAuthorization', {}, regular.idToken),
+    ]);
+    expect(categories.status).toBe(200);
+    expect(campuses.status).toBe(403);
+    expect(areas.status).toBe(200);
+    expect(options.status).toBe(200);
+    expect(creation.status).toBe(403);
     expect(bootstrap.status).toBe(200);
     expect((await bootstrap.json()) as object).toMatchObject({
       result: {
@@ -2993,7 +3030,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
           await db.terminate();
         })().catch(error => {console.error(error); process.exitCode=1;});
       `;
-      execFileSync(
+      await runProcess(
         process.execPath,
         ['--env-file=functions/.env.demo-inventario-tup', '-e', probe],
         {
@@ -3346,7 +3383,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
           console.log(JSON.stringify({names:Object.keys(api),min:read.__endpoint.minInstances,before,images:result.images}));
         })().catch(error => {console.error(error); process.exitCode=1;});
       `;
-      const output = execFileSync(process.execPath, ['-e', checkBundle], {
+      const { stdout: output } = await runProcess(process.execPath, ['-e', checkBundle], {
         env: {
           ...process.env,
           FUNCTION_TARGET: 'listInventoryAssets',

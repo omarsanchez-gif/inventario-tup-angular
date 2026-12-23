@@ -58,3 +58,7 @@
 ## Etapa 3.5 · CA-21
 
 - [x] Revalidar rol al listar y comprobar referencias al eliminar. Representar el dato omitido con raya.
+
+## Etapa 3.7 · Límites
+
+Reducir los campos transferidos en el control de capacidad del alta sin alterar el bloqueo transaccional. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

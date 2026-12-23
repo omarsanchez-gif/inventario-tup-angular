@@ -168,3 +168,9 @@ La consulta general conserva el área original de entrega y requiere la operaci�
 ## 3.6 · RN-RESP-016
 
 Una devolución confirmada sin emisión muestra una única custodia cerrada, estado «Cerrada sin emisión» e historial con devolución. Filtros de búsqueda y custodia se aplican juntos desde página uno, incluso si llegan respuestas invertidas. El PDF conserva la imagen del modelo y las emisiones previas.
+
+## Etapa 3.7 · Rendimiento y costos
+
+El listado sin texto conserva opciones, visibilidad por área de entrega, filtros y totales sin resolver la marca que solo requieren el detalle y la búsqueda.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

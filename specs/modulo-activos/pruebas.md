@@ -425,3 +425,9 @@ La cobertura del historial de la ficha corresponde a [MAN-037 a MAN-040](../modu
 ## 3.6 · ACT-009, ACT-010, ACT-021, ACT-022 y ACT-024
 
 Probar las combinaciones de DEC-MIG-014 en inventory-photo-resolver.spec.ts. Exigir una lectura del modelo para diez filas. Comprobar alcance, cambios y revocación en users-emulator.spec.ts. Verificar en InventoryFacade el uso de claves por bien del mismo lote y descarte de respuestas tardías o alternativas por daño. En Chromium comprobar el cambio a marcador y que tabla y ficha no exponen la vista secundaria. [Evidencia](../auditorias/etapa-3-6-estabilidad-imagenes.md).
+
+## Etapa 3.7 · Rendimiento y costos
+
+Verificar carga con áreas y filtro, vencimiento, concurrencia, cambio de versiones, revocación, búsquedas multicolumna y acceso con cero áreas. Contrastar ambos inventarios y cada tamaño con la matriz E/C.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

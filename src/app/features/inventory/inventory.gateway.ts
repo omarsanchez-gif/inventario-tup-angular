@@ -69,6 +69,7 @@ export interface InventoryFilter {
   areaId?: string;
 }
 export interface InventoryPageResult {
+  areas?: readonly AreaOption[];
   items: readonly InventoryItem[];
   total: number;
   next: Cursor | null;
@@ -211,10 +212,11 @@ export class InventoryGateway {
     return (await catalogReadCallable<object, T>(this.functions, 'listInventoryAssets')(input))
       .data;
   }
-  list(filter: InventoryFilter, cursor: Cursor | null) {
+  list(filter: InventoryFilter, cursor: Cursor | null, includeAreas = false) {
     return this.read<InventoryPageResult>({
       operation: 'list',
       pageSize: inventoryPageSize,
+      ...(includeAreas ? { includeAreas: true } : {}),
       ...filter,
       ...(cursor ? { cursor } : {}),
     });

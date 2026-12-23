@@ -92,3 +92,9 @@
 1. Mantener la barrera de MOD-036 y el límite total de MOD-063. Validar la ruta antes de borrar, exigir generación conocida y extender acuse físico al tercer objeto.
 2. Registrar solicitudes por operador, titular y operación. Comparar el corte privado, reparar derivados desde nativo acreditado y conservar los orígenes no admitidos en aislamiento.
 3. Acreditar con Firestore, almacenamiento simulado y adaptador del emulador. Véase el [expediente](../auditorias/etapa-3-6-estabilidad-imagenes.md).
+
+## Etapa 3.7 · Rendimiento y costos
+
+Evitar referencias duplicadas. Proyectar campos consumidos. Confirmar la revisión compartida de la búsqueda con la fotografía del modelo.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

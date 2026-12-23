@@ -1,12 +1,27 @@
+import { createHash } from 'node:crypto';
+import { inventoryProjections as projections } from './inventory-projection-cache.js';
+import { modelRevision } from './model-page.js';
 import { isOpenCustody } from './custody-evidence.js';
 import { type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { validDocumentId } from './inventory-scope.js';
 import { documentLabels, type DeliveryScope } from './responsiva-scope.js';
 import type { ObserveDocuments } from './inventory-page-cache.js';
 
-const maxCachedRows = 8000;
-const maxCachedSlices = 128;
-const cacheDurationMs = 60_000;
+export const inventoryFields = [
+  'nombre',
+  'placa',
+  'areaId',
+  'modeloId',
+  'imagen',
+  'estado',
+  'tipoEstado',
+  'custodiaId',
+  'responsableNombre',
+  'asignado',
+  'versionEstado',
+  'placaClave',
+  'nombreClave',
+];
 
 type Row = {
   id: string;
@@ -17,10 +32,6 @@ type Row = {
   placaClave: string;
   text: string;
 };
-type Slice = { revision: string; expires: number; rows: Row[] };
-const slices = new Map<string, Slice>();
-let cachedRows = 0;
-
 function normalized(value: unknown) {
   return typeof value === 'string'
     ? value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim()
@@ -29,14 +40,6 @@ function normalized(value: unknown) {
 function compare(a: string, b: string) {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
-function evictSlice(key: string) {
-  const old = slices.get(key);
-  if (old) {
-    cachedRows -= old.rows.length;
-    slices.delete(key);
-  }
-}
-
 // Las entregas anteriores al campo responsableNombre conservan el nombre en su movimiento.
 export async function currentHolderNames(
   tx: Transaction,
@@ -73,69 +76,62 @@ async function areaRows(
   area: DocumentSnapshot,
   types: string[],
   includeSearchText: boolean,
+  scope: string | null,
 ) {
-  const key = JSON.stringify([area.id, types, includeSearchText]);
-  // Las escrituras de bienes actualizan la revisión del área en la misma transacción.
-  // Sin esa marca (áreas anteriores al despliegue), se consulta Firestore cada vez.
-  const stamp = area.get('revisionBusquedaActivos');
-  const revision =
-    stamp && area.updateTime ? area.updateTime.seconds + '.' + area.updateTime.nanoseconds : '';
-  const hit = slices.get(key);
-  if (revision && hit?.revision === revision && hit.expires > Date.now()) return hit.rows;
-  const snap = await tx.get(
-    db
-      .collection('activos')
-      .where('areaId', '==', area.id)
-      .where('tipoEstado', 'in', types)
-      .orderBy('placaClave')
-      .select(
-        ...(includeSearchText
-          ? [
-              'placa',
-              'placaClave',
-              'nombre',
-              'estado',
-              'modeloId',
-              'custodiaId',
-              'asignado',
-              'responsableNombre',
-              'imagen.version',
-            ]
-          : ['placaClave', 'modeloId']),
-      ),
-  );
-  const activeView = !types.includes('archived');
-  const holders =
-    activeView && includeSearchText
-      ? await currentHolderNames(tx, snap.docs)
-      : new Map<string, string>();
-  const rows = snap.docs.map((doc) => ({
-    id: doc.id,
-    areaId: area.id,
-    custodiaId: doc.get('custodiaId'),
-    modeloId: doc.get('modeloId'),
-    individual: !!doc.get('imagen.version'),
-    placaClave: doc.get('placaClave') ?? '',
-    text: [
-      doc.get('placa'),
-      doc.get('nombre'),
-      doc.get('estado'),
-      holders.get(doc.id) ??
-        (activeView && (doc.get('asignado') === true || doc.get('custodiaId'))
-          ? 'Por identificar'
-          : ''),
-    ]
-      .map(normalized)
-      .join(' '),
-  }));
-  if (revision && rows.length <= maxCachedRows) {
-    evictSlice(key);
-    while (slices.size >= maxCachedSlices || cachedRows + rows.length > maxCachedRows)
-      evictSlice(slices.keys().next().value!);
-    slices.set(key, { revision, expires: Date.now() + cacheDurationMs, rows });
-    cachedRows += rows.length;
-  }
-  return rows;
+  // La clave de alcance ya incluye las revisiones del perfil y de las áreas autorizadas.
+  const key =
+    scope && area.get('revisionBusquedaActivos')
+      ? JSON.stringify(['assets', scope, area.id, types, includeSearchText])
+      : null;
+  return projections.read<Row[]>(key, async () => {
+    const snap = await tx.get(
+      db
+        .collection('activos')
+        .where('areaId', '==', area.id)
+        .where('tipoEstado', 'in', types)
+        .orderBy('placaClave')
+        .select(
+          ...(includeSearchText
+            ? [
+                'placa',
+                'placaClave',
+                'nombre',
+                'estado',
+                'modeloId',
+                'custodiaId',
+                'asignado',
+                'responsableNombre',
+                'imagen.version',
+              ]
+            : ['placaClave', 'modeloId']),
+        ),
+    );
+    const activeView = !types.includes('archived');
+    const holders =
+      activeView && includeSearchText
+        ? await currentHolderNames(tx, snap.docs)
+        : new Map<string, string>();
+    const rows = snap.docs.map((doc) => ({
+      id: doc.id,
+      areaId: area.id,
+      custodiaId: doc.get('custodiaId'),
+      modeloId: doc.get('modeloId'),
+      individual: !!doc.get('imagen.version'),
+      placaClave: doc.get('placaClave') ?? '',
+      text: [
+        doc.get('placa'),
+        doc.get('nombre'),
+        doc.get('estado'),
+        holders.get(doc.id) ??
+          (activeView && (doc.get('asignado') === true || doc.get('custodiaId'))
+            ? 'Por identificar'
+            : ''),
+      ]
+        .map(normalized)
+        .join(' '),
+    }));
+    return rows;
+  });
 }
 
 export async function readLabels(
@@ -148,15 +144,65 @@ export async function readLabels(
 ) {
   const unique = [...new Set(ids.filter(validDocumentId))];
   const batches: Promise<DocumentSnapshot[]>[] = [];
-  for (let i = 0; i < unique.length; i += 100)
+  const docs: DocumentSnapshot[] = [];
+  for (let i = 0; i < unique.length; i += 100) {
     batches.push(
       tx.getAll(...unique.slice(i, i + 100).map((id) => db.collection(collection).doc(id)), {
         fieldMask: fields,
       }),
     );
-  const docs = (await Promise.all(batches)).flat();
+    if (batches.length === 8 || i + 100 >= unique.length)
+      docs.push(...(await Promise.all(batches.splice(0))).flat());
+  }
   observe?.(docs);
   return docs.filter((doc) => doc.exists);
+}
+
+type ModelLabel = { id: string; name: string; photo: boolean; eligible: boolean };
+
+async function searchModels(
+  db: Firestore,
+  tx: Transaction,
+  rows: Row[],
+  category: string | undefined,
+  scope: string | null,
+  observe?: ObserveDocuments,
+) {
+  const ids = [...new Set(rows.map((r) => r.modeloId).filter(validDocumentId))].sort();
+  let key: string | null = null;
+  if (scope && ids.length > 100) {
+    const stamp = await tx.get(db.doc(modelRevision));
+    observe?.([stamp]);
+    if (stamp.updateTime)
+      key = createHash('sha256')
+        .update(
+          JSON.stringify([
+            scope,
+            category,
+            stamp.updateTime.seconds,
+            stamp.updateTime.nanoseconds,
+            ids,
+          ]),
+        )
+        .digest('hex');
+  }
+  return projections.read<ModelLabel[]>(key, async () => {
+    // Con revisión colectiva se observan además los modelos visibles al presentar la página.
+    const models = await readLabels(
+      db,
+      tx,
+      'modelos_activos',
+      ids,
+      category ? ['nombre', 'imagen.version', 'categoriaId'] : ['nombre', 'imagen.version'],
+      key ? undefined : observe,
+    );
+    return models.map((m) => ({
+      id: m.id,
+      name: normalized(m.get('nombre')),
+      photo: !!m.get('imagen.version'),
+      eligible: !category || m.get('categoriaId') === category,
+    }));
+  });
 }
 
 export async function searchInventory(
@@ -170,20 +216,20 @@ export async function searchInventory(
   observe?: ObserveDocuments,
   deliveryScope?: DeliveryScope,
   computerCategory?: string,
+  scope: string | null = null,
 ) {
   const includeSearchText = !!search.trim();
-  const rows = (
-    await Promise.all(areas.map((a) => areaRows(db, tx, a, types, includeSearchText)))
-  ).flat();
+  const slices: Row[][] = [];
+  for (let i = 0; i < areas.length; i += 4) {
+    slices.push(
+      ...(await Promise.all(
+        areas.slice(i, i + 4).map((a) => areaRows(db, tx, a, types, includeSearchText, scope)),
+      )),
+    );
+  }
+  const rows = slices.flat();
   const [models, campuses] = await Promise.all([
-    readLabels(
-      db,
-      tx,
-      'modelos_activos',
-      rows.map((r) => r.modeloId),
-      computerCategory ? ['nombre', 'imagen.version', 'categoriaId'] : ['nombre', 'imagen.version'],
-      observe,
-    ),
+    searchModels(db, tx, rows, computerCategory, scope, observe),
     readLabels(
       db,
       tx,
@@ -193,11 +239,7 @@ export async function searchInventory(
       observe,
     ),
   ]);
-  const eligibleModels = computerCategory
-    ? new Set(models.filter((m) => m.get('categoriaId') === computerCategory).map((m) => m.id))
-    : undefined;
-  const modelNames = new Map(models.map((m) => [m.id, normalized(m.get('nombre'))]));
-  const withPhoto = new Set(models.filter((m) => m.get('imagen.version')).map((m) => m.id));
+  const labelsByModel = new Map(models.map((m) => [m.id, m]));
   const codes = new Map(campuses.map((c) => [c.id, normalized(c.get('codigo'))]));
   const areaNames = new Map(
     areas.map((a) => [
@@ -212,38 +254,51 @@ export async function searchInventory(
     words.some((w) => 'pendiente no requiere por revisar'.includes(w))
       ? await documentLabels(db, tx, rows, deliveryScope, observe)
       : undefined;
-  const matches = rows
-    .filter((row) => {
-      if (eligibleModels && !eligibleModels.has(row.modeloId)) return false;
-      if (!includeSearchText) return true;
-      const text = [
-        row.text,
-        normalized(labels?.get(row.id)),
-        modelNames.get(row.modeloId) ?? '',
-        row.individual || withPhoto.has(row.modeloId) ? 'con imagen' : 'sin imagen',
-        areaNames.get(row.areaId),
-      ].join(' ');
-      return words.every((w) => text.includes(w));
-    })
-    .sort((a, b) => compare(a.placaClave, b.placaClave) || compare(a.id, b.id));
-  const after = Array.isArray(cursor)
-    ? matches.filter(
-        (row) =>
-          compare(row.placaClave, cursor[0]) > 0 ||
-          (row.placaClave === cursor[0] && compare(row.id, cursor[1]) > 0),
+  const candidates: Row[] = [];
+  let total = 0;
+  // Cada consulta de área viene ordenada por placa e ID. Solo su prefijo puede entrar en la página global.
+  const after = Array.isArray(cursor) ? cursor : null;
+  for (const slice of slices) {
+    let retained = 0;
+    for (const row of slice) {
+      const model = labelsByModel.get(row.modeloId);
+      if (computerCategory && !model?.eligible) continue;
+      if (includeSearchText) {
+        const text = [
+          row.text,
+          normalized(labels?.get(row.id)),
+          model?.name ?? '',
+          row.individual || model?.photo ? 'con imagen' : 'sin imagen',
+          areaNames.get(row.areaId),
+        ].join(' ');
+        if (!words.every((w) => text.includes(w))) continue;
+      }
+      total++;
+      if (retained > pageSize) continue;
+      if (
+        after &&
+        (compare(row.placaClave, after[0]) < 0 ||
+          (row.placaClave === after[0] && compare(row.id, after[1]) <= 0))
       )
-    : matches;
-  const page = after.slice(0, pageSize);
+        continue;
+      candidates.push(row);
+      retained++;
+    }
+  }
+  candidates.sort((a, b) => compare(a.placaClave, b.placaClave) || compare(a.id, b.id));
+  const page = candidates.slice(0, pageSize);
   const last = page.at(-1);
   const docs = page.length
-    ? await tx.getAll(...page.map((row) => db.collection('activos').doc(row.id)))
+    ? await tx.getAll(...page.map((row) => db.collection('activos').doc(row.id)), {
+        fieldMask: inventoryFields,
+      })
     : [];
   return {
     docs: docs.filter(
       (doc) =>
         doc.exists && areaNames.has(doc.get('areaId')) && types.includes(doc.get('tipoEstado')),
     ),
-    total: matches.length,
-    next: after.length > pageSize && last ? [last.placaClave, last.id] : null,
+    total,
+    next: candidates.length > pageSize && last ? [last.placaClave, last.id] : null,
   };
 }

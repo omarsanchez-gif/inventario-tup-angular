@@ -27,3 +27,7 @@
 - [x] Especificar `campus[]` con denegación compatible para documentos anteriores.
 - [x] Obtener validación expresa del responsable.
 - [x] Incorporar Campus al bootstrap y sus regresiones sin modificar Custom Claims.
+
+## Arranque de 3.7
+
+Aislar bootstrapAuthorization mediante el empaquetado de lectura existente y conservar el descubrimiento completo de Functions, región, invocación y escalado.

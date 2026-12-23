@@ -191,3 +191,9 @@ Las actividades se muestran plegadas al abrir, con totales de realizadas y no ap
 ## Etapa 3.5 · AUD-FUN-001 y AUD-DAT-002
 
 Programadas sigue el área actual. Por regularizar identifica reservas anteriores con vínculo recíproco válido cuyo activo esté archivado o fuera de la categoría. No permite captura ni cierre ordinario en ese estado. Sistemas puede cancelar con Ver generales y Programar, además de Registrar si hay avances. Administración conserva acceso. Motivo obligatorio. Se preservan captura, respuesta anterior y evidencia. Se invalida la invitación y se libera una sola reserva en la misma transacción. No se genera correo de cancelación. Los cierres conservan el territorio de realización.
+
+## Etapa 3.7 · Rendimiento y costos
+
+El selector de computadoras conserva categoría configurada, autorización y filtros. La reutilización de referencias se limita al contexto verificado de Activos.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

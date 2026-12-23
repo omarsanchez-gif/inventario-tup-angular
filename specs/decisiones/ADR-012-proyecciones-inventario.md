@@ -1,0 +1,9 @@
+# ADR-012 · Reutilización acotada de proyecciones de inventario
+
+Decisión de implementación para 3.7. La búsqueda mantiene las palabras normalizadas, la coincidencia parcial en varias columnas, el total exacto y el desempate por ID. El primer barrido puede ser proporcional al alcance. Las páginas de prefijo siguen usando los índices y cursores existentes.
+
+Cada solicitud lee perfil y áreas en la transacción de lectura. Las proyecciones intermedias independientes del texto se aíslan por identidad, sesión autenticada, permisos, cobertura, área elegida, vista y versión. La revisión del área cubre cambios de bienes y custodia. Para muchos modelos se verifica también la versión documental del control compartido de Modelos y el conjunto exacto de referencias. Cambiar la foto común actualiza ese control en la misma transacción. Campus y estados documentales se resuelven con sus dependencias actuales. Sin versión confiable se vuelve al origen. Las páginas finales conservan los filtros, cursor y comprobación de dependencias de ACT-022.
+
+Límite conjunto de 2 MiB comprimidos, 128 entradas y 30 segundos por instancia. Las cargas coincidentes comparten únicamente trabajo de lectura con la misma revisión. El desalojo, una instancia nueva o un dato demasiado grande obligan a releer. Nunca se persisten proyecciones en el navegador ni se responde desde una autorización anterior. El límite de retención excluye la memoria transitoria de las consultas y descompresión. El costo adicional de CPU se contrasta con los viajes evitados.
+
+Alternativas diferidas por requerir nuevos contratos de escritura y migración, o cambiar las coincidencias disponibles, son la indexación de fragmentos y las vistas materializadas por área. Aumentar únicamente el número de filas no acota los bytes ni resuelve la lectura repetida de referencias. Reversión y validación en el [expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

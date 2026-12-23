@@ -451,3 +451,9 @@ En `inventario-stg` se cotejaron 37 archivos de Hosting `ccce4b76145944ac`. Las 
 ## Etapa 3.5 · AUD-FUN-001 y AUD-DAT-002
 
 `users-emulator.spec.ts` AUD-FUN-001 y MAN-027 contrastan reserva, reintentos, actividad concurrente, cancelación y acceso histórico. `general.facade.spec.ts` verifica motivo, doble clic y cambio de cobertura.
+
+## Etapa 3.7 · Rendimiento y costos
+
+Comprobar elegibilidad, cambios de área y permiso, fechas y reservas con las regresiones de agenda.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

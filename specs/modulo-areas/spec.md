@@ -279,3 +279,7 @@ La revisión `listareas-00003-xib` y la versión de Hosting `68093b2e64932b02` s
 ## Etapa 3.5 · ARE-018, ARE-020, ARE-021
 
 Al retirar el área se conserva inactiva con su ID y campus. Traslado y eliminación requieren ausencia comprobada de referencias vigentes e históricas. Un destino físico vigente sigue impidiendo la baja. Los errores del inspector bloquean la operación.
+
+## Etapa 3.7 · Límites
+
+Áreas conserva el límite institucional de 500 incluyendo inactivos. La paginación local requiere el conjunto administrativo ordenado y comprobado. El exceso se informa explícitamente. El selector de campus conserva la referencia inactiva actual y exige reconciliación si se supera el límite de Campus. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

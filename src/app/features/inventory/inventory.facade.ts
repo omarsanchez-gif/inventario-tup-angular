@@ -140,14 +140,15 @@ export class InventoryFacade {
           void this.loadImages(filter.view, [result.item], current);
         }
       } else {
+        const bundled = includeAreas && !filter.areaId;
         const [page, options] = await Promise.all([
-          this.gateway.list(filter, cursor),
-          includeAreas ? this.gateway.areas() : null,
+          this.gateway.list(filter, cursor, bundled),
+          includeAreas && !bundled ? this.gateway.areas() : null,
         ]);
         if (current()) {
           this.page.set(page);
           void this.loadImages(filter.view, page.items, current);
-          if (options) this.areas.set(options.areas);
+          if (includeAreas) this.areas.set(options?.areas ?? page.areas ?? []);
         }
       }
     } catch (error) {

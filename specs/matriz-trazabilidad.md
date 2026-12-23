@@ -277,3 +277,13 @@ Cierre técnico de AUD-FUN-001 y AUD-DAT-002 en [PR #189](https://github.com/oma
 | RN-RESP-016                          | ResponsivasFacade, responsivas-fixture e inventory.spec.ts. RESP-013, 018, 021, 029 y 033, con lectura del estado persistido y visible.                                |
 
 [Resultados de esta revisión](auditorias/etapa-3-6-estabilidad-imagenes.md). Las evidencias de despliegues de revisiones anteriores no acreditan esta entrega.
+
+## Etapa 3.7 · Rendimiento y costos
+
+| Contrato                         | Implementación y evidencia                                                                                                                                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CA-05 y CA-19                    | Repositorios de catálogos, inventory-create, asset-models-firestore y validate-catalog-bounds-3-7. Fronteras, selección anterior y última referencia, capacidad y concurrencia.                                                                                          |
+| CA-08 y CA-21, ACT-022 y ACT-023 | inventory-query, inventory-search, inventory-projection-cache e InventoryFacade. Perfil y sesión, TTL, revisiones, cursor, área, opciones, revocación y peticiones en inventory.spec.ts.                                                                                 |
+| CA-09 y CA-16, ACT-021 y ACT-024 | Servicio de imágenes, revisión colectiva, resolvedor, claves y miniaturas. Suites de 3.6, emuladores y diez filas por combinación de tamaño y distribución.                                                                                                              |
+| AUD-REN-001 y AUD-COS-001        | validate-scale-3-3, scale-3-7, analyze-scale-3-7 y project-cost-3-7. [Expediente](auditorias/etapa-3-7-rendimiento-costos.md) y [ADR-012](decisiones/ADR-012-proyecciones-inventario.md). Mantener REN-4, COS-3 y COS-5 pendientes.                                      |
+| AUT-017 y USR-022                | users.callable, entry.cjs, build-catalog-reads y users-emulator.spec. Tres procesos limpios verifican carga por destino, exclusión de imágenes y documentos, mínimo y máximo. Rechazo anónimo, acceso directo denegado y cambio de permisos sobre autorización canónica. |

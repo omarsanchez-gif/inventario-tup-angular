@@ -72,3 +72,7 @@
 ## Etapa 3.5 · ARE-018, ARE-020, ARE-021
 
 - [x] Consultar en transacción activos, coberturas, expedientes, visitas, cierres, custodias y cambios de estado. Mantener la reserva y el contador al rechazar.
+
+## Etapa 3.7 · Límites
+
+Reducir los campos transferidos en el control de capacidad del alta sin alterar el bloqueo transaccional. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

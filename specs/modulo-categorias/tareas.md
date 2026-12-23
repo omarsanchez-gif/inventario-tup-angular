@@ -58,3 +58,7 @@
 ## Etapa 3.5 · CA-21
 
 - [x] Validar rol en el perfil canónico y distinguir un cero real de una cifra reservada.
+
+## Etapa 3.7 · Límites
+
+Reducir los campos transferidos en el control de capacidad del alta sin alterar el bloqueo transaccional. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
