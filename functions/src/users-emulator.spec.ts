@@ -3372,6 +3372,34 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       expect(await active()).toEqual([]);
       expect((await query('')).items[0].imagenClave).not.toBe(key);
       await photo.update({ 'imagen.version': 'test-v1' });
+      const { createAssetImagesService } = await import('./firebase-asset-model-images.service.js');
+      const writer = createAssetImagesService(
+        firestore,
+        getStorage(app).bucket(projectId + '.appspot.com'),
+      );
+      const original = { contentType: 'image/webp', fileName: 'local.webp', bytes };
+      await writer.set(user.localId, asset.id, original);
+      await expect(writer.set(user.localId, 'busca-fuera', original)).rejects.toThrow();
+      const stored = (await asset.get()).get('imagen');
+      expect((await active())[0]).not.toHaveProperty('individual');
+      await photo.update({ imagen: null });
+      const [individual] = await active();
+      expect(individual).toMatchObject({
+        ids: [asset.id],
+        individual: true,
+        imagenClave: (await query('con imagen')).items[0].imagenClave,
+      });
+      expect(individual.webp).toBeTruthy();
+      expect(individual.imagenClave).not.toBe(key);
+      await photo.update({ imagen: { version: 'test-v2', storageLayout: 'versioned-v2' } });
+      expect((await active())[0]).toMatchObject({ individual: true, noCache: true });
+      await profile.update({ areaIds: [] });
+      expect(await active()).toEqual([]);
+      await profile.update({ areaIds: [area.id] });
+      await photo.update({ imagen: { version: 'test-v1', storageLayout: 'versioned-v2' } });
+      expect((await active())[0].webp).toBe(bytes.toString('base64'));
+      expect((await asset.get()).get('imagen')).toEqual(stored);
+      await writer.remove(user.localId, asset.id);
       expect((await query('optica')).total).toBe(0);
       await photo.update({ nombre: 'Óptica nueva' });
       expect((await query('termica')).total).toBe(0);
