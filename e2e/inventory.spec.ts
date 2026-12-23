@@ -1643,11 +1643,52 @@ test('RESP-021 RESP-018 RESP-013 RESP-029 RESP-033 reviews the official PDF, iss
   page,
 }) => {
   test.slow();
-  const fixtures = await seedPending(firestore, Timestamp.fromMillis(Date.now() - 86400000)),
+  const fixtures = await seedPending(firestore, Timestamp.fromMillis(Date.now() - 86400000), true),
     setup = await seedPdfTemplate(firestore),
     id = fixtures.ids[0]!;
   try {
     await login(page);
+    // E1605: exercise a real return through the local callable, then audit both records.
+    const asset = firestore.doc('activos/r4-asset-15');
+    const custody = asset.collection('custodias').doc((await asset.get()).get('custodiaId'));
+    const receipt = firestore.doc('responsivas/' + fixtures.ids[15]);
+    await page.goto('/activos');
+    const search = page.getByLabel('Buscar', { exact: true });
+    await search.fill('R4-15');
+    await page.getByRole('button', { name: 'Registrar devolución de R4-15', exact: true }).click();
+    const saved = page.waitForResponse(
+      (r) =>
+        r.url().endsWith('/manageInventoryCustody') &&
+        r.request().method() === 'POST' &&
+        r.request().postDataJSON().data.operation === 'return',
+    );
+    await page.getByRole('dialog').getByRole('button', { name: 'Confirmar devolución' }).click();
+    const response = await saved;
+    expect((await response.json()).result.id).toBe(asset.id);
+    await expect(
+      page.getByRole('button', { name: 'Asignar activo R4-15', exact: true }),
+    ).toBeVisible();
+    const [good, returned, record] = await firestore.getAll(asset, custody, receipt);
+    expect(good.data()).toMatchObject({ asignado: false, custodiaId: null, versionEstado: 1 });
+    expect(returned.data()).toMatchObject({
+      vigencia: 'devuelta',
+      responsivaId: receipt.id,
+      estadoDocumentalAlDevolver: 'pendiente',
+      placaDevolucion: 'R4-15',
+      fechaDevolucion: expect.any(Timestamp),
+    });
+    expect(record.data()).toMatchObject({
+      activoId: asset.id,
+      custodiaId: custody.id,
+      estado: 'pendiente',
+      emisionVigenteId: null,
+    });
+    expect((await asset.collection('operaciones_custodia').get()).size).toBe(1);
+    expect((await asset.collection('custodias').get()).size).toBe(1);
+    expect(
+      (await firestore.collection('responsivas').where('activoId', '==', asset.id).get()).size,
+    ).toBe(1);
+    expect((await receipt.collection('emisiones').get()).empty).toBe(true);
     await page.goto('/responsivas/generales');
     await page.getByLabel('Buscar', { exact: true }).fill('R4-00');
     const row = page.getByRole('row').filter({ hasText: 'R4-00' });
@@ -1756,6 +1797,7 @@ test('RESP-021 RESP-018 RESP-013 RESP-029 RESP-033 reviews the official PDF, iss
     await expect(dialog).toContainText('Entrega física QA');
     await expect(dialog.getByRole('heading', { name: 'Historial del expediente' })).toBeVisible();
     await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
     await page.getByLabel('Estado documental').selectOption('pendiente');
     await expect(row).toHaveCount(0);
     await page.getByLabel('Estado documental').selectOption('');
@@ -1771,10 +1813,44 @@ test('RESP-021 RESP-018 RESP-013 RESP-029 RESP-033 reviews the official PDF, iss
       dialog.getByRole('button', { name: 'Descargar original anulado QA-233' }),
     ).toBeVisible();
     await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
-    await page.getByLabel('Custodia', { exact: true }).selectOption('cerradas');
-    await page.getByLabel('Buscar', { exact: true }).fill('R4-15');
+    await expect(dialog).toHaveCount(0);
+    const filter = page.getByLabel('Custodia', { exact: true });
+    const filtered = page.waitForResponse((r) => {
+      if (!r.url().endsWith('/listResponsivas') || r.request().method() !== 'POST') return false;
+      const { vista, search, operation, page: number } = r.request().postDataJSON().data;
+      return operation === 'list' && vista === 'cerradas' && search === 'R4-15' && number === 1;
+    });
+    await filter.selectOption('cerradas');
+    await expect(filter).toHaveValue('cerradas');
+    await search.fill('R4-15');
+    await expect(search).toHaveValue('R4-15');
+    const { result } = await (await filtered).json();
+    expect(result).toMatchObject({
+      total: 1,
+      page: 1,
+      items: [{ id: receipt.id, placa: 'R4-15', cierre: 'Cerrada sin emisión' }],
+    });
     await expect(page.getByRole('row').filter({ hasText: 'R4-15' })).toContainText(
       'Cerrada sin emisión',
+    );
+    await expect(page.getByRole('row').filter({ hasText: 'R4-15' })).toHaveCount(1);
+    await page.getByRole('button', { name: 'Ver detalle de R4-15' }).click();
+    await expect(dialog).toContainText('Cerrada sin emisión');
+    await expect(dialog.locator('ol li strong')).toHaveText(['Entrega', 'Devolución']);
+    await dialog.getByRole('button', { name: 'Cerrar', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    console.info(
+      'CAL-002 E1605 R4-15',
+      JSON.stringify({
+        attempt: test.info().retry,
+        run: test.info().repeatEachIndex,
+        custody: custody.id,
+        record: receipt.id,
+        version: good.get('versionEstado'),
+        matches: result.total,
+        history: 2,
+        state: result.items[0].cierre,
+      }),
     );
     await page.getByLabel('Custodia', { exact: true }).selectOption('vigentes');
     await firestore.doc('responsivas/' + fixtures.ids[1]).update({ folio: 'QA-RESERVA' });
@@ -2330,6 +2406,52 @@ test('MAN-001 MAN-002 filters maintenance computers and displays their eligibili
     await expect(page.getByText('No elegible', { exact: true })).toBeVisible();
   } finally {
     await fixture.cleanup();
+  }
+});
+
+test('ACT-021 CA-16 shows only the effective photograph in list and detail at desktop and 320 px', async ({
+  page,
+}) => {
+  const fixtures = await seedPending(firestore);
+  const { createAssetImagesService } =
+    await import('../functions/src/firebase-asset-model-images.service.js');
+  const images = createAssetImagesService(
+    firestore,
+    getStorage(adminApp).bucket('demo-inventario-tup.appspot.com'),
+  );
+  const uid = 'synthetic-admin-e2e',
+    id = 'r4-asset-0';
+  const bytes = Buffer.from(
+    'UklGRjQAAABXRUJQVlA4ICgAAACQAQCdASoIAAgAAUAmJYgCdLoAA5gA/upl/8OVPp2d38bzea1YgAAA',
+    'base64',
+  );
+  const label = 'Fotografía del activo R4-00';
+  try {
+    await images.set(uid, id, { contentType: 'image/webp', fileName: 'demo.webp', bytes });
+    await login(page);
+    await page.goto('/activos');
+    await page.getByRole('searchbox', { name: 'Buscar' }).fill('R4-00');
+    const photo = page.getByRole('img', { name: label });
+    await expect(photo).toBeVisible();
+    await expect
+      .poll(() => photo.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBe(8);
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.getByRole('link', { name: 'R4-00', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Equipo 0' })).toBeVisible();
+    await expect(page.getByText('R4-00', { exact: true })).toBeVisible();
+    await expect(photo).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ver foto del activo' })).toHaveCount(0);
+    await images.remove(uid, id);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(page.getByRole('img', { name: 'Sin imagen' })).toBeVisible();
+    await expect(photo).toHaveCount(0);
+  } finally {
+    try {
+      await images.remove(uid, id);
+    } finally {
+      await fixtures.cleanup();
+    }
   }
 });
 

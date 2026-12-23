@@ -156,11 +156,13 @@ export class ResponsivasFacade {
     } else void this.list();
   }
   reset() {
-    this.change(empty);
+    this.filters.set(empty);
+    this.change({});
   }
   refresh() {
     if (
       !this.scope() ||
+      this.loading() ||
       this.activePdf() ||
       this.annulling() ||
       this.confirming() ||
