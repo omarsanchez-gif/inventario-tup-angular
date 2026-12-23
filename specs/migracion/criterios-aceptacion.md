@@ -74,3 +74,7 @@ Los 25 criterios forman parte del contrato aprobado. Su verificación técnica q
 ## Contraste territorial de 3.5
 
 La [evidencia sintética de CA-08, CA-20 y CA-21](../auditorias/etapa-3-5-integridad.md) cubre el contrato operativo. Un cambio de campus invalida la confirmación anterior. La pérdida de elegibilidad exige resolución explícita de la cita. Las áreas con historia se retienen inactivas con su campus. La evidencia no certifica los datos de origen, sus equivalencias ni una restauración.
+
+## Evidencia sintética de 3.6
+
+CA-09 y CA-16 se verifican en el [expediente de imágenes](../auditorias/etapa-3-6-estabilidad-imagenes.md) para el protocolo y las muestras locales. La completitud de orígenes, las equivalencias por titular, la conciliación de un corte institucional, la retención y su aceptación requieren evidencia posterior.

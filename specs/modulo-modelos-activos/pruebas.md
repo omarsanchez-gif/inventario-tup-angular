@@ -204,3 +204,7 @@ El promedio hasta la primera fila en frío pasó de 6244 a 3216 ms, una reducci�
 ## Etapa 3.5 · ACT-004 y AUD-FUN-001
 
 `asset-models-firestore.spec.ts` conserva contador y modelo ante la cita. Tras retirarla mueve una unidad activa y una archivada.
+
+## 3.6 · Ampliación de MOD-036 a 040, 047 a 053 y 063
+
+En asset-model-images-emulator.spec.ts verificar ahora tres objetos, misma entrada y cero residuos en un corte estable. Invertir dos confirmaciones, solapar tres limpiezas, repetir solicitudes, interrumpir acuse y simular generación conflictiva. Comprobar que la reparación rechaza nativo alterado y conserva objetos sin atribución. En asset-model-storage-emulator.spec.ts comprobar el SDK contra Storage Emulator, nativos y bajas por generación. Las dos variantes de las evidencias históricas siguen identificando los WebP. [Registro de series](../auditorias/etapa-3-6-estabilidad-imagenes.md).

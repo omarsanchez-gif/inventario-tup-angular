@@ -267,3 +267,13 @@ RN-MAN-007 y RN-MAN-008 se verificaron en emuladores, navegador y staging. [Resu
 Cierre técnico de AUD-FUN-001 y AUD-DAT-002 en [PR #189](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/189) y [PR #190](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/190), con 501 comprobaciones por ejecución integral y controles de acceso separados por ámbito.
 
 [Expediente y resultados](auditorias/etapa-3-5-integridad.md). DEC-MIG-025 a 028 y CA-08, CA-20 y CA-21 se verifican en las [pruebas de Activos](modulo-activos/pruebas.md), [Campus](modulo-campus/pruebas.md), [Categorías](modulo-categorias/pruebas.md) y [Modelos](modulo-modelos-activos/pruebas.md). AUD-DAT-002 vincula [Áreas](modulo-areas/pruebas.md) y [Responsivas](modulo-responsivas/pruebas.md) con la consulta de cierres. AUD-FUN-001 vincula asignaciones y elegibilidad con [Mantenimiento](modulo-mantenimiento/pruebas.md). Revisar también [modelo de datos](modelo-datos.md) y [seguridad](seguridad.md).
+
+## Etapa 3.6 · Integridad de fotografías y estabilidad documental
+
+| Contrato                             | Implementación y comprobación                                                                                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DEC-MIG-014, RN-MOD-014 a 017, CA-09 | Servicio de imágenes, photo-integrity y repositorio. MOD-036, 037, 038, 039, 040, 047 a 053 y 063 en Firestore, FakeBucket y Storage Emulator.                         |
+| RN-ACT-010, CA-16                    | inventory-query, inventory-search, inventory-photo-resolver, inventory-thumbnails e InventoryFacade. ACT-009, 010, 021, 022 y 024 en unitarias, emuladores y Chromium. |
+| RN-RESP-016                          | ResponsivasFacade, responsivas-fixture e inventory.spec.ts. RESP-013, 018, 021, 029 y 033, con lectura del estado persistido y visible.                                |
+
+[Resultados de esta revisión](auditorias/etapa-3-6-estabilidad-imagenes.md). Las evidencias de despliegues de revisiones anteriores no acreditan esta entrega.
