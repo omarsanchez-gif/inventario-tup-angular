@@ -94,3 +94,7 @@ Verificar un único panel de cinco permisos, independencia de las lecturas y con
 - [x] Guardar las lecturas personales en la transacción de alta y validar los límites de acceso.
 - [x] Probar el resumen y las selecciones en Chromium y verificar el alta en staging.
 - [x] Verificar en staging la ayuda de los dos paneles de permisos personales y retirar el perfil de prueba. [Resultados de la etapa 1](pruebas.md#verificación-del-alta-con-lecturas-personales-en-staging).
+
+## Etapa 3.7 · Límites
+
+Verificar la capacidad del directorio sin almacenar usuarios en caché. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

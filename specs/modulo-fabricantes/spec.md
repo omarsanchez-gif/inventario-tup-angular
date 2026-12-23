@@ -196,3 +196,7 @@ La revisión listmanufacturers-00003-dip y la versión de Hosting d3017b5c836c3a
 ## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
 
 Un cambio de nombre o vigencia de un fabricante modifica la revisión compartida de Modelos dentro de la misma transacción. Las páginas anteriores deben actualizarse antes de continuar.
+
+## Etapa 3.7 · Límites
+
+Fabricantes conserva el límite institucional de 500 incluyendo inactivos. La paginación local requiere el conjunto administrativo ordenado y comprobado. El exceso se informa explícitamente. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

@@ -217,3 +217,9 @@ La agenda abre AppDialog y carga la captura bajo demanda mediante Fachada y Gate
 ## 3.6 · Fotografías de inventario
 
 Un solo protocolo de escritura privada por titular, verificación de nativo y derivados, publicación transaccional y compensación por generación. Carga diferida del decodificador en lectura. La clave opaca de la miniatura incorpora variante, identidad, modelo, área y versiones candidatas bajo la autorización de la página. Ningún binario en la caché de páginas.
+
+## Etapa 3.7 · Rendimiento y costos
+
+[ADR-012](decisiones/ADR-012-proyecciones-inventario.md) regula el ahorro en búsqueda y los límites de memoria. La lectura normal usa el cursor existente. No se altera la configuración de Functions ni la retención.
+
+[Expediente de 3.7](auditorias/etapa-3-7-rendimiento-costos.md).

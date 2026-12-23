@@ -191,3 +191,7 @@ En Usuarios → Nuevo usuario, la autorización administrativa y las dos lectura
 Un perfil activo vinculado puede entrar en Mis responsivas y Mis mantenimientos desde su primera sesión institucional, incluso sin áreas. Rigen la titularidad de los documentos y la custodia de las visitas. Las listas generales, la programación, el registro, los catálogos y Activos requieren concesiones independientes. Un alta inactiva guarda el mismo mapa sin acceso efectivo hasta activarse. Se conservan todos los perfiles existentes, incluidas sus restricciones. Cambiar de rol sigue limpiando permisos y áreas según RN-PER-007.
 
 [Pruebas de autorización y verificación visual del alta](pruebas.md#verificación-del-alta-con-lecturas-personales-en-staging).
+
+## Etapa 3.7 · Límites
+
+Usuarios conserva el límite institucional de 500 incluyendo inactivos. La paginación local requiere el conjunto administrativo ordenado y comprobado. El exceso se informa explícitamente. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

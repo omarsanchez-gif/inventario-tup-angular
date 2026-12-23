@@ -224,3 +224,7 @@ Un cambio de nombre o vigencia de una categoría modifica la revisión compartid
 ## Etapa 3.5 · CA-21
 
 El listado omite el total de activos para lectores sin administración. La categoría conserva los activos archivados en el contador.
+
+## Etapa 3.7 · Límites
+
+Categorías conserva el límite institucional de 500 incluyendo inactivos. La paginación local requiere el conjunto administrativo ordenado y comprobado. El exceso se informa explícitamente. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

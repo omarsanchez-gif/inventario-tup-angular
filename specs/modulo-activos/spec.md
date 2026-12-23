@@ -245,3 +245,9 @@ Cada página se vincula al perfil, áreas, orden, consulta y posición. La autor
 ## DEC-MIG-014 · Prioridad en Activos e Histórico
 
 RN-ACT-010 se amplía en tabla y ficha. Seleccionar miniatura válida del modelo, individual del ejemplar y marcador institucional en ese orden. Preservar los originales por titular. Sin selector secundario. Revocar al cambiar ámbito. No memorizar alternativas por daño ni denegaciones. Un fallo transitorio permite volver a consultar. La foto individual se incorpora por servicio privado, sin nuevas acciones ni permisos de interfaz.
+
+## Etapa 3.7 · Rendimiento y costos
+
+La apertura sin filtro de área permite recibir las opciones en la misma consulta. Se comparten solo proyecciones verificadas de bienes y referencias de modelos según ADR-012. Cada búsqueda conserva sus términos, total, orden por placa e ID y posición. Histórico permanece independiente.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

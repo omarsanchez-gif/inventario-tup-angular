@@ -211,3 +211,9 @@ Cancelar exige Ver generales y Programar en el área actual y Registrar si hay c
 ## 3.6 · Fotografías y alcance
 
 Storage y metadatos técnicos permanecen privados. El servicio interno de Activos exige autorización canónica y cobertura para editar. Inventario vuelve a autorizar el lote de hasta diez bienes. La clase y las rutas se derivan en servidor. Detener la cadena ante denegación. Incidencias estructuradas para Sistemas sin rutas, usuarios o contenido. No ofrecer URL del nativo.
+
+## Etapa 3.7 · Rendimiento y costos
+
+Cada solicitud comprueba identidad, perfil y área antes de consultar cualquier proyección. El servidor toma la sesión de la autenticación verificada, nunca del cuerpo. Los permisos no se memorizan. Las invitaciones, custodias y autorización de fotografías conservan sus comprobaciones propias.
+
+[Expediente de 3.7](auditorias/etapa-3-7-rendimiento-costos.md).

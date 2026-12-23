@@ -191,3 +191,7 @@ CA-19 en `asset-models-firestore.spec.ts` debe rechazar el cursor previo tras de
 ## Etapa 3.5 · CA-21
 
 `admin-categories.spec.ts` compara el agregado administrativo y la ausencia de la propiedad para el lector. `asset-models-firestore.spec.ts` comprueba los saldos al reclasificar.
+
+## Etapa 3.7 · Límites
+
+Ejecutar `validate-catalog-bounds-3-7.mjs` con 499, 500 y 501 registros. Comprobar inactivos, alta al límite y rechazo explícito del exceso. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

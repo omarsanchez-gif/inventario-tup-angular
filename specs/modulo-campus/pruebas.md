@@ -140,3 +140,7 @@ La muestra confirmó el mínimo cero, los permisos canónicos y la eliminación 
 ## Etapa 3.5 · CA-21
 
 `admin-campuses.spec.ts`, `campuses-firestore.spec.ts` y `areas-firestore.spec.ts` contrastan lector, administrador, referencias y movimientos.
+
+## Etapa 3.7 · Límites
+
+Ejecutar `validate-catalog-bounds-3-7.mjs` con 99, 100 y 101 registros. Comprobar inactivos, alta al límite y rechazo explícito del exceso. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

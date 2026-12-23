@@ -94,3 +94,7 @@ En el segundo ciclo publicado, el POST de autorización inició otra instancia y
 ## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
 
 CA-19 en `asset-models-firestore.spec.ts` debe rechazar el cursor previo tras desactivar un fabricante.
+
+## Etapa 3.7 · Límites
+
+Ejecutar `validate-catalog-bounds-3-7.mjs` con 499, 500 y 501 registros. Comprobar inactivos, alta al límite y rechazo explícito del exceso. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
