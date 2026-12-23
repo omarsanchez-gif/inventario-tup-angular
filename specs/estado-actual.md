@@ -1,8 +1,8 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Etapa 3.7 · Validación técnica local · 23 de diciembre de 2026
+## Etapa 3.7 · Cierre técnico con reservas · 23 de diciembre de 2026
 
-[Resultados, datos y reservas de 3.7](auditorias/etapa-3-7-rendimiento-costos.md). Base `8eb7dca` en desarrollo y `a8852f6` en main tras #195 y #196. Medición de consultas `4623de9` y arranque aislado de autorización y directorio `c613c88`. Sobre 230 pares de consultas sintéticas se observaron 72,5 % menos documentos y 52,0 % menos llamadas de lectura del SDK, con el mismo contenido comprobado de lista. Referencia obligatoria hasta 2 000 modelos y 15 000 activos. Prueba exploratoria hasta 5 000 y 30 000. Primera búsqueda proporcional al alcance, costos condicionados y autorización institucional de objetivos aún pendiente. [Seguimiento](auditorias/seguimiento-hallazgos.md) con 13 hallazgos abiertos, 5 cierres técnicos y 10 controles pendientes. Sin despliegue, migración ni acceso a datos reales. Las etapas 3.8 y 3.9 y fases 4 y 5 siguen bloqueadas.
+[Resultados, datos y reservas de 3.7](auditorias/etapa-3-7-rendimiento-costos.md). Base `8eb7dca` en desarrollo y `a8852f6` en main tras #195 y #196. Integración del incremento por #197 y #198 en `8962be4` y `dfd37fb`, mismo árbol y cuatro ejecuciones completas de 528/528 al primer intento. Medición de consultas `4623de9` y arranque aislado de autorización y directorio `c613c88`. Sobre 230 pares de consultas sintéticas se observaron 72,5 % menos documentos y 52,0 % menos llamadas de lectura del SDK, con el mismo contenido comprobado de lista. Referencia obligatoria hasta 2 000 modelos y 15 000 activos. Prueba exploratoria hasta 5 000 y 30 000. Primera búsqueda proporcional al alcance, costos condicionados y autorización institucional de objetivos aún pendiente. [Seguimiento](auditorias/seguimiento-hallazgos.md) con 13 hallazgos abiertos, 5 cierres técnicos y 10 controles pendientes. Sin despliegue, migración ni acceso a datos reales. Las etapas 3.8 y 3.9 y fases 4 y 5 siguen bloqueadas.
 
 ## Etapa 3.6 · Cierre técnico · 23 de diciembre de 2026
 
