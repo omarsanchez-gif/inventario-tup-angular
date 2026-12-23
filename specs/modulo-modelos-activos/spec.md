@@ -366,3 +366,7 @@ La revisión `listassetmodels-00004-tov` y la versión de Hosting `9a7b4dd24091a
 ## Etapa 3.5 · ACT-004 y AUD-FUN-001
 
 Bloquear el cambio de categoría del modelo con una visita programada de sus activos. Sistemas debe cerrarla o cancelarla expresamente antes.
+
+## 3.6 · Ampliación de RN-MOD-014 a 017
+
+Conservar también el nativo privado de las nuevas cargas válidas. Confirmar y retirar las tres generaciones por versión. El acceso «original» del catálogo continúa entregando el WebP de visualización. La versión anterior sobrevive a cualquier error previo a confirmar. Las operaciones sin acuse conservan evidencia hasta probar finalización física o durable.

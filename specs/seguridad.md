@@ -207,3 +207,7 @@ Solo `createAuthorizedUser` persiste las dos concesiones de [RN-PER-005](reglas-
 El permiso de catálogo no concede cifras institucionales. Para devolverlas el servidor exige Administración activa, con rol coincidente. El cursor de Activos vincula posición, consulta, versión del perfil y áreas mediante una huella. Se autoriza cada solicitud antes de reutilizar resultados. La huella evita mezclar páginas y carece de valor como credencial. En una entrega física se comprueba de nuevo el destino y su campus. La persona receptora puede carecer de áreas. La cobertura para un expediente sigue siendo la original.
 
 Cancelar exige Ver generales y Programar en el área actual y Registrar si hay captura. Se revalidan el solicitante, la cobertura y ambas versiones en la transacción. Ningún rol nuevo, doble aprobación ni privilegio global para Sistemas. Aplican [las decisiones de 3.5](auditorias/etapa-3-5-integridad.md).
+
+## 3.6 · Fotografías y alcance
+
+Storage y metadatos técnicos permanecen privados. El servicio interno de Activos exige autorización canónica y cobertura para editar. Inventario vuelve a autorizar el lote de hasta diez bienes. La clase y las rutas se derivan en servidor. Detener la cadena ante denegación. Incidencias estructuradas para Sistemas sin rutas, usuarios o contenido. No ofrecer URL del nativo.

@@ -273,3 +273,7 @@ El técnico puede guardar y corregir avances por visita. No aplica requiere moti
 **Mantenimiento, etapa 13.** [Mis mantenimientos](modulo-mantenimiento/spec.md#etapa-13-mis-mantenimientos) se determina por la custodia vigente para citas y la custodia comprobada al cierre para realizadas. El cambio de área no cambia el titular.
 
 **Mantenimiento, etapa 14.** El [historial de la ficha](modulo-mantenimiento/spec.md#etapa-14-historial-en-activos) sigue al activo y conserva el alcance territorial de cada cierre.
+
+## 3.6 · Precisión de RN-MOD-017 y RN-ACT-010
+
+Aplicar DEC-MIG-014 en ambas vistas. La imagen de modelo tiene prioridad y se conserva la individual aunque cambie el modelo. Mantener todas las tomas de origen con identidad independiente. No publicar formatos incompatibles, inferir un original desde WebP ni cambiar la fuente de las responsivas.

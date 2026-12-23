@@ -241,3 +241,7 @@ Las fichas activa e histórica ofrecen la consulta de [RN-MAN-036 a RN-MAN-039](
 ## Etapa 3.5 · CA-08, CA-20 y CA-21
 
 Cada página se vincula al perfil, áreas, orden, consulta y posición. La autorización se comprueba de nuevo en cada operación. La opción física lleva una revisión del área y campus mostrados. Si cambia el destino, se exige volver a consultar y confirmar. La adscripción permanece independiente. No se archiva ni se pierde elegibilidad con una visita programada.
+
+## DEC-MIG-014 · Prioridad en Activos e Histórico
+
+RN-ACT-010 se amplía en tabla y ficha. Seleccionar miniatura válida del modelo, individual del ejemplar y marcador institucional en ese orden. Preservar los originales por titular. Sin selector secundario. Revocar al cambiar ámbito. No memorizar alternativas por daño ni denegaciones. Un fallo transitorio permite volver a consultar. La foto individual se incorpora por servicio privado, sin nuevas acciones ni permisos de interfaz.

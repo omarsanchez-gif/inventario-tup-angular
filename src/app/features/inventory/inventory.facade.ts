@@ -24,6 +24,8 @@ export class InventoryFacade {
   readonly item = signal<InventoryDetail | null>(null);
   readonly areas = signal<readonly AreaOption[]>([]);
   readonly images = signal<Record<string, string>>({});
+  readonly individual = signal<ReadonlySet<string>>(new Set());
+  readonly defaults = signal<ReadonlySet<string>>(new Set());
   readonly imagesLoading = signal(false);
   hideImage(id: string) {
     const url = this.images()[id];
@@ -37,15 +39,19 @@ export class InventoryFacade {
     items: readonly InventoryItem[],
     current: () => boolean,
   ) {
+    const individual = new Set<string>();
     const missing = new Map<string, string | undefined>();
     const urls = new Map<string, string>();
     for (const item of items) {
       if (!item.tieneImagen) continue;
       const key = view === 'activo' ? item.imagenClave : undefined;
       const cached = key && this.cache.get(key);
-      if (cached) urls.set(item.id, cached);
-      else missing.set(item.id, key);
+      if (cached) {
+        urls.set(item.id, cached);
+        if (this.cache.isIndividual(key)) individual.add(item.id);
+      } else missing.set(item.id, key);
     }
+    this.individual.set(new Set(individual));
     if (urls.size) this.images.set(Object.fromEntries(urls));
     const ids = [...missing.keys()];
     if (!ids.length) return;
@@ -58,19 +64,26 @@ export class InventoryFacade {
         return this.gateway.thumbnails(view, ids);
       });
       if (!current()) return;
+      const defaults = new Set<string>();
       const downloaded = new Map<string, string>();
       for (const image of images) {
         const url = 'data:image/webp;base64,' + image.webp;
-        for (const id of image.ids) {
+        for (const [index, id] of image.ids.entries()) {
           if (!missing.has(id)) continue;
           const key = missing.get(id);
-          if (key && image.imagenClave) {
-            if (image.imagenClave !== key) continue;
-            this.cache.set(key, url);
+          const received = image.keys?.[index] ?? image.imagenClave;
+          if (key && received && received !== key) continue;
+          if (image.fallback) {
+            defaults.add(id);
+            continue;
           }
+          if (image.individual) individual.add(id);
+          if (key && received && !image.noCache) this.cache.set(key, url, image.individual);
           downloaded.set(id, url);
         }
       }
+      this.individual.set(new Set(individual));
+      this.defaults.set(defaults);
       this.images.update((previous) => ({ ...previous, ...Object.fromEntries(downloaded) }));
     } catch (error) {
       if (current()) await this.auth.revalidatePermissionDenial(error);
@@ -92,6 +105,8 @@ export class InventoryFacade {
   }
   clear(clearAreas = true) {
     this.sequence++;
+    this.individual.set(new Set());
+    this.defaults.set(new Set());
     this.images.set({});
     this.imagesLoading.set(false);
     this.item.set(null);

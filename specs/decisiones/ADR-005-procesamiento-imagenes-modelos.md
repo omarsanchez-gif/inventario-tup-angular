@@ -97,3 +97,7 @@ El límite histórico de 50 documentos se conserva como frontera razonable por i
 ### Precisión para trabajos concurrentes — 21 de diciembre de 2026
 
 El límite de 50 corresponde al total de la invocación. Antes de agotarlo, una lectura posterior que encuentre nuevas limpiezas se aprovecha como siguiente lote con el cupo restante. Al agotarlo, la consulta de un trabajo adicional decide si hay que reconciliar. Cada lote conserva la comprobación de versión canónica, los borrados idempotentes con las generaciones registradas y la propagación de errores. Véase [AUD-CAL-001 y MOD-036](../modulo-modelos-activos/pruebas.md#aud-cal-001-y-mod-036--21-de-diciembre-de-2026).
+
+## Precisión de 3.6 · DEC-MIG-014
+
+Se mantiene la lectura de original.webp como visualización, nunca como nativo. Las nuevas versiones incorporan native privado y acuse de tres escrituras verificadas. Los trabajos de dos variantes anteriores siguen siendo de dos. La misma máquina de estados da servicio a bienes en un espacio de nombres separado. Los orígenes secundarios privados se reservan antes de escribir, se identifican por titular y clave de origen y nunca participan de la limpieza de la principal. Los formatos no publicables dentro de límite quedan aislados. Un origen mayor se separa en origen sin decodificarlo. DEC-MIG-015 sigue pendiente. Véase el [expediente](../auditorias/etapa-3-6-estabilidad-imagenes.md).
