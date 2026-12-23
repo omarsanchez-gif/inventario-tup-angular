@@ -79,3 +79,7 @@ Comprobar el desplegable por permiso, la retirada del último acceso y las opcio
 ## Evidencia de ruta administrativa — 23 de noviembre de 2026
 
 - LAY-033 aprobó sobre `161aabd271e2d6d79935b85470572a230097ae8b`: `/usuarios` volvió a Dashboard al reducir el rol, no invocó logout y no reapareció al restaurar `admin`.
+
+## CAL-012 · Regresión
+
+Recorrer el menú a 320 px con Tab y Mayús+Tab, salir con Escape y comprobar el foco en el disparador. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).

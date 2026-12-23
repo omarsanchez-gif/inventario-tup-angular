@@ -58,9 +58,8 @@
               type="button"
               (click)="edit(entry.version)"
               [disabled]="view.busy()"
-              [attr.aria-label]="'Usar versión ' + entry.version + ' como borrador'"
             >
-              Usar como borrador
+              Usar versión {{ entry.version }} como borrador
             </button>
           </div>
         }
@@ -74,9 +73,8 @@
             type="button"
             (click)="edit(0)"
             [disabled]="view.busy()"
-            aria-label="Usar versión inicial como borrador"
           >
-            Usar como borrador
+            Usar versión inicial como borrador
           </button>
         </div>
       </section>

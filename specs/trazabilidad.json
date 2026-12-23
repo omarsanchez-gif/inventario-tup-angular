@@ -1,5 +1,12 @@
 {
   "version": 2,
+  "deliveryContext": {
+    "scope": "historical",
+    "historicalFields": ["baseReviewSha", "implementationSha", "delivery"],
+    "deploymentAndCiRevision": "33ddd6d",
+    "manualAcceptance": "ARE-033 @ 5e645debf1df4239c6c5f73fc56ca9263ac65ae4",
+    "currentStatus": "specs/estado-actual.md"
+  },
   "baseReviewSha": "aa556567aecc1e5b0fb60c4c91a2156d9143fa3c",
   "implementationSha": "161aabd271e2d6d79935b85470572a230097ae8b",
   "requiredMarker": "<!-- trace:required -->",

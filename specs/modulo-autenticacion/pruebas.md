@@ -64,3 +64,7 @@
 ## Arranque de 3.7
 
 AUT-017. Iniciar el objetivo en proceso limpio, comprobar las exportaciones, la exclusión de módulos pesados y los límites de instancia. Validar el acceso autorizado, rechazo de lectura directa, revocación y actualización de permisos en los emuladores. [Incidencias y resultados](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Regresión
+
+Revisar /login en 320 × 256 y texto al 200 %, incluida activación por teclado en demo. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).

@@ -1,6 +1,7 @@
 @if (totalItems() > 0 || hasNext() || page() > 1) {
   <nav class="pagination" aria-label="Paginación de resultados">
-    <p class="pagination__summary" aria-live="polite">
+    <p class="pagination__summary" aria-live="polite" aria-atomic="true">
+      <span class="sr-only">Página {{ currentPage() }}. </span>
       @if (hasNext() === null) {
         Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ totalItems() }} resultado(s)
       } @else {

@@ -14,3 +14,10 @@
 - CAL-010: distinguir cambios documentales permitidos de los que exigen validación integral, comprobar la base y los enlaces, probar las dos rutas y registrar tiempos y límites.
 
 - CAL-011 (validada en `6f1b5c0`): comparar los dos lockfiles de 3.4 y sus cadenas efectivas, elegir resoluciones compatibles sin forzar rangos, validar regresión y empaquetado y vincular la evidencia de AUD-SEG-001.
+
+## CAL-012 · Alcance de 3.8
+
+Inventariar riesgos transversales, corregir primitivas y consumidores, probar con información sintética, conciliar entregas, responsabilidades y avisos sin cambiar permisos, operación ni despliegues.
+
+- [x] Registrar diagnóstico y correcciones de componentes, pruebas, mapa de responsabilidades, continuidad y procedencia en el [expediente](../auditorias/etapa-3-8-accesibilidad-documentacion.md).
+- [ ] Acreditar lector real y comprobaciones manuales restantes, derechos y excepciones de distribución y decisión institucional DOC-5.

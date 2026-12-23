@@ -75,20 +75,6 @@
     </div>
   }
   <div role="status" aria-atomic="true">
-    @if (vm.notice()) {
-      <p role="status" class="alert alert--success">{{ vm.notice() }}</p>
-    }
-    @if (result?.porRegularizar && !completed) {
-      @if (filters.vista === 'regularizar') {
-        <p role="status">
-          El equipo ya no es elegible. Sistemas puede cancelar la visita conservando sus avances.
-        </p>
-      } @else {
-        <button type="button" class="button button--secondary" (click)="changeMode('regularizar')">
-          Visitas por regularizar ({{ result?.porRegularizar }})
-        </button>
-      }
-    }
     @if (closure.confirmation(); as saved) {
       <div #feedback class="closure-feedback">
         <div class="alert alert--success">
@@ -105,6 +91,20 @@
       </div>
     }
   </div>
+  @if (vm.notice()) {
+    <p role="status" class="alert alert--success">{{ vm.notice() }}</p>
+  }
+  @if (result?.porRegularizar && !completed) {
+    @if (filters.vista === 'regularizar') {
+      <p role="status">
+        El equipo ya no es elegible. Sistemas puede cancelar la visita conservando sus avances.
+      </p>
+    } @else {
+      <button type="button" class="button button--secondary" (click)="changeMode('regularizar')">
+        Visitas por regularizar ({{ result?.porRegularizar }})
+      </button>
+    }
+  }
   @if (closure.notice() && !closure.row()) {
     <p role="status">{{ closure.notice() }}</p>
   }
@@ -131,7 +131,12 @@
     @if (result.sinAreas) {
       <p role="status">No tiene áreas asignadas para consultar mantenimientos generales.</p>
     } @else if (result.items.length) {
-      <div class="card data-table-region">
+      <div
+        class="card data-table-region"
+        tabindex="0"
+        role="region"
+        aria-label="Tabla desplazable · Mantenimientos generales"
+      >
         <table
           class="data-table"
           [attr.aria-label]="completed ? 'Visitas realizadas' : 'Visitas programadas'"

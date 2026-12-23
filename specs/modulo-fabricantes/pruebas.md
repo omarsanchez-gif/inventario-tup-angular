@@ -98,3 +98,7 @@ CA-19 en `asset-models-firestore.spec.ts` debe rechazar el cursor previo tras de
 ## Etapa 3.7 · Límites
 
 Ejecutar `validate-catalog-bounds-3-7.mjs` con 499, 500 y 501 registros. Comprobar inactivos, alta al límite y rechazo explícito del exceso. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Regresión
+
+Revisar nombre y notas en el formulario y el recorrido de la tabla con encabezados. Conservar búsqueda y alcance de consulta. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).

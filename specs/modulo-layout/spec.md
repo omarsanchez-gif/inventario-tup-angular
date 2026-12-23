@@ -79,3 +79,7 @@ El grupo Mantenimiento contiene únicamente las opciones autorizadas. Durante la
 ## Mantenimiento · Programación de visitas
 
 Mantenimiento muestra «Programar mantenimiento» con el mismo permiso que el [acceso desde Ver mantenimientos generales](../modulo-mantenimiento/spec.md#correcciones-generales--etapa-4). La ruta /mantenimiento/programar vuelve al Dashboard al retirar el permiso. [Especificación](../modulo-mantenimiento/spec.md#etapa-3-programar-y-reprogramar-visitas).
+
+## CAL-012 · Accesibilidad transversal
+
+Ofrecer salto al contenido y restringir la interacción al menú móvil mientras esté abierto, con cierre accesible y retorno al control. [Criterios y límites](../calidad/spec.md).

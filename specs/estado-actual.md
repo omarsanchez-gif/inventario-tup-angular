@@ -1,5 +1,15 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Corte vigente · 3.8 en validación · 23 de diciembre de 2026
+
+[Expediente de accesibilidad y documentación](auditorias/etapa-3-8-accesibilidad-documentacion.md) y [estado de hallazgos](auditorias/seguimiento-hallazgos.md). Base integrada verificada tras #200, desarrollo `d9d39c6` y main `25fed85`, igual contenido. Cambios locales de interfaz `f449e63` y `d50f66d`. Integración y aceptación de 3.8 pendientes. La etapa no permite desplegar, ni siquiera en staging.
+
+**Lectura de los estados.** Implementado significa código presente. Validado indica las pruebas enumeradas para esa revisión. Integrado requiere el SHA y CI de destino. Desplegado exige evidencia separada del servicio. Aceptado requiere decisión de Sistemas para el alcance probado. La última evidencia de Hosting aquí consignada es la del 18 de diciembre, release `6ea7f68e3ae1fca3` desde `dad6911`. No se reconsultó Firebase. La cabecera de trazabilidad y los párrafos siguientes son cortes históricos, no autorizaciones vigentes.
+
+Siguen las reservas de 3.7 y el cierre administrativo de 3.2. CA-12 requiere restauración independiente antes de fase 4. El módulo de respaldo queda en versión 2.0. No se inicia 3.9 ni se habilitan las fases 4 y 5.
+
+## Archivo de cortes previos
+
 ## Etapa 3.7 · Cierre técnico con reservas · 23 de diciembre de 2026
 
 [Resultados, datos y reservas de 3.7](auditorias/etapa-3-7-rendimiento-costos.md). Base `8eb7dca` en desarrollo y `a8852f6` en main tras #195 y #196. Integración del incremento por #197 y #198 en `8962be4` y `dfd37fb`, mismo árbol y cuatro ejecuciones completas de 528/528 al primer intento. Medición de consultas `4623de9` y arranque aislado de autorización y directorio `c613c88`. Sobre 230 pares de consultas sintéticas se observaron 72,5 % menos documentos y 52,0 % menos llamadas de lectura del SDK, con el mismo contenido comprobado de lista. Referencia obligatoria hasta 2 000 modelos y 15 000 activos. Prueba exploratoria hasta 5 000 y 30 000. Primera búsqueda proporcional al alcance, costos condicionados y autorización institucional de objetivos aún pendiente. [Seguimiento](auditorias/seguimiento-hallazgos.md) con 13 hallazgos abiertos, 5 cierres técnicos y 10 controles pendientes. Sin despliegue, migración ni acceso a datos reales. Las etapas 3.8 y 3.9 y fases 4 y 5 siguen bloqueadas.

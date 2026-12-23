@@ -376,3 +376,7 @@ Conservar también el nativo privado de las nuevas cargas válidas. Confirmar y 
 Listar con las ventanas de 3.3, aprovechar el modelo elegido si está en la ventana y recuperar por ID si está fuera. Publicar o retirar la foto común invalida la proyección del buscador sin cambiar el cursor de nombres.
 
 [Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Accesibilidad transversal
+
+Vincular los mensajes de nombre, categoría, fabricante, número y notas a sus campos tras interacción, retirar el vínculo al corregirlos y dar acceso de teclado a la tabla. [Criterios y límites](../calidad/spec.md).

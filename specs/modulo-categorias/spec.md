@@ -228,3 +228,7 @@ El listado omite el total de activos para lectores sin administración. La categ
 ## Etapa 3.7 · Límites
 
 Categorías conserva el límite institucional de 500 incluyendo inactivos. La paginación local requiere el conjunto administrativo ordenado y comprobado. El exceso se informa explícitamente. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Accesibilidad transversal
+
+Vincular los mensajes de nombre y notas a sus campos tras interacción, retirar el vínculo al corregirlos y dar acceso de teclado a la tabla. [Criterios y límites](../calidad/spec.md).

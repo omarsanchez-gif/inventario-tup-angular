@@ -283,3 +283,7 @@ Al retirar el área se conserva inactiva con su ID y campus. Traslado y eliminac
 ## Etapa 3.7 · Límites
 
 Áreas conserva el límite institucional de 500 incluyendo inactivos. La paginación local requiere el conjunto administrativo ordenado y comprobado. El exceso se informa explícitamente. El selector de campus conserva la referencia inactiva actual y exige reconciliación si se supera el límite de Campus. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## CAL-012 · Accesibilidad transversal
+
+Vincular los mensajes de campus, nombre y notas a sus campos tras interacción, retirar el vínculo al corregirlos y dar acceso de teclado a la tabla. [Criterios y límites](../calidad/spec.md).
