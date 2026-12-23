@@ -6,8 +6,9 @@ import { initializeApp, deleteApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 
 const scenario = process.argv[2];
+const expanded = /^[1-5][EC]$/.test(scenario);
 const projectId = 'demo-inventario-tup';
-assert.ok(['A', 'B'].includes(scenario));
+assert.ok(expanded || ['A', 'B'].includes(scenario));
 assert.equal(process.env.GCLOUD_PROJECT, projectId);
 assert.match(process.env.FIRESTORE_EMULATOR_HOST ?? '', /^(127\.0\.0\.1|localhost):8085$/);
 process.env.FUNCTIONS_EMULATOR = 'true';
@@ -22,7 +23,12 @@ const { updateInventoryAssetStatus } =
 const { manageInventoryCustody } = await import('../functions/lib/inventory-custody.callable.js');
 const { consultInventory } = await import('../functions/lib/inventory-query.js');
 
-const [models, assets, largest] = scenario === 'A' ? [1500, 10000, 2000] : [2000, 15000, 12000];
+const measures = expanded ? await import('./scale-3-7.mjs') : null;
+const [models, assets, largest] = expanded
+  ? measures.scaleSize(scenario)
+  : scenario === 'A'
+    ? [1500, 10000, 2000]
+    : [2000, 15000, 12000];
 const distribution = [largest, ...Array(4).fill((assets - largest) / 4)];
 const areas = distribution.map((_, i) => 'zone-' + i);
 const admin = { uid: 'qa-admin', role: 'admin', authorized: true };
@@ -62,6 +68,7 @@ async function setup() {
       writes = 0;
     }
   };
+  if (expanded) put('control_catalogos/modelos', { version: 1 });
   put('usuarios/' + admin.uid, {
     uid: admin.uid,
     rol: 'admin',
@@ -339,7 +346,7 @@ async function searches() {
   assert.equal(cold, local.length);
   // Vary the spelling to bypass the page cache while reusing the normalized slice.
   const again = await search(areas[0], 'FÁRO', subset, limited);
-  assert.equal(again, local.length > 8000 ? local.length : 0);
+  assert.equal(again, 0);
   await search(
     null,
     'faro',
@@ -462,12 +469,13 @@ async function validate() {
   record('fixtures', { ms: elapsed(start), models, assetsBeforeCreate: rows.length });
   await checkCounts();
   const repository = createAdminAssetModelsRepository(db);
-  await walk(
-    'models',
-    Array.from({ length: models }, (_, i) => modelId(i)),
-    10,
-    (cursor) => listAssetModels(admin, { repository }, { cursor: cursor ?? null }),
-  );
+  if (!expanded)
+    await walk(
+      'models',
+      Array.from({ length: models }, (_, i) => modelId(i)),
+      10,
+      (cursor) => listAssetModels(admin, { repository }, { cursor: cursor ?? null }),
+    );
   const id = await selectAndSave();
   assert.equal(rows.length, assets);
   assert.equal((await db.collection('activos').count().get()).data().count, assets);
@@ -475,17 +483,32 @@ async function validate() {
     const count = await db.collection('activos').where('areaId', '==', areas[i]).count().get();
     assert.equal(count.data().count, n);
   }
-  await searches();
+  if (expanded)
+    await measures.measure({
+      db,
+      list,
+      admin,
+      limited,
+      rows,
+      operator,
+      areas,
+      record,
+      models,
+      assets,
+      detail,
+    });
+  else await searches();
   await custody(id);
-  for (const view of ['activo', 'historico']) {
-    const selected = rows.filter((r) => r.archived === (view === 'historico'));
-    await walk(
-      view,
-      selected.map((r) => r.id),
-      25,
-      (cursor) => list({ view, ...(cursor ? { cursor } : {}) }),
-    );
-  }
+  if (!expanded)
+    for (const view of ['activo', 'historico']) {
+      const selected = rows.filter((r) => r.archived === (view === 'historico'));
+      await walk(
+        view,
+        selected.map((r) => r.id),
+        25,
+        (cursor) => list({ view, ...(cursor ? { cursor } : {}) }),
+      );
+    }
   record('passed', {
     models,
     assets,
