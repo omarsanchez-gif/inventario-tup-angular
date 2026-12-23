@@ -370,3 +370,9 @@ Bloquear el cambio de categoría del modelo con una visita programada de sus act
 ## 3.6 · Ampliación de RN-MOD-014 a 017
 
 Conservar también el nativo privado de las nuevas cargas válidas. Confirmar y retirar las tres generaciones por versión. El acceso «original» del catálogo continúa entregando el WebP de visualización. La versión anterior sobrevive a cualquier error previo a confirmar. Las operaciones sin acuse conservan evidencia hasta probar finalización física o durable.
+
+## Etapa 3.7 · Rendimiento y costos
+
+Listar con las ventanas de 3.3, aprovechar el modelo elegido si está en la ventana y recuperar por ID si está fuera. Publicar o retirar la foto común invalida la proyección del buscador sin cambiar el cursor de nombres.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

@@ -128,7 +128,9 @@ export async function inventoryModels(
         .select('nombre', 'activo', 'categoriaId', 'fabricanteId', 'modeloNo'),
     )
   ).docs;
-  const current = validDocumentId(selected) ? await tx.get(models.doc(selected)) : undefined;
+  const current = validDocumentId(selected)
+    ? (docs.find((d) => d.id === selected) ?? (await tx.get(models.doc(selected))))
+    : undefined;
   const refs = new Map<string, FirebaseFirestore.DocumentReference>();
   for (const doc of current ? [...docs, current] : docs) {
     for (const [collection, id] of [
@@ -139,7 +141,9 @@ export async function inventoryModels(
     }
   }
   const parents = new Map(
-    (refs.size ? await tx.getAll(...refs.values()) : []).map((d) => [d.ref.path, d]),
+    (refs.size ? await tx.getAll(...refs.values(), { fieldMask: ['nombre', 'activo'] }) : []).map(
+      (d) => [d.ref.path, d],
+    ),
   );
   function option(doc: FirebaseFirestore.DocumentSnapshot) {
     const maker = parents.get('fabricantes/' + doc.get('fabricanteId'));

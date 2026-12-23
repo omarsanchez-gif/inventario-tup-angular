@@ -21,6 +21,7 @@ export async function listScheduleCandidates(
   const keys = allowedAreas ?? [...modelIds];
   const types = inventoryViewTypes('activo');
   const queries = [];
+  const assets: FirebaseFirestore.DocumentSnapshot[] = [];
   for (let i = 0; i < keys.length; i += 30) {
     const query = db
       .collection('activos')
@@ -36,12 +37,14 @@ export async function listScheduleCandidates(
         'mantenimientoProgramadoId',
       );
     queries.push(tx.get(query));
+    if (queries.length === 8 || i + 30 >= keys.length) {
+      const pages = await Promise.all(queries.splice(0));
+      for (const page of pages)
+        for (const asset of page.docs)
+          if (modelIds.has(asset.get('modeloId')) && types.includes(asset.get('tipoEstado')))
+            assets.push(asset);
+    }
   }
-  const assets = (await Promise.all(queries))
-    .flatMap((page) => page.docs)
-    .filter(
-      (asset) => modelIds.has(asset.get('modeloId')) && types.includes(asset.get('tipoEstado')),
-    );
   const [areas, visits, holders] = await Promise.all([
     readLabels(
       db,

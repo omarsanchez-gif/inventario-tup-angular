@@ -93,3 +93,9 @@ La integración del historial en ambas fichas se sigue en [Mantenimiento, etapa 
 ## 3.6 · CA-16 · Verificada en local y CI
 
 Mantener el lote de ACT-024 y la invalidación de ACT-021. Resolver por titular y área, revalidar tras Storage, adaptar el texto alternativo y mostrar marcador institucional. La consulta secundaria queda pendiente. [Expediente](../auditorias/etapa-3-6-estabilidad-imagenes.md).
+
+## Etapa 3.7 · Rendimiento y costos
+
+ACT-021, ACT-022 y ACT-024. Consolidar la apertura y acotar la retención. Mantener el lote diferido de miniaturas de la página y descartar respuestas fuera de sesión.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

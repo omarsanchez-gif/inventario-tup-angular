@@ -75,7 +75,10 @@ function protocolDirectories() {
 
 await build({
   ...common,
-  entryPoints: { 'list-inventory.bundle': 'lib/list-inventory.callable.js' },
+  entryPoints: {
+    'list-inventory.bundle': 'lib/list-inventory.callable.js',
+    'users.bundle': 'lib/users.callable.js',
+  },
   external: ['@google-cloud/storage', 'sharp'],
   plugins: [protocolDirectories()],
 });

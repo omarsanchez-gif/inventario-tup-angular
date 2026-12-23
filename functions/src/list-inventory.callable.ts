@@ -19,6 +19,11 @@ export const listInventoryAssets = onCall(
         ids: request.data.ids,
       });
     }
-    return consultInventory(firestore, adminIdentity(request.auth), request.data);
+    return consultInventory(
+      firestore,
+      adminIdentity(request.auth),
+      request.data,
+      request.auth?.token.auth_time,
+    );
   },
 );

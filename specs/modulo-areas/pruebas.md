@@ -146,3 +146,7 @@ Los controles se realizaron el 3 de diciembre y las mediciones posteriores el 4.
 ## Etapa 3.5 · ARE-018, ARE-020, ARE-021
 
 `areas-firestore.spec.ts` prueba ocho referencias aisladas, baja, cambio de campus y eliminación, incluso sin activo actual.
+
+## Etapa 3.7 · Límites
+
+Ejecutar `validate-catalog-bounds-3-7.mjs` con 499, 500 y 501 registros. Comprobar inactivos, alta al límite y rechazo explícito del exceso. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

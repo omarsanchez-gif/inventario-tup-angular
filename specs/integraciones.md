@@ -304,3 +304,9 @@ Etapa 12, RN-MAN-029 a RN-MAN-031. El aviso de conclusión se simula siempre en 
 Sin ampliar las entradas de las callables de consulta. Resolver por lote, sin originales, dentro de cada vista. Los bytes WebP de una alternativa por daño no se reutilizan al volver a consultar. El acceso de los PDF no cambia. La incorporación individual es una primitiva interna, sin abrir otro acceso de importación.
 
 setAssetModelImage admite además operationId opcional en formato UUID. La aplicación envía una identidad de operación por solicitud. Repetir la misma operación con los mismos bytes no publica otra versión. Un identificador con otra huella se rechaza. El servicio interno privado permite preserve, reconcile y repair sin exponerlos como callables.
+
+## Etapa 3.7 · Rendimiento y costos
+
+listInventoryAssets admite `includeAreas: true` únicamente en list sin areaId. Devuelve el mismo conjunto autorizado de opciones que areas junto con la página, en el mismo corte. Permanece la operación separada para el filtro de área y consumidores anteriores. Publicar primero el servidor cuando se autorice en otra intervención.
+
+[Expediente de 3.7](auditorias/etapa-3-7-rendimiento-costos.md).

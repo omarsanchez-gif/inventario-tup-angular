@@ -161,3 +161,11 @@ Desde [Usuarios](https://inventario-stg.web.app/usuarios) se creó un perfil sin
 **Ayuda y verificación final.** La corrección de la ayuda (`204c17d`) pasó por [#149](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/149) a desarrollo (`f39f6f2`) y por [#150](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/150) a main (`938a638`). Se comprobaron los textos de ambos paneles en dos recorridos locales de Chromium. [Actions en main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/50117138831) volvió a aprobar las 433 pruebas al primer intento. En este segundo despliegue solo se actualizó Hosting a `c52ce13fd95a204f`. Los 37 archivos comprobados coincidieron byte a byte con la compilación. Las 50 Functions conservaron sus revisiones.
 
 Al volver a abrir el perfil en staging, los dos paneles explicaban el acceso personal sin áreas y conservaban marcadas únicamente las lecturas propias. Se retiró la autorización sintética. La interfaz confirmó la eliminación y la búsqueda exacta en Firestore devolvió cero registros. No se modificaron perfiles reales ni producción, no se enviaron correos ni se consumieron folios.
+
+## Etapa 3.7 · Límites
+
+Ejecutar `validate-catalog-bounds-3-7.mjs` con 499, 500 y 501 registros. Comprobar inactivos, alta al límite y rechazo explícito del exceso. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).
+
+## Arranque de 3.7
+
+AUT-017 y USR-022 validan paquetes dirigidos en procesos nuevos y confrontan autorización, concesión, lecturas, rechazo de modificación y revocación. Mantener los tiempos originales de 15 y 20 segundos y no solapar cambios de permisos.

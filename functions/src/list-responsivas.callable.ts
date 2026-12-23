@@ -125,7 +125,13 @@ async function candidates(tx: Transaction, scope: DeliveryScope, id?: string) {
   }
   return documents;
 }
-async function rows(tx: Transaction, scope: DeliveryScope, id?: string, closed = false) {
+async function rows(
+  tx: Transaction,
+  scope: DeliveryScope,
+  id?: string,
+  closed = false,
+  withBrand = true,
+) {
   const pending = (await candidates(tx, scope, id)).filter(
     (d) =>
       covers(scope, d.get('areaId')) &&
@@ -162,7 +168,7 @@ async function rows(tx: Transaction, scope: DeliveryScope, id?: string, closed =
       db,
       tx,
       'modelos_activos',
-      deliveries.map((c) => c.get('modeloId')),
+      withBrand ? deliveries.map((c) => c.get('modeloId')) : [],
       ['fabricanteId'],
     ),
   ]);
@@ -246,7 +252,13 @@ export const listResponsivas = onCall(
         )
           denied();
         const scope = profile['rol'] === 'admin' ? 'all' : assignedAreas(profile['areaIds']);
-        const items = await rows(tx, scope, input.id, input.cerradas);
+        const items = await rows(
+          tx,
+          scope,
+          input.id,
+          input.cerradas,
+          input.operation === 'detail' || !!input.search.trim(),
+        );
         if (input.operation === 'detail') {
           if (!items[0]) unavailable();
           const row = items[0];
@@ -279,10 +291,23 @@ export const listResponsivas = onCall(
         }
         items.sort((a, b) => b.entrega.localeCompare(a.entrega) || a.id.localeCompare(b.id));
         const words = normalize(input.search).split(/\s+/u);
+        const candidates = items.filter((r) => {
+          if (
+            (input.estado === 'con_anulaciones'
+              ? !r.tieneAnulaciones
+              : input.estado && input.estado !== r.estado) ||
+            (input.areaId && input.areaId !== r.areaId) ||
+            (input.categoriaId && input.categoriaId !== r.categoriaId) ||
+            (input.start && r.fecha < input.start) ||
+            (input.end && r.fecha > input.end)
+          )
+            return false;
+          return true;
+        });
         const previousFolios = new Map<string, string>();
         if (input.search.trim()) {
           await Promise.all(
-            items
+            candidates
               .filter((r) => r.tieneAnulaciones)
               .map(async (row) => {
                 const events = await tx.get(
@@ -297,17 +322,7 @@ export const listResponsivas = onCall(
               }),
           );
         }
-        const filtered = items.filter((r) => {
-          if (
-            (input.estado === 'con_anulaciones'
-              ? !r.tieneAnulaciones
-              : input.estado && input.estado !== r.estado) ||
-            (input.areaId && input.areaId !== r.areaId) ||
-            (input.categoriaId && input.categoriaId !== r.categoriaId) ||
-            (input.start && r.fecha < input.start) ||
-            (input.end && r.fecha > input.end)
-          )
-            return false;
+        const filtered = candidates.filter((r) => {
           const haystack = normalize(
             [
               r.placa,

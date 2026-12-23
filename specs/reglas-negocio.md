@@ -277,3 +277,9 @@ El técnico puede guardar y corregir avances por visita. No aplica requiere moti
 ## 3.6 · Precisión de RN-MOD-017 y RN-ACT-010
 
 Aplicar DEC-MIG-014 en ambas vistas. La imagen de modelo tiene prioridad y se conserva la individual aunque cambie el modelo. Mantener todas las tomas de origen con identidad independiente. No publicar formatos incompatibles, inferir un original desde WebP ni cambiar la fuente de las responsivas.
+
+## Etapa 3.7 · Rendimiento y costos
+
+Se preservan búsqueda por todas las palabras, acceso territorial, opciones completas de catálogos acotados, orden, conteos y prioridad de imagen de DEC-MIG-014. No hay cambios en el permiso o la posibilidad de consultar una fotografía secundaria.
+
+[Expediente de 3.7](auditorias/etapa-3-7-rendimiento-costos.md).

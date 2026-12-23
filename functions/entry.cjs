@@ -1,5 +1,12 @@
 // Firebase establece FUNCTION_TARGET al iniciar una instancia y lo omite al descubrir el catálogo.
 switch (process.env.FUNCTION_TARGET) {
+  case 'bootstrapAuthorization':
+  case 'listAuthorizedUsers':
+  case 'setAuthorizedUserPermissions':
+    module.exports = {
+      [process.env.FUNCTION_TARGET]: require('./lib/users.bundle.mjs')[process.env.FUNCTION_TARGET],
+    };
+    break;
   case 'listMaintenanceVisits':
     module.exports = require('./lib/list-maintenance-visits.callable.js');
     break;

@@ -78,3 +78,7 @@ La [evidencia sintética de CA-08, CA-20 y CA-21](../auditorias/etapa-3-5-integr
 ## Evidencia sintética de 3.6
 
 CA-09 y CA-16 se verifican en el [expediente de imágenes](../auditorias/etapa-3-6-estabilidad-imagenes.md) para el protocolo y las muestras locales. La completitud de orígenes, las equivalencias por titular, la conciliación de un corte institucional, la retención y su aceptación requieren evidencia posterior.
+
+## Evidencia parcial de 3.7
+
+[Protocolo y mediciones locales](../auditorias/etapa-3-7-rendimiento-costos.md) para CA-05, CA-08, CA-09, CA-16, CA-19 y CA-21. La capacidad y los permisos comprobados con datos sintéticos no acreditan saldos, integridad de archivos de origen, presupuesto, retención ni niveles de servicio en el entorno definitivo. Permanecen las puertas de 3.9 y los requisitos independientes de fase 4.

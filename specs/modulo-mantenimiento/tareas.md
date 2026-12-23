@@ -91,3 +91,9 @@ La etapa 14 se publicó desde `5d6f488` y completa el plan de catorce etapas en 
 ## Etapa 3.5 · AUD-FUN-001 y AUD-DAT-002
 
 - [x] Revalidar cobertura, versiones de agenda y captura, reserva y vínculo en servidor. Añadir confirmación accesible y gestionar citas fuera de elegibilidad sin alterar los totales de las elegibles.
+
+## Etapa 3.7 · Rendimiento y costos
+
+Aplicar el contrato del selector de Activos sin retener agendas, cupos ni respuestas personales.
+
+[Expediente de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md).

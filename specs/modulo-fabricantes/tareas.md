@@ -46,3 +46,7 @@
 ## [Etapa 3.3 · Modelos](../migracion/etapa-3-3.md)
 
 - [x] Invalidar los cursores de Modelos al modificar el nombre o la vigencia de un fabricante.
+
+## Etapa 3.7 · Límites
+
+Reducir los campos transferidos en el control de capacidad del alta sin alterar el bloqueo transaccional. [Expediente](../auditorias/etapa-3-7-rendimiento-costos.md).

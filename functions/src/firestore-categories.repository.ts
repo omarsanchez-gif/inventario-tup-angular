@@ -134,7 +134,7 @@ export function createAdminCategoriesRepository(firestore: Firestore): AdminCate
       await firestore.runTransaction(async (transaction) => {
         await requireCanonicalPermission(transaction, requesterUid, 'crear');
         const [categorySnapshot, indexSnapshot] = await Promise.all([
-          transaction.get(categories.limit(MAX_SUPPORTED_CATEGORIES + 1)),
+          transaction.get(categories.limit(MAX_SUPPORTED_CATEGORIES).select()),
           transaction.get(indexReference),
         ]);
         if (categorySnapshot.size >= MAX_SUPPORTED_CATEGORIES) {

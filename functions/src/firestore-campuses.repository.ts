@@ -154,7 +154,7 @@ export function createAdminCampusesRepository(firestore: Firestore): AdminCampus
       await firestore.runTransaction(async (transaction) => {
         await requireCanonicalPermission(transaction, requesterUid, 'crear');
         const [campusSnapshot, codeSnapshot, nameSnapshot] = await Promise.all([
-          transaction.get(campuses.limit(MAX_SUPPORTED_CAMPUSES + 1)),
+          transaction.get(campuses.limit(MAX_SUPPORTED_CAMPUSES).select()),
           transaction.get(codeReference),
           transaction.get(nameReference),
         ]);

@@ -1126,6 +1126,22 @@
       "command": "npm run test:e2e -- --grep RESP-021 --repeat-each=10 --retries=0 --reporter=list",
       "result": "10/10 recorridos conjuntos de E1605 y R4-15 en Chromium y emuladores. Coinciden devolución, custodia, expediente, filtro, fila e historial. Evidencia local complementaria a los cortes anteriores.",
       "criteria": ["RESP-021", "RESP-018", "RESP-013", "RESP-029", "RESP-033"]
+    },
+    {
+      "id": "escalabilidad-4623de9",
+      "sha": "4623de9263266c7962836d18680b9d88ff40c115",
+      "status": "passed",
+      "command": "firebase emulators:exec --only firestore --project demo-inventario-tup con validate-scale-3-3.mjs (1E a 5C) y validate-catalog-bounds-3-7.mjs",
+      "result": "Diez escenarios/distribuciones en cada corte. Mismos identificadores y totales en 230 pares. Ver specs/auditorias/etapa-3-7-rendimiento-costos.md. Sin acreditar los controles institucionales pendientes.",
+      "criteria": ["ACT-021", "ACT-022", "ACT-024"]
+    },
+    {
+      "id": "usuarios-arranque-c613c88",
+      "sha": "c613c886f266171b0fa43c4365b18800185a81b0",
+      "status": "passed",
+      "command": "node node_modules/vitest/vitest.mjs run --retry=0 --no-file-parallelism con los nueve archivos de test:emulators sobre demo-inventario-tup",
+      "result": "118 de 118. Autorización canónica, concesión y revocación, tres procesos de carga aislada y controles de imágenes. Emuladores locales en ejecución. Fallos previos y límites del arranque en Windows en specs/auditorias/etapa-3-7-rendimiento-costos.md.",
+      "criteria": ["AUT-017", "USR-022"]
     }
   ],
   "entries": [
