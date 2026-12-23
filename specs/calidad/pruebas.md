@@ -39,3 +39,7 @@ Comparar `npm audit --json --audit-level=high` completo y con `--omit=dev` en ra
 ## CAL-011 · Control adicional de 3.5
 
 En la base apareció una alta de desarrollo en `domutils` 4.0.2. Se fijó 4.1.0 en el lockfile raíz, compatible con los dos consumidores de Angular. Se repitieron instalación, árbol y auditorías. Ver [evidencia de 3.5](../auditorias/etapa-3-5-integridad.md).
+
+## CAL-012 · Comprobaciones
+
+Medir las mismas rutas y anchos antes y después. Contrastar DOM, árbol accesible, teclado, estilos calculados y capturas. Comprobar los entregables generados y cada ruta de CI. No deducir conformidad WCAG de los resultados automáticos.

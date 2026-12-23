@@ -42,3 +42,7 @@ Se mantiene `Validación continua / validate` para PR y push en desarrollo y mai
 Para AUD-SEG-001 revisar el workspace raíz y la distribución autónoma de Functions con los mismos Node 22 y npm 11.13.0. Auditar cada árbol completo y con `--omit=dev`. Separar avisos únicos de paquetes que heredan su severidad. Exigir cero altas y críticas en ambos modos, documentar exposición y tratamiento de cada residual y verificar que `npm ci` conserva las resoluciones. La comprobación puntual completa de 3.4 complementa el umbral de ejecución de CI.
 
 Conservar los contratos y límites funcionales, las 488 pruebas y los tiempos de espera. Repetir la escala de 3.3 si cambia la cadena de Firestore. Solo datos sintéticos, emuladores de `demo-inventario-tup` y compilación local. Si persiste una alta o crítica, mantener el PR sin integrar. La aprobación de CI por sí sola no cierra el hallazgo.
+
+## CAL-012 · Accesibilidad y documentación
+
+Conservar las 528 pruebas y los contratos de permisos, caché y datos. Verificar foco de diálogo y menú, salto, errores asociados, contraste, paginación y vistas de 320, 375, 768, 1024, 1366, 1440 y 1920 px, ampliación de texto al 200 % y reflujo equivalente a 400 %. Separar evidencia de navegador, lector humano, procedencia y aceptación. [Expediente](../auditorias/etapa-3-8-accesibilidad-documentacion.md).
