@@ -408,22 +408,29 @@ export async function consultInventory(
         }
       }
       const { observe, save } = pages.collect(cacheKey);
-      const finish = async (docs: DocumentSnapshot[], total: number, next: string[] | null) => {
+      const finish = async (
+        docs: DocumentSnapshot[],
+        total: number,
+        next: string[] | null,
+        resolvedCampuses?: Awaited<ReturnType<typeof names>>,
+      ) => {
         const seal = next && binding(next);
-        const campuses = includeAreas
-          ? await names(
-              db,
-              tx,
-              'campus',
-              areas.map((a) => a.get('campusId')),
-              observe,
-            )
-          : undefined;
+        const campuses =
+          resolvedCampuses ??
+          (includeAreas
+            ? await names(
+                db,
+                tx,
+                'campus',
+                areas.map((a) => a.get('campusId')),
+                observe,
+              )
+            : undefined);
         const page = {
           items: await present(db, tx, docs, false, deliveryScope, areas, observe, campuses),
           total,
           next: next && seal ? [...next, seal] : null,
-          ...(campuses ? { areas: areaOptions(areas, campuses) } : {}),
+          ...(includeAreas && campuses ? { areas: areaOptions(areas, campuses) } : {}),
           sinAreas: !global && ids.length === 0,
         };
         if (view === 'activo') recordCache(save(page) ? 'miss' : 'bypass', search);
@@ -451,7 +458,7 @@ export async function consultInventory(
             computerCategory,
           ]),
         );
-        return finish(found.docs, found.total, found.next);
+        return finish(found.docs, found.total, found.next, found.campuses);
       }
       const groups = chunks(
         areas.map((area) => area.id),

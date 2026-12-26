@@ -2,8 +2,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+// Ambas revisiones de 3.9 ya incluyen la apertura unificada de 3.7.
+const regression = process.argv.includes('--3-9');
 const [header, ...lines] = readFileSync(
-  new URL('../specs/auditorias/mediciones-3-7.csv', import.meta.url),
+  new URL(
+    regression
+      ? '../specs/auditorias/mediciones-3-9.csv'
+      : '../specs/auditorias/mediciones-3-7.csv',
+    import.meta.url,
+  ),
   'utf8',
 )
   .replace(/^\uFEFF/u, '')
@@ -27,6 +34,7 @@ const profiles = [
 ];
 
 function estimate(size, cut, profile) {
+  const separateAreas = !regression && cut === 'before';
   const [
     label,
     users,
@@ -79,7 +87,7 @@ function estimate(size, cut, profile) {
   const readsByRoute = {
     inventory: assetReads,
     aggregates: users * pages * pageMetric('aggregates'),
-    navigation: users * (2 + (cut === 'before' ? 8 : 0)),
+    navigation: users * (2 + (separateAreas ? 8 : 0)),
     thumbnails: users * images * 32,
     catalogs: users * catalog * 75,
     documentsAndVisits: users * agenda * 150,
@@ -105,7 +113,7 @@ function estimate(size, cut, profile) {
   const classB = days * (users * (images * 3 + agenda * 0.1) + uploads * 9);
   const calls =
     days *
-    (users * (pages + searches + images + catalog + agenda + changes + (cut === 'before' ? 2 : 1)) +
+    (users * (pages + searches + images + catalog + agenda + changes + (separateAreas ? 2 : 1)) +
       uploads);
   // Conservative sensitivity using local elapsed seconds and no concurrency discount.
   const cpu =
@@ -114,7 +122,7 @@ function estimate(size, cut, profile) {
       ((pages * pageMetric('ms')) / 1000 +
         (searches * searchMetric('ms')) / 1000 +
         (images + agenda) * 0.6 +
-        (catalog + changes + (cut === 'before' ? 2 : 1)) * 0.3) +
+        (catalog + changes + (separateAreas ? 2 : 1)) * 0.3) +
       uploads * 2);
   const memory = cpu * 0.5;
   const hostingGB =
