@@ -4399,6 +4399,59 @@ emulatorSuite('users auth, functions and firestore integration', () => {
       await firestore.doc(seriesPath).delete();
     }
   }, 90_000);
+  it('CAL-013 searches visible delivery states without leaking another delivery area or retaining revoked access', async () => {
+    const user = await createIdentity('cal-013@tecplayacar.edu.mx', {
+      authorized: true,
+      role: 'usuario',
+    });
+    const profile = firestore.doc('usuarios/cal-013');
+    const { a, b, ids, cleanup } = await seedPending(firestore);
+    const query = async (search: string) => {
+      const response = await callFunction(
+        'listInventoryAssets',
+        { operation: 'list', view: 'activo', search, includeAreas: true },
+        user.idToken,
+      );
+      expect(response.status).toBe(200);
+      return (await response.json()).result;
+    };
+    try {
+      await profile.set({
+        uid: user.localId,
+        activo: true,
+        rol: 'usuario',
+        areaIds: [a, b],
+        permisos: { activos: ['ver'], responsivas: ['ver'] },
+      });
+      await firestore.doc('areas/' + a).update({ revisionBusquedaActivos: 1 });
+      await firestore.doc('areas/' + b).update({ revisionBusquedaActivos: 1 });
+      const record = firestore.doc('responsivas/' + ids[10]);
+      await record.update({ estado: 'por_firmar', emisionVigenteId: 'inicial', folio: 'CAL-013' });
+      expect(await query('R4-10 firmar entregar')).toMatchObject({
+        total: 1,
+        items: [{ campus: 'R4', responsiva: 'Por firmar y entregar' }],
+      });
+      const term = 'fírmada entregada r4-10';
+      expect((await query(term)).total).toBe(0);
+      await record.update({ estado: 'firmada_entregada' });
+      expect(await query(term)).toMatchObject({
+        total: 1,
+        items: [{ placa: 'R4-10', responsiva: 'Firmada y entregada' }],
+      });
+      expect((await query('firmada pendiente')).total).toBe(0);
+      await profile.update({ areaIds: [b] });
+      expect((await query(term)).total).toBe(0);
+      expect((await query('R4-10')).items[0]).not.toHaveProperty('responsiva');
+      await profile.update({ areaIds: [a, b] });
+      await record.update({ estado: 'anulada', emisionVigenteId: null });
+      expect((await query('anulada')).total).toBe(1);
+      await profile.update({ permisos: { activos: ['ver'] } });
+      expect((await query('anulada')).total).toBe(0);
+    } finally {
+      await profile.delete();
+      await cleanup();
+    }
+  });
   it('RESP-010 RESP-011 scopes pending deliveries, filters, detail and inventory labels independently', async () => {
     const user = await createIdentity('r4-usuario@tecplayacar.edu.mx', {
       authorized: true,

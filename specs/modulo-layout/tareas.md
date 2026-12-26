@@ -51,3 +51,7 @@ Comprobar el desplegable por permiso, la retirada del último acceso y las opcio
 ## CAL-012 · Aplicación
 
 - [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.
+
+## CAL-013 · Regresión de fase 3
+
+Separar responsabilidades de presentación del menú y eliminar estilos repetidos. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).

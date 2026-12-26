@@ -1,0 +1,170 @@
+<nav class="navigation" aria-label="Módulos">
+  <a
+    class="navigation__link"
+    routerLink="/dashboard"
+    routerLinkActive="navigation__link--active"
+    ariaCurrentWhenActive="page"
+    (click)="selected.emit()"
+  >
+    <app-icon name="dashboard" />
+    <span>Dashboard</span>
+  </a>
+  @if (auth.role() === 'admin') {
+    <a
+      class="navigation__link"
+      routerLink="/usuarios"
+      routerLinkActive="navigation__link--active"
+      ariaCurrentWhenActive="page"
+      (click)="selected.emit()"
+    >
+      <app-icon name="users" />
+      <span>Usuarios</span>
+    </a>
+  }
+  @if (auth.can('activos', 'ver')) {
+    <a
+      class="navigation__link"
+      routerLink="/activos"
+      routerLinkActive="navigation__link--active"
+      ariaCurrentWhenActive="page"
+      (click)="selected.emit()"
+      ><app-icon name="dashboard" /><span>Activos</span></a
+    >
+  }
+  @if (responsivaOptions().length) {
+    <div class="navigation-group">
+      <button
+        class="navigation__link navigation__group-toggle"
+        type="button"
+        [class.navigation__link--parent-active]="responsivasActive()"
+        aria-controls="responsivas-navigation"
+        [attr.aria-expanded]="responsivasOpen()"
+        (click)="toggleResponsivas()"
+      >
+        <app-icon name="document" />
+        <span>Responsivas</span>
+        <app-icon
+          class="navigation__chevron"
+          name="next"
+          [class.navigation__chevron--expanded]="responsivasOpen()"
+        />
+      </button>
+      <div class="navigation__subnav" id="responsivas-navigation" [hidden]="!responsivasOpen()">
+        @for (option of responsivaOptions(); track option.id) {
+          <a
+            class="navigation__sublink"
+            [routerLink]="option.route"
+            routerLinkActive="navigation__sublink--active"
+            ariaCurrentWhenActive="page"
+            (click)="selected.emit()"
+            >{{ option.label }}</a
+          >
+        }
+      </div>
+    </div>
+  }
+  @if (maintenanceOptions().length) {
+    <div class="navigation-group">
+      <button
+        type="button"
+        class="navigation__link navigation__group-toggle"
+        [class.navigation__link--parent-active]="maintenanceActive()"
+        aria-controls="maintenance-navigation"
+        [attr.aria-expanded]="maintenanceOpen()"
+        (click)="toggleMaintenance()"
+      >
+        <app-icon name="maintenance" /><span>Mantenimiento</span>
+        <app-icon
+          class="navigation__chevron"
+          name="next"
+          [class.navigation__chevron--expanded]="maintenanceOpen()"
+        />
+      </button>
+      <div class="navigation__subnav" id="maintenance-navigation" [hidden]="!maintenanceOpen()">
+        @if (auth.can('mantenimientos', 'programar')) {
+          <a
+            class="navigation__sublink"
+            routerLink="/mantenimiento/programar"
+            routerLinkActive="navigation__sublink--active"
+            ariaCurrentWhenActive="page"
+            (click)="selected.emit()"
+            >Programar mantenimiento</a
+          >
+        }
+        @for (option of maintenanceOptions(); track option.id) {
+          <a
+            class="navigation__sublink"
+            [routerLink]="option.route"
+            routerLinkActive="navigation__sublink--active"
+            ariaCurrentWhenActive="page"
+            (click)="selected.emit()"
+            >{{ option.label }}</a
+          >
+        }
+      </div>
+    </div>
+  }
+  @if (settingsVisible()) {
+    <div class="navigation-group">
+      <button
+        class="navigation__link navigation__group-toggle"
+        type="button"
+        [class.navigation__link--parent-active]="settingsRouteActive()"
+        aria-controls="settings-navigation"
+        [attr.aria-expanded]="settingsExpanded()"
+        (click)="toggleSettings()"
+      >
+        <app-icon name="settings" />
+        <span>Configuraciones</span>
+        <app-icon
+          class="navigation__chevron"
+          name="next"
+          [class.navigation__chevron--expanded]="settingsExpanded()"
+        />
+      </button>
+      @if (settingsExpanded()) {
+        <div class="navigation__subnav" id="settings-navigation">
+          @for (module of settingsModules; track module.id) {
+            @if (auth.can(module.id, 'ver')) {
+              <a
+                class="navigation__sublink"
+                [routerLink]="module.route"
+                routerLinkActive="navigation__sublink--active"
+                ariaCurrentWhenActive="page"
+                (click)="selected.emit()"
+              >
+                {{ module.label }}
+              </a>
+            }
+          }
+          @if (auth.role() === 'admin') {
+            <a
+              class="navigation__sublink"
+              routerLink="/configuraciones/responsivas"
+              routerLinkActive="navigation__sublink--active"
+              ariaCurrentWhenActive="page"
+              (click)="selected.emit()"
+              >Responsivas</a
+            >
+            <a
+              class="navigation__sublink"
+              routerLink="/configuraciones/mantenimiento"
+              routerLinkActive="navigation__sublink--active"
+              ariaCurrentWhenActive="page"
+              (click)="selected.emit()"
+              >Plantilla de mantenimiento</a
+            >
+            <a
+              class="navigation__sublink"
+              routerLink="/configuraciones/horarios-mantenimiento"
+              routerLinkActive="navigation__sublink--active"
+              ariaCurrentWhenActive="page"
+              (click)="selected.emit()"
+              >Horarios de mantenimiento</a
+            >
+          }
+        </div>
+      }
+    </div>
+  }
+</nav>

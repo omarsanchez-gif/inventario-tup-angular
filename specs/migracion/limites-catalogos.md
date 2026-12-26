@@ -120,3 +120,11 @@ No aceptar como corrección un aumento de constante, un recorte en el navegador 
 ## Etapa 3.7 · Vigencia de límites
 
 El valor 500 de Modelos en el diagnóstico de 3.1 es histórico. Se mantienen las ventanas de 3.3 y el contrato de referencias fuera de página. Los otros cinco límites continúan vigentes. En el selector de campus para Áreas se rechaza el exceso antes de filtrar inactivos. Las altas de Categorías, Fabricantes, Áreas y Campus comprueban si alcanzaron el máximo mediante claves bajo la misma transacción. [Fronteras y resultados sintéticos de 3.7](../auditorias/etapa-3-7-rendimiento-costos.md). No se determina el saldo del origen.
+
+## 3.9 · Aplicación de CA-05 y CA-19
+
+Se conserva la paginación real de Modelos. Administración pide diez más un testigo. La búsqueda progresiva consume hasta cincuenta más un testigo y recupera por ID la selección fuera de ventana. Un cambio de revisión invalida la continuación. Las fotos mantienen su fuente autorizada. No se amplían topes por estimación.
+
+Categorías, Fabricantes, Áreas y Usuarios admiten hasta 500 cada uno. Campus admite 100. Se releen el control de alta y las rutas de administración con detección explícita del exceso. No confundir el máximo aceptado con la primera página. inventory-custody comprueba exceso antes de paginar destinatarios, responsiva-settings controla firmantes y pagina aparte versiones, custody-destination comprueba áreas y los formularios de Modelos y Áreas validan referencias. En estas cinco colecciones se mantiene el coste de leer listas acotadas. No se detectó una omisión silenciosa que justifique alterar el contrato. Si la conciliación más holgura supera un tope, detener la carga y aplicar el protocolo de paginación de este documento a administración y consumidores antes de admitir más.
+
+[Medición y condiciones de salida](../auditorias/etapa-3-9-regresion-cierre.md). Los 736 modelos y 50 usuarios son referencias de planificación. El saldo exige conteos únicos tras equivalencias, existentes protegidos y margen DEC-MIG-018 para cada entidad.

@@ -255,3 +255,7 @@ La apertura sin filtro de área permite recibir las opciones en la misma consult
 ## CAL-012 · Accesibilidad transversal
 
 Describir errores por campo y fechas desconocidas. En Activos, Histórico e historial de mantenimiento, conservar la tabla desplazable por teclado y comunicar la falta de operación sin depender del guion. [Criterios y límites](../calidad/spec.md).
+
+## CAL-013 · Regresión de fase 3
+
+Buscar también por fragmentos de cualquier estado documental visible, combinados con placa u otros campos. Conservar la cobertura de entrega, el total autorizado, el orden, la fotografía y el cursor. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).

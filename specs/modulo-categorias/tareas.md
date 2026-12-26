@@ -66,3 +66,7 @@ Reducir los campos transferidos en el control de capacidad del alta sin alterar 
 ## CAL-012 · Aplicación
 
 - [x] Integrar el cambio de accesibilidad de la [especificación](spec.md) sin modificar operaciones, permisos ni consultas.
+
+## CAL-013 · Ayuda de Categorías
+
+Alinear la ayuda de «Requiere responsiva» con la emisión de pendientes al entregar a una persona. Conservar la casilla y la regla histórica sin efectos retroactivos.

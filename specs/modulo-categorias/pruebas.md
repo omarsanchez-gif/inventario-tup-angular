@@ -199,3 +199,7 @@ Ejecutar `validate-catalog-bounds-3-7.mjs` con 499, 500 y 501 registros. Comprob
 ## CAL-012 · Regresión
 
 Revisar nombre y notas en el formulario y el recorrido de la tabla con encabezados. Conservar búsqueda y alcance de consulta. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).
+
+## CAL-013 · Ayuda vigente
+
+CAT-018 comprueba la descripción accesible y el efecto en entregas nuevas y anteriores. Las asignaciones físicas no generan una responsiva.

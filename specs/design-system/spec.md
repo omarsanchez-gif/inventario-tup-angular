@@ -72,7 +72,7 @@ El grupo Responsivas reutiliza el botón de expansión del sidebar. Las opciones
 - En móvil inicia cerrado y aparece como drawer sobre el contenido, acompañado de backdrop.
 - El topbar permanece visible, muestra el nombre del sistema, acceso al menú y avatar con iniciales.
 - El perfil y cierre de sesión permanecen dentro del sidebar para evitar duplicar acciones.
-- Transiciones respetan `prefers-reduced-motion`.
+- Con `prefers-reduced-motion: reduce`, desactivar las transiciones. Una duración positiva incluso mínima puede mantener oculto el elemento que debe recibir el foco en el primer render.
 
 ### Grupo Configuraciones
 
