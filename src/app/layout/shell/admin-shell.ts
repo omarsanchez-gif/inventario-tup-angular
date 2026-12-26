@@ -7,14 +7,12 @@ import {
   Component,
   computed,
   HostListener,
-  effect,
   inject,
   OnDestroy,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { ModuleNavigation } from './module-navigation';
 
 import { AuthFacade } from '../../core/auth/auth.facade';
 import { SessionScope } from '../../core/auth/session-scope';
@@ -29,7 +27,7 @@ import { AppIcon } from '../../shared/ui/icon/app-icon';
 
 @Component({
   selector: 'app-admin-shell',
-  imports: [AppIcon, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [AppIcon, RouterLink, ModuleNavigation, RouterOutlet],
   templateUrl: './admin-shell.html',
   styleUrl: './admin-shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,44 +41,10 @@ export class AdminShell implements OnDestroy {
   protected readonly auth = inject(AuthFacade);
   private readonly router = inject(Router);
   private readonly sessionScope = inject(SessionScope);
-  private readonly currentUrl = signal(this.router.url);
   private readonly desktopMedia =
     typeof window === 'undefined' ? null : window.matchMedia('(min-width: 64rem)');
   protected readonly desktop = signal(this.desktopMedia?.matches ?? true);
   protected readonly navigationOpen = signal(this.desktopMedia?.matches ?? true);
-  protected readonly maintenanceOptions = computed(() =>
-    maintenanceModuleDefinitions.filter(({ id }) => this.auth.can(id, 'ver')),
-  );
-  protected readonly maintenanceOpen = signal(this.router.url.startsWith('/mantenimiento/'));
-  protected readonly maintenanceActive = computed(() =>
-    this.currentUrl().startsWith('/mantenimiento/'),
-  );
-  protected toggleMaintenance(): void {
-    this.maintenanceOpen.update((open) => !open);
-  }
-  protected readonly responsivaOptions = computed(() =>
-    responsivaModuleDefinitions.filter(({ id }) => this.auth.can(id, 'ver')),
-  );
-  protected readonly responsivasOpen = signal(this.router.url.startsWith('/responsivas/'));
-  protected readonly responsivasActive = computed(() =>
-    this.currentUrl().startsWith('/responsivas/'),
-  );
-  protected toggleResponsivas(): void {
-    this.responsivasOpen.update((open) => !open);
-  }
-  protected readonly settingsOpen = signal(this.router.url.startsWith('/configuraciones/'));
-  protected readonly settingsRouteActive = computed(() =>
-    this.currentUrl().startsWith('/configuraciones/'),
-  );
-  protected readonly settingsExpanded = this.settingsOpen.asReadonly();
-  protected readonly settingsModules = permissionModuleDefinitions.filter(
-    (module) => module.id !== 'activos',
-  );
-  protected readonly settingsVisible = computed(
-    () =>
-      this.auth.role() === 'admin' ||
-      this.settingsModules.some(({ id }) => this.auth.can(id, 'ver')),
-  );
   protected readonly menuActionLabel = computed(() =>
     this.navigationOpen() ? 'Ocultar menú principal' : 'Mostrar menú principal',
   );
@@ -105,10 +69,6 @@ export class AdminShell implements OnDestroy {
   };
 
   constructor() {
-    effect(() => {
-      if (!this.maintenanceOptions().length) this.maintenanceOpen.set(false);
-      if (!this.responsivaOptions().length) this.responsivasOpen.set(false);
-    });
     this.unregisterCapabilityListeners.push(
       this.sessionScope.registerCapabilityListener('mantenimientos', (change) => {
         if (
@@ -133,17 +93,6 @@ export class AdminShell implements OnDestroy {
       },
     );
     this.desktopMedia?.addEventListener('change', this.handleViewportChange);
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
-      .subscribe((event) => {
-        this.currentUrl.set(event.urlAfterRedirects);
-        if (this.maintenanceActive()) this.maintenanceOpen.set(true);
-        if (this.responsivasActive()) this.responsivasOpen.set(true);
-        if (event.urlAfterRedirects.startsWith('/configuraciones/')) this.settingsOpen.set(true);
-      });
     for (const { id: module } of [
       ...permissionModuleDefinitions,
       ...responsivaModuleDefinitions,
@@ -198,10 +147,6 @@ export class AdminShell implements OnDestroy {
       },
       { injector: this.injector },
     );
-  }
-
-  protected toggleSettings(): void {
-    this.settingsOpen.update((open) => !open);
   }
 
   protected logout(): void {
