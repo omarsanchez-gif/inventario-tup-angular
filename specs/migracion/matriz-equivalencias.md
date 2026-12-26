@@ -1,5 +1,11 @@
 # Matriz de equivalencias · Snipe-IT e Inventario TUP
 
+## Adenda de EQ-10, EQ-11 y EQ-12 · 26 de diciembre
+
+[Resolución de Sistemas](decisiones-pendientes.md) y [proceso vigente](procedimiento-incremental.md). Usar ubicación predeterminada como adscripción y actual como ubicación física cuando se acrediten. Conservar evidencia separada. Para los 57 bienes sin ubicación, preservar el bien, archivo, custodia e historia sin fabricar sede, área ni usar las generales como sustituto. Mantenerlos restringidos a regularización por Sistemas y fuera de vistas y operaciones ordinarias. Conservar la evidencia de cada resolución y validar nuevamente autorización antes de habilitar acceso territorial.
+
+La excepción afecta solo a la futura recepción de origen. Las altas ordinarias siguen requiriendo área. Antes de incorporar activos, resolver y probar representación, regularización, privacidad en búsquedas, totales, fichas, fotos, consultas personales, historial y compatibilidad de custodias. Un nulo por sí solo no demuestra el contrato. Se conservan las tablas originales de 3.1.
+
 **Etapa 3.1 cerrada documentalmente · Coordinación de Sistemas · 21 de diciembre de 2026**
 
 [Contrato](contrato-migracion.md) · [Decisiones](decisiones-pendientes.md) · [Capacidad](limites-catalogos.md)

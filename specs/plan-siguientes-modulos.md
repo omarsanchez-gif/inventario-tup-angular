@@ -1,5 +1,9 @@
 # Plan de siguientes módulos
 
+## Plan vigente de incorporación
+
+[ADR-013](decisiones/ADR-013-migracion-incremental.md) y [orden de 4.0 a 4.12](migracion/procedimiento-incremental.md). Solo se prepara 4.0. No iniciar el siguiente módulo sin resolver las condiciones del [dictamen](auditorias/etapa-4-0-preparacion.md).
+
 ## Versión 2.0 · Respaldos y recuperación
 
 Módulo administrativo diferido según [ADR-010](decisiones/ADR-010-cierre-administrativo-3-2.md). Objetivo de costo adicional de $0 MXN mensuales sujeto a infraestructura y cuotas. La acreditación previa de CA-12 sigue siendo obligatoria para la fase 4 de la versión 1.0.

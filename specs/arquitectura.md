@@ -33,7 +33,7 @@ Callable → caso de uso → repositorio → Admin SDK
 
 - Local: Emulator Suite y proyecto demo.
 - Staging: `inventario-stg`, autorizado únicamente para el alcance documentado.
-- Producción: pendiente y separada de staging.
+- Producción pendiente. DEC-MIG-024 prevé convertir el proyecto actual solo tras dictamen y autorización independientes. El laboratorio de [ADR-013](decisiones/ADR-013-migracion-incremental.md) debe estar separado de ese destino y del proceso de publicación.
 
 ## Módulos iniciales
 
