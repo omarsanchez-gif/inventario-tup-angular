@@ -80,13 +80,18 @@ La marca † distingue exploración. Coinciden las 230 firmas de IDs ordenados y
 
 ### Búsquedas y recorrido completo del selector en ms
 
-| Modelos / activos | Bajo        | Habitual      | Intensivo       |
-| ----------------- | ----------- | ------------- | --------------- |
-| 736 / 7.000       | 0.00 → 0.00 | 6.33 → 6.33   | 149.99 → 149.93 |
-| 1.500 / 10.000    | 0.00 → 0.00 | 11.53 → 11.52 | 218.37 → 218.30 |
-| 2.000 / 15.000    | 0.00 → 0.00 | 18.80 → 18.79 | 315.26 → 315.18 |
-| 3.000 / 20.000*   | 0.76 → 0.76 | 27.90 → 27.89 | 426.16 → 426.09 |
-| 5.000 / 30.000*   | 2.40 → 2.40 | 46.21 → 46.21 | 648.00 → 647.92 |
+| Caso | Área inicial    | Acento        | Repetición  | Global inicial  | Global repetida | Selectores        |
+| ---- | --------------- | ------------- | ----------- | --------------- | --------------- | ----------------- |
+| 1E   | 1038.8 → 1001   | 123.7 → 95.3  | 59.8 → 56.8 | 2307 → 2172.3   | 145 → 151.4     | 8044.7 → 7885.9   |
+| 1C   | 2115.1 → 1932.6 | 120.2 → 144.1 | 64.3 → 66   | 2177.5 → 1354   | 157.9 → 91.9    | 7892.2 → 7814.6   |
+| 2E   | 1359.9 → 1325.4 | 109.5 → 105.7 | 53.7 → 45.1 | 2862.2 → 2701.2 | 168.6 → 168.1   | 13917.4 → 13267.9 |
+| 2C   | 2247.7 → 2368   | 181.6 → 144   | 64.7 → 48.9 | 3135.7 → 3083.2 | 142.4 → 149.3   | 14019.3 → 13063.7 |
+| 3E   | 1914.3 → 1956.1 | 87.3 → 102.2  | 56.4 → 65   | 4211.8 → 4233.2 | 199.3 → 188.3   | 18337.4 → 17901.3 |
+| 3C   | 3734.7 → 4415.3 | 158.1 → 158.5 | 45 → 42.3   | 3946 → 5181.4   | 173.6 → 210.8   | 18630.4 → 17746.8 |
+| 4E   | 2329 → 2540.6   | 137.4 → 105   | 62.1 → 49.9 | 5324.1 → 6139.4 | 216.5 → 245.8   | 29236.9 → 32774.2 |
+| 4C   | 4057.9 → 1876.4 | 203.5 → 90    | 61.5 → 48.1 | 5022.9 → 2134.9 | 235.7 → 96.9    | 29420.8 → 21704.1 |
+| 5E   | 3678.2 → 1296.2 | 153 → 68.3    | 48.5 → 44.3 | 9104.7 → 3028.2 | 299.7 → 128.9   | 55533.1 → 35201.4 |
+| 5C   | 6773.5 → 2664.3 | 257.7 → 164.6 | 65.5 → 59   | 9016.9 → 4266   | 290.2 → 193.7   | 57052.6 → 35551.7 |
 
 La repetición con acento cambia a FÁRO. La exacta vuelve a la búsqueda inicial. Los tiempos de selectores incluyen recorrer los modelos para alta y edición hasta el extremo, no una pulsación. La referencia del catálogo se lee por identificador si queda fuera de la página.
 
@@ -122,18 +127,13 @@ El detalle del [instrumento](../../scripts/scale-3-7.mjs) identifica primer acce
 
 ### Proyección mensual en MXN
 
-| Caso | Área inicial    | Acento        | Repetición  | Global inicial  | Global repetida | Selectores        |
-| ---- | --------------- | ------------- | ----------- | --------------- | --------------- | ----------------- |
-| 1E   | 1038.8 → 1001   | 123.7 → 95.3  | 59.8 → 56.8 | 2307 → 2172.3   | 145 → 151.4     | 8044.7 → 7885.9   |
-| 1C   | 2115.1 → 1932.6 | 120.2 → 144.1 | 64.3 → 66   | 2177.5 → 1354   | 157.9 → 91.9    | 7892.2 → 7814.6   |
-| 2E   | 1359.9 → 1325.4 | 109.5 → 105.7 | 53.7 → 45.1 | 2862.2 → 2701.2 | 168.6 → 168.1   | 13917.4 → 13267.9 |
-| 2C   | 2247.7 → 2368   | 181.6 → 144   | 64.7 → 48.9 | 3135.7 → 3083.2 | 142.4 → 149.3   | 14019.3 → 13063.7 |
-| 3E   | 1914.3 → 1956.1 | 87.3 → 102.2  | 56.4 → 65   | 4211.8 → 4233.2 | 199.3 → 188.3   | 18337.4 → 17901.3 |
-| 3C   | 3734.7 → 4415.3 | 158.1 → 158.5 | 45 → 42.3   | 3946 → 5181.4   | 173.6 → 210.8   | 18630.4 → 17746.8 |
-| 4E   | 2329 → 2540.6   | 137.4 → 105   | 62.1 → 49.9 | 5324.1 → 6139.4 | 216.5 → 245.8   | 29236.9 → 32774.2 |
-| 4C   | 4057.9 → 1876.4 | 203.5 → 90    | 61.5 → 48.1 | 5022.9 → 2134.9 | 235.7 → 96.9    | 29420.8 → 21704.1 |
-| 5E   | 3678.2 → 1296.2 | 153 → 68.3    | 48.5 → 44.3 | 9104.7 → 3028.2 | 299.7 → 128.9   | 55533.1 → 35201.4 |
-| 5C   | 6773.5 → 2664.3 | 257.7 → 164.6 | 65.5 → 59   | 9016.9 → 4266   | 290.2 → 193.7   | 57052.6 → 35551.7 |
+| Modelos / activos | Bajo        | Habitual      | Intensivo       |
+| ----------------- | ----------- | ------------- | --------------- |
+| 736 / 7.000       | 0.00 → 0.00 | 6.33 → 6.33   | 149.99 → 149.93 |
+| 1.500 / 10.000    | 0.00 → 0.00 | 11.53 → 11.52 | 218.37 → 218.30 |
+| 2.000 / 15.000    | 0.00 → 0.00 | 18.80 → 18.79 | 315.26 → 315.18 |
+| 3.000 / 20.000†   | 0.76 → 0.76 | 27.90 → 27.89 | 426.16 → 426.09 |
+| 5.000 / 30.000†   | 2.40 → 2.40 | 46.21 → 46.21 | 648.00 → 647.92 |
 
 Se conservan [hipótesis de 3.7](etapa-3-7-rendimiento-costos.md), 22 días, 19,964 MXN/USD ilustrativos, región y franquicias supuestas, sin impuestos. Bajo, habitual e intensivo suponen 4, 12 y 35 usuarios activos diarios con 2, 6 y 16 búsquedas cada uno. Los 15 resultados de referencia coinciden con el corte final del modelo previo. En ambos lados se contabiliza la apertura ya unificada. [Estimador](../../scripts/project-cost-3-7.mjs) y fuentes de contraste de [Firestore](https://firebase.google.com/docs/firestore/pricing), [Firebase](https://firebase.google.com/pricing), [cómputo](https://cloud.google.com/run/pricing), [Storage](https://cloud.google.com/storage/pricing), [red](https://cloud.google.com/vpc/network-pricing) y [artefactos](https://cloud.google.com/artifact-registry/pricing). Se mantiene la base de precios histórica para comparar, sin consultar facturación ni aplicar una cotización nueva.
 
@@ -261,3 +261,7 @@ Validación continua, workflow 410476754, intento 1 en los cuatro casos. Comprob
 GitHub emitió avisos sobre setup-java v4 y el uso de Node 24 por el ejecutor para checkout, setup-java y setup-node v4 preparados para Node 20. El proyecto sigue con Node 22. Proponer una revisión separada de esas acciones y su compatibilidad antes de la siguiente renovación. No se modificaron el workflow, las versiones o las protecciones de ramas. La creación de PR por conector carecía de permiso de colaboración. Se usó la sesión autorizada de GitHub CLI, con verificación del estado y de los checks antes de integrar.
 
 Este asiento se tramita por separado como documentación de los resultados ya obtenidos. La evidencia posterior del propio asiento se conserva en GitHub y el informe externo, sin introducir una cadena de commits de autoacreditación.
+
+### Verificación del cierre documental
+
+[PR #207](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/207) y [PR #208](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/208) integraron el acta en `dd2047e` y `7826ac0`, árbol `8ebd336255002671edbb3a9d586ca18ea56f0800`. Pasaron las comprobaciones [del primer PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51985504085), [de desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51985659284), [del segundo PR](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51985774691) y [de main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/51985957502). El último ejecutó la suite integral de 534 casos. En la lectura posterior se detectaron las tablas de latencia y coste bajo encabezados intercambiados. Se reubicaron y se cotejaron encabezados, unidades y filas con el CSV y el modelo por perfil. Se conservan las cifras y el dictamen.
