@@ -87,3 +87,5 @@ Recorrer el menú a 320 px con Tab y Mayús+Tab, salir con Escape y comprobar el
 ## CAL-013 · Regresión de fase 3
 
 Verificar compilación de producción, teclado, submenús, cierre móvil, foco, estado activo y anchos de 320 a 1920 px con ampliación. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).
+
+Con movimiento reducido, Enter y espacio deben abrir el menú y enfocar Dashboard en la primera apertura. Escape devuelve el foco al botón. Comprobar también con movimiento ordinario.

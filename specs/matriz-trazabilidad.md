@@ -297,3 +297,5 @@ Cierre técnico de AUD-FUN-001 y AUD-DAT-002 en [PR #189](https://github.com/oma
 - [Activos](modulo-activos/spec.md) → [tareas](modulo-activos/tareas.md) y [pruebas](modulo-activos/pruebas.md) → inventory-search e inventory-query → users-emulator CAL-013, alcance de entrega y revocación. ADR-012 sin cambios.
 - [Layout](modulo-layout/spec.md) → [tareas](modulo-layout/tareas.md) y [pruebas](modulo-layout/pruebas.md) → AdminShell y ModuleNavigation → admin-shell.spec CAL-013, Playwright y matriz visual de CAL-012.
 - [Auditoría](auditorias/seguimiento-hallazgos.md) → [controles](auditorias/controles-3-9.md), [capacidad](migracion/limites-catalogos.md) y [CA](migracion/criterios-aceptacion.md) → validate-scale-3-3, analyze-scale-3-7, validate-catalog-bounds-3-7 y project-cost-3-7 con --3-9.
+
+- [Categorías](modulo-categorias/spec.md) → [tarea](modulo-categorias/tareas.md) y [prueba](modulo-categorias/pruebas.md) → CAT-018 y categories-page.spec. CAL-013 cubre además la [preferencia de movimiento](design-system/spec.md) en e2e/inventory.spec.ts.

@@ -410,6 +410,20 @@ test('CAL-012 skips the navigation and isolates the mobile drawer at 320 px', as
   await expect(main).toBeVisible();
 });
 
+test('CAL-013 focuses the first link with reduced motion on Enter and Space', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await login(page);
+  const open = page.getByRole('button', { name: 'Mostrar menú principal' });
+  for (const key of ['Enter', 'Space']) {
+    await open.press(key);
+    const drawer = page.getByRole('dialog', { name: 'Navegación principal' });
+    await expect(drawer.getByRole('link', { name: 'Dashboard' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(open).toBeFocused();
+  }
+});
+
 test('LAY-020 keeps mobile navigation and forms usable at 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await login(page);

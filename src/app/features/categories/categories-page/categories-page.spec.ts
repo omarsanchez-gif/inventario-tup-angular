@@ -145,6 +145,12 @@ describe('CategoriesPage', () => {
     expect(element.querySelector('.dialog__title')?.textContent).toContain('Nueva categoría');
     expect(element.querySelector('#category-name')).toBeTruthy();
     expect(element.querySelector('#category-notes')).toBeTruthy();
+    expect(element.querySelector('[aria-describedby="category-responsiva-help"]')).toBeTruthy();
+    expect(
+      element.querySelector('#category-responsiva-help')?.textContent?.trim().replace(/\s+/gu, ' '),
+    ).toBe(
+      'Al activarla, cada nueva entrega a una persona genera una responsiva pendiente. Las entregas anteriores no cambian.',
+    );
     expect(element.textContent).not.toContain('Tipo');
 
     textButton('Cancelar').click();
