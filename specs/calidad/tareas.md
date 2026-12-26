@@ -25,3 +25,7 @@ Inventariar riesgos transversales, corregir primitivas y consumidores, probar co
 ## CAL-013 · Regresión de fase 3
 
 Contrastar los 60 controles, 18 hallazgos y 25 CA con evidencia. Medir las cinco escalas en ambas distribuciones y repetir las suites sin relajar umbrales. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).
+
+## CAL-014 · Preparación aislada de 4.0
+
+Comprobar versiones y efectos, formalizar el cambio incremental, aislar los controles técnicos y comprobar los rechazos de usuario. Conservar fuera de Git el inventario de saneamiento, el manifiesto y las decisiones de reanudación. [Resultado por control](../auditorias/etapa-4-0-preparacion.md).

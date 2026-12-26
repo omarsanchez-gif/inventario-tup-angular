@@ -1,5 +1,9 @@
 # Criterios de aceptación y conciliación de la migración
 
+## Aplicación incremental desde 4.0
+
+[ADR-013](../decisiones/ADR-013-migracion-incremental.md) anticipa controles y mantiene la numeración CA-01 a CA-25. Aplicar el [procedimiento](procedimiento-incremental.md) en cada revisión. El resultado de un control solo vale para su código, lote y destino. [Evidencia actual](../auditorias/etapa-4-0-preparacion.md).
+
 [Contraste sintético de 3.3](etapa-3-3.md). La conformidad de cada prueba se limita a la revisión local y su dato de prueba. La acreditación institucional sigue pendiente.
 
 **Etapa 3.1 cerrada documentalmente · Coordinación de Sistemas · 21 de diciembre de 2026**
@@ -66,9 +70,9 @@ Los 25 criterios forman parte del contrato aprobado. Su verificación técnica q
 
 - **Cierre de 3.1.** Definición aprobada. Se conservan los criterios como condiciones de comprobación futura. La [excepción de secuencia](../decisiones/ADR-009-secuencia-3-3.md) conserva los controles de 3.2 antes del ensayo.
 - **Cierre administrativo de 3.2.** [ADR-010](../decisiones/ADR-010-cierre-administrativo-3-2.md) mantiene CA-12 pendiente, con independencia del módulo de 2.0. No acredita CA-23 a CA-25.
-- **Antes de fase 4.** Exigir revisión de 3.9, CA-12, CA-19 y evidencia de entorno aislado con correo simulado, sin capacidad de escritura en el destino. La prueba de recuperación debe ser independiente. Exigir autorización para el ensayo y otra para extraer el origen. MIG-5 continúa pendiente. No sanear ni convertir para simular.
-- **Antes de fase 5.** Aportar conciliación de fase 4, resultados de reversibilidad, revisión de riesgos residuales y controles de seguridad, costos y recuperación. Presentar el plan de saneamiento y evidencias de CA-23 y CA-24 para el dictamen, sin efectuar la transición. Condicionar toda recomendación favorable de conversión al retiro verificado de la autorización continua.
-- **Antes de una carga.** El dictamen favorable no autoriza convertir el proyecto, sanear, migrar ni abrir. Exigir permisos independientes, ventana, destino y nueva conciliación tras el saneamiento. Detener ante exposición, pérdida, duplicación, corrupción de relaciones, efecto externo o ausencia de retorno acreditado.
+- **Antes de cualquier ensayo de módulo.** La excepción de 4.0 solo permite preparar. Exigir revisión de 3.9, CA-12 con restauración independiente, CA-19 y laboratorio sin capacidad de escritura en destino ni servicios operativos. Exigir permiso de lectura distinto del de ensayo. MIG-5 pendiente.
+- **Antes de la primera carga y en cada lote.** Acreditar protección de datos y automatizaciones, acceso efectivo, aislamiento de incompletos, ausencia de captura simultánea, presupuesto, recuperación vigente, reversión por lote y controles preventivos CA-23/24. Verificar manifiesto CA-18 y saldos. Todo saneamiento requiere autorización independiente y nueva conciliación. Detener ante diferencias sin explicar, exposición, duplicación, efectos externos o pérdida. La aprobación del informe no autoriza cargar.
+- **Antes de fase 5.** Exigir 4.12 aceptada, corte y diferencias planificados, riesgos identificados, prueba de retorno y control de accesos y costes. Antes de convertir, verificar retiro definitivo de autorizaciones continuas, controles completos CA-23/24 y separación CA-25. La carga no autoriza conversión ni apertura.
 - **Antes de abrir.** Aplicar DEC-MIG-019 y 021. La recomendación es cero pendientes. Una excepción de saldo no autoriza duplicar placas, perder referencias, adjudicar custodias dudosas ni ampliar permisos. Ninguna propuesta en este documento concede autoridad para intervenir sistemas.
 
 ## Contraste territorial de 3.5

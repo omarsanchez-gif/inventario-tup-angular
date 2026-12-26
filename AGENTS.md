@@ -36,9 +36,8 @@ Desarrollo por especificaciones. Todo código debe ser trazable a `specs/`.
 - No utilizar datos reales ni producción para desarrollo o pruebas manuales.
 - `demo-inventario-tup` es exclusivamente el proyecto local de Emulator Suite.
 - `staging` se usa únicamente como alias explícito de `inventario-stg`.
-- En 3.8 y 3.9 se suspende la autorización continua de despliegue por instrucción expresa. Solo se autorizan demo local e integración GitHub. No reactivar al integrar o cerrar la fase. Compruebe la autorización específica de cada intervención y [el estado vigente](specs/estado-actual.md).
-- Regla de publicación de los incrementos con autorización continua vigente en su momento. Todo cambio implementado y validado debe desplegarse también en `inventario-stg`, limitando `firebase deploy` mediante `--only` al servicio afectado y usando siempre `--project staging`.
-- La autorización continua de staging no amplía el alcance funcional ni autoriza producción, datos reales o servicios no afectados por el cambio.
+- Sigue suspendida la autorización continua de publicación. Los permisos históricos no se reutilizan. [ADR-013](specs/decisiones/ADR-013-migracion-incremental.md) y [estado vigente](specs/estado-actual.md) rigen 4.0. La intervención puntual se detuvo antes del despliegue. Exigir nueva autorización específica, SHA, artefactos, recuperación, aislamiento, presupuesto y retorno antes de actualizar un servicio.
+- El [procedimiento incremental](specs/migracion/procedimiento-incremental.md) separa lectura de origen, ensayo, aprobación de carga, verificación y aceptación por módulo. No iniciar 4.1 ni preparar lotes por haber integrado 4.0.
 - El proyecto `inventario-stg` está autorizado exclusivamente para los módulos incluidos en el alcance vigente y su infraestructura documentada.
 - El plan Blaze está habilitado únicamente en `inventario-stg`; toda creación de recursos con costo debe limitarse al alcance solicitado y documentarse.
 - El alias y proyecto de producción permanecen pendientes; ningún despliegue productivo está autorizado.

@@ -1,5 +1,9 @@
 # Sistema de Inventario TUP
 
+## Preparación de la migración
+
+Desde el 26 de diciembre rigen [ADR-013](specs/decisiones/ADR-013-migracion-incremental.md) y el [procedimiento incremental](specs/migracion/procedimiento-incremental.md). En 4.0 se comprueba la preparación. La publicación continua está suspendida. No reutilice un permiso vencido. Lea el [dictamen](specs/auditorias/etapa-4-0-preparacion.md) antes de solicitar cualquier intervención. El ensayo, la carga, el saneamiento y la apertura requieren autorizaciones distintas.
+
 Sistema institucional de inventario en construcción, desarrollado con Angular 22, Firebase y desarrollo por especificaciones.
 
 ## Cómo retomar el proyecto

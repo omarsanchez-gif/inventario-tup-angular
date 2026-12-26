@@ -13,7 +13,7 @@ La reescritura exacta de Hosting `/api/listCategories` precede a la ruta comodí
 - La preparación sintética crea autorización, Categoría, Fabricante y sus reservas canónicas; puede repetirse sin duplicar datos y las pruebas ejercen edición, unicidad y eliminación mediante callables.
 - Si una Categoría o Fabricante sintético fue renombrado mediante el repositorio canónico, una nueva preparación conserva ese nombre y su reserva, no recrea la reserva inicial y no modifica reservas de otros documentos.
 - El proyecto Firebase de staging autorizado es `inventario-stg`, asociado exclusivamente al alias `staging`.
-- Desde el 6 de noviembre de 2026, todo cambio implementado y validado cuenta con autorización continua para desplegarse en `inventario-stg`, exclusivamente mediante `--only` sobre el servicio afectado y `--project staging`; esta autorización no incluye producción ni amplía el alcance funcional.
+- La autorización continua del 6 de noviembre de 2026 sigue suspendida. El [mandato de 4.0](decisiones/ADR-013-migracion-incremental.md) terminó sin despliegue. Solo con nuevo permiso puntual se podrá usar `--project staging` y `--only` para servicios exactos. El ensayo no utiliza esta vía, credenciales operativas, correo ni tareas externas.
 - `inventario-stg` fue creado el 6 de noviembre de 2026.
 - La app web de staging es `Inventario TUP - Staging` (`1:719448906735:web:5c52a80957b8e1ea28341a`).
 - Google Sign-In usa la marca `Inventario TUP - Staging` y el correo de soporte institucional autorizado.
