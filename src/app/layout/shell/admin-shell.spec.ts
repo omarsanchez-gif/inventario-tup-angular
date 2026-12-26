@@ -306,6 +306,28 @@ describe('AdminShell', () => {
     expect(element.textContent).not.toContain('Usuarios');
   });
 
+  it('CAL-013 keeps a single labelled menu, active page and expanded group across navigation', async () => {
+    createShell();
+    const root = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/configuraciones/areas');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const nav = root.querySelector('nav[aria-label="Módulos"]')!;
+    expect(root.querySelectorAll('nav')).toHaveLength(1);
+    const toggle = nav.querySelector<HTMLButtonElement>('[aria-controls="settings-navigation"]')!;
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(nav.querySelector('[aria-current="page"]')?.textContent).toContain('Áreas');
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    await router.navigateByUrl('/dashboard');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(nav.querySelector('[aria-current="page"]')?.textContent).toContain('Dashboard');
+    expect(toggle.classList.contains('navigation__link--parent-active')).toBe(false);
+  });
+
   it('LAY-029 shows Areas independently when it is the only granted module', () => {
     roleState.set('usuario');
     can.mockImplementation((module: string) => module === 'areas');

@@ -203,7 +203,7 @@ Publicada y verificada en `inventario-stg` desde `main` en `2c6d20b`. [Evidencia
 
 ### Interfaz y permisos
 
-- En el `AppDialog` de alta y edición, debajo de Notas, mostrar una casilla «Requiere responsiva» con la ayuda «Esta opción se aplicará a nuevas entregas cuando se active la integración con Activos».
+- En el `AppDialog` de alta y edición, debajo de Notas, mostrar una casilla «Requiere responsiva» con la ayuda «Al activarla, cada nueva entrega a una persona genera una responsiva pendiente. Las entregas anteriores no cambian.».
 - En alta empieza desmarcada. Al editar refleja el valor guardado. Cancelar descarta los cambios. Guardar actualiza la fila y al volver a abrir se recupera la decisión.
 - Entre Notas y Cantidad de activos agregar la columna «Requiere responsiva» con el texto «Sí» o «No». La búsqueda automática existente incluye ese texto, ignora mayúsculas y acentos y conserva las coincidencias por nombre y notas.
 - El administrador activo gestiona el campo. Para el perfil `usuario`, consultar requiere `categorias.ver`. Crear o editar exige además `categorias.crear` o `categorias.editar`, respectivamente. Validar los permisos tanto en la interfaz como en el servidor.

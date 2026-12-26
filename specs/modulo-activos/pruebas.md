@@ -435,3 +435,7 @@ Verificar carga con áreas y filtro, vencimiento, concurrencia, cambio de versio
 ## CAL-012 · Regresión
 
 Probar creación, edición, consulta, imagen alternativa, custodia y consulta histórica sin variar los filtros de alcance. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).
+
+## CAL-013 · Regresión de fase 3
+
+Cubrir firma, anulación, términos mixtos y pérdida de cobertura. Comparar firmas de todas las páginas de prueba con la línea base, incluso con caché y sesiones distintas. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).

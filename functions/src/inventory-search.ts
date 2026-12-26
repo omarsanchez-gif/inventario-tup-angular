@@ -4,6 +4,7 @@ import { modelRevision } from './model-page.js';
 import { isOpenCustody } from './custody-evidence.js';
 import { type DocumentSnapshot, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { validDocumentId } from './inventory-scope.js';
+import { documentStates } from './responsiva-confirmation.js';
 import { documentLabels, type DeliveryScope } from './responsiva-scope.js';
 import type { ObserveDocuments } from './inventory-page-cache.js';
 
@@ -37,6 +38,10 @@ function normalized(value: unknown) {
     ? value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().trim()
     : '';
 }
+const searchableLabels = [...Object.values(documentStates), 'No requiere', 'Por revisar'].map(
+  normalized,
+);
+
 function compare(a: string, b: string) {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
@@ -111,25 +116,25 @@ async function areaRows(
       activeView && includeSearchText
         ? await currentHolderNames(tx, snap.docs)
         : new Map<string, string>();
-    const rows = snap.docs.map((doc) => ({
-      id: doc.id,
-      areaId: area.id,
-      custodiaId: doc.get('custodiaId'),
-      modeloId: doc.get('modeloId'),
-      individual: !!doc.get('imagen.version'),
-      placaClave: doc.get('placaClave') ?? '',
-      text: [
-        doc.get('placa'),
-        doc.get('nombre'),
-        doc.get('estado'),
+    const rows = snap.docs.map((doc) => {
+      // Una sola decodificación de la proyección por activo.
+      const item = doc.data();
+      const custody: unknown = item['custodiaId'];
+      const holder =
         holders.get(doc.id) ??
-          (activeView && (doc.get('asignado') === true || doc.get('custodiaId'))
-            ? 'Por identificar'
-            : ''),
-      ]
-        .map(normalized)
-        .join(' '),
-    }));
+        (activeView && (item['asignado'] === true || custody) ? 'Por identificar' : '');
+      return {
+        id: doc.id,
+        areaId: area.id,
+        custodiaId: custody,
+        modeloId: item['modeloId'],
+        individual: !!item['imagen']?.version,
+        placaClave: item['placaClave'] ?? '',
+        text: includeSearchText
+          ? [item['placa'], item['nombre'], item['estado'], holder].map(normalized).join(' ')
+          : '',
+      };
+    });
     return rows;
   });
 }
@@ -145,13 +150,15 @@ export async function readLabels(
   const unique = [...new Set(ids.filter(validDocumentId))];
   const batches: Promise<DocumentSnapshot[]>[] = [];
   const docs: DocumentSnapshot[] = [];
-  for (let i = 0; i < unique.length; i += 100) {
+  // Campos cortos de referencia. Se conserva el máximo de 800 referencias simultáneas.
+  const size = 200;
+  for (let i = 0; i < unique.length; i += size) {
     batches.push(
-      tx.getAll(...unique.slice(i, i + 100).map((id) => db.collection(collection).doc(id)), {
+      tx.getAll(...unique.slice(i, i + size).map((id) => db.collection(collection).doc(id)), {
         fieldMask: fields,
       }),
     );
-    if (batches.length === 8 || i + 100 >= unique.length)
+    if (batches.length === 4 || i + size >= unique.length)
       docs.push(...(await Promise.all(batches.splice(0))).flat());
   }
   observe?.(docs);
@@ -248,11 +255,31 @@ export async function searchInventory(
     ]),
   );
   const words = normalized(search).split(/\s+/u);
+  const baseText = (row: Row) => {
+    const model = labelsByModel.get(row.modeloId);
+    return [
+      row.text,
+      model?.name ?? '',
+      row.individual || model?.photo ? 'con imagen' : 'sin imagen',
+      areaNames.get(row.areaId),
+    ].join(' ');
+  };
+  // La etiqueta solo puede añadir coincidencias. Verificar la entrega en servidor
+  // si una única etiqueta podría aportar todos los términos que faltan.
+  const needsLabel = (row: Row) => {
+    if (!validDocumentId(row.custodiaId)) return false;
+    const text = baseText(row);
+    const missing = words.filter((word) => !text.includes(word));
+    return (
+      missing.length > 0 &&
+      searchableLabels.some((label) => missing.every((word) => label.includes(word)))
+    );
+  };
   const labels =
     deliveryScope &&
-    search.trim() &&
-    words.some((w) => 'pendiente no requiere por revisar'.includes(w))
-      ? await documentLabels(db, tx, rows, deliveryScope, observe)
+    includeSearchText &&
+    words.some((word) => searchableLabels.some((label) => label.includes(word)))
+      ? await documentLabels(db, tx, rows.filter(needsLabel), deliveryScope, observe)
       : undefined;
   const candidates: Row[] = [];
   let total = 0;
@@ -264,13 +291,7 @@ export async function searchInventory(
       const model = labelsByModel.get(row.modeloId);
       if (computerCategory && !model?.eligible) continue;
       if (includeSearchText) {
-        const text = [
-          row.text,
-          normalized(labels?.get(row.id)),
-          model?.name ?? '',
-          row.individual || model?.photo ? 'con imagen' : 'sin imagen',
-          areaNames.get(row.areaId),
-        ].join(' ');
+        const text = baseText(row) + ' ' + normalized(labels?.get(row.id));
         if (!words.every((w) => text.includes(w))) continue;
       }
       total++;
@@ -294,6 +315,9 @@ export async function searchInventory(
       })
     : [];
   return {
+    campuses: includeSearchText
+      ? new Map(campuses.map((campus) => [campus.id, campus.data()]))
+      : undefined,
     docs: docs.filter(
       (doc) =>
         doc.exists && areaNames.has(doc.get('areaId')) && types.includes(doc.get('tipoEstado')),
