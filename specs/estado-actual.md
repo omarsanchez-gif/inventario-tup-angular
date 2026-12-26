@@ -1,6 +1,8 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Corte vigente · 3.9 en validación · 26 de diciembre de 2026
+## Corte vigente · 3.9 validada localmente, integración pendiente · 26 de diciembre de 2026
+
+534 pruebas y 258 criterios obligatorios verificados. [Control por área](auditorias/controles-3-9.md) y [hallazgos](auditorias/seguimiento-hallazgos.md). Siete cierres técnicos vigentes y once abiertos. Dictamen condicionado a la integración de ambas ramas.
 
 [Expediente de regresión](auditorias/etapa-3-9-regresion-cierre.md). Base posterior al cierre documental de 3.8, desarrollo `c759169` y main `4a89969`, mismo árbol. Se autoriza 3.9 en emuladores y GitHub por desarrollo y main. Sin despliegue, datos reales, saneamiento, recuperación real ni ensayo de migración. Fases 4 y 5 bloqueadas. La autorización continua de despliegue sigue suspendida.
 

@@ -34,7 +34,7 @@ Mismo conjunto que 3.8. Siete paquetes con avisos moderados en archiver, archive
 
 Compilaciones locales de Functions y Angular, producción 433,79 kB iniciales y staging 433,82 kB. Se eliminó el aviso del shell antes de 5,95 kB con el presupuesto intacto (4 kB aviso, 8 kB error). Como contraste independiente, Sass y esbuild en modo minificado arrojan 3.896 bytes de shell y 1.695 de navegación. No es la medición de transferencia del navegador.
 
-Se aplicó el procedimiento de [3.8](etapa-3-8-accesibilidad-documentacion.md), incluyendo compilación con estadísticas y `node scripts/inventario-atribuciones.mjs --check`. El [inventario por ruta](atribuciones-3-8.csv) se regenera en su ruta canónica, con quince referencias de artefactos Angular actualizadas. [Versión histórica](https://github.com/omarsanchez-gif/inventario-tup-angular/blob/4a89969b0d24aee802146854c2c8ef246768a917/specs/auditorias/atribuciones-3-8.csv). Total 1.564 rutas, 15 avisos Angular y 82 de Functions sin cambios de texto. Integridad del inventario SHA-256 `a70c8f6c4f65b0f55f7f67c925a3be39195b9ce110ead37d90be54746a462ca5`. No se acreditan derechos de recursos institucionales ni excepciones de plataforma con esa lista.
+Se aplicó el procedimiento de [3.8](etapa-3-8-accesibilidad-documentacion.md), incluyendo compilación con estadísticas y `node scripts/inventario-atribuciones.mjs --check`. El [inventario por ruta](atribuciones-3-8.csv) se regenera en su ruta canónica, con quince referencias de artefactos Angular actualizadas. [Versión histórica](https://github.com/omarsanchez-gif/inventario-tup-angular/blob/4a89969b0d24aee802146854c2c8ef246768a917/specs/auditorias/atribuciones-3-8.csv). Total 1.564 rutas, 15 avisos Angular y 82 de Functions sin cambios de texto. Integridad del inventario SHA-256 `df7fb82f4aa4d1642b925fa96e624134ee96165c2aa38575a980d2c83904d2da`. No se acreditan derechos de recursos institucionales ni excepciones de plataforma con esa lista.
 
 ## 3.9.3 · Integridad, permisos y capacidad
 
@@ -142,3 +142,105 @@ Con 7.000 activos y uso habitual, unas 98.022 lecturas diarias estimadas superan
 ### Reproducción
 
 Desde la revisión base y desde la corregida, compilar Functions. Por cada caso 1E, 1C, 2E, 2C, 3E, 3C, 4E, 4C, 5E y 5C, ejecutar por separado `firebase emulators:exec --only firestore --project demo-inventario-tup "node scripts/validate-scale-3-3.mjs 1E"` sustituyendo solo el caso. Guardar los archivos before-CASO.log y final-CASO.log en un directorio externo. Cada proceso debe terminar correctamente. Aplicar `node scripts/analyze-scale-3-7.mjs DIRECTORIO`, contrastar con el CSV publicado y ejecutar `node scripts/project-cost-3-7.mjs --3-9` para la proyección de esta revisión. Validar aparte validate-catalog-bounds-3-7.mjs bajo el mismo emulador vacío. Los resultados de tiempos, memoria y costos varían por corrida.
+
+### Interrupción material de accesibilidad y resolución
+
+La primera pasada de 45 recorridos de Chromium (220,25 s) y la matriz de 171 vistas dieron resultado favorable. Una comprobación adicional al abrir el menú con Enter y movimiento reducido dejó el foco en body. Se conservó el fallo inicial. Una sonda instrumentada en la laptop reprodujo la pérdida con Enter y espacio. La barra estaba visible, pero el enlace seguía con visibility hidden en el instante de focus. Con movimiento normal sí recibía el foco. El origen era la duración global de 0,01 ms para propiedades que habitualmente no animaban. Se desactivó la propiedad de transición para esa preferencia. No se añadieron demoras. Se incorporó el caso a Playwright y se conservó el recorrido anterior sin movimiento reducido.
+
+En la captura de Categorías se detectó la frase obsoleta que anunciaba una integración futura. El formulario ahora explica que activar «Requiere responsiva» genera una pendiente en nuevas entregas a personas, sin efecto retroactivo. CAT-018 comprueba el vínculo descriptivo y el texto. No cambia la decisión de custodia en servidor.
+
+Con la corrección, cuatro aperturas y cuatro retornos de foco correctos (Enter y espacio, con y sin movimiento reducido). En Activos a 320 × 640 se interceptó únicamente la consulta sintética de un término ausente en Chromium. Se verificó el estado de carga, una respuesta 503 deliberada, alerta, reintento por teclado, estado vacío y ausencia de desbordamiento horizontal. Prueba local adicional sin tocar la aplicación para introducir el fallo.
+
+Matriz final con Chromium 158.0.8127.18 y axe-core 4.14.1 externo. 18 rutas y un diálogo por nueve configuraciones. Anchos de 320, 375, 768, 1024, 1366, 1440 y 1920, texto al 200 % y reflujo de 320 × 256. Cero infracciones automáticas o recortes según el script y 11 verificaciones incompletas de contraste, nueve de acceso y dos de diálogo, igual que en 3.8. Capturas sintéticas revisadas de escritorio, menú móvil, diálogo y estados de Activos. No se acredita lector humano ni todos los perfiles y contenidos.
+
+Reproducir con los servidores demo y Angular en loopback, semilla de emulador con modelo y el [programa de accesibilidad](../../scripts/check-accessibility-3-8.mjs) con ruta local a axe.min.js, directorio de salida y modo final. Mantener fuera del repositorio las capturas y los registros de ejecución.
+
+La primera suite ampliada falló en RESP-001. La interfaz ya decía «cada nueva entrega» y la aserción anterior exigía el fragmento «nuevas entregas». Se conservó el mensaje correcto y se sustituyó la coincidencia parcial por la descripción accesible completa, incluida la ausencia de retroactividad. Se mantiene el límite de espera anterior y se repite la suite tras la corrección. No es un reintento para aceptar un fallo aleatorio.
+
+### Resultado de la regresión local
+
+Se verificaron los cambios de 6f737c8, f0c522f y 2fc9b66. El asiento e381108 agrega las tablas, las mediciones y el inventario de atribuciones. Sobre b1fa0c3 y 177ac2e se volvieron a verificar las suites de interfaz, las compilaciones, las atribuciones y el lint. La ejecución final de navegador tomó 207,01 s. No hubo cambios de servidor después de la matriz de crecimiento ni de los nueve grupos de integración. Al apagar la suite se detuvo el proceso de Firestore demo que había quedado huérfano, previa verificación de PID, padre, hora y proyecto. Sin servicios de prueba en escucha. Los controles de documentación se repiten tras completar el expediente.
+
+| Grupo                   | Base | Revisión | Evidencia                                                                                                     |
+| ----------------------- | ---: | -------: | ------------------------------------------------------------------------------------------------------------- |
+| Clasificación           |    8 |        8 | node --test scripts/ci-mode.test.mjs                                                                          |
+| Trazabilidad y permisos |    8 |        8 | 449 criterios inventariados, 258 obligatorios trazados y verificados                                          |
+| Angular                 |  240 |      241 | 35 archivos, nuevo CAL-013 de ruta activa y expansión de grupo. CAT-018 amplía su aserción de ayuda           |
+| Functions unitarias     |  112 |      112 | 21 archivos. Las 119 integraciones se excluyen de esta ejecución y se cuentan aparte                          |
+| Integración             |  118 |      119 | Nueve archivos secuenciales en demo, 385,82 s. Nuevo CAL-013 de etiquetas, área de entrega y permiso revocado |
+| Chromium                |   45 |       46 | Playwright con un trabajador y cero reintentos, CAL-013 añade movimiento reducido                             |
+| Total de pruebas únicas |  531 |      534 | Ningún caso original retirado ni plazo ampliado                                                               |
+
+Lint Angular, Functions y guardia visual aprobados. Ambos lockfiles y workflow sin cambios. Se normalizaron a LF los finales del CSV generados por PowerShell antes de incorporarlo. Vuelta a comprobar con git diff --check. Se verificó igualdad de las 230 filas de referencia con las columnas finales de mediciones-3-7.csv. Escala, fronteras y accesibilidad son evidencia complementaria, excluida del total.
+
+## 3.9.6 · Preparación para migrar
+
+[Contrato](../migracion/contrato-migracion.md), [criterios](../migracion/criterios-aceptacion.md) y [decisiones](../migracion/decisiones-pendientes.md). Se evalúa la acreditación de cada CA completo para el futuro proceso, no solo el camino de software. «Parcial» identifica evidencia de diseño o laboratorio con una obligación pendiente. Los dos CA señalados como bloqueantes tienen una exigencia expresa previa al ensayo. Los controles de apertura y conversión se exigen en su propio hito.
+
+| ID    | Situación  | Prueba disponible y brecha                                                                                                                                                        |
+| ----- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CA-01 | Parcial    | 3.1, reglas y excepciones definidas. Falta diccionario de corte trazado por clave y aprobación de las disposiciones restantes.                                                    |
+| CA-02 | Pendiente  | Identidad estable y una sola resolución por fila especificadas. Verificar origen, colisiones y vínculos solo con permiso.                                                         |
+| CA-03 | Parcial    | Unicidad y contador transaccional locales, incluida otra vista. Falta última emisión conciliada y excepciones, nunca inferirla por máximo aislado.                                |
+| CA-04 | Parcial    | Independencia de estado, asignación, área y archivo en pruebas. Cotejar equivalencias, nulos y ceros al recibir.                                                                  |
+| CA-05 | Parcial    | Seis fronteras locales y Modelos con cursor. Saldos, holgura DEC-MIG-018 y calidad de las claves de origen pendientes.                                                            |
+| CA-06 | Parcial    | 3.3 conserva vigencia sin inventar fechas. Cotejar devolución acreditada sin fecha y visibilidad personal del corte.                                                              |
+| CA-07 | Parcial    | Ruta histórica separada de comandos ordinarios. Falta verificar reintentos, consumidores y ausencia de efectos de una recepción autorizada.                                       |
+| CA-08 | Parcial    | Cobertura actual e histórica, separación personal y revocación en laboratorio. Verificar matriz de perfiles institucionales.                                                      |
+| CA-09 | Parcial    | Propiedad y generaciones de imágenes, compensación y acceso local. Falta manifiesto real por objeto.                                                                              |
+| CA-10 | Pendiente  | Idempotencia de comandos probada. No hay demostración de repetición por lote ni conciliación con ediciones humanas.                                                               |
+| CA-11 | Pendiente  | Requiere balance bidireccional por fila e identidad del ensayo autorizado.                                                                                                        |
+| CA-12 | Bloqueante | Sin RPO/RTO aprobados ni restauración independiente demostrada, ADR-010.                                                                                                          |
+| CA-13 | Pendiente  | Autoridad, ventana, acta de aceptación o retorno del corte definitivo.                                                                                                            |
+| CA-14 | Parcial    | Movimientos por persona y ubicación, devolución y vigencia sintéticas. Verificar todos los hechos y separar referencias sin acceso.                                               |
+| CA-15 | Parcial    | Adscripción y destino independientes en pruebas. Sistemas debe resolver equivalencias y homónimos.                                                                                |
+| CA-16 | Parcial    | Modelo válido antes de individual y marcador, conservación de originales locales. Cotejar acervo y excepciones.                                                                   |
+| CA-17 | Parcial    | Importe desconocido y cero se distinguen en emisión. Conciliar moneda, precisión y centavos sin conversiones por bien.                                                            |
+| CA-18 | Pendiente  | Sin saneamiento. Requiere autorización distinta, respaldo, manifiesto y protección de UID y datos preexistentes.                                                                  |
+| CA-19 | Bloqueante | Ventanas y cursores probados por volumen. Falta aceptar crecimiento, presupuestos de lectura y latencia y evidencia de identificación del corte cuando haya recepción autorizada. |
+| CA-20 | Parcial    | Ocho transiciones y expedientes cubiertos por 3.3, 3.5 y regresión. Verificar movimientos y discrepancias heredadas.                                                              |
+| CA-21 | Parcial    | Perfil canónico e intersección de áreas en los recorridos actuales. Total institucional reservado a administración. Verificar asignaciones efectivas antes de operar.             |
+| CA-22 | Pendiente  | Nueve clases especificadas. Resolver y acreditar la decisión de cada excepción de la recepción.                                                                                   |
+| CA-23 | Pendiente  | Despliegue suspendido en esta intervención, CI sin publicación. Acreditar retiro definitivo de permisos y rutas en la transición.                                                 |
+| CA-24 | Pendiente  | Exige matriz vigente de servicios, controles, dominios, perfiles, avisos y observabilidad del futuro entorno.                                                                     |
+| CA-25 | Pendiente  | Política de separación futura y evidencia de imposibilidad de escribir tras la conversión. No se ejecutó transición.                                                              |
+
+### Condiciones previas al ensayo
+
+1. Revisar este dictamen y los riesgos de 3.9 en Sistemas. Concretar DEC-MIG-002, 006, 008, 009, 011 y 016 sobre entradas sin uso, placas disputadas, etiquetas excluidas, identidades, destinos sin correspondencia y descripción faltante. Precisar margen por catálogo en 018, autoridad y ventana en 021 y tolerancias por servicio en 022. Conservar prueba y protección de cualquier copia antes de obtenerla.
+2. Acreditar CA-12 de manera independiente. El cierre administrativo de 3.2 y aplazar el módulo de respaldo a 2.0 no dispensan este requisito.
+3. Aceptar la parte previa de CA-19, incluidos crecimiento requerido, ventanas, cursor ante cambios, presupuesto y latencia. Verificar el saldo sobre agregados autorizados cuando estén disponibles. El cotejo de cada ID real requiere acceso separado, no es un resultado de estas pruebas.
+4. Demostrar aislamiento de la futura ejecución, sin cuentas ni credenciales con escritura al destino, con separación de proyectos, denegación verificable de salida operativa y transporte de correo exclusivamente simulado. Revisar procesos diferidos, registros depurados y control de acceso, retención y retirada de soportes. Controles locales de demo y simulación de avisos no prueban ese entorno.
+5. Obtener permiso específico para la extracción de origen y otro para fase 4 sin escritura en destino. Ninguno se deduce del otro. MIG-5 se acredita durante el ensayo autorizado, no por anticipado. Mantener CA-18 y CA-23 a CA-25 en sus hitos posteriores, sin sanear ni convertir para hacer el ensayo.
+
+### Alternativa de recuperación de coste mínimo, sin ejecutar
+
+Propuesta para Sistemas y el responsable independiente de restauración. Reutilizar capacidad institucional cifrada ya disponible y una segunda ubicación independiente bajo control distinto. Inventariar primero volumen, disponibilidad de herramientas, licencias, cuotas de lecturas, operaciones, egreso y tiempo humano. Objetivo adicional de cero pesos sin garantía. Si el soporte o el método disponible no preserva todas las dependencias o genera gasto fuera de presupuesto, detenerse y elevar una alternativa autorizada. Una descarga de tablas e imágenes por sí sola es insuficiente.
+
+- Someter a aprobación un punto recuperable cada 24 h y adicional antes del cambio, con 7 cortes diarios y 4 semanales si hay capacidad y plazo legal. Proponer RPO conjunto de 24 h en operación y cero movimientos perdidos en el corte controlado. RTO orientativo de 4 h para identidad, configuración y datos y 8 h para objetos, documentos y reconciliación completa. Son hipótesis de dimensionamiento sin SLA, a medir antes de aceptar.
+- Acordar una ventana coherente con escritura y consumidores en pausa o con un mecanismo de punto de corte común verificable. Manifestar versión, fecha UTC, responsables, sumas y referencias. Conservar Firestore con tipos, rutas y subcolecciones, usuarios y UID de Auth y proveedores, roles, permisos y coberturas, referencias de secretos bajo custodia separada, reglas, índices, plantillas, contadores, series, folios, citas y operaciones idempotentes.
+- Preservar todas las variantes de Storage, PDF y metadatos por propietario y generación. Verificar integridad por hash y correspondencia con el manifiesto. Documentar traducción verificada de generaciones si la restauración crea otras. Restringir lectura, cifrar copias, separar las llaves y registrar acceso, rotación y destrucción autorizada.
+- Otra persona restaura en un entorno vacío aislado, sin escritura en destino, disparadores vivos ni correo real. Reconstruir primero identidades y configuración, después datos y objetos, revalidar permisos positivos y negativos, conteos por entidad, objetos y huellas, cero huérfanos o duplicados, custodias, documentos y secuencia sin emitir. No sustituir la demostración de compatibilidad de Auth y Storage por una carga parcial al emulador.
+- Medir pérdida y tiempos desde el incidente hasta la reapertura comprobada. Ante discrepancia, bloquear apertura, conservar evidencias, recuperar el último conjunto íntegro y conciliar por lote los cambios posteriores sin pisar trabajo humano. Repetir verificación y exigir acta con firmas de ejecutor, testigo y autoridad de retorno. La propuesta no autoriza copias ni operaciones.
+
+## 3.9.7 · Dictamen técnico
+
+| Etapa                                                     | Resultado conservado                                              | Límite                                                                     |
+| --------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [3.1](../migracion/contrato-migracion.md)                 | Definición funcional cerrada e integrada                          | Las decisiones sobre excepciones del corte requieren datos y autoridad.    |
+| [3.2](../decisiones/ADR-010-cierre-administrativo-3-2.md) | Cierre administrativo, diagnóstico conservado                     | Recuperación efectiva pendiente, módulo de respaldo diferido a 2.0.        |
+| [3.3](../migracion/etapa-3-3.md)                          | Aceptación técnica acotada de custodias, transferencias y Modelos | Sin importación ni saldos reales.                                          |
+| [3.4](etapa-3-4-dependencias.md)                          | Sin críticas ni altas, ejecución sin avisos                       | Revisar herramientas y sus dependencias.                                   |
+| [3.5](etapa-3-5-integridad.md)                            | Integridad territorial y liberación de reserva con trazabilidad   | Sin certificar coberturas institucionales efectivas.                       |
+| [3.6](etapa-3-6-estabilidad-imagenes.md)                  | Fotografías por versión y dos cierres de estabilidad              | Sin inventario real de originales.                                         |
+| [3.7](etapa-3-7-rendimiento-costos.md)                    | Control de consultas y cinco escalas                              | Persisten primera lectura, memoria exploratoria y presupuesto.             |
+| [3.8](etapa-3-8-accesibilidad-documentacion.md)           | Teclado, trazabilidad y mapa técnico                              | Lector humano, licencias de recursos y adopción institucional pendientes.  |
+| 3.9                                                       | Búsqueda, menú y contraste de regresión                           | Recuperación, aceptación de capacidad y aislamiento del ensayo pendientes. |
+
+[Sesenta controles por área](controles-3-9.md), [dieciocho hallazgos y diez pendientes](seguimiento-hallazgos.md). El seguimiento es la fuente de estados individuales. No se duplica el hallazgo de rendimiento por la memoria exploratoria. Se registra aparte la omisión de etiquetas en búsqueda, con corrección y prueba propia CAL-013. El presupuesto del shell forma parte de la reserva ya existente. No se declara acreditación integral de Tecplayacar ni se reinicia la adopción de la misma referencia.
+
+**Fase 3.** Dictamen técnico con reservas para el alcance de software de 1.0. El dictamen no levanta el cierre exclusivamente administrativo de 3.2 ni sustituye aceptación institucional, publicación de servicios o liberación operativa.
+
+**Fase 4. Bloqueada.** Rigen las cinco condiciones previas de 3.9.6. Resolver primero RPO/RTO y protocolo de prueba independiente, seguido de presupuesto de CA-19 y acreditación del aislamiento. No se propone ejecutar la migración como prueba de recuperación.
+
+**Reversión.** Si divergen las firmas, se pierde una comprobación territorial o el menú impide navegar, detener la promoción. Aislar la revisión por SHA, preparar en rama nueva la reversión del cambio afectado y sus pruebas dependientes, conservar el expediente y repetir controles. Al retirar la optimización de lotes conservar el arreglo de estados documentales. No hay esquema, recursos ni datos que revertir aquí. Sin despliegues ni cambios de IAM, facturación o configuración de Firebase.
