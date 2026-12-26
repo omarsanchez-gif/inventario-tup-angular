@@ -46,3 +46,7 @@ Conservar los contratos y límites funcionales, las 488 pruebas y los tiempos de
 ## CAL-012 · Accesibilidad y documentación
 
 Conservar las 528 pruebas y los contratos de permisos, caché y datos. Verificar foco de diálogo y menú, salto, errores asociados, contraste, paginación y vistas de 320, 375, 768, 1024, 1366, 1440 y 1920 px, ampliación de texto al 200 % y reflujo equivalente a 400 %. Separar evidencia de navegador, lector humano, procedencia y aceptación. [Expediente](../auditorias/etapa-3-8-accesibilidad-documentacion.md).
+
+## CAL-013 · Regresión de fase 3
+
+Conservar los 531 casos y 258 criterios obligatorios, seguridad, controles CI y bloqueos de migración. Separar prueba local, integración y aceptación. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).

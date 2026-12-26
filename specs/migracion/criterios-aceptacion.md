@@ -82,3 +82,7 @@ CA-09 y CA-16 se verifican en el [expediente de imágenes](../auditorias/etapa-3
 ## Evidencia parcial de 3.7
 
 [Protocolo y mediciones locales](../auditorias/etapa-3-7-rendimiento-costos.md) para CA-05, CA-08, CA-09, CA-16, CA-19 y CA-21. La capacidad y los permisos comprobados con datos sintéticos no acreditan saldos, integridad de archivos de origen, presupuesto, retención ni niveles de servicio en el entorno definitivo. Permanecen las puertas de 3.9 y los requisitos independientes de fase 4.
+
+## Contraste técnico de 3.9
+
+La revisión individual de CA-01 a CA-25 y las condiciones para la fase 4 se encuentran en el [dictamen de 3.9](../auditorias/etapa-3-9-regresion-cierre.md). Mantener separadas capacidad probada con datos sintéticos, conciliación del origen y recuperación independiente. Los resultados locales no acreditan la configuración ni la imposibilidad de escritura del futuro entorno. El orden y las autorizaciones de esta especificación continúan vigentes.

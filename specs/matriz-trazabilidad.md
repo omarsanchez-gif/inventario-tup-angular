@@ -289,3 +289,11 @@ Cierre técnico de AUD-FUN-001 y AUD-DAT-002 en [PR #189](https://github.com/oma
 | CA-09 y CA-16, ACT-021 y ACT-024 | Servicio de imágenes, revisión colectiva, resolvedor, claves y miniaturas. Suites de 3.6, emuladores y diez filas por combinación de tamaño y distribución.                                                                                                              |
 | AUD-REN-001 y AUD-COS-001        | validate-scale-3-3, scale-3-7, analyze-scale-3-7 y project-cost-3-7. [Expediente](auditorias/etapa-3-7-rendimiento-costos.md) y [ADR-012](decisiones/ADR-012-proyecciones-inventario.md). Mantener REN-4, COS-3 y COS-5 pendientes.                                      |
 | AUT-017 y USR-022                | users.callable, entry.cjs, build-catalog-reads y users-emulator.spec. Tres procesos limpios verifican carga por destino, exclusión de imágenes y documentos, mínimo y máximo. Rechazo anónimo, acceso directo denegado y cambio de permisos sobre autorización canónica. |
+
+## CAL-013 · Auditoría de regresión 3.9
+
+[Contrato transversal](calidad/spec.md), [tareas](calidad/tareas.md), [pruebas](calidad/pruebas.md) y [dictamen](auditorias/etapa-3-9-regresion-cierre.md). Identificador de seguimiento transversal, fuera del inventario obligatorio existente. Se mantiene la exigencia de ejecución de sus 258 criterios.
+
+- [Activos](modulo-activos/spec.md) → [tareas](modulo-activos/tareas.md) y [pruebas](modulo-activos/pruebas.md) → inventory-search e inventory-query → users-emulator CAL-013, alcance de entrega y revocación. ADR-012 sin cambios.
+- [Layout](modulo-layout/spec.md) → [tareas](modulo-layout/tareas.md) y [pruebas](modulo-layout/pruebas.md) → AdminShell y ModuleNavigation → admin-shell.spec CAL-013, Playwright y matriz visual de CAL-012.
+- [Auditoría](auditorias/seguimiento-hallazgos.md) → [controles](auditorias/controles-3-9.md), [capacidad](migracion/limites-catalogos.md) y [CA](migracion/criterios-aceptacion.md) → validate-scale-3-3, analyze-scale-3-7, validate-catalog-bounds-3-7 y project-cost-3-7 con --3-9.

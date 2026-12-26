@@ -83,3 +83,7 @@ Mantenimiento muestra «Programar mantenimiento» con el mismo permiso que el [a
 ## CAL-012 · Accesibilidad transversal
 
 Ofrecer salto al contenido y restringir la interacción al menú móvil mientras esté abierto, con cierre accesible y retorno al control. [Criterios y límites](../calidad/spec.md).
+
+## CAL-013 · Regresión de fase 3
+
+Reducir el peso de estilos del shell conservando la presentación, navegación, permisos, foco y puntos de corte sin cambiar presupuestos. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).

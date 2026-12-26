@@ -91,7 +91,7 @@ La validación de primitivas visuales se incluye en `npm run lint`. Si falta Chr
 
 ## Operación sin un staging remoto separado
 
-Use exclusivamente emuladores y datos ficticios para desarrollo y QA. Un build local de staging solo compila. No sirva ese artefacto para pruebas. En 3.8 se suspendió cualquier autorización continua de despliegue. La eventual conversión de entorno requiere decisión institucional independiente. [Evidencia y controles de accesibilidad](specs/auditorias/etapa-3-8-accesibilidad-documentacion.md).
+Use exclusivamente emuladores y datos ficticios para desarrollo y QA. Un build local de staging solo compila. No sirva ese artefacto para pruebas. Desde 3.8, incluida [la revisión de 3.9](specs/auditorias/etapa-3-9-regresion-cierre.md), permanece suspendida cualquier autorización continua de despliegue. La eventual conversión de entorno requiere decisión institucional independiente. [Evidencia y controles de accesibilidad](specs/auditorias/etapa-3-8-accesibilidad-documentacion.md).
 
 ## Alias históricos
 

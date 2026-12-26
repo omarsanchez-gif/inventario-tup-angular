@@ -21,3 +21,7 @@ Inventariar riesgos transversales, corregir primitivas y consumidores, probar co
 
 - [x] Registrar diagnóstico y correcciones de componentes, pruebas, mapa de responsabilidades, continuidad y procedencia en el [expediente](../auditorias/etapa-3-8-accesibilidad-documentacion.md).
 - [ ] Acreditar lector real y comprobaciones manuales restantes, derechos y excepciones de distribución y decisión institucional DOC-5.
+
+## CAL-013 · Regresión de fase 3
+
+Contrastar los 60 controles, 18 hallazgos y 25 CA con evidencia. Medir las cinco escalas en ambas distribuciones y repetir las suites sin relajar umbrales. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).

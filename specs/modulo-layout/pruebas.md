@@ -83,3 +83,7 @@ Comprobar el desplegable por permiso, la retirada del último acceso y las opcio
 ## CAL-012 · Regresión
 
 Recorrer el menú a 320 px con Tab y Mayús+Tab, salir con Escape y comprobar el foco en el disparador. [Registro común de mediciones y pruebas pendientes](../auditorias/etapa-3-8-accesibilidad-documentacion.md).
+
+## CAL-013 · Regresión de fase 3
+
+Verificar compilación de producción, teclado, submenús, cierre móvil, foco, estado activo y anchos de 320 a 1920 px con ampliación. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).
