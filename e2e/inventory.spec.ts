@@ -167,7 +167,9 @@ test('RESP-001 saves and filters the category decision with keyboard and mobile 
   await page.getByRole('button', { name: 'Nueva categoría' }).click();
   await page.setViewportSize({ width: 320, height: 640 });
   await expect(checkbox).not.toBeChecked();
-  await expect(checkbox).toHaveAccessibleDescription(/nuevas entregas/u);
+  await expect(checkbox).toHaveAccessibleDescription(
+    'Al activarla, cada nueva entrega a una persona genera una responsiva pendiente. Las entregas anteriores no cambian.',
+  );
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await dialog.getByLabel('Nombre de la categoría').fill(name);
   await dialog.getByLabel('Notas').fill('Prueba móvil');
