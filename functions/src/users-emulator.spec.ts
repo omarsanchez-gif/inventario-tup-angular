@@ -3218,6 +3218,16 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     const first = (await response.json()).result;
     expect(first.total).toBe(28);
     expect(first.items).toHaveLength(25);
+    // CAL-014. La identidad ordinaria no puede levantar el aislamiento con un parámetro.
+    const incomplete = { operation: 'detail', view: 'activo', id: 'unclassified' };
+    expect((await read(incomplete)).status).toBe(404);
+    expect((await read({ ...incomplete, migration: true })).status).toBe(400);
+    expect((await read({ ...list, includePending: true })).status).toBe(400);
+    const direct = await fetch(
+      `http://${firestoreHost}/v1/projects/${projectId}/databases/(default)/documents/activos/unclassified`,
+      { headers: { authorization: `Bearer ${user.idToken}` } },
+    );
+    expect(direct.status).toBe(403);
     expect((await (await read(list)).json()).result).toEqual(first);
     expect((await (await read({ ...list, pageSize: 10 })).json()).result.items).toHaveLength(10);
     const filtered = { ...list, areaId: 'inv-a' };

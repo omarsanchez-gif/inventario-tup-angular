@@ -49,3 +49,7 @@ La [bitácora de CAL-012](../auditorias/etapa-3-8-accesibilidad-documentacion.md
 ## CAL-013 · Regresión de fase 3
 
 Conciliar firmas por operación, tiempos, lecturas, memoria y proyección de gasto. Comprobar instalación, validaciones estáticas, reglas, permisos, navegador, emuladores, distribuciones, atribuciones y enlaces. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).
+
+## CAL-014 · Preparación aislada de 4.0
+
+En `npm run test:e2e`, [aislamiento](../../e2e/rehearsal-isolation.spec.ts) comprueba el [contexto efímero](../../scripts/check-rehearsal.mjs), aliases, credenciales, publicación, red y destino. En `npm run test:emulators`, [ACT-001 y ACT-022](../../functions/src/users-emulator.spec.ts) verifican ambas vistas, detalle, lectura directa y parámetros prohibidos sobre la muestra previa sin adscripción. Conservar las pruebas de 3.9. No usar datos de origen ni credenciales reales.

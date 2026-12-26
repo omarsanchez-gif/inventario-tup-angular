@@ -1,6 +1,10 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Corte vigente · Fase 3 cerrada técnicamente con reservas · 26 de diciembre de 2026
+## Corte vigente · 4.0 · Preparación con bloqueos · 26 de diciembre de 2026
+
+[ADR-013](decisiones/ADR-013-migracion-incremental.md) sustituye la secuencia de incorporación. [Procedimiento](migracion/procedimiento-incremental.md) y [evidencia de CAL-014](auditorias/etapa-4-0-preparacion.md). Se confirmó la base de 3.9 en desarrollo `bd8f6f4` y main `d0dc50a`. Preparación de controles y comprobación de destino en lectura. Staging difiere de main. No se acredita recuperación integral ni se autoriza actualizar el destino con esas carencias. Autorización continua suspendida y permiso puntual detenido. Ningún módulo iniciado. Sin lectura del origen, carga, limpieza, conversión o apertura. Solicitar a Sistemas la evidencia de CA-12 y la decisión sobre márgenes de CA-19. El informe privado identifica las versiones y el resultado de integración de este corte.
+
+## Antecedente · Fase 3 cerrada técnicamente con reservas · 26 de diciembre de 2026
 
 [Dictamen de 3.9](auditorias/etapa-3-9-regresion-cierre.md), [control por área](auditorias/controles-3-9.md) y [seguimiento](auditorias/seguimiento-hallazgos.md). Tras el corte documental de 3.8 en desarrollo `c759169` y main `4a89969`, el [PR #205](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/205) integró el incremento de 3.9 en desarrollo `b3edb130f5e26fe658e7294b7d3bfe4a95cbbc34` y el [PR #206](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/206) en main `1a6f3c6eb9541be01c1d8c29433568f85774da0c`. Mismo árbol `fcd6def1e6da4bfb966bb30140d86c90aeb283ce`. Cuatro validaciones integrales satisfactorias con 534 casos únicos y 258 criterios obligatorios verificados. El trámite posterior de este cierre cambia solo Markdown. Sus SHA y validaciones constan en los PR de cierre y en el informe externo.
 

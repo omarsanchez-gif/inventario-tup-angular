@@ -50,3 +50,7 @@ Conservar las 528 pruebas y los contratos de permisos, caché y datos. Verificar
 ## CAL-013 · Regresión de fase 3
 
 Conservar los 531 casos y 258 criterios obligatorios, seguridad, controles CI y bloqueos de migración. Separar prueba local, integración y aceptación. [Evidencia y límites](../auditorias/etapa-3-9-regresion-cierre.md).
+
+## CAL-014 · Preparación aislada de 4.0
+
+[ADR-013](../decisiones/ADR-013-migracion-incremental.md). Solo se permite comprobar metadatos sintéticos en memoria. Rechazar parámetros no previstos, rutas de publicación y cualquier destino operativo. El proceso de prueba no recibe credenciales, datos institucionales ni capacidad de correo o red. No almacenar borradores en colecciones operativas. Verificar con un usuario ordinario que un registro sin adscripción no aparece en lista ni ficha y que el cliente no puede activar excepciones de migración. Sin nuevo contrato desplegable.

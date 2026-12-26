@@ -1,5 +1,16 @@
 # Decisiones de Coordinación de Sistemas · Etapa 3.1
 
+## Adenda de Sistemas · 26 de diciembre de 2026
+
+[ADR-013](../decisiones/ADR-013-migracion-incremental.md). Referencias comunicadas para planificación, pendientes de actualizar al corte final. Se conservan 5.070 bienes, incluidos 1.630 archivados, el historial completo y 3.217 custodias vigentes. Fotografías privadas con prioridad modelo, individual y predeterminada. El expediente privado conserva el contraste con el destino sin identificar personas o bienes. No se consultó el origen.
+
+- DEC-MIG-004/005. Dos campus, Tecplayacar y Facultad de Ciencias de la Salud. Consolidar 7, 11 y 12 de FCS. GABINETE corresponde a Tecplayacar. Conservar equivalencias y normalización autorizadas, General Tecplayacar y General FCS. TUP y FCS permanecen propuestos como códigos. No crear registros.
+- DEC-MIG-003/006. Fabricante «No especificado» autorizado. Conciliar la serie antes de asignar nuevas placas a los diez bienes de Criminología. No consumir números ni resolver otras disputas por analogía.
+- DEC-MIG-005/009/011. [Excepción territorial](matriz-equivalencias.md) para 57 bienes. Conservar toda custodia acreditada. Un estado de cuenta de origen no concede permisos. Proteger UID, perfiles, accesos y coberturas actuales. Solo Sistemas administra globalmente, emite responsivas y programa mantenimientos. DEC-MIG-012/013 se aplica a cada lote y reintento.
+- Las demás cuestiones siguen en su estado anterior. Resolver remanentes de 002, 006, 008, 009, 011, 016 y 018 con evidencia y antes del hito afectado. Mantener 015, 019, 021 y 022 a decisión de Sistemas. 023 sigue fuera del primer corte. Ninguna propuesta de código, margen, interrupción, pérdida, retención o saldo queda aprobada por esta adenda.
+
+La tabla y las fichas originales conservan el estado histórico de 3.1.
+
 **Cierre documental de 3.1 · 21 de diciembre de 2026 · Coordinación de Sistemas**
 
 [Acta de cierre y alcance](contrato-migracion.md#10-cierre-oficial-de-la-etapa-31) · [Criterios de aceptación](criterios-aceptacion.md) · Referencia de análisis `98b6f60`.

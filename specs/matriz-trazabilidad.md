@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+**4.0 · [CAL-014](calidad/spec.md)** → [ADR-013](decisiones/ADR-013-migracion-incremental.md), [ciclo por lote](migracion/procedimiento-incremental.md), [tareas](calidad/tareas.md), [pruebas](calidad/pruebas.md) y [dictamen](auditorias/etapa-4-0-preparacion.md). CA-12/18/19/23/24, EQ-10 a 12 y accesos ACT-001/022. No se añade permiso ni un servicio de migración.
+
 **3.8 · [CAL-012](calidad/spec.md)** → [tareas](calidad/tareas.md), [pruebas](calidad/pruebas.md) y [expediente](auditorias/etapa-3-8-accesibilidad-documentacion.md). AUD-UX-001 cubre AppDialog, AppIcon, AppPagination, shell y formularios de los módulos indicados. AUD-ARQ-001 traza mantenimiento por operación. AUD-DOC-001 concilia ARE-033, cabecera histórica y [estado vigente](estado-actual.md). AUD-DOC-002 vincula paquetes y avisos a los artefactos. DOC-5 conserva la decisión institucional pendiente. No se altera el conjunto de criterios funcionales.
 
 **3.4 · AUD-SEG-001 cerrado técnicamente en `6f1b5c0`.** [ADR-011](decisiones/ADR-011-seguridad-dependencias.md) → [CAL-011](calidad/spec.md#cal-011--seguridad-de-dependencias-de-34) → [verificación por árbol](calidad/pruebas.md#cal-011--validación-de-34) → [expediente](auditorias/etapa-3-4-dependencias.md). Manifiesto raíz, ambos lockfiles y Java de CI. Se conserva CAL-010.

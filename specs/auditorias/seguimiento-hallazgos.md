@@ -1,5 +1,9 @@
 # Seguimiento del cierre de fase 2
 
+## Seguimiento 4.0 · 26 de diciembre
+
+[CAL-014](etapa-4-0-preparacion.md) y [ADR-013](../decisiones/ADR-013-migracion-incremental.md) cambian el procedimiento. Se conservan los siete cierres técnicos, once abiertos y diez controles pendientes de 3.9. AUD-CON-001 requiere restauración independiente. AUD-DAT-001 requiere saldos y márgenes aprobados, AUD-MIG-002 la prueba de custodias heredadas sin efectos administrativos por recepción o repetición. AUD-INF-001/002 conservan las reservas de permisos y operación. La comprobación aislada y el inventario privado no cierran hallazgos. Las actas siguientes corresponden a sus cortes.
+
 [Acta oficial](cierre-fase-2.md) · Corte del 21 de diciembre de 2026. Las matrices 04 y 05 del expediente consolidado conservan la evidencia de partida. La Coordinación de Sistemas cerró la definición funcional de 3.1. El cierre no autoriza las correcciones.
 
 ## Secuencia de la fase 3

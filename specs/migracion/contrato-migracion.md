@@ -1,5 +1,9 @@
 # Contrato de migración de activos de Snipe-IT a Inventario TUP
 
+## Vigencia desde el 26 de diciembre de 2026
+
+[ADR-013](../decisiones/ADR-013-migracion-incremental.md) y el [procedimiento incremental](procedimiento-incremental.md) sustituyen el orden de la sección 6 y el momento de los controles de las secciones 8 y 9. Se adelantan las garantías de protección al primer lote real. El ensayo y la carga se resuelven por módulo. 4.0 solo prepara. [Decisiones actualizadas](decisiones-pendientes.md) y [excepción territorial](matriz-equivalencias.md). Las menciones anteriores a la fase 4 bloqueada se mantienen para los ensayos y las cargas. La fase 5 conserva el corte y la apertura. Se preservan las actas.
+
 [Cierre técnico de 3.3](../estado-actual.md) limitado a las [funciones implementadas y probadas con datos sintéticos](etapa-3-3.md). Los diagnósticos y números de línea siguientes describen la base de 3.1. La propuesta de evidencia histórica carece de acceso a sistemas de origen o destino.
 
 **Vigencia posterior al acta del apartado 10.** [ADR-009](../decisiones/ADR-009-secuencia-3-3.md) permitió desarrollar 3.3 en paralelo al diagnóstico abierto de 3.2. [ADR-010](../decisiones/ADR-010-cierre-administrativo-3-2.md) cerró administrativamente 3.2 y difirió el módulo a 2.0. Conserva las condiciones de recuperación de los apartados 6 a 9 y el bloqueo de la fase 4.
