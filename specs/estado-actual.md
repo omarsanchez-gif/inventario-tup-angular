@@ -1,10 +1,12 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Corte vigente · 3.9 validada localmente, integración pendiente · 26 de diciembre de 2026
+## Corte vigente · Fase 3 cerrada técnicamente con reservas · 26 de diciembre de 2026
 
-534 pruebas y 258 criterios obligatorios verificados. [Control por área](auditorias/controles-3-9.md) y [hallazgos](auditorias/seguimiento-hallazgos.md). Siete cierres técnicos vigentes y once abiertos. Dictamen condicionado a la integración de ambas ramas.
+[Dictamen de 3.9](auditorias/etapa-3-9-regresion-cierre.md), [control por área](auditorias/controles-3-9.md) y [seguimiento](auditorias/seguimiento-hallazgos.md). Tras el corte documental de 3.8 en desarrollo `c759169` y main `4a89969`, el [PR #205](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/205) integró el incremento de 3.9 en desarrollo `b3edb130f5e26fe658e7294b7d3bfe4a95cbbc34` y el [PR #206](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/206) en main `1a6f3c6eb9541be01c1d8c29433568f85774da0c`. Mismo árbol `fcd6def1e6da4bfb966bb30140d86c90aeb283ce`. Cuatro validaciones integrales satisfactorias con 534 casos únicos y 258 criterios obligatorios verificados. El trámite posterior de este cierre cambia solo Markdown. Sus SHA y validaciones constan en los PR de cierre y en el informe externo.
 
-[Expediente de regresión](auditorias/etapa-3-9-regresion-cierre.md). Base posterior al cierre documental de 3.8, desarrollo `c759169` y main `4a89969`, mismo árbol. Se autoriza 3.9 en emuladores y GitHub por desarrollo y main. Sin despliegue, datos reales, saneamiento, recuperación real ni ensayo de migración. Fases 4 y 5 bloqueadas. La autorización continua de despliegue sigue suspendida.
+De 18 hallazgos permanecen siete cierres técnicos y once abiertos (5 P1, 5 P2 y 1 P3). De 60 controles hay 35 completos, 15 parciales y 10 pendientes en el alcance auditado. Se conserva el cierre administrativo de 3.2. Ninguna validación técnica asume una aceptación de Sistemas.
+
+**Fase 4 bloqueada.** Resolver decisiones previas y acreditar CA-12, capacidad CA-19 y aislamiento sin escritura ni envío real. Requiere permisos separados de extracción y ensayo. No iniciar fase 5. Sin despliegue ni cambios de servicios o datos institucionales. La autorización de 3.9 se limita a esta revisión y su integración en GitHub. Continúa suspendida la autorización de despliegue.
 
 ## Antecedente · 3.8 cerrada técnicamente con reservas · 23 de diciembre de 2026
 
