@@ -1,5 +1,31 @@
 # Pruebas: Fabricantes
 
+## Integración del mecanismo · Validación sintética posterior al cierre
+
+Compilar Functions y ejecutar con Node 22, Git disponible y `FIRESTORE_EMULATOR_HOST` apuntando exclusivamente a una instancia local desechable de Firestore para `demo-inventario-tup`, sin credenciales. Las pruebas reinician la base de demostración.
+
+```sh
+node --test --test-concurrency=1 scripts/migracion/pruebas.mjs scripts/migracion/pruebas-fabricantes.mjs scripts/migracion/pruebas-lote-fabricantes.mjs
+```
+
+Se añadieron pruebas del modo predeterminado sin red, del rechazo cruzado de manifiestos y de la baja histórica derivada de la matriz. En el primer intento la prueba concurrente no obtuvo confirmación del único escritor. Se añadió diagnóstico del estado conciliado sin cambiar la condición de éxito ni los tiempos. Tres ejecuciones completas consecutivas dieron 33 de 33 en TAP, incluidos dos contenedores. Otras cinco ejecuciones del lote sintético aprobaron la concurrencia. No se determinó la causa del fallo inicial. Estas pruebas no vuelven a cargar el catálogo ni renuevan la excepción.
+
+## Pruebas de incorporación · 28 de diciembre de 2026
+
+Con Node 22, Java 25 y Firestore Emulator local de demostración se ejecutaron las [pruebas del lote](../../scripts/migracion/pruebas-lote-fabricantes.mjs), las de proyección y la regresión de Categorías en serie. TAP registró 31 aprobaciones, incluidos los dos conjuntos contenedores, sin fallos ni omisiones. Se verificaron duplicados, normalización, ambas reservas previas, alcance, concurrencia, interrupción, pérdida de respuesta, reanudación sin duplicar e impedimento de retorno ante una edición.
+
+En otra instancia vacía se restauraron los dos pares originales desde copia cifrada, se aplicaron localmente 129 altas y su repetición produjo cero. Se retiraron en el emulador únicamente los pares del ensayo con revisión coincidente. El saldo original se recuperó con la misma huella. El [expediente 4.3](../migracion/etapa-4-3-fabricantes-local.md) distingue esta prueba de la verificación real.
+
+En staging se revisaron los 131 nombres y estados de las 14 páginas, ocho búsquedas, el último botón de navegación deshabilitado, recarga y reingreso con sesión vigente. Se comprobaron dos coincidencias al buscar cada marca con prueba y una al buscar su nombre de prueba completo. La búsqueda sin acentos distinguió correctamente el genérico y el duplicado consolidado. Ningún formulario operativo intervino en la carga.
+
+## Ensayo inicial 4.3 · 28 de diciembre de 2026
+
+Pasaron 11 [pruebas sintéticas](../../scripts/migracion/pruebas-fabricantes.mjs) con el [adaptador en memoria](../../scripts/migracion/fabricantes.mjs) y los validadores compilados. Cubren nombres invisibles, normalización, límite de notas, duplicados, variantes, comercio, vigencia, archivo, conservación de inactivos, clave nula frente a etiqueta o referencia rota, huellas, integridad de reservas, rechazo de escenarios incompletos y límite 500/501. La segunda pasada conserva la huella. El resultado de laboratorio no acredita staging.
+
+Desde la raíz en el entorno de pruebas local sin credenciales, compilar con `npm run functions:build` y ejecutar `node --no-experimental-fetch --test scripts/migracion/pruebas-fabricantes.mjs`. Los datos del respaldo no intervienen en esta suite. [Alcance y límites](../migracion/etapa-4-3-fabricantes-local.md).
+
+## Aceptación funcional del catálogo
+
 Estos escenarios definen la aceptación del módulo aprobado.
 
 ## Backend y seguridad

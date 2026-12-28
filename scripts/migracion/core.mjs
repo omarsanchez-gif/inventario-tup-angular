@@ -87,7 +87,8 @@ export function authorize(plan, opts, identity, now = Date.now()) {
   check(
     opts.project === 'inventario-stg' &&
       opts.database === '(default)' &&
-      opts.module === 'categorias',
+      ['categorias', 'fabricantes'].includes(opts.module) &&
+      opts.module === plan.body.module,
     'Destino, base o módulo no autorizado',
   );
   check(opts.confirm === plan.fingerprint, 'Confirmación de lote incorrecta');

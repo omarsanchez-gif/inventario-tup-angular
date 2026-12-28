@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+**4.3 · Fabricantes, incorporación puntual.** [EQ-06](migracion/matriz-equivalencias.md), [DEC-MIG-002/003](migracion/decisiones-pendientes.md) y RN-FAB-002 a 005, 009 a 012 → [spec](modulo-fabricantes/spec.md), [tareas](modulo-fabricantes/tareas.md), [simulación](../scripts/migracion/fabricantes.mjs), [pruebas](modulo-fabricantes/pruebas.md) y [expediente de incorporación](migracion/etapa-4-3-fabricantes-local.md). CA-12, CA-18, CA-19, CA-23 y CA-24 → [ejecutor](../scripts/migracion/lote-fabricantes.mjs), [transacción](../scripts/migracion/firestore.mjs) y [regresión](../scripts/migracion/pruebas-lote-fabricantes.mjs). Excepción agotada. CA-12 integral pendiente.
+
 **4.1 · Campus.** [Procedimiento incremental](migracion/procedimiento-incremental.md) → [ensayo, conciliación y aceptación](migracion/etapa-4-1-campus-local.md). Cuatro referencias vinculadas a dos registros preexistentes, sin altas. Excepción vencida.
 
 **4.2 · Categorías.** [EQ-05 y DEC-MIG-002](migracion/matriz-equivalencias.md) → [contrato](modulo-categorias/spec.md), [tareas](modulo-categorias/tareas.md), [CLI local](../scripts/migracion/cli.mjs), [pruebas](modulo-categorias/pruebas.md) y [aceptación y cierre](migracion/etapa-4-2-categorias-local.md). Lote A incorporado con CA-19 aprobado para este saldo, recuperación específica y protecciones de CA-18/23/24 limitadas al lote. CA-12 integral sigue abierto. Sin criterio funcional nuevo ni despliegue.

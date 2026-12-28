@@ -1,5 +1,16 @@
 # Tareas: Fabricantes
 
+## Incorporación 4.3 · Ejecución local sobre staging
+
+- [x] Conciliar por ID y contar referencias vigentes, archivadas y de baja en el laboratorio aislado.
+- [x] Validar nombres, notas y reservas, clasificar excepciones y comprobar repetición sobre una base sintética.
+- [x] Separar propuesta, decisiones y evidencia privada del [estado de la etapa](../migracion/etapa-4-3-fabricantes-local.md).
+- [x] Resolver el alcance por identidad, incluidas las variantes diferidas, y contrastar por lectura el catálogo y sus reservas.
+- [x] Conciliar saldo, capacidad e idempotencia y someter el manifiesto exacto a Sistemas.
+- [x] Validar copia cifrada, restauración y retorno aislados. Ejecutar la transacción bajo la excepción específica y verificar el saldo en procesos independientes y en la interfaz.
+- [x] Separar el manual y el cierre publicables del expediente privado. Comprobar en emulador el modo predeterminado, la separación entre adaptadores y la regresión de Categorías.
+- [ ] Antes de cualquier incorporación futura de modelos afectados, revisar las grafías diferidas, las marcas provisionales y los pares de referencias. Fuera de 4.3.
+
 ## Especificación
 
 - [x] Preparar el borrador de alcance reducido frente a Snipe-IT.

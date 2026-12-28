@@ -1,5 +1,11 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## 4.3 Fabricantes · Cerrada el 28 de diciembre de 2026
+
+Las integraciones de 4.1 y 4.2 [#213](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/213) y [#214](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/214) completadas y verificadas. Desarrollo `f7f7bca` y main `b7f7e2c` sincronizadas con árbol idéntico. Cuatro ejecuciones integrales de Actions aprobadas. Sin despliegues.
+
+[Fabricantes](migracion/etapa-4-3-fabricantes-local.md) cumplió la aceptación condicionada. Se incorporaron 129 altas con sus reservas y se conservaron dos registros. Se verificaron 131 fabricantes activos en 14 páginas y cero altas adicionales. La excepción propia venció. Las tres grafías diferidas, los dos nombres provisionales y las referencias ambiguas conservan su decisión por ID antes de vincular modelos. CA-12 integral permanece abierto. La incorporación histórica y la integración del mecanismo en Git son independientes. Ninguna habilita otra operación en Firebase. Snipe-IT conserva la operación exclusiva.
+
 ## Cierres de migración · 28 de diciembre de 2026
 
 Sistemas [aceptó y cerró 4.1 Campus](migracion/etapa-4-1-campus-local.md) el 28 de diciembre de 2026. Dos registros activos preexistentes, conservados con sus claves y cuatro referencias de origen. Ensayo anterior de doce comprobaciones. Sin altas ni despliegue.

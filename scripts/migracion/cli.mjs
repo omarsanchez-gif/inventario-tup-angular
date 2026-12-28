@@ -36,6 +36,10 @@ async function main() {
   check(positionals.length <= 1, 'Un modo por ejecución');
   const action = positionals[0] ?? 'simulate';
   const dir = privatePath(opts.dir);
+  if (opts.module === 'fabricantes') {
+    const { run } = await import('./lote-fabricantes.mjs');
+    return run(action, opts, dir);
+  }
   check(opts.module === 'categorias', 'Indique el módulo categorias');
   const rev = revision();
   if (action === 'prepare') {
