@@ -21,8 +21,12 @@ async function request(url, token, body) {
   return response.json();
 }
 export async function staging(opts, plan) {
+  const fab = opts.module === 'fabricantes';
   check(
-    opts.project === stage && opts.database === '(default)' && opts.module === 'categorias',
+    opts.project === stage &&
+      opts.database === '(default)' &&
+      ((opts.module === 'categorias' && plan?.body?.module === 'categorias') ||
+        (fab && (plan?.body?.module === 'fabricantes' || (!plan && opts.action === 'inspect')))),
     'Destino implícito o no autorizado',
   );
   check(
@@ -61,7 +65,9 @@ export async function staging(opts, plan) {
     get(
       'cloudfunctions.googleapis.com/v2/projects/' +
         stage +
-        '/locations/us-central1/functions/listCategories?fields=state,serviceConfig(revision,environmentVariables)',
+        (fab
+          ? '/locations/us-central1/functions/listManufacturers?fields=state,serviceConfig(revision)'
+          : '/locations/us-central1/functions/listCategories?fields=state,serviceConfig(revision,environmentVariables)'),
     ),
     get(
       'firebasehosting.googleapis.com/v1beta1/sites/' +
@@ -73,14 +79,25 @@ export async function staging(opts, plan) {
     db.name === id && db.locationId === 'us-central1' && db.type === 'FIRESTORE_NATIVE',
     'Base inesperada',
   );
-  check(
-    fn.state === 'ACTIVE' &&
-      fn.serviceConfig.revision === plan.body.service &&
-      fn.serviceConfig.environmentVariables?.MANTENIMIENTO_CATEGORIA_ID ===
-        plan.body.before.protected &&
-      h.releases?.[0]?.version.name === plan.body.hosting,
-    'Revisión desplegada o categoría distinta',
-  );
+  const deployed = { service: fn.serviceConfig?.revision, hosting: h.releases?.[0]?.version.name };
+  if (fab)
+    check(
+      fn.state === 'ACTIVE' &&
+        deployed.service &&
+        deployed.hosting &&
+        (!plan ||
+          (deployed.service === plan.body.service && deployed.hosting === plan.body.hosting)),
+      'Revisión de Fabricantes inesperada',
+    );
+  else
+    check(
+      fn.state === 'ACTIVE' &&
+        fn.serviceConfig.revision === plan.body.service &&
+        fn.serviceConfig.environmentVariables?.MANTENIMIENTO_CATEGORIA_ID ===
+          plan.body.before.protected &&
+        h.releases?.[0]?.version.name === plan.body.hosting,
+      'Revisión desplegada o categoría distinta',
+    );
   const permissions = [
     'datastore.databases.get',
     'datastore.entities.list',
@@ -96,16 +113,22 @@ export async function staging(opts, plan) {
     'Permisos insuficientes',
   );
   const identity = sha(me.email);
+  const verifyLot = fab ? (await import('./lote-fabricantes.mjs')).guard : null;
+  if (fab && plan) check(identity === plan.body.identity, 'Operador distinto');
   const gate = () => {
     check(['apply', 'resume'].includes(opts.action), 'Solo lectura');
+    if (fab) return verifyLot(plan, opts, identity);
     validate(plan, opts.confirm, revision());
     authorize(plan, opts, identity);
   };
-  return { identity, store: adapter(stage, token, plan, null, gate) };
+  const store = adapter(stage, token, plan, null, gate, fab);
+  return fab
+    ? { identity, deployed, store: plan ? store : { read: store.read } }
+    : { identity, store };
 }
 export function emulator(plan, host) {
   check(localHost.test(host) && Number(host.split(':')[1]) <= 65535, 'Se exige emulador local');
-  return adapter(demo, async () => 'owner', plan, host);
+  return adapter(demo, async () => 'owner', plan, host, null, plan?.body?.module === 'fabricantes');
 }
 function encode(data) {
   return Object.fromEntries(
@@ -135,7 +158,7 @@ function decode(doc) {
   }
   return row;
 }
-function adapter(project, token, approved, host, gate) {
+function adapter(project, token, approved, host, gate, fab = false) {
   const prefix = 'projects/' + project + '/databases/(default)/documents';
   const url = (host ? 'http://' + host : 'https://firestore.googleapis.com') + '/v1/' + prefix;
   const post = (name, data) => request(url + ':' + name, token, data);
@@ -149,6 +172,7 @@ function adapter(project, token, approved, host, gate) {
       check(rows.length <= 500, 'Lectura incompleta o capacidad excedida');
       return rows.sort((x, y) => x.id.localeCompare(y.id));
     };
+    if (fab) return { items: await load('fabricantes'), keys: await load('fabricantes_nombres') };
     const categories = await load('categorias');
     const keys = await load('categorias_nombres');
     return { categories, keys, protected: approved.body.before.protected };
@@ -175,6 +199,14 @@ function adapter(project, token, approved, host, gate) {
               : {}),
           });
         };
+        if (fab) {
+          put('fabricantes', e.id, e.data, ['fechaCreacion', 'fechaActualizacion']);
+          put('fabricantes_nombres', e.key, {
+            fabricanteId: e.id,
+            nombreNormalizado: e.data.nombreNormalizado,
+          });
+          continue;
+        }
         put('categorias', e.id, e.data, ['fechaCreacion', 'fechaActualizacion']);
         put('categorias_nombres', e.key, {
           categoriaId: e.id,
@@ -182,7 +214,11 @@ function adapter(project, token, approved, host, gate) {
         });
       }
       check(
-        writes.length === 230 && Buffer.byteLength(JSON.stringify(writes)) < 9 * 1024 * 1024,
+        (fab
+          ? writes.length > 0 &&
+            writes.length <= 500 &&
+            writes.length === plan.body.entries.length * 2
+          : writes.length === 230) && Buffer.byteLength(JSON.stringify(writes)) < 9 * 1024 * 1024,
         'Lote fuera del límite transaccional',
       );
       const { transaction } = await post('beginTransaction', { options: { readWrite: {} } });

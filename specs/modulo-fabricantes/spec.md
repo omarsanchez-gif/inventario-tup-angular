@@ -2,7 +2,13 @@
 
 ## Estado
 
-Especificación base y autorización granular aprobadas, implementadas y desplegadas exclusivamente a `inventario-stg`. Producción, migración y Proveedores permanecen fuera de alcance. Modelos de activos ya consume este catálogo.
+Especificación base y autorización granular aprobadas, implementadas y desplegadas exclusivamente a `inventario-stg`. Modelos de activos ya consume este catálogo. La [etapa 4.3](../migracion/etapa-4-3-fabricantes-local.md) documenta la incorporación puntual en staging. Producción, operación institucional y Proveedores permanecen fuera del alcance.
+
+El ensayo aplica RN-FAB-002 a 005 y 009 a 012 a cada identidad. Los conteos de bienes vigentes y archivados son independientes del estado del fabricante. Los conflictos de nombres, las variantes comerciales, los registros sin uso y las referencias históricas se conservan para dictamen por Sistemas. Las propuestas no conceden permisos de alta.
+
+## Incorporación controlada 4.3
+
+Sistemas amplió el ensayo exclusivamente al catálogo y sus reservas en staging. La incorporación independiente de la aplicación exige el [procedimiento incremental](../migracion/procedimiento-incremental.md), aprobación de huella, ventana única, recuperación específica verificada, aislamiento y presupuesto. Se protegen ambas pruebas y se conservan ID, relaciones y variantes en una matriz externa. Una marca vigente sin bienes sigue siendo elegible. Una marca propia puede coincidir con el nombre del comercio si Sistemas lo avala. Se distinguen ausencia, genérico y sin marca. Diferir grafías sin corroboración. No mutar referencias, permisos ni otros módulos.
 
 ## Objetivo
 
