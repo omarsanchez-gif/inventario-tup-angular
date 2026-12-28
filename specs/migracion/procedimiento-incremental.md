@@ -4,7 +4,7 @@
 
 ## Secuencia y dependencias
 
-4.0 prepara y contrasta el destino. No concede permisos de extracción, ensayo, carga, saneamiento ni apertura. Todos los módulos siguientes están **sin iniciar**. Cada fila exige aceptación expresa de la anterior además de las dependencias que se indican.
+4.0 prepara y contrasta el destino. No concede permisos de extracción, ensayo, carga, saneamiento ni apertura. Sistemas aceptó [4.1 Campus](etapa-4-1-campus-local.md) sin altas y [4.2 Categorías](etapa-4-2-categorias-local.md) con 115 altas el 28 de diciembre de 2026. La excepción del lote A terminó y no cambia las garantías generales ni habilita otra carga con el [mecanismo local](mecanismo-categorias.md). Desde 4.3 los módulos siguen **sin iniciar**. Cada fila exige aceptación expresa de la anterior además de las dependencias que se indican.
 
 | Etapa | Alcance                            | Validación específica futura                                                                    |
 | ----- | ---------------------------------- | ----------------------------------------------------------------------------------------------- |

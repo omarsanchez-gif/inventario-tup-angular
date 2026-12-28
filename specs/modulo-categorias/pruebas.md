@@ -1,5 +1,15 @@
 # Pruebas: Categorías
 
+## Lote A · 4.2 · Evidencia histórica del 28 de diciembre de 2026
+
+[Pruebas del mecanismo](../../scripts/migracion/pruebas.mjs) con datos ficticios. Cinco casos de validación y ocho subpruebas de Firestore. El ejecutor Node informa 14 resultados satisfactorios al contar también el contenedor. El emulador recibió una única transacción de 230 creaciones, leyó 117 filas desde el contrato de listado y comprobó la repetición sin cambios y el retorno a dos. Se verificaron equivalencias, política, normalización, duplicación, inactivas, reservas, alteración del manifiesto, entorno, caducidad, concurrencia, interrupción, respuesta perdida, par incompleto y ediciones posteriores.
+
+Además pasaron los 11 casos de administración de Categorías, nueve de Angular y tres del repositorio Firestore. El primer ensayo mostró que la hora del servidor en los campos puede diferir de la revisión de Firestore. Se verifican por separado los sellos y la revisión original del par. La corrida final con perfil aislado terminó con código cero.
+
+Estos casos son independientes de los 18 del cotejo anterior y los doce de Campus. Se verificó la vigencia de las siete evidencias locales antes de la [incorporación real](../migracion/etapa-4-2-categorias-local.md). La prueba adicional restauró la copia cifrada en vacío y reprodujo el ciclo de 2 a 117 y de vuelta a 2 exclusivamente en emulador.
+
+En staging se cotejaron 115 altas y sus reservas por ID, campos y revisión, y los dos pares originales sin cambios. Segunda simulación sin altas. Las 585 celdas de datos de 12 páginas coincidieron con la proyección independiente. Pasaron las siete búsquedas, la limpieza del filtro, la recarga y el reingreso. Se contrastaron versiones históricas y permisos durante la intervención. Evidencia real restringida fuera de Git y CI.
+
 ## Etapa 1 de Responsivas
 
 Verificada el 8 de diciembre en `inventario-stg`, Hosting `86ff2a9716d8d70a`. [Ejecuciones y resultados](../modulo-responsivas/pruebas.md#etapa-1-categorías).
