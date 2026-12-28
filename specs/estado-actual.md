@@ -1,6 +1,12 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Corte vigente · 4.0 · Preparación con bloqueos · 26 de diciembre de 2026
+## Cierres de migración · 28 de diciembre de 2026
+
+Sistemas [aceptó y cerró 4.1 Campus](migracion/etapa-4-1-campus-local.md) el 28 de diciembre de 2026. Dos registros activos preexistentes, conservados con sus claves y cuatro referencias de origen. Ensayo anterior de doce comprobaciones. Sin altas ni despliegue.
+
+[4.2 Categorías](migracion/etapa-4-2-categorias-local.md) cerrada oficialmente por aceptación condicionada de Sistemas. En `inventario-stg` se conservan dos originales y se incorporaron 115 altas. Las 230 creaciones de documentos corresponden a 115 pares de categoría y reserva. Las 117 categorías y sus 117 reservas se conciliaron con la matriz y las 12 páginas del listado. La excepción del lote A terminó. Siguen pendientes CA-12 integral y la revisión de responsivas antes de la apertura. Snipe-IT conserva la operación exclusiva. La integración del [mecanismo](migracion/mecanismo-categorias.md) y la documentación no autoriza despliegues, nuevas cargas ni operaciones de otro módulo.
+
+## Antecedente · 4.0 · Preparación con bloqueos · 26 de diciembre de 2026
 
 [ADR-013](decisiones/ADR-013-migracion-incremental.md) sustituye la secuencia de incorporación. [Procedimiento](migracion/procedimiento-incremental.md) y [evidencia de CAL-014](auditorias/etapa-4-0-preparacion.md). Se confirmó la base de 3.9 en desarrollo `bd8f6f4` y main `d0dc50a`. Preparación de controles y comprobación de destino en lectura. Staging difiere de main. No se acredita recuperación integral ni se autoriza actualizar el destino con esas carencias. Autorización continua suspendida y permiso puntual detenido. Ningún módulo iniciado. Sin lectura del origen, carga, limpieza, conversión o apertura. Solicitar a Sistemas la evidencia de CA-12 y la decisión sobre márgenes de CA-19. El informe privado identifica las versiones y el resultado de integración de este corte.
 
