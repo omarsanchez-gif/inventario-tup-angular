@@ -1,5 +1,9 @@
 # Matriz de trazabilidad
 
+**4.1 · Campus.** [Procedimiento incremental](migracion/procedimiento-incremental.md) → [ensayo, conciliación y aceptación](migracion/etapa-4-1-campus-local.md). Cuatro referencias vinculadas a dos registros preexistentes, sin altas. Excepción vencida.
+
+**4.2 · Categorías.** [EQ-05 y DEC-MIG-002](migracion/matriz-equivalencias.md) → [contrato](modulo-categorias/spec.md), [tareas](modulo-categorias/tareas.md), [CLI local](../scripts/migracion/cli.mjs), [pruebas](modulo-categorias/pruebas.md) y [aceptación y cierre](migracion/etapa-4-2-categorias-local.md). Lote A incorporado con CA-19 aprobado para este saldo, recuperación específica y protecciones de CA-18/23/24 limitadas al lote. CA-12 integral sigue abierto. Sin criterio funcional nuevo ni despliegue.
+
 **4.0 · [CAL-014](calidad/spec.md)** → [ADR-013](decisiones/ADR-013-migracion-incremental.md), [ciclo por lote](migracion/procedimiento-incremental.md), [tareas](calidad/tareas.md), [pruebas](calidad/pruebas.md) y [dictamen](auditorias/etapa-4-0-preparacion.md). CA-12/18/19/23/24, EQ-10 a 12 y accesos ACT-001/022. No se añade permiso ni un servicio de migración.
 
 **3.8 · [CAL-012](calidad/spec.md)** → [tareas](calidad/tareas.md), [pruebas](calidad/pruebas.md) y [expediente](auditorias/etapa-3-8-accesibilidad-documentacion.md). AUD-UX-001 cubre AppDialog, AppIcon, AppPagination, shell y formularios de los módulos indicados. AUD-ARQ-001 traza mantenimiento por operación. AUD-DOC-001 concilia ARE-033, cabecera histórica y [estado vigente](estado-actual.md). AUD-DOC-002 vincula paquetes y avisos a los artefactos. DOC-5 conserva la decisión institucional pendiente. No se altera el conjunto de criterios funcionales.

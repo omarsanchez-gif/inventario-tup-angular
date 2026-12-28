@@ -1,5 +1,9 @@
 # Spec: Categorías
 
+## Migración 4.2 · Lote A
+
+El [mecanismo local](../migracion/mecanismo-categorias.md) opera exclusivamente sobre un manifiesto privado validado por Sistemas. Las altas autorizadas son activas, con cero activos, notas normalizadas y `requiereResponsiva=false`. Sistemas revisará esta política antes de abrir la operación. La recepción de datos no origina entregas, documentos ni efectos retroactivos. Se mantienen los registros y reservas previos, el ID de Mantenimiento y las cinco equivalencias por identidad fuera de la base. El [seguimiento de 4.2](../migracion/etapa-4-2-categorias-local.md) acredita la aplicación y el cierre del lote A. Su autorización quedó agotada.
+
 ## Estado
 
 El catálogo base y sus permisos granulares están publicados en `inventario-stg`. La [etapa 1 de Responsivas](#etapa-1-de-responsivas) amplía el formulario y el listado. [Estado de publicación](../modulo-responsivas/tareas.md#seguimiento-de-la-etapa-1).

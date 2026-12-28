@@ -1,5 +1,11 @@
 # Tareas: Categorías
 
+## Lote A · 4.2
+
+- Implementado localmente el [ejecutor](../migracion/mecanismo-categorias.md) con preparación privada, simulación, creación condicionada, lectura de comprobación, reanudación y propuesta de retorno.
+- Cumplidas las [pruebas aisladas y de staging](pruebas.md). Incorporado y conciliado el lote A de 115 altas. Las 117 categorías se comprobaron en la aplicación. Sistemas aceptó el resultado de 4.2 bajo la excepción temporal ya agotada. La recuperación integral queda abierta.
+- Antes de la apertura, Sistemas debe revisar la política de responsiva de las categorías nuevas. El seguimiento y los límites figuran en el [registro local](../migracion/etapa-4-2-categorias-local.md).
+
 ## Etapa 1 de Responsivas
 
 - [x] Validar RESP-001, integrar por desarrollo y main, publicar en `inventario-stg` y retirar la categoría de prueba y su reserva.
