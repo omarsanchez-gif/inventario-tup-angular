@@ -1,5 +1,9 @@
 # Tareas: Campus
 
+- [x] 4.4 · Verificar por sede las dos actualizaciones parciales, las claves de Campus y la concordancia de la interfaz con las áreas y sus reservas tras la carga.
+
+- [x] 4.4 · Comprobar el conteo canónico, la protección de claves y la restauración aislada de ambos contadores en el [ensayo de Áreas](../modulo-areas/pruebas.md).
+
 ## Especificación
 
 - [x] Definir Campus como raíz física independiente de Áreas y Coordinaciones.
