@@ -1,5 +1,7 @@
 # Pruebas: Campus
 
+**4.4 · Contadores.** La [regresión de Áreas](../modulo-areas/pruebas.md) verifica versiones, rechazo por contador previo inconsistente, actualización parcial, idempotencia y retorno en emulador. El 29 de diciembre de 2026 se verificó el [lote 4.4](../migracion/etapa-4-4-areas-local.md) en staging. La tabla de Campus y dos lecturas directas coincidieron con el conteo de 17 y 12. Solo cambiaron los contadores y las fechas de actualización de ambas sedes. Las reservas de Campus se conservaron y no se usó la reconciliación manual.
+
 Estos escenarios definen la aceptación del módulo aprobado.
 
 ## Backend y seguridad

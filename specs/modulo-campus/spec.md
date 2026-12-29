@@ -1,5 +1,7 @@
 # Spec: Campus
 
+**4.4 Áreas · Alcance excepcional.** El [lote territorial](../migracion/etapa-4-4-areas-local.md) calcula el saldo con todas las áreas existentes, incluidas las inactivas. Exige coincidencia previa del contador y de la versión del documento. Solo permite actualizar `cantidadAreas` y `fechaActualizacion` en los dos Campus dentro de la misma transacción de altas. Se protegen ambas claves y todos los demás campos, incluidas las relaciones. El permiso excepcional se agotó con la ventana del 29 de diciembre de 2026.
+
 ## Estado
 
 El módulo base fue aprobado, implementado y desplegado exclusivamente a `inventario-stg`. La ampliación para permitir acceso granular a `usuario` fue autorizada expresamente el 11 de noviembre de 2026; autoriza código, pruebas y despliegue exclusivo a staging. No autoriza crear datos de negocio, migrar Snipe-IT ni modificar producción.
