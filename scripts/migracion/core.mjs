@@ -87,7 +87,7 @@ export function authorize(plan, opts, identity, now = Date.now()) {
   check(
     opts.project === 'inventario-stg' &&
       opts.database === '(default)' &&
-      ['categorias', 'fabricantes'].includes(opts.module) &&
+      ['categorias', 'fabricantes', 'areas'].includes(opts.module) &&
       opts.module === plan.body.module,
     'Destino, base o módulo no autorizado',
   );

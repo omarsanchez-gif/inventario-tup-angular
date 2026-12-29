@@ -1,5 +1,9 @@
 # Matriz de trazabilidad
 
+**4.4 · Carga puntual de Áreas.** [Mandato posterior al ensayo](migracion/etapa-4-4-areas-local.md) y CA-12/15/18/19/23/24 → [preparación y protecciones](../scripts/migracion/lote-areas.mjs), [transacción](../scripts/migracion/firestore.mjs), [pruebas](../scripts/migracion/pruebas-lote-areas.mjs), [áreas](modulo-areas/spec.md) y [contadores de Campus](modulo-campus/spec.md). El 29 de diciembre se acreditaron carga, integridad, revisión visual y [cierre](migracion/etapa-4-4-areas-local.md). Permiso agotado. CA-12 integral pendiente.
+
+**4.4 · Antecedente de ensayo local.** [Decisiones territoriales y CA-15](migracion/etapa-4-4-areas-local.md) → [spec](modulo-areas/spec.md), [tareas](modulo-areas/tareas.md), [adaptador sin red](../scripts/migracion/areas.mjs), [pruebas](modulo-areas/pruebas.md) y [casos sintéticos](../scripts/migracion/pruebas-areas.mjs). El ensayo inicial fue de solo lectura.
+
 **4.3 · Fabricantes, incorporación puntual.** [EQ-06](migracion/matriz-equivalencias.md), [DEC-MIG-002/003](migracion/decisiones-pendientes.md) y RN-FAB-002 a 005, 009 a 012 → [spec](modulo-fabricantes/spec.md), [tareas](modulo-fabricantes/tareas.md), [simulación](../scripts/migracion/fabricantes.mjs), [pruebas](modulo-fabricantes/pruebas.md) y [expediente de incorporación](migracion/etapa-4-3-fabricantes-local.md). CA-12, CA-18, CA-19, CA-23 y CA-24 → [ejecutor](../scripts/migracion/lote-fabricantes.mjs), [transacción](../scripts/migracion/firestore.mjs) y [regresión](../scripts/migracion/pruebas-lote-fabricantes.mjs). Excepción agotada. CA-12 integral pendiente.
 
 **4.1 · Campus.** [Procedimiento incremental](migracion/procedimiento-incremental.md) → [ensayo, conciliación y aceptación](migracion/etapa-4-1-campus-local.md). Cuatro referencias vinculadas a dos registros preexistentes, sin altas. Excepción vencida.

@@ -1,5 +1,11 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## 4.4 Áreas · Cerrada el 29 de diciembre de 2026
+
+Se integró el mecanismo de 4.3 mediante [#215](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/215) y [#216](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/216). [Desarrollo fb428ef](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/52390957542) y [main aa34adf](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/52393475477) aprobaron la validación integral y coinciden en contenido. Sin repetir la carga ni desplegar.
+
+Se cumplió la [aceptación condicionada de Áreas](migracion/etapa-4-4-areas-local.md). Una sola transacción en staging incorporó 27 áreas y 27 reservas y actualizó dos contadores. Se conservaron dos áreas y se verificaron 29 activas en las tres páginas, 17 en TUP y 12 en FCS. La excepción caducó. CA-12 integral sigue abierto. Snipe-IT conserva la operación exclusiva. El mandato posterior autoriza integrar únicamente el mecanismo y la documentación de 4.4 sin repetir la operación ni desplegar. 4.5 sigue sin iniciar.
+
 ## 4.3 Fabricantes · Cerrada el 28 de diciembre de 2026
 
 Las integraciones de 4.1 y 4.2 [#213](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/213) y [#214](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/214) completadas y verificadas. Desarrollo `f7f7bca` y main `b7f7e2c` sincronizadas con árbol idéntico. Cuatro ejecuciones integrales de Actions aprobadas. Sin despliegues.

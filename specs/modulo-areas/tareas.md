@@ -1,5 +1,11 @@
 # Tareas: Áreas
 
+- [x] 4.4 · Revisar el adaptador para integración y verificar la simulación predeterminada y el segundo operador con datos sintéticos.
+- [x] 4.4 · Resolver el mapa definitivo, proteger los preexistentes y probar en emulador la restauración y el retorno de las 27 altas más sus reservas y dos contadores.
+
+- [x] 4.4 · Contrastar la matriz de Campus con el corte de ubicaciones, reservas y contadores. Proyectar las altas y probar la repetición en memoria.
+- [x] 4.4 · Registrar el consentimiento sobre la huella y la nueva vigencia, contrastar saldo, reservas, contadores, efectos y revisión visual para el [cierre](../migracion/etapa-4-4-areas-local.md).
+
 - [x] 3.3.4–5 · Preservar referencias físicas y comprobar coberturas de ambos extremos. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.
 
 > Incremento autorizado — 12 de noviembre de 2026

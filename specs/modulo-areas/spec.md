@@ -1,5 +1,9 @@
 # Spec: Áreas
 
+**4.4 · Incorporación específica.** El mandato posterior al [ensayo](../migracion/etapa-4-4-areas-local.md) resuelve las siete decisiones de Sistemas. Reutilizar dos identidades y reservas de destino sin cambios. La equivalencia semántica solo se documenta en la matriz privada. Crear exclusivamente los pares aprobados por sede, sin alias persistentes. Mantener separados los homónimos y el historial. La autorización exigió acta y huella exacta. La ventana terminó el 29 de diciembre de 2026 y no habilita escrituras posteriores.
+
+**4.4 · Proyección local.** La [conciliación territorial](../migracion/etapa-4-4-areas-local.md) usa la normalización canónica por Campus. Una coincidencia no autoriza modificar el destino. Contar también áreas inactivas. Retener bajas, preservar historia y resolver homónimos sin mezclar coberturas. El ensayo no habilita acciones nuevas en la aplicación.
+
 3.3.4 · Una referencia física vigente en Activos impide retirar el área, desactivarla o cambiar su Campus. La referencia histórica conserva el nombre y la sede de entrega.
 
 > Contrato aprobado e implementado — 12 de noviembre de 2026; autorización granular ordinaria aprobada el 20 de noviembre de 2026

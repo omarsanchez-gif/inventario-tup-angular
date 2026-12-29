@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validate } from './categorias.mjs';
-import { authorize, check, root, revision, sha } from './core.mjs';
+import { authorize, check, root, revision, sha, digest } from './core.mjs';
 const demo = 'demo-inventario-tup',
   stage = 'inventario-stg';
 const localHost = /^127\.0\.0\.1:[1-9]\d{3,4}$/;
@@ -22,10 +22,12 @@ async function request(url, token, body) {
 }
 export async function staging(opts, plan) {
   const fab = opts.module === 'fabricantes';
+  const area = opts.module === 'areas';
   check(
     opts.project === stage &&
       opts.database === '(default)' &&
       ((opts.module === 'categorias' && plan?.body?.module === 'categorias') ||
+        (area && (plan?.body?.module === 'areas' || (!plan && opts.action === 'inspect'))) ||
         (fab && (plan?.body?.module === 'fabricantes' || (!plan && opts.action === 'inspect')))),
     'Destino implícito o no autorizado',
   );
@@ -65,9 +67,11 @@ export async function staging(opts, plan) {
     get(
       'cloudfunctions.googleapis.com/v2/projects/' +
         stage +
-        (fab
-          ? '/locations/us-central1/functions/listManufacturers?fields=state,serviceConfig(revision)'
-          : '/locations/us-central1/functions/listCategories?fields=state,serviceConfig(revision,environmentVariables)'),
+        (area
+          ? '/locations/us-central1/functions/listAreas?fields=state,serviceConfig(revision)'
+          : fab
+            ? '/locations/us-central1/functions/listManufacturers?fields=state,serviceConfig(revision)'
+            : '/locations/us-central1/functions/listCategories?fields=state,serviceConfig(revision,environmentVariables)'),
     ),
     get(
       'firebasehosting.googleapis.com/v1beta1/sites/' +
@@ -80,14 +84,14 @@ export async function staging(opts, plan) {
     'Base inesperada',
   );
   const deployed = { service: fn.serviceConfig?.revision, hosting: h.releases?.[0]?.version.name };
-  if (fab)
+  if (fab || area)
     check(
       fn.state === 'ACTIVE' &&
         deployed.service &&
         deployed.hosting &&
         (!plan ||
           (deployed.service === plan.body.service && deployed.hosting === plan.body.hosting)),
-      'Revisión de Fabricantes inesperada',
+      'Revisión del catálogo inesperada',
     );
   else
     check(
@@ -104,6 +108,8 @@ export async function staging(opts, plan) {
     'datastore.entities.get',
   ];
   if (['apply', 'resume'].includes(opts.action)) permissions.push('datastore.entities.create');
+  if (area && ['apply', 'resume'].includes(opts.action))
+    permissions.push('datastore.entities.update');
   const iam = await get(
     'cloudresourcemanager.googleapis.com/v1/projects/' + stage + ':testIamPermissions',
     { permissions },
@@ -113,22 +119,34 @@ export async function staging(opts, plan) {
     'Permisos insuficientes',
   );
   const identity = sha(me.email);
-  const verifyLot = fab ? (await import('./lote-fabricantes.mjs')).guard : null;
-  if (fab && plan) check(identity === plan.body.identity, 'Operador distinto');
+  const verifyLot = area
+    ? (await import('./lote-areas.mjs')).guard
+    : fab
+      ? (await import('./lote-fabricantes.mjs')).guard
+      : null;
+  if ((fab || area) && plan) check(identity === plan.body.identity, 'Operador distinto');
   const gate = () => {
     check(['apply', 'resume'].includes(opts.action), 'Solo lectura');
-    if (fab) return verifyLot(plan, opts, identity);
+    if (fab || area) return verifyLot(plan, opts, identity);
     validate(plan, opts.confirm, revision());
     authorize(plan, opts, identity);
   };
-  const store = adapter(stage, token, plan, null, gate, fab);
-  return fab
+  const store = adapter(stage, token, plan, null, gate, fab, area);
+  return fab || area
     ? { identity, deployed, store: plan ? store : { read: store.read } }
     : { identity, store };
 }
 export function emulator(plan, host) {
   check(localHost.test(host) && Number(host.split(':')[1]) <= 65535, 'Se exige emulador local');
-  return adapter(demo, async () => 'owner', plan, host, null, plan?.body?.module === 'fabricantes');
+  return adapter(
+    demo,
+    async () => 'owner',
+    plan,
+    host,
+    null,
+    plan?.body?.module === 'fabricantes',
+    plan?.body?.module === 'areas',
+  );
 }
 function encode(data) {
   return Object.fromEntries(
@@ -158,7 +176,13 @@ function decode(doc) {
   }
   return row;
 }
-function adapter(project, token, approved, host, gate, fab = false) {
+// Las notas se protegen por huella. Los documentos completos se reservan para la copia cifrada.
+export function areaDocument(doc) {
+  const row = decode(doc);
+  if (row.notas !== null && row.notas !== undefined) row.notas = digest(row.notas);
+  return row;
+}
+function adapter(project, token, approved, host, gate, fab = false, area = false) {
   const prefix = 'projects/' + project + '/databases/(default)/documents';
   const url = (host ? 'http://' + host : 'https://firestore.googleapis.com') + '/v1/' + prefix;
   const post = (name, data) => request(url + ':' + name, token, data);
@@ -168,10 +192,19 @@ function adapter(project, token, approved, host, gate, fab = false) {
         structuredQuery: { from: [{ collectionId: collection }], limit: 501 },
         ...(transaction ? { transaction } : {}),
       });
-      const rows = data.filter((r) => r.document).map((r) => decode(r.document));
+      const rows = data
+        .filter((r) => r.document)
+        .map((r) => (area ? areaDocument(r.document) : decode(r.document)));
       check(rows.length <= 500, 'Lectura incompleta o capacidad excedida');
       return rows.sort((x, y) => x.id.localeCompare(y.id));
     };
+    if (area)
+      return {
+        campus: await load('campus'),
+        campus_claves: await load('campus_claves'),
+        areas: await load('areas'),
+        areas_claves: await load('areas_claves'),
+      };
     if (fab) return { items: await load('fabricantes'), keys: await load('fabricantes_nombres') };
     const categories = await load('categorias');
     const keys = await load('categorias_nombres');
@@ -199,6 +232,15 @@ function adapter(project, token, approved, host, gate, fab = false) {
               : {}),
           });
         };
+        if (area) {
+          put('areas', e.id, e.data, ['fechaCreacion', 'fechaActualizacion']);
+          put('areas_claves', e.key, {
+            areaId: e.id,
+            campusId: e.data.campusId,
+            nombreNormalizado: e.data.nombreNormalizado,
+          });
+          continue;
+        }
         if (fab) {
           put('fabricantes', e.id, e.data, ['fechaCreacion', 'fechaActualizacion']);
           put('fabricantes_nombres', e.key, {
@@ -213,12 +255,44 @@ function adapter(project, token, approved, host, gate, fab = false) {
           nombreNormalizado: e.data.nombreNormalizado,
         });
       }
+      if (area) {
+        const { campus, areas } = plan.body.before;
+        check(
+          campus.length === 2 && areas.length === 2 && writes.length === 54,
+          'Volumen territorial distinto',
+        );
+        for (const c of campus) {
+          const previous = areas.filter((a) => a.campusId === c.id).length;
+          const added = plan.body.entries.filter((e) => e.data.campusId === c.id).length;
+          check(
+            /^[a-zA-Z0-9_-]{1,128}$/.test(c.id) &&
+              c.activo &&
+              c.modified &&
+              previous === c.cantidadAreas &&
+              added > 0,
+            'Campus alterado',
+          );
+          writes.push({
+            update: {
+              name: prefix + '/campus/' + c.id,
+              fields: encode({ cantidadAreas: previous + added }),
+            },
+            updateMask: { fieldPaths: ['cantidadAreas'] },
+            updateTransforms: [
+              { fieldPath: 'fechaActualizacion', setToServerValue: 'REQUEST_TIME' },
+            ],
+            currentDocument: { updateTime: c.modified },
+          });
+        }
+      }
       check(
-        (fab
-          ? writes.length > 0 &&
-            writes.length <= 500 &&
-            writes.length === plan.body.entries.length * 2
-          : writes.length === 230) && Buffer.byteLength(JSON.stringify(writes)) < 9 * 1024 * 1024,
+        (area
+          ? writes.length === 56
+          : fab
+            ? writes.length > 0 &&
+              writes.length <= 500 &&
+              writes.length === plan.body.entries.length * 2
+            : writes.length === 230) && Buffer.byteLength(JSON.stringify(writes)) < 9 * 1024 * 1024,
         'Lote fuera del límite transaccional',
       );
       const { transaction } = await post('beginTransaction', { options: { readWrite: {} } });
