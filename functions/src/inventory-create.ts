@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { searchModelPage } from './model-search.js';
 import { modelWindow, modelRevision } from './model-page.js';
 import { FieldPath, FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
@@ -121,13 +122,13 @@ export async function inventoryModels(
   const models = db.collection('modelos_activos');
   let query = models.orderBy('nombre').orderBy(FieldPath.documentId());
   if (window.after) query = query.startAfter(...window.after);
-  const docs = (
-    await tx.get(
-      query
-        .limit(window.limit)
-        .select('nombre', 'activo', 'categoriaId', 'fabricanteId', 'modeloNo'),
-    )
-  ).docs;
+  const matches = window.term ? await searchModelPage(db, tx, 'selector', window, revision) : null;
+  const fields = ['nombre', 'activo', 'categoriaId', 'fabricanteId', 'modeloNo'];
+  const docs = matches
+    ? matches.ids.length
+      ? await tx.getAll(...matches.ids.map((id) => models.doc(id)), { fieldMask: fields })
+      : []
+    : (await tx.get(query.limit(window.limit).select(...fields))).docs;
   const current = validDocumentId(selected)
     ? (docs.find((d) => d.id === selected) ?? (await tx.get(models.doc(selected))))
     : undefined;
@@ -164,17 +165,15 @@ export async function inventoryModels(
   const page = window.page(
     docs,
     (d) => [d.get('nombre'), d.id],
-    (d) => {
-      const m = option(d);
-      return m ? [m.nombre, m.fabricante, m.modeloNo].join(' ') : null;
-    },
+    (d) => option(d) !== null,
   );
   const modelos = page.items.map((d) => option(d)!);
   const saved = current?.exists ? option(current) : null;
   if (saved && !modelos.some((m) => m.id === saved.id)) modelos.unshift(saved);
   return {
     modelos,
-    next: page.next,
+    next: matches ? matches.next : page.next,
+    modelMatches: matches?.matchTotal ?? null,
     modeloAnterior: current?.exists && !saved ? (current.get('nombre') ?? null) : null,
   };
 }

@@ -1,5 +1,9 @@
 # Tareas: Modelos de activos
 
+- [x] MOD-069 · Buscar en todo el catálogo antes de paginar, con total filtrado y verificación de staging.
+
+- [x] MOD-068 · Acreditar compatibilidad puntual, protección de modelos previos y conciliación integral del [lote de fotografías](../migracion/etapa-4-6-fotografias-local.md).
+
 - [x] MOD-067 · Mostrar el rango y los totales del catálogo por agregación, preservar la búsqueda progresiva y verificar los extremos en staging.
 
 - [x] 4.5 · [Conciliar Modelos](../migracion/etapa-4-5-modelos-local.md) y ensayar en memoria con el validador vigente y un corte de solo lectura.

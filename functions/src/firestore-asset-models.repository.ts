@@ -1,3 +1,4 @@
+import { searchModelPage } from './model-search.js';
 import { modelRevision } from './model-page.js';
 import { createHash } from 'node:crypto';
 
@@ -199,10 +200,19 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
     async count() {
       return (await ordered.count().get()).data().count;
     },
-    async list(limit, after) {
+    async search(window, version) {
+      return firestore.runTransaction(
+        (tx) => searchModelPage(firestore, tx, 'catalog', window, version),
+        { readOnly: true },
+      );
+    },
+    async list(limit, after, ids) {
+      if (ids?.length === 0) return [];
       const query = after ? ordered.startAfter(...after) : ordered;
-      const snapshot = await query.limit(limit).get();
-      const raws = snapshot.docs.map((document) => rawModel(document.id, document.data()));
+      const docs = ids
+        ? await firestore.getAll(...ids.map((id) => models.doc(id)))
+        : (await query.limit(limit).get()).docs;
+      const raws = docs.map((document) => rawModel(document.id, document.data() ?? {}));
       const references = new Map<string, DocumentReference>();
       for (const model of raws) {
         references.set(`c:${model.categoriaId}`, categories.doc(model.categoriaId));

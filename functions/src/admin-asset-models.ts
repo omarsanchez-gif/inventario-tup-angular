@@ -4,6 +4,7 @@ import type { AdminIdentity } from './admin-users.js';
 import type { AssetModelImageStorageLayout } from './asset-model-image-storage.js';
 import type { PermissionAction } from './catalog-permissions.js';
 
+import type { searchModelPage } from './model-search.js';
 import { modelWindow, type ModelKey } from './model-page.js';
 
 export interface AssetModelImageMetadata {
@@ -64,7 +65,15 @@ export interface AdminAssetModelsRepository {
   hasCanonicalPermission(uid: string, action: PermissionAction): Promise<boolean>;
   revision?(): Promise<number>;
   count(): Promise<number>;
-  list(limit: number, after?: ModelKey): Promise<readonly ManagedAssetModel[]>;
+  search(
+    window: ReturnType<typeof modelWindow>,
+    revision: number,
+  ): ReturnType<typeof searchModelPage>;
+  list(
+    limit: number,
+    after?: ModelKey,
+    ids?: readonly string[],
+  ): Promise<readonly ManagedAssetModel[]>;
   listCatalogs(): Promise<AssetModelCatalogs>;
   create(requesterUid: string, input: AssetModelDraft): Promise<string>;
   update(requesterUid: string, input: AssetModelUpdate): Promise<void>;
@@ -223,9 +232,12 @@ export async function listAssetModels(
   const repository = dependencies.repository;
   const revision = await repository.revision?.();
   const window = modelWindow(raw, [caller.uid, caller.role, revision]);
+  const matches = window.term ? await repository.search(window, revision ?? 0) : null;
   const [models, catalogTotal] = await Promise.all([
-    repository.list(window.limit, window.after),
-    window.after ? null : repository.count(),
+    matches
+      ? repository.list(10, undefined, matches.ids)
+      : repository.list(window.limit, window.after),
+    window.after ? null : (matches?.catalogTotal ?? repository.count()),
   ]);
   if (repository.revision && revision !== (await repository.revision()))
     throw new AdminAssetModelsError(
@@ -246,10 +258,7 @@ export async function listAssetModels(
         Buffer.compare(Buffer.from(a.documentId), Buffer.from(b.documentId)),
     ),
     (m) => [m.nombreNormalizado, m.documentId],
-    (m) =>
-      [m.nombre, m.categoria.nombre, m.fabricante.nombre, m.modeloNo ?? '', m.notas ?? ''].join(
-        ' ',
-      ),
+    () => true,
   );
   const items = page.items.map((model) => ({
     documentId: model.documentId,
@@ -264,7 +273,13 @@ export async function listAssetModels(
     fechaCreacion: model.fechaCreacion,
     fechaActualizacion: model.fechaActualizacion,
   }));
-  return { items, total: items.length, next: page.next, catalogTotal };
+  return {
+    items,
+    total: items.length,
+    next: matches ? matches.next : page.next,
+    catalogTotal,
+    matchTotal: matches?.matchTotal ?? null,
+  };
 }
 
 export async function getAssetModelCatalogs(

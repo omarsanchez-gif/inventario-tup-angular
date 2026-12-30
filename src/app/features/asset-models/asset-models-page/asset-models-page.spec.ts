@@ -49,6 +49,7 @@ describe('AssetModelsPage', () => {
     clearMessages: ReturnType<typeof vi.fn>;
     page: WritableSignal<number>;
     hasNext: WritableSignal<boolean>;
+    matchTotal: WritableSignal<number | null>;
     catalogTotal: WritableSignal<number | null>;
     setQuery: ReturnType<typeof vi.fn>;
     models: WritableSignal<readonly InventoryAssetModel[]>;
@@ -84,6 +85,7 @@ describe('AssetModelsPage', () => {
       clearMessages: vi.fn(),
       page: signal(1),
       hasNext: signal(false),
+      matchTotal: signal<number | null>(null),
       catalogTotal: signal<number | null>(null),
       setQuery: vi.fn(),
       models: signal([model]),
@@ -395,16 +397,24 @@ describe('AssetModelsPage', () => {
     expect(summary()).toContain('Página 74 de 74');
     expect(next().disabled).toBe(true);
     assetModels.page.set(1);
+    assetModels.query.set('mouse');
+    assetModels.matchTotal.set(3);
+    assetModels.filteredModels.set(rows.slice(0, 3));
+    assetModels.hasNext.set(false);
+    await fixture.whenStable();
+    expect(summary()).toContain('Mostrando 1–3 de 3 resultado(s)');
+    expect(next().disabled).toBe(true);
     assetModels.query.set('faltante');
+    assetModels.matchTotal.set(0);
     assetModels.filteredModels.set([]);
-    assetModels.hasNext.set(true);
+    assetModels.hasNext.set(false);
     await fixture.whenStable();
     expect(element.textContent?.replace(/\s+/g, ' ')).toContain(
       'Catálogo completo · 736 modelos en 74 páginas',
     );
-    expect(summary()).toContain('0 resultado(s) en esta página');
-    expect(summary()).not.toContain('de 736');
-    expect(next().disabled).toBe(false);
+    expect(element.textContent).toContain('No se encontraron modelos que coincidan');
+    expect(element.textContent).not.toContain('en este tramo');
+    expect(element.querySelector('nav')).toBeNull();
   });
 
   it('filters automatically across the full toolbar and paginates ten records', () => {

@@ -102,10 +102,20 @@
                 >Modelo anterior inactivo o no disponible · {{ catalogs.modeloAnterior }}</small
               >
             }
-            @if (state.looking()) {
+            @if (waiting() || state.looking()) {
               <small role="status">Buscando modelos…</small>
-            } @else if (!catalogs.modelos.length) {
-              <small role="status">Sin opciones en este tramo.</small>
+            } @else if (!state.error() && catalogs.modelMatches === 0) {
+              <small role="status"
+                >No hay modelos disponibles que coincidan con la búsqueda.{{
+                  form.controls.modeloId.value ? ' Se conserva el modelo seleccionado.' : ''
+                }}</small
+              >
+            } @else if (!state.error() && !catalogs.modelos.length) {
+              <small role="status">{{
+                catalogs.next
+                  ? 'Use Más modelos para consultar otras opciones.'
+                  : 'Sin modelos disponibles.'
+              }}</small>
             }
             <label for="new-model">Modelo</label
             ><select
@@ -132,7 +142,7 @@
               <button
                 type="button"
                 class="button button--secondary"
-                [disabled]="state.looking()"
+                [disabled]="waiting() || state.looking()"
                 (click)="searchModels(term, true)"
               >
                 Más modelos

@@ -78,6 +78,7 @@ export const updateInventoryAssetStatus = onCall(
     if (!caller.authorized) throw denied();
     const input = parse(request.data);
     const db = firestore;
+    const options = input.operation === 'prepareEdit' ? { readOnly: true as const } : undefined;
     return db.runTransaction(async (tx) => {
       const profiles = await tx.get(
         db.collection('usuarios').where('uid', '==', caller.uid).limit(2),
@@ -169,6 +170,6 @@ export const updateInventoryAssetStatus = onCall(
         version: version + 1,
       });
       return { id: ref.id, view: tipoNuevo === 'archived' ? 'historico' : 'activo' };
-    });
+    }, options);
   },
 );

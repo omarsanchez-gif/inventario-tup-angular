@@ -27,6 +27,7 @@ function errorMessage(error: unknown): string {
     'asset-model-visit-pending':
       'Solicite a Sistemas cerrar o cancelar las visitas antes de reclasificar el modelo.',
     'asset-model-in-use': 'El Modelo está en uso y debe desactivarse en lugar de eliminarse.',
+    'asset-model-cursor-stale': 'El catálogo cambió. Vuelva a buscar.',
     'asset-model-capacity-exceeded': 'Se alcanzó el límite de Modelos soportado.',
     'asset-model-reconciliation-required': 'El Modelo requiere reconciliación antes de continuar.',
     'asset-model-image-reconciliation-required':
@@ -70,11 +71,13 @@ export class AssetModelsFacade {
   readonly filteredModels = this.models;
   readonly page = signal(1);
   readonly hasNext = signal(false);
+  readonly matchTotal = signal<number | null>(null);
   readonly catalogTotal = signal<number | null>(null);
   private cursors: (readonly string[] | null)[] = [null];
   private readGeneration = 0;
   private acceptPage(page: number, result: AssetModelsListResult) {
     if (page === 1) this.catalogTotal.set(result.catalogTotal ?? null);
+    this.matchTotal.set(result.matchTotal ?? null);
     this.page.set(page);
     this.modelsState.set(result.items);
     this.cursors.length = page;
@@ -97,6 +100,7 @@ export class AssetModelsFacade {
 
   setQuery(query: string): void {
     this.queryState.set(query);
+    this.matchTotal.set(null);
     this.catalogTotal.set(null);
     this.cursors = [null];
     this.readGeneration++;
@@ -283,6 +287,7 @@ export class AssetModelsFacade {
 
   private resetPrivateState(): void {
     this.readGeneration++;
+    this.matchTotal.set(null);
     this.catalogTotal.set(null);
     this.cursors = [null];
     this.page.set(1);

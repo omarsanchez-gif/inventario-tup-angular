@@ -1,5 +1,38 @@
 # Pruebas: Modelos de activos
 
+## MOD-069 · Búsqueda global
+
+Comprobar coincidencias dispersas después de 500, total exacto, última página, normalización, ausencia real, limpieza, cursores ajenos, cambio de revisión, permisos, escritura rápida y miniaturas de filas visibles. Contrastar con el selector de Activos y con el listado sin filtro.
+
+### Resultados del 30 de diciembre de 2026
+
+**Causa.** La búsqueda anterior solo examinaba 50 fichas por tramo. En el ejemplo de «mouse» había nueve tramos vacíos antes de los tres modelos. Los selectores de alta y edición compartían la limitación. El listado de Activos e Histórico ya filtra por cobertura y texto antes de paginar. Se mantuvo su implementación.
+
+**Comportamiento y costo de lectura.** Sin texto se conservan la ventana de diez más una fila de continuidad y el recuento inicial. Con texto se espera 300 ms, se autoriza cada consulta y se filtra en servidor. Cuando falta la caché, el servidor proyecta los campos de búsqueda en bloques de 200 y lee nombres y estado de los catálogos relacionados. A saldo actual son 736 modelos y 248 referencias, además de los controles y las lecturas de la página. Esta primera lectura cuesta más que revisar un tramo aislado. No se descargan las 736 fichas en Angular. Se reutiliza la proyección comprimida en memoria por instancia hasta 30 s, con modos separados, revisión de modelos y señales de actualización y tamaño de Categorías y Fabricantes. Las escrituras ordinarias mantienen estas señales. Una nueva carga directa debe invalidar la revisión. Sin marca de actualización de un catálogo relacionado se omite la caché. No se cachean decisiones de acceso. La página recupera hasta diez fichas y el selector puede conservar aparte la selección. No se garantiza reutilización entre instancias ni se midió facturación.
+
+| Entorno                  | Angular | Functions unitarias | Firestore emulado |
+| ------------------------ | ------: | ------------------: | ----------------: |
+| Rama local               |      41 |                  15 |                 6 |
+| Copia aislada de staging |      39 |                  12 |                 4 |
+
+Todos los casos finales pasaron. Los conjuntos se solapan. Pasaron tipos, compilaciones, ESLint focalizado, control visual y las ocho pruebas de trazabilidad y permisos. La primera ejecución Angular en el entorno restringido agotó el arranque de los procesos sin ejecutar casos. Se repitió fuera de ese entorno. Se corrigió una expectativa que contaba una ficha ajena a la marca sintética y se adaptó el caso asíncrono a la base anterior de la interfaz. El emulador comprobó continuidad hasta 1.000 modelos, búsqueda de la ficha 736, acentos, notas excluidas del selector, inactivos, selección y separación de cursores. Con 7.000 bienes sintéticos el listado aisló los resultados finales de Activos e Histórico de otra área. La prueba visual usó sesión de administración. Las denegaciones y la pérdida de cobertura se ensayaron localmente.
+
+**Publicación acotada.** La rama local partió de `9d31887`. Se preparó el sitio a partir de la versión de fotografías y las funciones a partir de las fuentes compatibles de 4.5. Se verificaron los paquetes de ambos selectores contra sus versiones previas. En inventario-stg a las 14:17:44 de Cancún quedó activo Hosting `72a5c41ae64b0b66` con 37 archivos y dos reservas verificadas. Se comprobó el paquete principal servido por la CDN. Revisiones `listassetmodels-00012-hof`, `getinventoryassetcreatecatalogs-00004-goj` y `updateinventoryassetstatus-00006-yum`. Las 50 funciones quedaron activas con mínimo cero, 47 sin cambios. Configuración, reglas e índices contrastados sin cambios. El expediente privado `4.6-Busqueda` contiene huellas, operaciones, retorno a Hosting `eaca10d8b244af38` y generaciones anteriores de las tres funciones, verificación posterior y registro visual.
+
+**Verificación en la aplicación publicada**
+
+- Al recargar, 1–10 de 736 en 74 páginas. «mouse» devolvió COM-5895, COM-5740NA y COM-5890 con tres miniaturas decodificadas, 1–3 de 3, página 1 de 1 y siguiente deshabilitado. Se observaron 1,70 s desde introducir el texto hasta la fila y 1,32 s al volver desde Activos después de cambiar rápidamente el texto. Incluyen espera y automatización. Son observaciones puntuales, sin atribuirlas a un arranque en frío.
+- «steren» devolvió 62 coincidencias en siete páginas. Se comprobaron 20 distintas entre las dos primeras y el regreso en el mismo orden. «com-5740na» y «ZTE BLADE A52» devolvieron una cada una. Una consulta inexistente mostró el vacío definitivo. Al limpiar volvió 1–10 de 736.
+- Alta y edición de un bien de prueba ofrecieron los tres modelos. En alta se conservó la selección tras buscar algo inexistente. En edición permaneció el modelo original al buscar «mouse» y al pedir diez opciones adicionales de «steren». Se cancelaron los dos formularios. El listado de Activos pasó de cinco filas de prueba a una al filtrar por placa y volvió a cinco al limpiar. No se guardaron cambios ni se migraron bienes.
+
+## MOD-068 · Evidencia en staging del 30 de diciembre de 2026
+
+Pasaron los controles del incremento. Se reutilizaron los 96 casos de la preparación sin alterar el código sellado. La prueba incremental del anexo excluyó nativos y fotos anteriores y rechazó doce condiciones inválidas. Tras corregir la lectura del primer modelo se verificaron las 558 derivadas privadas y las 279 imágenes nativas. Ninguna URL publicada en el expediente. El catálogo mostró las 74 páginas con sus rangos, incluidos 501–510 y 731–736. El control del navegador cotejó la secuencia de datos visibles, las versiones de las imágenes y su decodificación. Se inspeccionaron visualmente muestras y se comprobaron búsqueda por tramos, selectores, recarga, regreso y reingreso con la misma sesión. Permanecen el buscador progresivo y el marcador «Sin imagen». La repetición dio cero escrituras y cero cargas. No se probaron borrados sobre datos reales.
+
+## Casos y antecedentes
+
+- MOD-068 · Verificar idempotencia de la operación, rechazo de accesos indebidos, referencias privadas existentes, generaciones y derivados. Ensayar recuperación aislada y contrastar catálogo, búsqueda, selección, persistencia y repetición conforme a [4.6](../migracion/etapa-4-6-fotografias-local.md). Confirmar que las dos variantes se decodifican desde la aplicación con sesión autorizada y que el nativo permanece fuera de las vistas. La lectura técnica del objeto por quien lo incorporó es insuficiente.
+
 - MOD-067: comprobar el total al abrir el catálogo, navegación sin recuento en continuaciones, página final parcial, descarte al cambiar consulta o sesión, permisos y búsqueda con tramos vacíos. <!-- trace:required -->
 
 ## MOD-067 · Totales y continuidad del listado
