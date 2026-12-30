@@ -9,6 +9,7 @@ import {
   ASSET_MODELS_GATEWAY,
   type AssetModelCatalogs,
   type AssetModelDraft,
+  type AssetModelsListResult,
   type AssetModelImageAccess,
   type AssetModelUpdate,
 } from '../data/asset-models.gateway';
@@ -69,12 +70,11 @@ export class AssetModelsFacade {
   readonly filteredModels = this.models;
   readonly page = signal(1);
   readonly hasNext = signal(false);
+  readonly catalogTotal = signal<number | null>(null);
   private cursors: (readonly string[] | null)[] = [null];
   private readGeneration = 0;
-  private acceptPage(
-    page: number,
-    result: { items: readonly InventoryAssetModel[]; next: readonly string[] | null },
-  ) {
+  private acceptPage(page: number, result: AssetModelsListResult) {
+    if (page === 1) this.catalogTotal.set(result.catalogTotal ?? null);
     this.page.set(page);
     this.modelsState.set(result.items);
     this.cursors.length = page;
@@ -97,6 +97,8 @@ export class AssetModelsFacade {
 
   setQuery(query: string): void {
     this.queryState.set(query);
+    this.catalogTotal.set(null);
+    this.cursors = [null];
     this.readGeneration++;
     this.modelsState.set([]);
     this.hasNext.set(false);
@@ -239,6 +241,7 @@ export class AssetModelsFacade {
 
   private async reloadModels(context: CapabilityContext, operation: number): Promise<boolean> {
     const generation = ++this.readGeneration;
+    this.catalogTotal.set(null);
     const result = await this.gateway.list(this.queryState());
     if (!this.isOperationCurrent(context, operation)) return false;
     if (generation === this.readGeneration) {
@@ -280,6 +283,7 @@ export class AssetModelsFacade {
 
   private resetPrivateState(): void {
     this.readGeneration++;
+    this.catalogTotal.set(null);
     this.cursors = [null];
     this.page.set(1);
     this.hasNext.set(false);

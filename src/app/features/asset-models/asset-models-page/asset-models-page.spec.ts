@@ -49,6 +49,7 @@ describe('AssetModelsPage', () => {
     clearMessages: ReturnType<typeof vi.fn>;
     page: WritableSignal<number>;
     hasNext: WritableSignal<boolean>;
+    catalogTotal: WritableSignal<number | null>;
     setQuery: ReturnType<typeof vi.fn>;
     models: WritableSignal<readonly InventoryAssetModel[]>;
     filteredModels: WritableSignal<readonly InventoryAssetModel[]>;
@@ -83,6 +84,7 @@ describe('AssetModelsPage', () => {
       clearMessages: vi.fn(),
       page: signal(1),
       hasNext: signal(false),
+      catalogTotal: signal<number | null>(null),
       setQuery: vi.fn(),
       models: signal([model]),
       filteredModels: signal([model]),
@@ -372,6 +374,37 @@ describe('AssetModelsPage', () => {
     const dialog = element.querySelector<HTMLDialogElement>('dialog[open]')!;
     expect(dialog.querySelector('[role="alert"]')?.textContent).toContain('reconciliación');
     expect(element.querySelector('main > [role="alert"]')).toBeNull();
+  });
+
+  it('MOD-067 renders the full range, a partial last page and a separate total during search', async () => {
+    const rows = Array.from({ length: 10 }, (_, i) => ({ ...model, documentId: 'row-' + i }));
+    const summary = () => element.querySelector('nav')?.textContent?.replace(/\s+/g, ' ');
+    const next = () => element.querySelector<HTMLButtonElement>('[aria-label="Página siguiente"]')!;
+    assetModels.catalogTotal.set(736);
+    assetModels.filteredModels.set(rows);
+    assetModels.hasNext.set(true);
+    await fixture.whenStable();
+    expect(summary()).toContain('Mostrando 1–10 de 736 resultado(s)');
+    expect(summary()).toContain('Página 1 de 74');
+    expect(next().disabled).toBe(false);
+    assetModels.page.set(74);
+    assetModels.filteredModels.set(rows.slice(0, 6));
+    assetModels.hasNext.set(false);
+    await fixture.whenStable();
+    expect(summary()).toContain('Mostrando 731–736 de 736 resultado(s)');
+    expect(summary()).toContain('Página 74 de 74');
+    expect(next().disabled).toBe(true);
+    assetModels.page.set(1);
+    assetModels.query.set('faltante');
+    assetModels.filteredModels.set([]);
+    assetModels.hasNext.set(true);
+    await fixture.whenStable();
+    expect(element.textContent?.replace(/\s+/g, ' ')).toContain(
+      'Catálogo completo · 736 modelos en 74 páginas',
+    );
+    expect(summary()).toContain('0 resultado(s) en esta página');
+    expect(summary()).not.toContain('de 736');
+    expect(next().disabled).toBe(false);
   });
 
   it('filters automatically across the full toolbar and paginates ten records', () => {
