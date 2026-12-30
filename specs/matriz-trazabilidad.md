@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+**4.5 · Modelos, cierre oficial por aceptación condicionada.** EQ-05 a EQ-08, DEC-MIG-002/003/018, RN-MOD-018, MOD-057 y CA-12/18/19/23/24 → [balance, compatibilidad y cierre](migracion/etapa-4-5-modelos-local.md), [spec](modulo-modelos-activos/spec.md), [tareas](modulo-modelos-activos/tareas.md), [adaptador local](../scripts/migracion/modelos.mjs), [bloques](../scripts/migracion/bloques-modelos.mjs), [pruebas](modulo-modelos-activos/pruebas.md) y [casos sintéticos](../scripts/migracion/pruebas-modelos.mjs). CA-12 integral pendiente.
+
 **4.4 · Carga puntual de Áreas.** [Mandato posterior al ensayo](migracion/etapa-4-4-areas-local.md) y CA-12/15/18/19/23/24 → [preparación y protecciones](../scripts/migracion/lote-areas.mjs), [transacción](../scripts/migracion/firestore.mjs), [pruebas](../scripts/migracion/pruebas-lote-areas.mjs), [áreas](modulo-areas/spec.md) y [contadores de Campus](modulo-campus/spec.md). El 29 de diciembre se acreditaron carga, integridad, revisión visual y [cierre](migracion/etapa-4-4-areas-local.md). Permiso agotado. CA-12 integral pendiente.
 
 **4.4 · Antecedente de ensayo local.** [Decisiones territoriales y CA-15](migracion/etapa-4-4-areas-local.md) → [spec](modulo-areas/spec.md), [tareas](modulo-areas/tareas.md), [adaptador sin red](../scripts/migracion/areas.mjs), [pruebas](modulo-areas/pruebas.md) y [casos sintéticos](../scripts/migracion/pruebas-areas.mjs). El ensayo inicial fue de solo lectura.
@@ -134,7 +136,7 @@ La rama `fix/cross-spawn-windows` parte de `main` en `cb2c3a5`. El commit verifi
 | Layout privado     | RN-LAY-001–013  | Navegación y revocación derivadas del registro         | LAY-001–LAY-033                    |
 | Categorías         | RN-CAT-001–012  | Autorización granular y piloto de primera apertura     | CAT-001–CAT-030                    |
 | Fabricantes        | RN-FAB-001–012  | Base y autorización granular implementadas             | FAB-001–FAB-026                    |
-| Modelos de activos | RN-MOD-001–031  | Base, autorización y limpieza por lotes implementadas  | MOD-001–MOD-066                    |
+| Modelos de activos | RN-MOD-001–031  | Base, autorización, limpieza y totales por catálogo    | MOD-001–MOD-067                    |
 | Permisos           | RN-PER-001–026  | Autorización y revocación funcional implementadas      | Cubiertos por criterios de módulos |
 | Campus             | RN-CAM-001–017  | Base y permiso funcional implementados                 | CAM-001–CAM-041                    |
 | Activos            | RN-ACT-001–015  | Apertura, consulta por área, custodia y caché          | ACT-001–ACT-025                    |
@@ -237,6 +239,8 @@ CAL-010 vincula la [selección de modalidad de CI](calidad/spec.md#cal-010--vali
 RN-MOD-021 y RN-MOD-022 · [AUD-CAL-001 y MOD-036](modulo-modelos-activos/pruebas.md#aud-cal-001-y-mod-036--21-de-diciembre-de-2026). La regresión de sustituciones concurrentes se ejecuta en `test:emulators` junto a MOD-037, MOD-038 y MOD-063. Se conservan SEC-034 y SEC-043 y el límite de ADR-005.
 
 MOD-064 a MOD-066 cubren autorización y listado con mínimo cero, carga de opciones al abrir el formulario y descarte de respuestas tardías. [Pruebas de Modelos](modulo-modelos-activos/pruebas.md#primera-fila-desde-dashboard).
+
+[MOD-067](modulo-modelos-activos/pruebas.md#mod-067--totales-y-continuidad-del-listado) amplía RN-MOD-018 con el total agregado, los rangos del paginador compartido y el recorrido por cursor. Se comprobó en staging. La verificación local está vinculada a `1d36d92`.
 
 CAM-040 y CAM-041 cubren el permiso canónico, la reutilización del token, la ruta de Hosting y el arranque con mínimo cero. [Pruebas de Campus](modulo-campus/pruebas.md#primera-apertura-desde-dashboard).
 

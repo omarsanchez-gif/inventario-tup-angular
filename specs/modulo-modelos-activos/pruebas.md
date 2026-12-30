@@ -1,5 +1,36 @@
 # Pruebas: Modelos de activos
 
+- MOD-067: comprobar el total al abrir el catálogo, navegación sin recuento en continuaciones, página final parcial, descarte al cambiar consulta o sesión, permisos y búsqueda con tramos vacíos. <!-- trace:required -->
+
+## MOD-067 · Totales y continuidad del listado
+
+El 29 de diciembre de 2026 se contrastaron por separado la rama local y el paquete construido a partir de la versión de staging de 4.5. Las suites se solapan y sus resultados se informan por separado.
+
+| Conjunto           | Angular | Functions | Firestore emulado |
+| ------------------ | ------: | --------: | ----------------: |
+| Rama local         |      41 |        12 |                 6 |
+| Paquete de staging |      39 |        12 |                 4 |
+
+Todas aprobaron. En la rama, el primer arranque de los cinco procesos de Vitest de Angular agotó el tiempo sin ejecutar casos. La repetición fuera del entorno restringido terminó sin errores. Pasaron ESLint de los archivos afectados, tipos, control visual, compilaciones de Functions y staging y los ocho casos de trazabilidad y permisos.
+
+El emulador contrastó los totales y la continuidad en 499, 500, 501, 736, 737 y 1.000 registros, incluido el caso con un modelo inactivo. La prueba unitaria comprueba que una continuación, un cursor inválido y un acceso denegado no disparen un nuevo agregado. El listado verifica la revisión también después del agregado y descarta el resultado si cambió.
+
+En [Modelos de activos](https://inventario-stg.web.app/configuraciones/modelos-activos) se publicó a las 17:39 de Cancún la versión de Hosting `1311df034f77f498` tras actualizar exclusivamente la función `listAssetModels` a `listassetmodels-00011-vad`. El rechazo anónimo fue HTTP 401 antes y después de publicar la interfaz. Mínimo cero, reglas, índices revisados, configuración de Hosting y otras 49 funciones sin cambios. Se reanudaron 20 archivos pendientes tras una espera agotada en la carga. Se verificaron 37 archivos propios y dos reservados antes de activar la versión y se cotejaron los 37 propios desde el dominio público.
+
+| Comprobación visual con sesión institucional | Resultado                                                                                                                                                                                                                                             |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primera página y avance                      | Mostrando 1–10 de 736 resultado(s) y Página 1 de 74. Después 11–20 y Página 2 de 74.                                                                                                                                                                  |
+| Recorrido íntegro                            | Cada rango y número de página coincidió. Se vieron 736 filas distintas en 74 páginas, con la misma huella comparativa de campos visibles que en 4.5. La página 51 mostró 501–510.                                                                     |
+| Última página y retroceso                    | 731–736 de 736 y Página 74 de 74 con Siguiente deshabilitado. Al retroceder se mostró 721–730.                                                                                                                                                        |
+| Búsqueda progresiva                          | El primer tramo vacío permitió continuar hasta la única coincidencia de un modelo de la última página en el tramo 15. Un filtro por categoría mostró tres resultados en el primer tramo. El volumen del catálogo completo se identificó por separado. |
+| Limpiar y recargar                           | Se restablecieron el primer rango y el total de páginas. Anterior deshabilitado y Siguiente disponible.                                                                                                                                               |
+
+El expediente local `4.5-Modelos-total` conserva las huellas del paquete, los recibos, el cotejo visual y el retorno a Hosting `d21666ec9b5cf732` y la fuente de `listassetmodels-00010-gos`. El 30 de diciembre se acreditó MOD-067 sobre `1d36d92` en local con la misma cobertura de la rama y las 23 pruebas del adaptador. El hash de integración no sustituye la evidencia del paquete aislado publicado el día anterior.
+
+## Antecedentes de capacidad y migración
+
+4.5 · [Pruebas del adaptador](../../scripts/migracion/pruebas-modelos.mjs) y de los [bloques](../../scripts/migracion/bloques-modelos.mjs). Cubren validación canónica, reserva e ID alterados, colisiones, corte parcial, rechazo de recibos incompletos y reconocimiento de parejas. El [registro de 4.5](../migracion/etapa-4-5-modelos-local.md) separa el laboratorio de recuperación, la reproducción local del error histórico y la verificación posterior en staging. El 29 de diciembre, el paquete aislado aprobó 37 pruebas Angular, 6 de Functions y 4 del emulador, con denegación de acceso, umbrales, concurrencia y selección. El ensayo de la transacción final pasó con pérdida de acuse y reversión. Se verificaron 736 identidades en ambas rutas, filtros, selección, recarga, reingreso y rechazo anónimo. Los recibos, controles de integridad y matriz por bien permanecen fuera del repositorio.
+
 CA-19 · [Prueba local A/B](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181) de recorrido completo, homónimos y selección más allá de la primera página en ambos formularios.
 
 CA-19 · `asset-models-firestore.spec.ts` recorre los cortes, comprueba la última ficha, unicidad, bajas y revocación. `asset-models.facade.spec.ts` controla carreras entre filtros y navegación. [Evidencia sintética](../migracion/etapa-3-3.md).

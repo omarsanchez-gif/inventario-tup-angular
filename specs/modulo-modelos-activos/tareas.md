@@ -1,5 +1,14 @@
 # Tareas: Modelos de activos
 
+- [x] MOD-067 · Mostrar el rango y los totales del catálogo por agregación, preservar la búsqueda progresiva y verificar los extremos en staging.
+
+- [x] 4.5 · [Conciliar Modelos](../migracion/etapa-4-5-modelos-local.md) y ensayar en memoria con el validador vigente y un corte de solo lectura.
+- [x] 4.5 · Aplicar las once decisiones al ensayo R2 y contrastar los vínculos por ID de bien.
+- [x] 4.5 · Resolver los dos casos por bien y conservar las excepciones históricas.
+- [x] 4.5 · Cotejar el destino de solo lectura, cifrar el punto del lote y ensayar por bloques, interrupción, repetición y reversión en aislamiento.
+- [x] 4.5 · Acreditar capacidad de la versión desplegada, aislamiento y retorno. Renovar el expediente exacto y obtener la aprobación de ventana antes de cualquier escritura.
+- [x] 4.5 · Incorporar, conciliar, verificar la interfaz y efectos en staging y obtener aceptación expresa.
+
 - [x] 3.3.7 · Completar la [validación A/B](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181) de selección por ID, búsqueda progresiva y paginación hasta 2.000 modelos.
 
 - [x] 3.3.1 · Aplicar RN-MOD-018 en servidor, administración y selección de Activos. [Alcance](../migracion/etapa-3-3.md).

@@ -511,6 +511,14 @@
       "criteria": ["CAM-040", "CAM-041"]
     },
     {
+      "id": "modelos-45-local-1d36d92",
+      "sha": "1d36d9214971d77ed7aadb152ca5c58d23718ccf",
+      "status": "passed",
+      "command": "npm run functions:build, node --test scripts/migracion/pruebas-modelos.mjs, Vitest admin-asset-models y asset-model-images, ng test de asset-models, inventory y pagination, Firestore Emulator con asset-models-firestore.spec.ts, npm run lint:visual y npm run build:staging",
+      "result": "MOD-067 aprobado en el commit local. Agregación autorizada, continuidad sin recuento, rechazo de revisión obsoleta, descarte por cambio de consulta o sesión, rango inicial, página final y tramos vacíos. La verificación anterior de staging corresponde a un paquete acotado.",
+      "criteria": ["MOD-067"]
+    },
+    {
       "id": "modelos-staging-df132e7",
       "sha": "df132e7b52c3e4374acc899f9ddb064fded5a5be",
       "status": "passed",
@@ -2213,6 +2221,18 @@
       "tests": ["src/app/features/asset-models/asset-models-page/asset-models-page.spec.ts"],
       "state": "deployed-staging",
       "evidenceId": "modelos-staging-df132e7"
+    },
+    {
+      "requirement": "RN-MOD-018",
+      "criterion": "MOD-067",
+      "verification": "automated",
+      "tests": [
+        "functions/src/admin-asset-models.spec.ts",
+        "src/app/features/asset-models/state/asset-models.facade.spec.ts",
+        "src/app/features/asset-models/asset-models-page/asset-models-page.spec.ts"
+      ],
+      "state": "verified-local",
+      "evidenceId": "modelos-45-local-1d36d92"
     },
     {
       "requirement": "RN-PER-023",
