@@ -43,18 +43,20 @@ export function modelWindow(raw: unknown, scope: unknown) {
       invalid();
     after = [cursor[0], cursor[1]];
   }
-  const size = term ? 50 : 10;
+  const size = 10;
+  const cursorFor = (key: ModelKey) => [...key, binding(key)] as const;
   return {
     after,
+    term,
+    cursor: cursorFor,
     limit: size + 1,
-    page<T>(rows: readonly T[], key: (row: T) => ModelKey, searchable: (row: T) => string | null) {
+    page<T>(rows: readonly T[], key: (row: T) => ModelKey, eligible: (row: T) => boolean) {
       const items: T[] = [];
       let next: readonly [string, string, string] | null = null;
       for (const [i, row] of rows.entries()) {
-        const value = searchable(row);
-        if (value !== null && (!term || foldModel(value).includes(term))) items.push(row);
+        if (eligible(row)) items.push(row);
         if (items.length === 10 || i + 1 === size) {
-          if (i + 1 < rows.length) next = [...key(row), binding(key(row))];
+          if (i + 1 < rows.length) next = cursorFor(key(row));
           break;
         }
       }

@@ -278,7 +278,8 @@ emulatorSuite('asset models repositories and rules', () => {
       }
       return found;
     }
-    await fill(expected.size + 1, 499);
+    const seeded = expected.size;
+    await fill(seeded + 1, 499);
     await walk(499);
     expected.add(await models.create(adminUid, draft(500)));
     await walk(500);
@@ -299,6 +300,55 @@ emulatorSuite('asset models repositories and rules', () => {
     await walk(736);
     expect(await walk(736, 'unico')).toEqual([last]);
     expect(await walk(736, 'inexistente')).toEqual([]);
+    // MOD-069 · the first response includes distant matches and exact filtered totals.
+    expect(await page(null, ' ÚNICO ')).toMatchObject({
+      matchTotal: 1,
+      next: null,
+      items: [{ documentId: last }],
+    });
+    expect(await page(null, 'inexistente')).toMatchObject({ matchTotal: 0, next: null, items: [] });
+    const sparse = await page(null, '36');
+    expect(sparse.items.length).toBe(10);
+    expect(sparse.next).toBeTruthy();
+    const allSparse = await walk(736, '36');
+    expect(sparse.matchTotal).toBe(allSparse.length);
+    expect(new Set(allSparse).size).toBe(allSparse.length);
+    await expect(page(sparse.next, 'otra')).rejects.toMatchObject({ code: 'invalid-argument' });
+    expect((await page(null, 'marca')).matchTotal).toBe(736 - seeded);
+    const choose = (
+      query: string,
+      selected?: string,
+      cursor: readonly string[] | null = null,
+      context = 'create',
+    ) =>
+      firestore.runTransaction(
+        (tx) => inventoryModels(firestore, tx, null, [context], { query, cursor }, selected),
+        { readOnly: true },
+      );
+    expect(await choose('n736')).toMatchObject({
+      modelMatches: 1,
+      next: null,
+      modelos: [{ id: last }],
+    });
+    expect(await choose('unico')).toMatchObject({ modelMatches: 0, next: null, modelos: [] });
+    expect(await choose('n2', last, null, 'edit')).toMatchObject({
+      modelos: expect.arrayContaining([expect.objectContaining({ id: last })]),
+    });
+    expect(await choose('sin coincidencias', last, null, 'edit')).toMatchObject({
+      modelMatches: 0,
+      next: null,
+      modelos: [{ id: last }],
+    });
+    const eligible = await choose('marca');
+    expect(eligible.modelMatches).toBe(735 - seeded);
+    expect(eligible.modelos).toHaveLength(10);
+    expect(eligible.modelos.some((m) => m.modeloNo === 'N2')).toBe(false);
+    expect(eligible.next).toBeTruthy();
+    await expect(choose('marca', last, eligible.next, 'edit')).rejects.toMatchObject({
+      code: 'invalid-argument',
+    });
+    const more = await choose('marca', undefined, eligible.next);
+    expect(new Set([...more.modelos, ...eligible.modelos].map((m) => m.id)).size).toBe(20);
     const head = await page();
     expect(await page()).toEqual(head);
     await expect(page(head.next, 'otra')).rejects.toMatchObject({ code: 'invalid-argument' });
@@ -307,8 +357,12 @@ emulatorSuite('asset models repositories and rules', () => {
       firestore.runTransaction((tx) => inventoryModels(firestore, tx, null, ['edit'], {}, last));
     expect((await select()).modelos[0]?.id).toBe(last);
     await models.update(adminUid, { ...draft(736), documentId: last, notas: 'Actualizado' });
+    expect((await page(null, 'único')).matchTotal).toBe(0);
+    expect((await page(null, 'actualizado')).matchTotal).toBe(1);
+    await expect(page(sparse.next, '36')).rejects.toMatchObject({ code: 'invalid-argument' });
     await models.setStatus(adminUid, last, false);
     expect((await page()).catalogTotal).toBe(736);
+    expect(await choose('n736')).toMatchObject({ modelMatches: 0, next: null, modelos: [] });
     expect((await select()).modeloAnterior).toBe(draft(736).nombre);
     await models.setStatus(adminUid, last, true);
     expected.add(await models.create(adminUid, draft(737)));
@@ -367,6 +421,19 @@ emulatorSuite('asset models repositories and rules', () => {
       if (!('items' in first)) throw Error();
       expect(first.items).toHaveLength(10);
       expect(first.items.every((row) => row.area === 'room-A')).toBe(true);
+    }
+    for (const [view, search, expectedId] of [
+      ['activo', '3149', 'room-A-3149'],
+      ['historico', '3499', 'room-A-3499'],
+    ] as const) {
+      expect(
+        await consultInventory(firestore, identity, {
+          operation: 'list',
+          view,
+          search,
+          pageSize: 10,
+        }),
+      ).toMatchObject({ total: 1, next: null, items: [{ id: expectedId }] });
     }
     const stamp = performance.now();
     const position = ['room-a-3147', 'room-A-3147'];

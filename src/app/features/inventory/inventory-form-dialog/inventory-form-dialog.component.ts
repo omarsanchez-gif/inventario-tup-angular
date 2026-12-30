@@ -6,6 +6,7 @@ import {
   input,
   OnInit,
   output,
+  signal,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AppDialog } from '../../../shared/ui/dialog/app-dialog';
@@ -50,14 +51,18 @@ export class InventoryFormDialogComponent implements OnInit {
   private readonly destroy = inject(DestroyRef);
   private timer?: ReturnType<typeof setTimeout>;
   protected term = '';
+  protected readonly waiting = signal(false);
   protected searchModels(term: string, more = false) {
     clearTimeout(this.timer);
     this.state.cancelSearch();
     this.term = term;
     const cursor = more ? (this.options?.next ?? null) : null;
-    const run = () =>
+    this.waiting.set(!more && !!term.trim());
+    const run = () => {
+      this.waiting.set(false);
       void this.state.findModels(this.assetId(), term, cursor, this.form.controls.modeloId.value);
-    if (more || !term) run();
+    };
+    if (more || !term.trim()) run();
     else this.timer = setTimeout(run, 300);
   }
   ngOnInit() {

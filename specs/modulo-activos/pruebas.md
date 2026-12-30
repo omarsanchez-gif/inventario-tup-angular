@@ -1,5 +1,7 @@
 # Activos individuales · pruebas propuestas
 
+MOD-069 · Alta y edición. Probar coincidencias tardías, selección preservada fuera del filtro, ausencia de coincidencias, exclusión de inactivos y de notas, separación de contextos y alcance territorial del listado. [Resultados compartidos](../modulo-modelos-activos/pruebas.md#mod-069--búsqueda-global).
+
 CA-08, CA-20 y CA-21 · [Prueba local A/B](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181) de IDs, contadores, caché, selección, entrega, traslado, devolución y alcance tras revocar permisos.
 
 3.3.4–5 · Validar ocho recorridos, competencia, fechas y reintentos. [Casos CA-06 y CA-20](../migracion/etapa-3-3.md) en `users-emulator.spec.ts`.

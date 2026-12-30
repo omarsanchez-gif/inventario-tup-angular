@@ -37,7 +37,12 @@ export class InventoryEditFacade {
       const saved = current.modelos.find((m) => m.id === selected);
       const modelos = [...result.modelos];
       if (saved && !modelos.some((m) => m.id === selected)) modelos.unshift(saved);
-      this.options.set({ ...current, modelos, next: result.next });
+      this.options.set({
+        ...current,
+        modelos,
+        next: result.next,
+        modelMatches: result.modelMatches,
+      });
     } catch (error) {
       if (generation === this.requestNumber && this.current()) {
         this.error.set('Vuelva a abrir la ficha para consultar los modelos.');

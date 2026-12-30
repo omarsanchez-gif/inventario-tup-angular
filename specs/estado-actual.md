@@ -1,5 +1,33 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Integración de Fotografías 4.6 y de la búsqueda global
+
+Sistemas autorizó integrar [MOD-068](migracion/etapa-4-6-fotografias-local.md) y [MOD-069](modulo-modelos-activos/pruebas.md#mod-069--búsqueda-global) por desarrollo y después por main. El alcance abarca el adaptador en memoria, el coordinador de fotografías, la búsqueda en servidor, las dos interfaces, sus pruebas y especificaciones. Quedan fuera los archivos institucionales, las matrices, el transporte de destino y los expedientes privados.
+
+La revisión previa acreditó los 15 [casos sintéticos de fotografías](../scripts/migracion/pruebas-fotografias.mjs) y cotejó las 20 huellas locales de la búsqueda con las registradas durante su validación. Las ejecuciones de GitHub Actions de cada PR y de cada integración se identifican por SHA en GitHub y en el informe externo de integración. La entrega puntual de staging sigue siendo independiente. La autorización para integrar no habilita otro despliegue, cargas ni el inicio de 4.7.
+
+## MOD-069 · Búsqueda global de modelos · 30 de diciembre de 2026
+
+Ajuste puntual posterior al cierre de 4.6 en [Modelos](https://inventario-stg.web.app/configuraciones/modelos-activos) y en los selectores de [Activos](https://inventario-stg.web.app/activos). El filtro «mouse» muestra tres resultados en la primera página. [Resultados, versiones, alcance y retorno](modulo-modelos-activos/pruebas.md#mod-069--búsqueda-global). Sin carga de datos ni inicio de 4.7. La autorización de despliegue se consumió en esta intervención. CA-12 integral sigue pendiente.
+
+## 4.6 · Fotografías de modelos · Cierre oficial del 30 de diciembre de 2026
+
+[Balance y aceptación condicionada de 4.6](migracion/etapa-4-6-fotografias-local.md) y [MOD-068](modulo-modelos-activos/pruebas.md). Se incorporaron 279 fotos en doce grupos y se comprobaron las 74 páginas de staging. La segunda pasada no generó altas ni escrituras. Se agotó la autorización puntual, incluida la excepción de lectura privada para derivados. Sigue pendiente CA-12 integral. Sin migración de activos, fotografías individuales ni inicio de 4.7.
+
+## Antecedente · Compatibilidad publicada y primera unidad en conciliación
+
+Se desplegaron solo las cuatro Functions de imágenes de Modelos y Hosting en staging tras la ratificación del 30 de diciembre. La verificación visual de la primera fotografía institucional detectó un fallo de lectura de los derivados. La incorporación quedó pausada antes de la segunda unidad, sin eliminar registros. Véase [ejecución de 4.6](migracion/etapa-4-6-fotografias-local.md). Continúan pendientes el cierre y CA-12 integral. 4.7 no se inició.
+
+## Antecedente · Preparación de la incorporación del 30 de diciembre
+
+La [propuesta de fotografías](migracion/etapa-4-6-fotografias-local.md) fue conciliada tras la elección institucional. Pasaron el ensayo aislado de las 279 fotos, la segunda pasada sin cambios y el retorno de la copia protegida. La intervención de compatibilidad fue autorizada por Sistemas y bloqueada por la revisión automática antes de ejecutarse. Continúan pendientes la publicación en staging, las comprobaciones de destino, el consentimiento del conjunto exacto y la incorporación. No hay cierre ni inicio de 4.7. CA-12 integral sigue pendiente.
+
+## Antecedente · Integración de 4.5 y ensayo de 4.6
+
+El [PR 219](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/219) integró Modelos en [desarrollo 9d31887](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/52769879914). El [PR 220](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/220) lo promovió a [main 81eb0ed](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/52772697415). Pasaron ambas integraciones y los dos PR. Árbol idéntico en las dos ramas. El cotejo posterior de solo lectura confirmó que la entrega puntual de 4.5 en staging no acredita toda la funcionalidad de main. Se conserva la observación sobre búsquedas por tramos de Modelos.
+
+[4.6 Fotografías](migracion/etapa-4-6-fotografias-local.md) está en revisión privada tras el ensayo local. La escritura de tres objetos y su recuperación siguen sin acreditarse en el entorno. Sin publicación de 4.6, despliegues ni carga de imágenes. CA-12 integral pendiente. 4.7 no iniciada. Los apartados siguientes describen sus cortes originales.
+
 ## Modelos · Totales del listado en staging
 
 El 29 de diciembre de 2026 se publicó y comprobó [MOD-067](modulo-modelos-activos/pruebas.md#mod-067--totales-y-continuidad-del-listado). La navegación muestra el rango, los 736 registros y las 74 páginas con un agregado por inicio de consulta y continuidad por cursor. Al buscar se distinguen las coincidencias por tramo del volumen del catálogo. Se mantiene el cierre de 4.5. Este corte documenta la entrega de 4.5 para integración. No autoriza la fase siguiente.

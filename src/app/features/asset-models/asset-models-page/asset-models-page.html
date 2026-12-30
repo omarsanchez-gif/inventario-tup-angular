@@ -281,19 +281,25 @@
   </div>
 
   @if (assetModels.loading()) {
-    <p role="status">Cargando modelos de activos…</p>
+    <p role="status">
+      {{
+        assetModels.query().trim()
+          ? 'Buscando en todo el catálogo…'
+          : 'Cargando modelos de activos…'
+      }}
+    </p>
   } @else if (assetModels.filteredModels().length === 0) {
-    <div class="card empty-state">
-      <h2>
-        {{
-          assetModels.hasNext()
-            ? 'Sin coincidencias en este tramo. Continúe con la página siguiente.'
-            : assetModels.query()
-              ? 'No se encontraron modelos en este tramo'
+    @if (!assetModels.error()) {
+      <div class="card empty-state" role="status">
+        <h2>
+          {{
+            assetModels.query().trim()
+              ? 'No se encontraron modelos que coincidan con la búsqueda'
               : 'No hay modelos registrados'
-        }}
-      </h2>
-    </div>
+          }}
+        </h2>
+      </div>
+    }
   } @else {
     <div
       class="card data-table-region"
@@ -393,7 +399,7 @@
       </table>
     </div>
   }
-  @if (!assetModels.loading()) {
+  @if (!assetModels.loading() && (!assetModels.error() || assetModels.filteredModels().length)) {
     @let total = assetModels.catalogTotal();
     @let searching = assetModels.query().trim().length > 0;
     @if (searching && total !== null && total > 0) {
@@ -402,15 +408,11 @@
         {{ catalogPages() }} {{ catalogPages() === 1 ? 'página' : 'páginas' }}
       </p>
     }
-    @let exact = !searching && total !== null;
+    @let resultTotal = searching ? assetModels.matchTotal() : total;
     <app-pagination
-      [totalItems]="
-        searching
-          ? assetModels.filteredModels().length
-          : (total ?? assetModels.filteredModels().length)
-      "
+      [totalItems]="resultTotal ?? assetModels.filteredModels().length"
       [page]="assetModels.page()"
-      [hasNext]="exact ? null : assetModels.hasNext()"
+      [hasNext]="resultTotal !== null ? null : assetModels.hasNext()"
       [pageSize]="pageSize"
       (pageChange)="setPage($event)"
     />

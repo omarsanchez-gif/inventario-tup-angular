@@ -97,6 +97,7 @@ export interface AssetCreateCatalogs {
   placaAutomatica: boolean;
   areas: readonly AreaOption[];
   next?: readonly string[] | null;
+  modelMatches?: number | null;
   modeloAnterior?: string | null;
   modelos: readonly { id: string; nombre: string; modeloNo: string | null; fabricante: string }[];
   estados: readonly string[];
