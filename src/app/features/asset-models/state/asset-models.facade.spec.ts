@@ -33,6 +33,34 @@ const model: InventoryAssetModel = {
 };
 
 describe('AssetModelsFacade save recovery', () => {
+  it('MOD-067 reuses the total only within the current cursor chain and session', async () => {
+    const list = vi
+      .fn()
+      .mockResolvedValueOnce({ items: [model], next: ['token'], catalogTotal: 736 })
+      .mockResolvedValueOnce({ items: [model], next: ['more'], catalogTotal: null })
+      .mockResolvedValueOnce({ items: [], next: ['search'], catalogTotal: 737 });
+    TestBed.configureTestingModule({
+      providers: [
+        AssetModelsFacade,
+        { provide: ASSET_MODELS_GATEWAY, useValue: { list } },
+        { provide: AuthFacade, useValue: { can: () => true } },
+      ],
+    });
+    const facade = TestBed.inject(AssetModelsFacade);
+    await facade.load();
+    expect(facade.catalogTotal()).toBe(736);
+    await facade.load(2);
+    expect(facade.catalogTotal()).toBe(736);
+    facade.setQuery('otro');
+    expect(facade.catalogTotal()).toBeNull();
+    await facade.load(2);
+    expect(list).toHaveBeenCalledTimes(2);
+    await facade.load();
+    expect(facade.catalogTotal()).toBe(737);
+    TestBed.inject(SessionScope).invalidate();
+    expect(facade.catalogTotal()).toBeNull();
+  });
+
   it('CA-19 ignores a superseded query and navigates a bound cursor in both directions', async () => {
     const slow = deferred<{ items: InventoryAssetModel[] }>();
     const list = vi

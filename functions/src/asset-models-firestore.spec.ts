@@ -251,6 +251,7 @@ emulatorSuite('asset models repositories and rules', () => {
       do {
         const start = performance.now();
         const result = await page(cursor, query);
+        expect(result.catalogTotal).toBe(cursor ? null : n);
         ms.push(performance.now() - start);
         bytes = Math.max(bytes, Buffer.byteLength(JSON.stringify(result)));
         expect(result.items.length).toBeLessThanOrEqual(10);
@@ -307,6 +308,7 @@ emulatorSuite('asset models repositories and rules', () => {
     expect((await select()).modelos[0]?.id).toBe(last);
     await models.update(adminUid, { ...draft(736), documentId: last, notas: 'Actualizado' });
     await models.setStatus(adminUid, last, false);
+    expect((await page()).catalogTotal).toBe(736);
     expect((await select()).modeloAnterior).toBe(draft(736).nombre);
     await models.setStatus(adminUid, last, true);
     expected.add(await models.create(adminUid, draft(737)));

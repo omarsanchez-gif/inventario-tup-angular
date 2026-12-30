@@ -15,6 +15,7 @@ function dependencies(): AssetModelImageDependencies {
     repository: {
       hasCanonicalPermission: vi.fn().mockResolvedValue(true),
       list: vi.fn(),
+      count: vi.fn(),
       listCatalogs: vi.fn(),
       create: vi.fn(),
       update: vi.fn(),

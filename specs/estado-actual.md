@@ -1,10 +1,20 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Modelos · Totales del listado en staging
+
+El 29 de diciembre de 2026 se publicó y comprobó [MOD-067](modulo-modelos-activos/pruebas.md#mod-067--totales-y-continuidad-del-listado). La navegación muestra el rango, los 736 registros y las 74 páginas con un agregado por inicio de consulta y continuidad por cursor. Al buscar se distinguen las coincidencias por tramo del volumen del catálogo. Se mantiene el cierre de 4.5. Este corte documenta la entrega de 4.5 para integración. No autoriza la fase siguiente.
+
+## 4.5 Modelos · Cierre oficial del 29 de diciembre de 2026
+
+La integración de Áreas pasó por [#217](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/217) y [#218](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/218). Actions aprobó [desarrollo 1a9d5602](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/52549589033) y [main c5189ecd](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/52552215555). Las ramas se sincronizaron con el mismo árbol.
+
+[Modelos](migracion/etapa-4-5-modelos-local.md) cerró por aceptación condicionada de Sistemas. En inventario-stg se verificaron 736 modelos y 736 reservas, incluidos cuatro preexistentes. La compatibilidad puntual reemplazó el límite del listado de 500. Se recorrieron las 74 páginas y las 74 tandas del selector. La ventana finalizó a las 17:13:49 de Cancún y la excepción se agotó. CA-12 integral sigue abierto. Al cierre de datos, la publicación en GitHub estaba pendiente. Snipe-IT sigue operativo. 4.6 no se ha iniciado.
+
 ## 4.4 Áreas · Cerrada el 29 de diciembre de 2026
 
 Se integró el mecanismo de 4.3 mediante [#215](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/215) y [#216](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/216). [Desarrollo fb428ef](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/52390957542) y [main aa34adf](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/52393475477) aprobaron la validación integral y coinciden en contenido. Sin repetir la carga ni desplegar.
 
-Se cumplió la [aceptación condicionada de Áreas](migracion/etapa-4-4-areas-local.md). Una sola transacción en staging incorporó 27 áreas y 27 reservas y actualizó dos contadores. Se conservaron dos áreas y se verificaron 29 activas en las tres páginas, 17 en TUP y 12 en FCS. La excepción caducó. CA-12 integral sigue abierto. Snipe-IT conserva la operación exclusiva. El mandato posterior autoriza integrar únicamente el mecanismo y la documentación de 4.4 sin repetir la operación ni desplegar. 4.5 sigue sin iniciar.
+Se cumplió la [aceptación condicionada de Áreas](migracion/etapa-4-4-areas-local.md). Una sola transacción en staging incorporó 27 áreas y 27 reservas y actualizó dos contadores. Se conservaron dos áreas y se verificaron 29 activas en las tres páginas, 17 en TUP y 12 en FCS. La excepción caducó. CA-12 integral sigue abierto. Snipe-IT conserva la operación exclusiva. La integración posterior de Áreas no repitió la carga ni desplegó.
 
 ## 4.3 Fabricantes · Cerrada el 28 de diciembre de 2026
 

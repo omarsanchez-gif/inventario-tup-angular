@@ -53,7 +53,7 @@ Se admite fraccionar la ejecución si se conservan los vínculos entre lotes, in
 
 **Parcialmente resuelta.** Categorías, fabricantes y modelos están incluidos en el alcance total, también los relacionados con archivados. No se infiere permiso para descartar entradas sin uso.
 
-La inclusión ya está decidida. Queda pendiente la habilitación de entradas sin referencias o inactivas para nuevas altas.
+En [4.5 R2](etapa-4-5-modelos-local.md) se incorporaron activos los 16 modelos aptos sin uso del corte. Los cuatro restantes son dos alias y dos marcadores preservados. No se resuelve aquí la habilitación general de otros catálogos.
 
 - **A.** Mantener inactivas las referencias inactivas y someter a revisión las que carecen de evidencia. Evita reactivar conceptos obsoletos, pero exige revisión antes de volver a usarlos.
 - **B.** Revalidar y habilitar antes de abrir todas las entradas que aún sean utilizables. Amplía las opciones, requiere más trabajo y podría reactivar duplicados.
@@ -199,9 +199,9 @@ La plantilla puede presentar otra moneda. La resolución debe preservar el impor
 
 ### DEC-MIG-018 · ¿Qué crecimiento se debe reservar en cada catálogo?
 
-**Parcialmente resuelta.** Sistemas reporta 6.000–7.000 activos incluidos los archivados, 736 modelos y 50 usuarios. La extracción futura deberá validarlo. Queda aprobada como indispensable la corrección del límite de Modelos antes de migrar. Falta fijar el margen de crecimiento.
+**Parcialmente resuelta.** Sistemas reporta 6.000–7.000 activos incluidos los archivados, 736 modelos y 50 usuarios. El [ensayo de Modelos](etapa-4-5-modelos-local.md) confirmó 736 vigentes en origen. Sistemas adoptó 1.000 como volumen de planificación de Modelos, con margen de 264 sobre la proyección R2. Queda pendiente el margen de los demás catálogos.
 
-La [capacidad de Modelos](limites-catalogos.md) presenta un déficit de referencia de 236 frente a los 500 admitidos. La cifra de personas de origen no determina el saldo tras preservar los perfiles de TUP.
+El [diagnóstico de 3.1](limites-catalogos.md) registraba un déficit de 236 frente al antiguo límite de 500. La paginación posterior se probó localmente. El control de capacidad de 4.5 se acreditó para su lote. Las cargas posteriores requieren su propia validación. La cifra de personas de origen no determina el saldo tras preservar los perfiles de TUP.
 
 - **A.** Reservar el crecimiento estimado de los próximos doce meses por entidad. Permite operar tras el corte, requiere proyección y puede quedarse corto.
 - **B.** Fijar una reserva porcentual institucional por catálogo. Es sencilla, puede sobredimensionar unos y agotar otros.

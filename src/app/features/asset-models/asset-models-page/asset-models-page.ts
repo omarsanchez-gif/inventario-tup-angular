@@ -85,6 +85,9 @@ export class AssetModelsPage implements OnDestroy {
     if (!this.auth.authorized()) this.stopThumbnailRefreshCycle();
   });
   protected readonly pageSize = 10;
+  protected readonly catalogPages = computed(() =>
+    Math.ceil((this.assetModels.catalogTotal() ?? 0) / this.pageSize),
+  );
   private searchTimer?: ReturnType<typeof setTimeout>;
   protected readonly currentModel = computed(
     () => this.assetModels.models().find((item) => item.documentId === this.editingId()) ?? null,
