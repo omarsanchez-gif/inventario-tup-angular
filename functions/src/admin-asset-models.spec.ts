@@ -37,6 +37,7 @@ function dependencies(items: readonly ManagedAssetModel[] = []): AdminAssetModel
     repository: {
       hasCanonicalPermission: vi.fn().mockResolvedValue(true),
       list: vi.fn().mockResolvedValue(items),
+      count: vi.fn().mockResolvedValue(items.length),
       listCatalogs: vi.fn().mockResolvedValue({
         categorias: [{ documentId: 'category-1', nombre: 'Laptops' }],
         fabricantes: [{ documentId: 'manufacturer-1', nombre: 'Dell' }],
@@ -62,11 +63,33 @@ describe('admin asset models', () => {
       functionalCode: 'permission-denied',
     });
 
+    expect(deps.repository.count).not.toHaveBeenCalled();
     const allowed = dependencies();
     await expect(
       listAssetModels({ uid: 'user', authorized: true, role: 'usuario' }, allowed),
     ).resolves.toMatchObject({ total: 0 });
     expect(allowed.repository.hasCanonicalPermission).toHaveBeenCalledWith('user', 'ver');
+  });
+
+  it('MOD-067 counts only the first window after authorization and rejects revision races', async () => {
+    const deps = dependencies(Array.from({ length: 11 }, (_, i) => assetModel(i)));
+    const count = vi.fn().mockResolvedValue(736);
+    deps.repository.count = count;
+    const first = await listAssetModels(admin, deps);
+    expect(first).toMatchObject({ total: 10, catalogTotal: 736 });
+    expect(deps.repository.list).toHaveBeenCalledWith(11, undefined);
+    expect(first.next).not.toBeNull();
+    const second = await listAssetModels(admin, deps, { cursor: first.next });
+    expect(second.catalogTotal).toBeNull();
+    expect(count).toHaveBeenCalledTimes(1);
+    await expect(
+      listAssetModels(admin, deps, { cursor: first.next, query: 'otro' }),
+    ).rejects.toMatchObject({ code: 'invalid-argument' });
+    expect(count).toHaveBeenCalledTimes(1);
+    deps.repository.revision = vi.fn().mockResolvedValueOnce(1).mockResolvedValueOnce(2);
+    await expect(listAssetModels(admin, deps)).rejects.toMatchObject({
+      functionalCode: 'asset-model-cursor-stale',
+    });
   });
 
   it('normalizes identity fields and sends only the declared draft', async () => {

@@ -173,6 +173,7 @@ async function validateCatalog(
 
 export function createAdminAssetModelsRepository(firestore: Firestore): AdminAssetModelsRepository {
   const models = firestore.collection('modelos_activos');
+  const ordered = models.orderBy('nombreNormalizado').orderBy(FieldPath.documentId());
   const revision = firestore.doc(modelRevision);
   const invalidate = (tx: Transaction) =>
     tx.set(revision, { version: FieldValue.increment(1) }, { merge: true });
@@ -195,9 +196,11 @@ export function createAdminAssetModelsRepository(firestore: Firestore): AdminAss
     async revision() {
       return (await revision.get()).get('version') ?? 0;
     },
+    async count() {
+      return (await ordered.count().get()).data().count;
+    },
     async list(limit, after) {
-      let query = models.orderBy('nombreNormalizado').orderBy(FieldPath.documentId());
-      if (after) query = query.startAfter(...after);
+      const query = after ? ordered.startAfter(...after) : ordered;
       const snapshot = await query.limit(limit).get();
       const raws = snapshot.docs.map((document) => rawModel(document.id, document.data()));
       const references = new Map<string, DocumentReference>();

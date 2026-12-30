@@ -15,6 +15,7 @@ export interface AssetModelUpdate extends AssetModelDraft {
 }
 
 export interface AssetModelsListResult {
+  readonly catalogTotal?: number | null;
   readonly items: readonly InventoryAssetModel[];
   readonly next: readonly string[] | null;
 }

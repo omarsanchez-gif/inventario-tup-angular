@@ -394,10 +394,23 @@
     </div>
   }
   @if (!assetModels.loading()) {
+    @let total = assetModels.catalogTotal();
+    @let searching = assetModels.query().trim().length > 0;
+    @if (searching && total !== null && total > 0) {
+      <p>
+        Catálogo completo · {{ total }} {{ total === 1 ? 'modelo' : 'modelos' }} en
+        {{ catalogPages() }} {{ catalogPages() === 1 ? 'página' : 'páginas' }}
+      </p>
+    }
+    @let exact = !searching && total !== null;
     <app-pagination
-      [totalItems]="assetModels.filteredModels().length"
+      [totalItems]="
+        searching
+          ? assetModels.filteredModels().length
+          : (total ?? assetModels.filteredModels().length)
+      "
       [page]="assetModels.page()"
-      [hasNext]="assetModels.hasNext()"
+      [hasNext]="exact ? null : assetModels.hasNext()"
       [pageSize]="pageSize"
       (pageChange)="setPage($event)"
     />

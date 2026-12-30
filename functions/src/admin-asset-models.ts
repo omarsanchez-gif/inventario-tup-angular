@@ -63,6 +63,7 @@ export interface AssetModelCatalogs {
 export interface AdminAssetModelsRepository {
   hasCanonicalPermission(uid: string, action: PermissionAction): Promise<boolean>;
   revision?(): Promise<number>;
+  count(): Promise<number>;
   list(limit: number, after?: ModelKey): Promise<readonly ManagedAssetModel[]>;
   listCatalogs(): Promise<AssetModelCatalogs>;
   create(requesterUid: string, input: AssetModelDraft): Promise<string>;
@@ -222,7 +223,10 @@ export async function listAssetModels(
   const repository = dependencies.repository;
   const revision = await repository.revision?.();
   const window = modelWindow(raw, [caller.uid, caller.role, revision]);
-  const models = await repository.list(window.limit, window.after);
+  const [models, catalogTotal] = await Promise.all([
+    repository.list(window.limit, window.after),
+    window.after ? null : repository.count(),
+  ]);
   if (repository.revision && revision !== (await repository.revision()))
     throw new AdminAssetModelsError(
       'asset-model-cursor-stale',
@@ -260,7 +264,7 @@ export async function listAssetModels(
     fechaCreacion: model.fechaCreacion,
     fechaActualizacion: model.fechaActualizacion,
   }));
-  return { items, total: items.length, next: page.next };
+  return { items, total: items.length, next: page.next, catalogTotal };
 }
 
 export async function getAssetModelCatalogs(

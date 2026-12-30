@@ -1,5 +1,7 @@
 # Spec: Modelos de activos
 
+En [4.5](../migracion/etapa-4-5-modelos-local.md) validar referencias institucionales activas antes de calcular la clave por fabricante y número o, en ausencia de número, nombre. Conservar bajas e ID sin uso. Tratar por bien las fichas mixtas. Excluir las pruebas confirmadas del saldo institucional y evaluar su modelo por separado. Preservar vínculo, descripción y nota originales ante variantes contradictorias que Sistemas ordene conservar. Nunca inferir una fusión. Exigir parejas indivisibles, lectura tras un resultado incierto, protección del saldo previo y soporte desplegado de paginación y selección. El volumen de planificación es 1.000. La [compatibilidad puntual](../migracion/etapa-4-5-modelos-local.md) quedó verificada para el saldo de 736. La búsqueda progresiva recorre tramos y puede indicar que no hay coincidencias en uno de ellos con navegación disponible. No se interpreta un tramo vacío como final de la búsqueda. Una nueva carga requiere consentimiento propio.
+
 En 3.3 el volumen sintético comprobado se registra en el [expediente de capacidad](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181). La paginación debe mantener el orden de pares de nombre e ID, sin establecer otro tope global.
 
 ## Estado
@@ -151,7 +153,7 @@ Estado, identificadores, normalización, claves de unicidad, metadata de imagen 
 
 ### `listAssetModels`
 
-El listado recibe un objeto vacío. La entrada alternativa `{ operation: 'authorizeNavigation' }` solicita el perfil canónico de la sesión. Esta operación admite únicamente ese campo y delega en el mismo caso de uso que bootstrapAuthorization.
+El listado recibe un objeto vacío o `{ query, cursor }`. La entrada alternativa `{ operation: 'authorizeNavigation' }` solicita el perfil canónico de la sesión. Esta operación admite únicamente ese campo y delega en el mismo caso de uso que bootstrapAuthorization.
 
 El listado devuelve los siguientes campos.
 
@@ -170,7 +172,9 @@ items[]
   fechaActualizacion: string ISO-8601
 ```
 
-- Devuelve la colección completa ordenada por `nombreNormalizado` ascendente.
+- Ordenar por `nombreNormalizado` e ID. Conservar `total` como tamaño de la respuesta y `next` como cursor o nulo. Al abrir una consulta sin cursor, devolver también `catalogTotal` por agregación sobre la misma consulta ordenada sin límite, incluidos los inactivos. Leer en paralelo con la primera ventana después de autorizar y comprobar la revisión antes de responder.
+- Sin filtro, mostrar rango, total de registros y página actual de las totales con el paginador compartido. Reutilizar la cifra en las continuaciones. Descartarla al cambiar consulta o sesión, al perder acceso o ante error. Ante una versión sin agregado conservar la navegación por cursor.
+- Con filtro, identificar por separado el volumen del catálogo completo y las coincidencias de la página. La búsqueda por fragmentos examina hasta 50 modelos por tramo con una fila adicional para continuidad. No recorrer el catálogo automáticamente ni presentar su tamaño como total de coincidencias.
 - Resuelve Categorías y Fabricantes por lotes desde sus identificadores canónicos.
 - Devolver diez como máximo y continuidad explícita. Invalidar el cursor al cambiar consulta, identidad o revisión del catálogo. Mantener reserva transaccional de identidad sin recuento del catálogo.
 - No expone campos normalizados, hashes, rutas de Storage ni documentos de índices técnicos.
