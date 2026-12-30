@@ -36,6 +36,7 @@ function dependencies(items: readonly ManagedAssetModel[] = []): AdminAssetModel
   return {
     repository: {
       hasCanonicalPermission: vi.fn().mockResolvedValue(true),
+      search: vi.fn(),
       list: vi.fn().mockResolvedValue(items),
       count: vi.fn().mockResolvedValue(items.length),
       listCatalogs: vi.fn().mockResolvedValue({
@@ -58,12 +59,13 @@ describe('admin asset models', () => {
     const deps = dependencies();
     deps.repository.hasCanonicalPermission = vi.fn().mockResolvedValue(false);
     await expect(
-      listAssetModels({ uid: 'user', authorized: true, role: 'usuario' }, deps),
+      listAssetModels({ uid: 'user', authorized: true, role: 'usuario' }, deps, { query: 'mouse' }),
     ).rejects.toMatchObject({
       functionalCode: 'permission-denied',
     });
 
     expect(deps.repository.count).not.toHaveBeenCalled();
+    expect(deps.repository.search).not.toHaveBeenCalled();
     const allowed = dependencies();
     await expect(
       listAssetModels({ uid: 'user', authorized: true, role: 'usuario' }, allowed),

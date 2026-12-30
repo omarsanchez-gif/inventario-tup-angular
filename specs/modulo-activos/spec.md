@@ -1,5 +1,7 @@
 # Activos individuales
 
+MOD-069 · Buscar modelo automáticamente por nombre, fabricante o número en todo el catálogo elegible al crear o editar. Devolver `modelMatches` al filtrar, con el total de opciones elegibles que coinciden. Conservar aparte la selección aunque quede fuera del filtro, indicar si no hay coincidencias y ofrecer más solo si las hay. La preparación de edición usa una transacción de solo lectura. No buscar por notas privadas ni ofrecer opciones inactivas. Conservar permisos, área, versión de edición y validación al guardar. El listado de bienes conserva su búsqueda por áreas anterior a la paginación.
+
 **3.3 · Transferencias.** Se admite la revisión técnica por el mismo operador autorizado de Sistemas, con la [comprobación conjunta de permisos](../seguridad.md#decisión-institucional-de-33--22-de-diciembre-de-2026). El destino físico no concede acceso administrativo.
 
 **3.3.6 · Evidencia histórica.** La reconciliación recibe únicamente hechos acreditados del mismo bien. Debe distinguir recepción y operación, detectar discrepancias de identidad, duplicados entre lotes e intervención local y devolver una propuesta sin efectos operativos. No exponer al cliente una vía de incorporación histórica ni un selector para omitir la autorización.

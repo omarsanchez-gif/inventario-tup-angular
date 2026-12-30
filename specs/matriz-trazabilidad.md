@@ -1,5 +1,9 @@
 # Matriz de trazabilidad
 
+MOD-069 · RN-MOD-018 y RN-ACT-003 · [Modelos](modulo-modelos-activos/spec.md), [selección en Activos](modulo-activos/spec.md) y [validación](modulo-modelos-activos/pruebas.md#mod-069--búsqueda-global). Búsqueda global comprobada en staging el 30 de diciembre de 2026. [Motor compartido](../functions/src/model-search.ts), [regresión en emulador](../functions/src/asset-models-firestore.spec.ts) y [pruebas de selección](../src/app/features/inventory/model-selector.spec.ts).
+
+MOD-068 · CA-09 y CA-16 · [Plan de 4.6](migracion/etapa-4-6-fotografias-local.md) y [pruebas de Modelos](modulo-modelos-activos/pruebas.md). Incidencia de acceso privado resuelta tras ratificación. Compatibilidad y doce grupos verificados en staging. Cierre del alcance de modelos, con CA-12 integral y la aplicación a fotos individuales pendientes.
+
 **4.5 · Modelos, cierre oficial por aceptación condicionada.** EQ-05 a EQ-08, DEC-MIG-002/003/018, RN-MOD-018, MOD-057 y CA-12/18/19/23/24 → [balance, compatibilidad y cierre](migracion/etapa-4-5-modelos-local.md), [spec](modulo-modelos-activos/spec.md), [tareas](modulo-modelos-activos/tareas.md), [adaptador local](../scripts/migracion/modelos.mjs), [bloques](../scripts/migracion/bloques-modelos.mjs), [pruebas](modulo-modelos-activos/pruebas.md) y [casos sintéticos](../scripts/migracion/pruebas-modelos.mjs). CA-12 integral pendiente.
 
 **4.4 · Carga puntual de Áreas.** [Mandato posterior al ensayo](migracion/etapa-4-4-areas-local.md) y CA-12/15/18/19/23/24 → [preparación y protecciones](../scripts/migracion/lote-areas.mjs), [transacción](../scripts/migracion/firestore.mjs), [pruebas](../scripts/migracion/pruebas-lote-areas.mjs), [áreas](modulo-areas/spec.md) y [contadores de Campus](modulo-campus/spec.md). El 29 de diciembre se acreditaron carga, integridad, revisión visual y [cierre](migracion/etapa-4-4-areas-local.md). Permiso agotado. CA-12 integral pendiente.

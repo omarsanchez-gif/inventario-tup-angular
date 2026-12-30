@@ -1,6 +1,8 @@
 # Spec: Modelos de activos
 
-En [4.5](../migracion/etapa-4-5-modelos-local.md) validar referencias institucionales activas antes de calcular la clave por fabricante y número o, en ausencia de número, nombre. Conservar bajas e ID sin uso. Tratar por bien las fichas mixtas. Excluir las pruebas confirmadas del saldo institucional y evaluar su modelo por separado. Preservar vínculo, descripción y nota originales ante variantes contradictorias que Sistemas ordene conservar. Nunca inferir una fusión. Exigir parejas indivisibles, lectura tras un resultado incierto, protección del saldo previo y soporte desplegado de paginación y selección. El volumen de planificación es 1.000. La [compatibilidad puntual](../migracion/etapa-4-5-modelos-local.md) quedó verificada para el saldo de 736. La búsqueda progresiva recorre tramos y puede indicar que no hay coincidencias en uno de ellos con navegación disponible. No se interpreta un tramo vacío como final de la búsqueda. Una nueva carga requiere consentimiento propio.
+MOD-068 · La [intervención de fotografía de 4.6](../migracion/etapa-4-6-fotografias-local.md) conserva la vista y el selector paginados y exige reintentos idempotentes, objetos privados y compatibilidad de las imágenes previas sin nativo acreditado. El acceso del servicio a los derivados se valida en la sesión de la aplicación. Conservar el nativo privado, sin emitir un enlace de lectura del nativo desde el catálogo. Antes de ampliar una carga, comprobar que la identidad firmante puede leer vista y miniatura, que los enlaces privados funcionan con sesión autorizada y que el acceso anónimo directo sigue rechazado.
+
+En [4.5](../migracion/etapa-4-5-modelos-local.md) validar referencias institucionales activas antes de calcular la clave por fabricante y número o, en ausencia de número, nombre. Conservar bajas e ID sin uso. Tratar por bien las fichas mixtas. Excluir las pruebas confirmadas del saldo institucional y evaluar su modelo por separado. Preservar vínculo, descripción y nota originales ante variantes contradictorias que Sistemas ordene conservar. Nunca inferir una fusión. Exigir parejas indivisibles, lectura tras un resultado incierto, protección del saldo previo y soporte desplegado de paginación y selección. El volumen de planificación es 1.000. La [compatibilidad puntual](../migracion/etapa-4-5-modelos-local.md) quedó verificada para el saldo de 736. MOD-069 sustituye la navegación manual por tramos en las búsquedas. Una nueva carga requiere consentimiento propio.
 
 En 3.3 el volumen sintético comprobado se registra en el [expediente de capacidad](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181). La paginación debe mantener el orden de pares de nombre e ID, sin establecer otro tope global.
 
@@ -15,8 +17,8 @@ Permitir que un `admin` o un `usuario` expresamente autorizado gestione el catá
 ## Alcance
 
 - Ruta privada `/configuraciones/modelos-activos`, visible a `admin` o a `usuario` con `modelosActivos.ver` cuando el incremento granular sea implementado.
-- Listado paginado por servidor en orden de nombre normalizado e ID. Conservar inactivos y permitir continuar la búsqueda incluso en tramos sin coincidencias.
-- Búsqueda progresiva en servidor por nombre, categoría, fabricante, Modelo No. o notas.
+- Listado paginado por servidor en orden de nombre normalizado e ID. Conservar inactivos y buscar sobre todo el catálogo antes de paginar las coincidencias.
+- Búsqueda global automática en servidor por nombre, categoría, fabricante, Modelo No. o notas.
 - Alta, edición, activación, desactivación y eliminación condicionada.
 - Selector sanitizado de Categorías y Fabricantes.
 - Reserva transaccional de identidad normalizada.
@@ -172,9 +174,10 @@ items[]
   fechaActualizacion: string ISO-8601
 ```
 
-- Ordenar por `nombreNormalizado` e ID. Conservar `total` como tamaño de la respuesta y `next` como cursor o nulo. Al abrir una consulta sin cursor, devolver también `catalogTotal` por agregación sobre la misma consulta ordenada sin límite, incluidos los inactivos. Leer en paralelo con la primera ventana después de autorizar y comprobar la revisión antes de responder.
+- Ordenar por `nombreNormalizado` e ID. Conservar `total` como tamaño de la respuesta y `next` como cursor o nulo. Al abrir una consulta sin cursor, devolver también `catalogTotal`, incluidos los inactivos. Sin filtro calcularlo por agregación en paralelo con la primera página. Con filtro obtenerlo de la proyección ordenada completa. Autorizar antes de leer y comprobar la revisión antes de responder.
 - Sin filtro, mostrar rango, total de registros y página actual de las totales con el paginador compartido. Reutilizar la cifra en las continuaciones. Descartarla al cambiar consulta o sesión, al perder acceso o ante error. Ante una versión sin agregado conservar la navegación por cursor.
-- Con filtro, identificar por separado el volumen del catálogo completo y las coincidencias de la página. La búsqueda por fragmentos examina hasta 50 modelos por tramo con una fila adicional para continuidad. No recorrer el catálogo automáticamente ni presentar su tamaño como total de coincidencias.
+- MOD-069. Tras 300 ms sin cambios, buscar por fragmento sin distinguir mayúsculas ni acentos en nombre, categoría, fabricante, número o notas. Una llamada por página. Devolver `matchTotal` global al filtrar y mantener `catalogTotal` separado. Mostrar el rango filtrado, páginas de diez y el siguiente solo si existe otra coincidencia. Vacío únicamente tras agotar la búsqueda. Limpiar el texto restaura el catálogo inmediatamente. Descartar respuestas obsoletas.
+- La lectura inicial sin filtro conserva la consulta limitada. Para filtros, proyectar solo los campos de búsqueda en servidor. Mantener separadas la proyección administrativa y la de selección, con caché breve acotada por revisión de datos. Revalidar permisos por solicitud y recuperar las fichas de la página. Sin índice persistente, fotos adicionales ni acceso directo desde Angular.
 - Resuelve Categorías y Fabricantes por lotes desde sus identificadores canónicos.
 - Devolver diez como máximo y continuidad explícita. Invalidar el cursor al cambiar consulta, identidad o revisión del catálogo. Mantener reserva transaccional de identidad sin recuento del catálogo.
 - No expone campos normalizados, hashes, rutas de Storage ni documentos de índices técnicos.

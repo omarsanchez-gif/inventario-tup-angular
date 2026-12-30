@@ -38,7 +38,7 @@ describe('AssetModelsFacade save recovery', () => {
       .fn()
       .mockResolvedValueOnce({ items: [model], next: ['token'], catalogTotal: 736 })
       .mockResolvedValueOnce({ items: [model], next: ['more'], catalogTotal: null })
-      .mockResolvedValueOnce({ items: [], next: ['search'], catalogTotal: 737 });
+      .mockResolvedValueOnce({ items: [model], next: null, catalogTotal: 737, matchTotal: 1 });
     TestBed.configureTestingModule({
       providers: [
         AssetModelsFacade,
@@ -57,7 +57,9 @@ describe('AssetModelsFacade save recovery', () => {
     expect(list).toHaveBeenCalledTimes(2);
     await facade.load();
     expect(facade.catalogTotal()).toBe(737);
+    expect(facade.matchTotal()).toBe(1);
     TestBed.inject(SessionScope).invalidate();
+    expect(facade.matchTotal()).toBeNull();
     expect(facade.catalogTotal()).toBeNull();
   });
 
