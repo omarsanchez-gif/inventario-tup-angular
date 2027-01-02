@@ -22,6 +22,7 @@ export class InventoryFacade {
   private sequence = 0;
   readonly page = signal<InventoryPageResult | null>(null);
   readonly item = signal<InventoryDetail | null>(null);
+  readonly choices = signal<InventoryPageResult['options']>(undefined);
   readonly areas = signal<readonly AreaOption[]>([]);
   readonly images = signal<Record<string, string>>({});
   readonly individual = signal<ReadonlySet<string>>(new Set());
@@ -111,7 +112,10 @@ export class InventoryFacade {
     this.imagesLoading.set(false);
     this.item.set(null);
     this.page.set(null);
-    if (clearAreas) this.areas.set([]);
+    if (clearAreas) {
+      this.areas.set([]);
+      this.choices.set(undefined);
+    }
     this.error.set('');
     this.loading.set(false);
   }
@@ -147,12 +151,15 @@ export class InventoryFacade {
         ]);
         if (current()) {
           this.page.set(page);
+          this.choices.set(page.options);
           void this.loadImages(filter.view, page.items, current);
           if (includeAreas) this.areas.set(options?.areas ?? page.areas ?? []);
         }
       }
     } catch (error) {
       if (current()) {
+        this.choices.set(undefined);
+        this.areas.set([]);
         this.error.set(
           filter.soloMantenimiento &&
             (error as { code?: string })?.code === 'functions/failed-precondition'

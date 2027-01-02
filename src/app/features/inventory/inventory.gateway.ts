@@ -62,13 +62,24 @@ export interface InventoryDetail extends InventoryItem {
   fechaCompra: string | null;
   fechaVerificacion: string | null;
 }
+export type InventoryChoices = Record<
+  'categorias' | 'fabricantes',
+  readonly { id: string; nombre: string }[]
+>;
 export interface InventoryFilter {
+  campusId?: string;
+  categoriaId?: string;
+  fabricanteId?: string;
+  estado?: string;
+  condicion?: string;
+  includeFilters?: true;
   soloMantenimiento?: true;
   view: InventoryView;
   search: string;
   areaId?: string;
 }
 export interface InventoryPageResult {
+  options?: InventoryChoices;
   areas?: readonly AreaOption[];
   items: readonly InventoryItem[];
   total: number;
@@ -76,6 +87,7 @@ export interface InventoryPageResult {
   sinAreas: boolean;
 }
 export interface AreaOption {
+  campusId?: string;
   id: string;
   nombre: string;
   campus: string;

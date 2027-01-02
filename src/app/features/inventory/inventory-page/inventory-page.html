@@ -207,11 +207,7 @@
           type="search"
           autocomplete="off"
           maxlength="150"
-          [placeholder]="
-            historical
-              ? 'Placa, nombre, modelo, estado, área o campus'
-              : 'Placa, nombre, modelo, estado, área, campus o responsable'
-          "
+          placeholder="Placa, nombre, serie, modelo, fabricante, categoría, campus, área o estado"
           [value]="search()"
           (input)="setSearch(term.value)"
         />
@@ -222,10 +218,10 @@
           id="asset-area"
           #area
           [value]="selectedArea()"
-          (change)="selectedArea.set(area.value); refresh()"
+          (change)="changeFilter('areaId', area.value)"
         >
           <option value="">Todas mis áreas</option>
-          @for (option of inventory.areas(); track option.id) {
+          @for (option of visibleAreas(); track option.id) {
             <option [value]="option.id" [selected]="selectedArea() === option.id">
               {{ option.campus }} · {{ option.nombre }}
             </option>
@@ -243,6 +239,113 @@
           Solo equipos para mantenimiento
         </label>
       }
+      <div class="inventory-views filter-actions">
+        <button
+          class="button button--secondary"
+          type="button"
+          aria-controls="more-filters"
+          [attr.aria-expanded]="expanded()"
+          (click)="toggleFilters()"
+        >
+          {{ expanded() ? 'Ocultar filtros' : 'Más filtros' }}
+        </button>
+        <button
+          class="button button--secondary"
+          type="button"
+          [disabled]="!activeCount()"
+          (click)="resetFilters()"
+        >
+          Limpiar filtros
+        </button>
+        <span role="status"
+          >{{ activeCount() }} {{ activeCount() === 1 ? 'filtro activo' : 'filtros activos' }}</span
+        >
+      </div>
+    </div>
+    <div id="more-filters" class="inventory-filters" [hidden]="!expanded()">
+      <div class="field">
+        <label for="asset-campus">Campus</label>
+        <select
+          id="asset-campus"
+          #campus
+          [value]="filters().campusId ?? ''"
+          (change)="changeFilter('campusId', campus.value)"
+        >
+          <option value="">Todos mis campus</option>
+          @for (c of campuses(); track c[0]) {
+            <option [value]="c[0]" [selected]="filters().campusId === c[0]">{{ c[1] }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="asset-categoria">Categoría</label>
+        <select
+          id="asset-categoria"
+          #categoria
+          [disabled]="!inventory.choices()"
+          [value]="filters().categoriaId ?? ''"
+          (change)="changeFilter('categoriaId', categoria.value)"
+        >
+          <option value="">Todas las categorías</option>
+          @if (missingChoice('categoria'); as missing) {
+            <option [value]="missing" selected>Sin coincidencias en esta área</option>
+          }
+          @for (c of inventory.choices()?.categorias; track c.id) {
+            <option [value]="c.id" [selected]="filters().categoriaId === c.id">
+              {{ c.nombre }}
+            </option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="asset-fabricante">Fabricante</label>
+        <select
+          id="asset-fabricante"
+          #fabricante
+          [disabled]="!inventory.choices()"
+          [value]="filters().fabricanteId ?? ''"
+          (change)="changeFilter('fabricanteId', fabricante.value)"
+        >
+          <option value="">Todos los fabricantes</option>
+          @if (missingChoice('fabricante'); as missing) {
+            <option [value]="missing" selected>Sin coincidencias en esta área</option>
+          }
+          @for (c of inventory.choices()?.fabricantes; track c.id) {
+            <option [value]="c.id" [selected]="filters().fabricanteId === c.id">
+              {{ c.nombre }}
+            </option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="asset-estado">Estado</label>
+        <select
+          id="asset-estado"
+          #estado
+          [value]="filters().estado ?? ''"
+          (change)="changeFilter('estado', estado.value)"
+        >
+          <option value="">Todos los estados</option>
+          @for (c of statuses; track c) {
+            <option [value]="c" [selected]="filters().estado === c">{{ c }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="asset-condicion">Condición de asignación</label>
+        <select
+          id="asset-condicion"
+          #condicion
+          [value]="filters().condicion ?? ''"
+          (change)="changeFilter('condicion', condicion.value)"
+        >
+          <option value="">Todas las condiciones</option>
+          <option value="persona">Asignado a persona</option>
+          <option value="ubicacion">Asignado a ubicación</option>
+          <option value="sinAsignacion">Sin asignación</option>
+          <option value="desconocido">Desconocido</option>
+        </select>
+      </div>
     </div>
   }
   @if (inventory.loading()) {
@@ -381,7 +484,7 @@
           {{
             page.sinAreas
               ? 'Todavía no tiene áreas asignadas'
-              : search() || selectedArea()
+              : activeCount()
                 ? 'No se encontraron activos'
                 : historical
                   ? 'No hay activos archivados'

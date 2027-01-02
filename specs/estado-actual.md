@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Activos 4.8-C · preparación y control
+
+A partir del [ensayo A y B](migracion/etapa-4-8-activos-local.md), Sistemas autorizó integrar, verificar compatibilidad y preparar la [incorporación aislada](migracion/etapa-4-8-revision.md). El expediente privado conserva saldos, conciliación y recuperación. La intervención puntual de staging excluye producción, movimientos, fotos individuales y apertura. Pendientes la evidencia de versión y la ratificación del conjunto exacto antes de la carga. CA-12 integral abierto. No iniciar 4.9.
+
 ## Usuarios 4.7 · cierre por aceptación condicionada del 30 de diciembre de 2026
 
 [Usuarios y correspondencias](migracion/etapa-4-7-usuarios-local.md) concluyó en staging. Se verificaron 41 altas y tres regularizaciones personales en una transacción, con 47 perfiles finales y cuatro UID previos conservados. Se comprobaron la búsqueda, la recarga y las referencias personales, sin trasladar bienes. La autorización del lote está agotada. CA-12 integral sigue pendiente. El 2 de enero de 2027 Sistemas autorizó integrar el adaptador, las pruebas y las especificaciones de MOD-070 por desarrollo y después por main. Los expedientes privados y el transporte de ejecución quedan fuera de Git. La integración no repite la carga ni permite despliegues. El ensayo local posterior depende de la validación de ambas ramas.
