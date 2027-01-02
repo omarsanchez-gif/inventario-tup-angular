@@ -1,6 +1,6 @@
 # Integraciones
 
-MOD-073 · [4.8-C](migracion/etapa-4-8-revision.md). Despliegue acotado al Hosting de staging y cinco dependencias de Activos. listInventoryAssets resuelve filtros y caché, getInventoryAssetThumbnails protege las imágenes, createInventoryAsset y manageInventoryCustody mantienen revisión y coherencia, createArea inicializa la marca. Sin cambiar reglas, mínimos ni índices. La carga tiene su propia ratificación.
+MOD-073 · [4.8-C](migracion/etapa-4-8-revision.md). Se publicaron Hosting de staging y cuatro funciones. `listInventoryAssets` resuelve filtros, caché y miniaturas del inventario activo. `createInventoryAsset` protege las reservas, `manageInventoryCustody` actualiza la revisión y `createArea` inicializa la marca. Se conservó la versión previa de `getInventoryAssetThumbnails` para Histórico. Sin cambios de reglas, mínimos ni índices. El cierre documental no habilita otro despliegue.
 
 ## MOD-072 · listInventoryAssets
 

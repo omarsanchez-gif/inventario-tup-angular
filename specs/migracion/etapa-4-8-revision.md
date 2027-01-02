@@ -2,7 +2,15 @@
 
 ## MOD-073 · Límites
 
-Sistemas autoriza preparar 3.352 registros en 27 unidades (125 como máximo), bajo ratificación de huella, saldo, código y ventana exclusiva. De los 3.440 bienes sin archivar, retener aparte 29 decisiones, dos correcciones y 56 excepciones territoriales. Conservar una exclusión y dejar fuera los 1.630 archivados. El expediente local conserva las correspondencias de asignación. Ninguna entrega, fotografía individual, aviso, folio, mantenimiento, autorización o movimiento deriva de esta operación. Snipe-IT sigue como fuente operativa. CA-12 integral permanece pendiente.
+Sistemas ratificó la incorporación privada de 3.352 registros en 27 unidades (125 como máximo) con huella, saldo, código y ventana exclusiva. De los 3.440 bienes sin archivar, retener aparte 29 decisiones, dos correcciones y 56 excepciones territoriales. Conservar una exclusión y dejar fuera los 1.630 archivados. El expediente local conserva las correspondencias de asignación. Ninguna entrega, fotografía individual, aviso, folio, mantenimiento, autorización o movimiento deriva de esta operación. Snipe-IT sigue como fuente operativa. CA-12 integral permanece pendiente.
+
+## Cierre condicionado del 2 de enero de 2027
+
+La versión técnica se integró por los [PR 225](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/225) y [226](https://github.com/omarsanchez-gif/inventario-tup-angular/pull/226), con validación sobre [desarrollo](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/53330961887) y [main](https://github.com/omarsanchez-gif/inventario-tup-angular/actions/runs/53333483243). La comprobación de [componentes](../integraciones.md) y marcas de las 29 áreas precedió al lote.
+
+Se verificó cada unidad tras su confirmación. La lectura completa acreditó una reserva única por ficha, relaciones válidas, saldos de revisión por campus y categoría, preservación de los valores desconocidos y ceros, y conservación de los registros anteriores. El control quedó verificado con cero altas y cero cambios en la repetición. No se detectaron efectos en los procesos administrativos controlados.
+
+La [validación de Activos](../modulo-activos/pruebas.md) distingue el recorrido automático de la matriz privada de la inspección de la aplicación ordinaria. La copia cifrada, las autorizaciones, las huellas de datos, las lecturas, los importes y los comprobantes de las unidades quedan fuera de Git. El retorno específico se comprobó en emulador. La excepción terminó con el lote. Quedan pendientes los casos apartados y la recuperación integral. Este cierre mantiene bloqueada la etapa 4.9.
 
 ## Contrato y aislamiento
 
