@@ -1,5 +1,7 @@
 # Matriz de trazabilidad
 
+MOD-070 · RN-AUT-001 a 007, RN-PER-001/004/005, DEC-MIG-010/012/013 y CA-02/06/08/11/14/15 · [Usuarios 4.7](migracion/etapa-4-7-usuarios-local.md), [spec](modulo-usuarios/spec.md), [tareas](modulo-usuarios/tareas.md), [pruebas](modulo-usuarios/pruebas.md), [adaptador local](../scripts/migracion/usuarios.mjs) y [regresión sintética](../scripts/migracion/pruebas-usuarios.mjs). [Constructor de lote](../scripts/migracion/lote-usuarios.mjs) y [pruebas](../scripts/migracion/pruebas-lote-usuarios.mjs). Carga comprobada y cierre condicionado en staging. CA-12 integral pendiente.
+
 MOD-069 · RN-MOD-018 y RN-ACT-003 · [Modelos](modulo-modelos-activos/spec.md), [selección en Activos](modulo-activos/spec.md) y [validación](modulo-modelos-activos/pruebas.md#mod-069--búsqueda-global). Búsqueda global comprobada en staging el 30 de diciembre de 2026. [Motor compartido](../functions/src/model-search.ts), [regresión en emulador](../functions/src/asset-models-firestore.spec.ts) y [pruebas de selección](../src/app/features/inventory/model-selector.spec.ts).
 
 MOD-068 · CA-09 y CA-16 · [Plan de 4.6](migracion/etapa-4-6-fotografias-local.md) y [pruebas de Modelos](modulo-modelos-activos/pruebas.md). Incidencia de acceso privado resuelta tras ratificación. Compatibilidad y doce grupos verificados en staging. Cierre del alcance de modelos, con CA-12 integral y la aplicación a fotos individuales pendientes.

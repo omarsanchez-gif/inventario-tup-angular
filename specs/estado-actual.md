@@ -1,5 +1,9 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
+## Usuarios 4.7 · cierre por aceptación condicionada del 30 de diciembre de 2026
+
+[Usuarios y correspondencias](migracion/etapa-4-7-usuarios-local.md) concluyó en staging. Se verificaron 41 altas y tres regularizaciones personales en una transacción, con 47 perfiles finales y cuatro UID previos conservados. Se comprobaron la búsqueda, la recarga y las referencias personales, sin trasladar bienes. La autorización del lote está agotada. CA-12 integral sigue pendiente. El 2 de enero de 2027 Sistemas autorizó integrar el adaptador, las pruebas y las especificaciones de MOD-070 por desarrollo y después por main. Los expedientes privados y el transporte de ejecución quedan fuera de Git. La integración no repite la carga ni permite despliegues. El ensayo local posterior depende de la validación de ambas ramas.
+
 ## Integración de Fotografías 4.6 y de la búsqueda global
 
 Sistemas autorizó integrar [MOD-068](migracion/etapa-4-6-fotografias-local.md) y [MOD-069](modulo-modelos-activos/pruebas.md#mod-069--búsqueda-global) por desarrollo y después por main. El alcance abarca el adaptador en memoria, el coordinador de fotografías, la búsqueda en servidor, las dos interfaces, sus pruebas y especificaciones. Quedan fuera los archivos institucionales, las matrices, el transporte de destino y los expedientes privados.
