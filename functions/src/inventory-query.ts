@@ -32,7 +32,9 @@ import {
   type ObserveDocuments,
 } from './inventory-page-cache.js';
 
+import { inventoryFilters, filterKeys, type InventoryOptions } from './inventory-filters.js';
 type Page = {
+  options?: InventoryOptions;
   areas?: ReturnType<typeof areaOptions>;
   items: Awaited<ReturnType<typeof present>>;
   total: number;
@@ -85,6 +87,7 @@ function areaOptions(areas: DocumentSnapshot[], campuses: Awaited<ReturnType<typ
     .map((a) => ({
       id: a.id,
       nombre: textValue(a.get('nombre')),
+      campusId: textValue(a.get('campusId')),
       campus: textValue(campuses.get(a.get('campusId'))?.['codigo']),
     }));
 }
@@ -220,6 +223,9 @@ export async function consultInventory(
     invalid();
   const pageSize = request['pageSize'] ?? 25;
   if (pageSize !== 10 && pageSize !== 25) invalid();
+  const filters = inventoryFilters(request, invalid);
+  const filtering = Object.keys(filters).length > 0;
+  if (filtering && (field !== 'todos' || operation !== 'list')) invalid();
   const allowed =
     operation === 'areas'
       ? ['operation']
@@ -235,6 +241,7 @@ export async function consultInventory(
             'pageSize',
             'soloMantenimiento',
             'includeAreas',
+            ...filterKeys,
           ];
   if (Object.keys(request).some((key) => !allowed.includes(key))) invalid();
   if (operation !== 'areas' && view !== 'activo' && view !== 'historico') invalid();
@@ -343,7 +350,7 @@ export async function consultInventory(
         };
       }
       const fields = ['nombre', 'campusId', 'revisionBusquedaActivos'];
-      const areas =
+      const authorizedAreas =
         global && areaId === undefined
           ? (await tx.get(db.collection('areas').select(...fields))).docs
           : await readLabels(
@@ -353,6 +360,9 @@ export async function consultInventory(
               typeof areaId === 'string' ? (global || ids.includes(areaId) ? [areaId] : []) : ids,
               fields,
             );
+      const areas = filters.campusId
+        ? authorizedAreas.filter((a) => a.get('campusId') === filters.campusId)
+        : authorizedAreas;
       const computerCategory = soloMantenimiento
         ? process.env['MANTENIMIENTO_CATEGORIA_ID']
         : undefined;
@@ -367,6 +377,10 @@ export async function consultInventory(
         );
       }
       // El cursor solo posiciona una consulta autorizada. La cobertura se vuelve a leer en cada página.
+      // Solicitar las opciones no cambia el conjunto ni debe invalidar cursores anteriores.
+      const criteria = filterKeys
+        .filter((k) => k !== 'includeFilters' && filters[k] !== undefined)
+        .map((k) => [k, filters[k]]);
       const binding = (position: string[]) =>
         inventoryCursorKey(profiles.docs[0]!, global ? [] : ids, [
           identity.uid,
@@ -377,6 +391,7 @@ export async function consultInventory(
           search,
           pageSize,
           computerCategory,
+          ...(criteria.length ? [criteria] : []),
           position,
         ]);
       if (Array.isArray(cursor) && cursor[2] !== binding(cursor.slice(0, 2)))
@@ -385,8 +400,8 @@ export async function consultInventory(
           'La consulta cambió. Regrese a la primera página.',
         );
       const cacheKey =
-        view === 'activo'
-          ? inventoryPageKey(profiles.docs[0]!, areas, [
+        view === 'activo' && areas.every((a) => a.get('revisionBusquedaActivos'))
+          ? inventoryPageKey(profiles.docs[0]!, authorizedAreas, [
               identity.uid,
               identity.role,
               view,
@@ -398,6 +413,7 @@ export async function consultInventory(
               computerCategory,
               session,
               includeAreas,
+              filters,
             ])
           : null;
       if (cacheKey) {
@@ -413,16 +429,17 @@ export async function consultInventory(
         total: number,
         next: string[] | null,
         resolvedCampuses?: Awaited<ReturnType<typeof names>>,
+        options?: InventoryOptions,
       ) => {
         const seal = next && binding(next);
         const campuses =
-          resolvedCampuses ??
+          (includeAreas && filters.campusId ? undefined : resolvedCampuses) ??
           (includeAreas
             ? await names(
                 db,
                 tx,
                 'campus',
-                areas.map((a) => a.get('campusId')),
+                authorizedAreas.map((a) => a.get('campusId')),
                 observe,
               )
             : undefined);
@@ -430,13 +447,14 @@ export async function consultInventory(
           items: await present(db, tx, docs, false, deliveryScope, areas, observe, campuses),
           total,
           next: next && seal ? [...next, seal] : null,
-          ...(includeAreas && campuses ? { areas: areaOptions(areas, campuses) } : {}),
+          ...(options ? { options } : {}),
+          ...(includeAreas && campuses ? { areas: areaOptions(authorizedAreas, campuses) } : {}),
           sinAreas: !global && ids.length === 0,
         };
         if (view === 'activo') recordCache(save(page) ? 'miss' : 'bypass', search);
         return page;
       };
-      if (field === 'todos' && (search.trim() || soloMantenimiento)) {
+      if (field === 'todos' && (search.trim() || soloMantenimiento || filtering)) {
         const found = await searchInventory(
           db,
           tx,
@@ -457,8 +475,9 @@ export async function consultInventory(
             view,
             computerCategory,
           ]),
+          filters,
         );
-        return finish(found.docs, found.total, found.next, found.campuses);
+        return finish(found.docs, found.total, found.next, found.campuses, found.options);
       }
       const groups = chunks(
         areas.map((area) => area.id),

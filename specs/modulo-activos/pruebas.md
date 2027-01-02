@@ -1,5 +1,17 @@
 # Activos individuales · pruebas propuestas
 
+MOD-073 · RESP-010 y RESP-011 deben esperar la ficha y comprobar el valor asociado al término Responsiva. La opción Pendiente de Estado y una celda de la lista no son evidencia de la ficha. Tras revocar el permiso comprobar que desaparecen término y valor. La repetición integral en serie acreditó 119 de 119 en emuladores, sin ampliar límites.
+
+MOD-073 · Nueve pruebas con node --test scripts/migracion/pruebas-activos-local.mjs. Ensayo independiente sobre emulador aislado. Restauración de 160 documentos, 27 marcas nuevas y dos intactas, concurrencia, interrupción previa, reanudación por contenido, 27 unidades conciliadas, acceso anónimo denegado y reversión con huella de partida. Validar que una reserva de revisión impide altas aun después del cotejo. Verificar totales y cobertura sin publicar las fichas.
+
+MOD-072 · Laboratorio local del 2 de enero de 2027. Pasaron las 246 pruebas Angular, 116 unitarias de Functions, 7 del adaptador, 8 de trazabilidad y 15 recorridos dirigidos de Chromium. Las 119 de integración tienen evidencia de éxito consolidada. Tras corregir el cursor anterior, la ejecución conjunta acreditó 108 y se cubrieron los 11 restantes al separar las bases de prueba de Modelos y Usuarios. Ejecutar los archivos de integración en serie con un solo trabajador para que un reinicio del emulador no borre datos de otra prueba. Capturas privadas a 1440, 390 y 320 px. Sin verificación visual remota.
+
+MOD-072 · Verificar alcance antes de contar, selección múltiple, serie y número con ceros, nombre de fabricante y categoría, asignaciones, denegación, revocación, páginas tardías y cursores no reutilizables entre filtros. Probar móvil, teclado y respuestas sustituidas. Referencias ejecutables en `functions/src/inventory-filters.spec.ts`, `functions/src/users-emulator.spec.ts`, `inventory.facade.spec.ts` y `e2e/inventory.spec.ts` (MOD-072). Inspeccionar también las referencias de modelo tras renombrar el fabricante y las opciones de un área sin cobertura. Validar el ensayo privado y la compatibilidad en lectura.
+
+MOD-071 · Comprobar el balance por ID, reservas entre vistas, reintentos y recuperación, aislamiento territorial y del expediente, búsqueda global y proyección de costos del [laboratorio de 4.8](../migracion/etapa-4-8-activos-local.md).
+
+Resultado del 2 de enero de 2027. Pasaron seis pruebas del adaptador y 28 de Functions sobre consulta, caché, serie, imágenes y custodia. El emulador comprobó dos escritores, corte y reanudación, repetición sin altas, retorno con protección de cambios y denegación de acceso directo. El laboratorio de escala alcanzó 30.000 filas sintéticas. El cotejo privado del corte y la interfaz sin conexión constan en el expediente externo. Sin verificación operativa remota.
+
 MOD-069 · Alta y edición. Probar coincidencias tardías, selección preservada fuera del filtro, ausencia de coincidencias, exclusión de inactivos y de notas, separación de contextos y alcance territorial del listado. [Resultados compartidos](../modulo-modelos-activos/pruebas.md#mod-069--búsqueda-global).
 
 CA-08, CA-20 y CA-21 · [Prueba local A/B](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181) de IDs, contadores, caché, selección, entrega, traslado, devolución y alcance tras revocar permisos.

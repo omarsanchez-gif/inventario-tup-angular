@@ -1,5 +1,7 @@
 # Seguridad
 
+MOD-073 · Revisión de Activos en un espacio privado, denegado por las reglas existentes. Sin lector web ni exportación pública. Solo el operador institucional autorizado contrasta la matriz protegida con la lectura independiente. Exigir exclusividad, respaldo y ratificación según el [procedimiento](migracion/etapa-4-8-revision.md).
+
 **Dependencias.** [ADR-011](decisiones/ADR-011-seguridad-dependencias.md) exige evaluar también herramientas y paquete autónomo para 3.4. El [expediente de AUD-SEG-001](auditorias/etapa-3-4-dependencias.md) separa el riesgo residual de la CLI de las dependencias de ejecución. No cambia autenticación, autorización, permisos ni reglas.
 
 ## Decisión institucional de 3.3 · 22 de diciembre de 2026

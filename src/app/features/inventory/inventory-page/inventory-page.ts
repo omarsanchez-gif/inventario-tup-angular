@@ -115,10 +115,73 @@ export class InventoryPage {
     clearTimeout(this.timer);
     this.inventory.clear(false);
     this.cursors.set([null]);
-    this.timer = setTimeout(() => this.refresh(), 250);
+    this.timer = setTimeout(() => this.refresh(), 300);
   }
+  protected readonly expanded = signal(false);
+  protected readonly filters = signal<
+    Partial<Record<'campusId' | 'categoriaId' | 'fabricanteId' | 'estado' | 'condicion', string>>
+  >({});
   protected readonly selectedArea = signal('');
   protected readonly soloMantenimiento = signal(false);
+  protected readonly activeCount = computed(
+    () =>
+      Object.keys(this.filters()).length +
+      Number(!!this.search().trim()) +
+      Number(!!this.selectedArea()) +
+      Number(this.soloMantenimiento()),
+  );
+  protected readonly campuses = computed(() =>
+    [
+      ...new Map(
+        this.inventory
+          .areas()
+          .filter((a) => a.campusId)
+          .map((a) => [a.campusId, a.campus]),
+      ).entries(),
+    ].sort((a, b) => a[1].localeCompare(b[1], 'es')),
+  );
+  protected readonly visibleAreas = computed(() =>
+    this.inventory
+      .areas()
+      .filter((a) => !this.filters().campusId || this.filters().campusId === a.campusId),
+  );
+  protected readonly statuses = this.historical
+    ? ['Archivado']
+    : ['Utilizable', 'Utilizable Asignados-', 'No asignable', 'Pendiente'];
+  protected missingChoice(key: 'categoria' | 'fabricante') {
+    const selected = key === 'categoria' ? this.filters().categoriaId : this.filters().fabricanteId;
+    const options =
+      key === 'categoria'
+        ? this.inventory.choices()?.categorias
+        : this.inventory.choices()?.fabricantes;
+    return selected && options && !options.some((o) => o.id === selected) ? selected : null;
+  }
+  protected changeFilter(key: keyof ReturnType<typeof this.filters> | 'areaId', value: string) {
+    const filters = { ...this.filters() };
+    if (key === 'areaId') this.selectedArea.set(value);
+    else if (value) filters[key] = value;
+    else delete filters[key];
+    if (
+      key === 'campusId' &&
+      value &&
+      !this.inventory.areas().some((a) => a.campusId === value && a.id === this.selectedArea())
+    )
+      this.selectedArea.set('');
+    this.filters.set(filters);
+    this.refresh();
+  }
+  protected toggleFilters() {
+    this.expanded.update((open) => !open);
+    if (this.expanded() && !this.inventory.choices()) this.refresh();
+  }
+  protected resetFilters() {
+    this.search.set('');
+    this.selectedArea.set('');
+    this.filters.set({});
+    this.soloMantenimiento.set(false);
+    this.expanded.set(false);
+    this.refresh();
+  }
   protected readonly cursors = signal<readonly (Cursor | null)[]>([null]);
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
@@ -129,6 +192,10 @@ export class InventoryPage {
         this.custody.close();
         this.creating.set(false);
         this.editing.set(null);
+        this.search.set('');
+        this.expanded.set(false);
+        this.filters.set({});
+        this.soloMantenimiento.set(false);
         this.selectedArea.set('');
         this.inventory.clear();
         this.refresh(true);
@@ -160,6 +227,8 @@ export class InventoryPage {
       {
         view: this.view,
         search: this.search(),
+        ...this.filters(),
+        ...(this.expanded() ? { includeFilters: true as const } : {}),
         ...(this.soloMantenimiento() && !this.historical
           ? { soloMantenimiento: true as const }
           : {}),

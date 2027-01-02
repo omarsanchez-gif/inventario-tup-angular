@@ -3236,6 +3236,7 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     expect(second.items).toHaveLength(3);
     for (const request of [
       { ...filtered, cursor: first.next },
+      { ...list, estado: 'Pendiente', cursor: first.next },
       { ...list, cursor: ['otro', ...first.next.slice(1)] },
       { ...list, cursor: first.next, view: 'historico' },
     ]) {
@@ -3283,6 +3284,8 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     const fields = {
       placa: 'ABC-0007',
       placaClave: 'abc-0007',
+      numeroSerie: '00085-ÚNICA',
+      asignado: false,
       nombre: 'Equipo portátil',
       nombreClave: 'equipo portátil',
       tipoEstado: 'deployable',
@@ -3313,9 +3316,14 @@ emulatorSuite('users auth, functions and firestore integration', () => {
           campusId: 'busca',
           revisionBusquedaActivos: Timestamp.now(),
         }),
-        firestore.doc('campus/busca').set({ codigo: 'SUR-08' }),
+        firestore.doc('campus/busca').set({ codigo: 'SUR-08', nombre: 'Universidad Costera' }),
+        firestore.doc('fabricantes/busca-f').set({ nombre: 'Órbita' }),
+        firestore.doc('categorias/busca-c').set({ nombre: 'Medición' }),
         photo.set({
           nombre: 'Cámara Térmica',
+          fabricanteId: 'busca-f',
+          categoriaId: 'busca-c',
+          modeloNo: 'Ref-0031',
           imagen: { version: 'test-v1', storageLayout: 'versioned-v2' },
         }),
         asset.set(fields),
@@ -3343,6 +3351,11 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         'r-08',
         'camara 007 sur',
         'SUR-08 · Almacén',
+        '00085-unica',
+        'orbita',
+        'medicion',
+        'ref-003',
+        'costera',
         'con imagen',
       ]) {
         const result = await query(term);
@@ -3350,6 +3363,32 @@ emulatorSuite('users auth, functions and firestore integration', () => {
         expect(result.total).toBe(1);
       }
       expect((await query('camara', { areaId: 'busca-otra' })).total).toBe(0);
+      const combined = {
+        pageSize: 10,
+        campusId: 'busca',
+        areaId: area.id,
+        estado: 'Utilizable',
+        categoriaId: 'busca-c',
+        fabricanteId: 'busca-f',
+        condicion: 'sinAsignacion',
+        includeFilters: true,
+      };
+      expect(await query('00085 orbita', combined)).toMatchObject({
+        total: 1,
+        options: {
+          categorias: [{ id: 'busca-c', nombre: 'Medición' }],
+          fabricantes: [{ id: 'busca-f', nombre: 'Órbita' }],
+        },
+      });
+      expect(await query('', { ...combined, areaId: 'busca-otra' })).toMatchObject({
+        total: 0,
+        items: [],
+        options: { categorias: [], fabricantes: [] },
+      });
+      expect((await query('', { ...combined, campusId: 'ajeno' })).total).toBe(0);
+      expect((await query('', { ...combined, condicion: 'persona' })).total).toBe(0);
+      await firestore.doc('fabricantes/busca-f').update({ nombre: 'Nueva marca' });
+      expect((await query('00085 orbita', combined)).total).toBe(0);
       const payload = { view: 'activo', ids: [asset.id, 'busca-fuera', 'busca-hist'] };
       const batch = { operation: 'thumbnails', ids: payload.ids };
       const active = async () =>
@@ -4348,6 +4387,20 @@ emulatorSuite('users auth, functions and firestore integration', () => {
     ])
       expect((await create({ ...draft, ...data })).status).toBe(400);
     expect((await create({ ...draft, placa: ' 000-leg ' })).status).toBe(409);
+    const review = firestore.doc('revision_inventario/activos');
+    const reservation = review
+      .collection('reservas')
+      .doc(createHash('sha256').update('privada').digest('hex'));
+    await review.create({ estado: 'cargando' });
+    try {
+      expect((await create(draft)).status).toBe(400);
+      await reservation.create({ placaClave: 'privada' });
+      await review.update({ estado: 'verificado' });
+      expect((await create({ ...draft, placa: ' PRIVADA ' })).status).toBe(409);
+    } finally {
+      await reservation.delete();
+      await review.delete();
+    }
     const attempts = await Promise.all([create(draft), create({ ...draft, placa: ' 000-mIX ' })]);
     expect(attempts.map((x) => x.status).sort()).toEqual([200, 409]);
     const ok = attempts.find((x) => x.ok)!;

@@ -1,0 +1,29 @@
+# 4.8 · Ensayo local de activos sin archivar
+
+## MOD-072 · Conciliación y compatibilidad local
+
+Sistemas ratificó el padrón modificado manualmente. Conservar sus referencias históricas, sin restituir acceso. Permitir adscripción por ubicación actual solo con equivalencia aprobada e inequívoca, nombre de modelo identificable si falta el del bien y tres equivalencias documentadas de estado utilizable. Validar cada excepción contra el literal, tipo, ID y huella de origen. Las propuestas pendientes, placas descriptivas, cruces entre campus, excepciones sin ubicación y modelo con colisión permanecen fuera del lote. Conservar alertas, fotos, nulos y ceros. Matriz privada con comparación, decisión explícita individual, grupos homogéneos no ambiguos y exportación local. No habilita cambios de origen, operación ni carga.
+
+Comparar en emulador la misma proyección elegible y cinco crecimientos antes y después. Conservar servicios, reglas e índices remotos. La incorporación exige otro dictamen y autorización. CA-12 integral pendiente.
+
+## Contrato de MOD-071
+
+Sistemas autorizó exclusivamente el análisis del corte del 26 de diciembre, contraste de solo lectura y laboratorio fuera de línea tras integrar Usuarios. Aplican [procedimiento](procedimiento-incremental.md), [contrato](contrato-migracion.md) y [equivalencias](matriz-equivalencias.md). El conjunto se determina por baja lógica y etiqueta de estado. Los archivados solo intervienen en el balance y la unicidad. Mantener las exclusiones, los modelos protegidos, las referencias históricas y la separación entre adscripción, ubicación física y destino. Placa literal y clave NFKC recortada en minúsculas. Precio decimal en MXN. Cero, nulo y vacío se distinguen.
+
+Retener inconsistencias de placa, modelo, adscripción o estado para dictamen. Sin área acreditada no se autoriza acceso. La serie repetida es un indicio, nunca identidad. Las fotos se contrastan mediante las correspondencias y vistas locales anteriores con prioridad de modelo. El expediente externo incluye evidencia por ID, incidencias, matriz HTML sin red con decisiones exportables y costos. El registro original queda intacto.
+
+## Laboratorio aislado
+
+El [adaptador local](../../scripts/migracion/activos-local.mjs) usa huellas del núcleo y exclusivamente un emulador de bucle local del proyecto demo. Los documentos del ensayo viven bajo el ámbito privado de laboratorio, separado de todas las colecciones canónicas. Contiene sombra de activos, reservas, campus y categorías, con contadores, control de avance, identidad del plan y huellas para detectar cambios. Una transacción por bloque con comprobación de versión, reanudación, reconocimiento de respuesta perdida y retorno inverso. Ni siquiera las filas elegibles son operativas. Ninguna activación, entrega, devolución, movimiento, efecto documental ni notificación.
+
+El banco de consulta local contrasta búsquedas y filtros antes de paginar de diez en diez, acceso con permiso y áreas, caché por revisión, miniaturas visibles, frío y repetición a seis escalas. Diferenciar los ensayos de la aplicación integrada y las proyecciones de costos. No añadir campos, rutas, permisos ni índices remotos. Sin apertura de 4.9 o posteriores. CA-12 integral sigue pendiente.
+
+## Resultado del ensayo · 2 de enero de 2027
+
+La nueva proyección amplía el ensayo inicial de 22 a 27 bloques de hasta 125 bienes. Segunda pasada sin altas, recuperación de la huella inicial y rechazo de retorno ante cambios posteriores. Una lectura directa y una modificación anónimas del laboratorio fueron denegadas en el emulador. Los ensayos excluyen la activación y la asignación operativa. En la siguiente autorización deben presupuestarse las revisiones territoriales, la conciliación de contadores y reservas, el ensayo aislado y la reversión previa a la apertura. El adaptador solo admite el proyecto demo en bucle local.
+
+Los [casos sintéticos](../../scripts/migracion/pruebas-activos-local.mjs) se ejecutan con Node 22 mediante `node --test scripts/migracion/pruebas-activos-local.mjs`. Los datos de origen, las proyecciones por identidad y la coordinación del emulador están fuera de Git. El control de elegibilidad precede a la preparación. El coordinador comprueba el corte y el plan, contrasta la proyección contra el saldo, fuerza la interrupción, reproduce el mismo plan y prueba el retorno completo en orden inverso. Una discrepancia posterior impide reanudar o revertir el tramo. La repetición del ensayo no habilita transporte remoto.
+
+El análisis usa un único corte de estado, conserva referencias de asignación personal y física sin crear movimientos y separa valores nulos de importes cero. El filtro de decisión incluye también las fichas que necesitan corregir un campo. Excluye cualquier activación de series. Se verificó la búsqueda ampliada en el laboratorio. En la base integrada anterior a MOD-072 faltaban la búsqueda independiente por serie y fabricante y los filtros estructurados. La versión local los cubre en Angular y listInventoryAssets. El navegador recibe una página, su total y, al solicitarlo, referencias autorizadas. El servidor aplica el alcance antes de reunir proyecciones y usa los filtros en claves de página y cursor, con revisión de catálogos y cobertura. Los cambios de criterio invalidan respuestas previas. Los tiempos de emulador y la estimación de costos no son compromisos de servicio.
+
+Estado en revisión. La consulta de lectura detectó diferencias respecto al cierre de Usuarios. Antes de cargar se exigen dictamen territorial, conciliación de identidades, mecanismo de aislamiento para destino, actualización de componentes incompatibles previa autorización y acreditación de controles del procedimiento incremental. El informe externo concentra las decisiones. Sin acceso al origen operativo ni liberación de etapas posteriores.

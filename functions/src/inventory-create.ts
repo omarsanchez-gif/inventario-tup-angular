@@ -324,11 +324,16 @@ export async function createAsset(db: Firestore, identity: AdminIdentity | null,
     const plate = db
       .collection('activos_placas')
       .doc(createHash('sha256').update(placaClave).digest('hex'));
-    const [lock, existing] = await Promise.all([
+    const review = db.doc('revision_inventario/activos');
+    const [lock, existing, control, held] = await Promise.all([
       tx.get(plate),
       tx.get(assets.where('placaClave', '==', placaClave).limit(1)),
+      tx.get(review),
+      tx.get(review.collection('reservas').doc(plate.id)),
     ]);
-    if (lock.exists || !existing.empty)
+    if (control.exists && control.get('estado') !== 'verificado')
+      throw new HttpsError('failed-precondition', 'El alta está temporalmente suspendida.');
+    if (lock.exists || !existing.empty || held.exists)
       throw new HttpsError('already-exists', 'La placa ya está registrada.');
     for (const parent of [campus, category]) {
       const count = parent.get('cantidadActivos');

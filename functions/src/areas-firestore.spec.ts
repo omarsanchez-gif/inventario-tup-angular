@@ -92,6 +92,10 @@ suite('areas firestore repository', () => {
     await expect(areas.create(uid, area(fcs, 'Laboratorio'))).resolves.toBeTypeOf('string');
     expect((await campuses.list(10)).map((entry) => entry.cantidadAreas).sort()).toEqual([1, 1]);
     expect((await firestore.collection('areas_claves').get()).size).toBe(2);
+    const created = await firestore.collection('areas').get();
+    expect(created.size).toBe(2);
+    for (const doc of created.docs)
+      expect(doc.get('revisionBusquedaActivos')).toEqual(doc.get('fechaCreacion'));
   }, 20_000);
 
   it('ARE-010 ARE-014 ARE-016 ARE-017 ARE-019 ARE-024 transfers, renames, toggles and deletes with exact counters', async () => {

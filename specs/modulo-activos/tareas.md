@@ -1,5 +1,12 @@
 # Consulta territorial de Activos
 
+- [x] MOD-073 · Preparar separación física, saldos privados, revisión de marcas y bloqueo de altas. Ensayar recuperación en emulador.
+- [ ] MOD-073 · Confirmar versión integrada, compatibilidad remota y ratificación antes de incorporar. Conciliar y comprobar retorno antes del cierre condicionado.
+
+- [x] MOD-072 · Conciliar, implementar búsqueda y filtros, medir escala, ejecutar regresiones y preparar dictamen local sin despliegue.
+
+- [x] MOD-071 · Ensayar localmente conciliación, reservas, contadores, recuperación, aislamiento y escala según el [contrato de 4.8](../migracion/etapa-4-8-activos-local.md).
+
 - [x] MOD-069 · Extender la búsqueda de modelos al alta y la edición con los permisos existentes.
 
 - [x] 3.3.7 · Completar la [validación A/B](../migracion/etapa-3-3.md#validación-complementaria-del-pr-181) de cobertura, movimientos, controles de acceso, paginación e Histórico.
