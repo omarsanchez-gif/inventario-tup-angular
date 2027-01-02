@@ -1,5 +1,11 @@
 # Integraciones
 
+MOD-073 · [4.8-C](migracion/etapa-4-8-revision.md). Despliegue acotado al Hosting de staging y cinco dependencias de Activos. listInventoryAssets resuelve filtros y caché, getInventoryAssetThumbnails protege las imágenes, createInventoryAsset y manageInventoryCustody mantienen revisión y coherencia, createArea inicializa la marca. Sin cambiar reglas, mínimos ni índices. La carga tiene su propia ratificación.
+
+## MOD-072 · listInventoryAssets
+
+En list con field todos se admiten campusId, categoriaId, fabricanteId, estado y condicion además de areaId. condicion admite persona, ubicacion, sinAsignacion y desconocido. includeFilters opcional solicita opciones de categoría y fabricante derivadas de activos visibles. Los cursores y la caché quedan vinculados a consulta y cobertura. La respuesta opcional `options` contiene `categorias` y `fabricantes` con `id` y `nombre` para el territorio consultado. Las áreas incluyen `campusId`. Se rechazan destinos, condiciones y estados inválidos. No hay nuevas colecciones ni cambios al contrato de miniaturas. Desplegar primero la consulta compatible con el cliente anterior, luego Hosting, solo con autorización posterior.
+
 ## Firebase
 
 El predeploy compila TypeScript y genera la entrada empaquetada de `listCategories` con las dependencias de desarrollo del workspace raíz. En runtime, el cliente generado y el transporte se resuelven desde la instalación de Firestore identificada por Admin SDK. [Especificación de Categorías](modulo-categorias/spec.md#piloto-de-primera-apertura).

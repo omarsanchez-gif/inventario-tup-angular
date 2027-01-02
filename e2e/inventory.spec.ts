@@ -2162,10 +2162,14 @@ test('RESP-010 RESP-011 filters current responsivas, preserves the page and revo
     const row = page.getByRole('row').filter({ hasText: 'R4-00' });
     await expect(row.getByText('Pendiente', { exact: true })).toBeVisible();
     await row.getByRole('link', { name: 'R4-00' }).click();
-    await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/activos\/ficha\//u);
+    const documentState = page.locator('dt:text-is("Responsiva") + dd');
+    await expect(documentState).toBeVisible();
+    await expect(documentState).toHaveText('Pendiente');
     await profile.update({ 'permisos.responsivas': [] });
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.getByText('Responsiva', { exact: true })).toHaveCount(0);
+    await expect(documentState).toHaveCount(0);
     await expect(page.getByText('Pendiente', { exact: true })).toHaveCount(0);
   } finally {
     await profile.update({ areaIds: [] });
@@ -3038,5 +3042,67 @@ test('ACT-008 ACT-011 an area editor can cancel, archive from the table and rest
     batch.delete(destination);
     batch.update(current, { areaIds: [] });
     await batch.commit();
+  }
+});
+
+test('MOD-072 combina búsqueda y filtros de Activos en escritorio y móvil', async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  const f = await seedMaintenance(firestore);
+  const brand = firestore.doc('fabricantes/mod072');
+  try {
+    await brand.create({ nombre: 'Órbita' });
+    await firestore
+      .doc('modelos_activos/' + f.pcModel)
+      .update({ fabricanteId: brand.id, modeloNo: 'M-007' });
+    await firestore
+      .doc('activos/' + f.shared)
+      .update({ numeroSerie: '00052-ÚNICA', estado: 'Utilizable' });
+    await setSyntheticAccess('usuario', { activos: ['ver'] });
+    await firestore.doc('usuarios/synthetic-admin-e2e').update({ areaIds: [f.area] });
+    await login(page);
+    await page.goto('/activos');
+    const term = page.getByLabel('Buscar', { exact: true });
+    const row = page.getByRole('link', { name: f.shared, exact: true });
+    await expect(row).toBeVisible();
+    await term.fill('00052-unica orbita m-007');
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Más filtros' }).press('Enter');
+    await expect(page.locator('#asset-fabricante')).toBeEnabled();
+    for (const [field, id] of [
+      ['campus', 'synthetic-campus'],
+      ['area', f.area],
+      ['categoria', f.computer],
+      ['fabricante', brand.id],
+      ['estado', 'Utilizable'],
+      ['condicion', 'sinAsignacion'],
+    ] as const) {
+      await page.locator('#asset-' + field).selectOption(id);
+      await expect(row).toBeVisible();
+    }
+    await expect(page.getByText('7 filtros activos')).toBeVisible();
+    await expect(page.locator('#asset-area option')).toHaveCount(2);
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(row).toBeVisible();
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+        .toBeLessThanOrEqual(0);
+      await page.screenshot({
+        path: testInfo.outputPath('activos-' + width + '.png'),
+        fullPage: true,
+      });
+    }
+    await page.locator('#asset-condicion').selectOption('persona');
+    await expect(row).toHaveCount(0);
+    await expect(page.getByText('Cargando activos…')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Limpiar filtros' }).press('Enter');
+    await expect(term).toHaveValue('');
+    await expect(row).toBeVisible();
+    await expect(page.getByRole('link', { name: f.projector, exact: true })).toBeVisible();
+  } finally {
+    await f.cleanup();
+    await brand.delete();
   }
 });

@@ -8,6 +8,8 @@ import { documentStates } from './responsiva-confirmation.js';
 import { documentLabels, type DeliveryScope } from './responsiva-scope.js';
 import type { ObserveDocuments } from './inventory-page-cache.js';
 
+import { assignmentCondition, modelOptions, type InventoryFilters } from './inventory-filters.js';
+
 export const inventoryFields = [
   'nombre',
   'placa',
@@ -30,6 +32,8 @@ type Row = {
   areaId: string;
   modeloId: string;
   individual: boolean;
+  estado: string;
+  condicion: string;
   placaClave: string;
   text: string;
 };
@@ -99,6 +103,8 @@ async function areaRows(
           ...(includeSearchText
             ? [
                 'placa',
+                'numeroSerie',
+                'areaDestinoId',
                 'placaClave',
                 'nombre',
                 'estado',
@@ -128,10 +134,14 @@ async function areaRows(
         areaId: area.id,
         custodiaId: custody,
         modeloId: item['modeloId'],
+        condicion: assignmentCondition(item),
+        estado: item['estado'] ?? '',
         individual: !!item['imagen']?.version,
         placaClave: item['placaClave'] ?? '',
         text: includeSearchText
-          ? [item['placa'], item['nombre'], item['estado'], holder].map(normalized).join(' ')
+          ? [item['placa'], item['numeroSerie'], item['nombre'], item['estado'], holder]
+              .map(normalized)
+              .join(' ')
           : '',
       };
     });
@@ -165,13 +175,23 @@ export async function readLabels(
   return docs.filter((doc) => doc.exists);
 }
 
-type ModelLabel = { id: string; name: string; photo: boolean; eligible: boolean };
+type ModelLabel = {
+  id: string;
+  name: string;
+  photo: boolean;
+  eligible: boolean;
+  categoriaId: string;
+  fabricanteId: string;
+  categoria: string;
+  fabricante: string;
+};
 
 async function searchModels(
   db: Firestore,
   tx: Transaction,
   rows: Row[],
   category: string | undefined,
+  extended: boolean,
   scope: string | null,
   observe?: ObserveDocuments,
 ) {
@@ -186,6 +206,7 @@ async function searchModels(
           JSON.stringify([
             scope,
             category,
+            extended,
             stamp.updateTime.seconds,
             stamp.updateTime.nanoseconds,
             ids,
@@ -193,22 +214,57 @@ async function searchModels(
         )
         .digest('hex');
   }
-  return projections.read<ModelLabel[]>(key, async () => {
-    // Con revisión colectiva se observan además los modelos visibles al presentar la página.
-    const models = await readLabels(
+  const models = await projections.read<ModelLabel[]>(key, async () => {
+    const docs = await readLabels(
       db,
       tx,
       'modelos_activos',
       ids,
-      category ? ['nombre', 'imagen.version', 'categoriaId'] : ['nombre', 'imagen.version'],
+      extended
+        ? ['nombre', 'imagen.version', 'categoriaId', 'fabricanteId', 'modeloNo']
+        : category
+          ? ['nombre', 'imagen.version', 'categoriaId']
+          : ['nombre', 'imagen.version'],
       key ? undefined : observe,
     );
-    return models.map((m) => ({
+    return docs.map((m) => ({
+      categoriaId: String(m.get('categoriaId') ?? ''),
+      fabricanteId: String(m.get('fabricanteId') ?? ''),
+      categoria: '',
+      fabricante: '',
       id: m.id,
-      name: normalized(m.get('nombre')),
+      name: [m.get('nombre'), m.get('modeloNo')].map(normalized).join(' '),
       photo: !!m.get('imagen.version'),
       eligible: !category || m.get('categoriaId') === category,
     }));
+  });
+  if (!extended) return models;
+  // Los editores anteriores no siempre actualizan la revisión colectiva de modelos.
+  // Releer ambas etiquetas en la instantánea actual, sin mutar la proyección compartida.
+  const labels = async (collection: string, field: 'categoriaId' | 'fabricanteId') => {
+    const docs = await readLabels(
+      db,
+      tx,
+      collection,
+      models.map((m) => m[field]),
+      ['nombre'],
+      observe,
+    );
+    return new Map(docs.map((d) => [d.id, String(d.get('nombre') ?? '')]));
+  };
+  const [categories, manufacturers] = await Promise.all([
+    labels('categorias', 'categoriaId'),
+    labels('fabricantes', 'fabricanteId'),
+  ]);
+  return models.map((m) => {
+    const categoria = categories.get(m.categoriaId) ?? '';
+    const fabricante = manufacturers.get(m.fabricanteId) ?? '';
+    return {
+      ...m,
+      categoria,
+      fabricante,
+      name: [m.name, normalized(categoria), normalized(fabricante)].join(' '),
+    };
   });
 }
 
@@ -224,8 +280,9 @@ export async function searchInventory(
   deliveryScope?: DeliveryScope,
   computerCategory?: string,
   scope: string | null = null,
+  filters: InventoryFilters = {},
 ) {
-  const includeSearchText = !!search.trim();
+  const includeSearchText = !!search.trim() || Object.keys(filters).length > 0;
   const slices: Row[][] = [];
   for (let i = 0; i < areas.length; i += 4) {
     slices.push(
@@ -236,18 +293,20 @@ export async function searchInventory(
   }
   const rows = slices.flat();
   const [models, campuses] = await Promise.all([
-    searchModels(db, tx, rows, computerCategory, scope, observe),
+    searchModels(db, tx, rows, computerCategory, includeSearchText, scope, observe),
     readLabels(
       db,
       tx,
       'campus',
       includeSearchText ? areas.map((a) => a.get('campusId')) : [],
-      ['codigo'],
+      ['codigo', 'nombre'],
       observe,
     ),
   ]);
   const labelsByModel = new Map(models.map((m) => [m.id, m]));
-  const codes = new Map(campuses.map((c) => [c.id, normalized(c.get('codigo'))]));
+  const codes = new Map(
+    campuses.map((c) => [c.id, [c.get('codigo'), c.get('nombre')].map(normalized).join(' ')]),
+  );
   const areaNames = new Map(
     areas.map((a) => [
       a.id,
@@ -290,6 +349,13 @@ export async function searchInventory(
     for (const row of slice) {
       const model = labelsByModel.get(row.modeloId);
       if (computerCategory && !model?.eligible) continue;
+      if (
+        (filters.categoriaId && model?.categoriaId !== filters.categoriaId) ||
+        (filters.fabricanteId && model?.fabricanteId !== filters.fabricanteId) ||
+        (filters.estado && row.estado !== filters.estado) ||
+        (filters.condicion && row.condicion !== filters.condicion)
+      )
+        continue;
       if (includeSearchText) {
         const text = baseText(row) + ' ' + normalized(labels?.get(row.id));
         if (!words.every((w) => text.includes(w))) continue;
@@ -315,6 +381,7 @@ export async function searchInventory(
       })
     : [];
   return {
+    options: filters.includeFilters ? modelOptions(models) : undefined,
     campuses: includeSearchText
       ? new Map(campuses.map((campus) => [campus.id, campus.data()]))
       : undefined,

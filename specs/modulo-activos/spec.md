@@ -1,5 +1,11 @@
 # Activos individuales
 
+MOD-073 · [4.8-C](../migracion/etapa-4-8-revision.md). Proteger las placas retenidas durante el alta sin transferir los bienes a las operaciones comunes. Verificar las revisiones de las áreas y las etiquetas relacionadas antes de reutilizar resultados.
+
+MOD-072 · Búsqueda parcial y automática a 300 ms, tolerante a mayúsculas y acentos, con ceros preservados. Combinar campus, área, categoría, fabricante, estado y condición de asignación antes de paginar en diez. Mantener responsable, imagen y etiqueta documental cuando estén autorizados. Limpiar y cambiar filtros devuelve a página uno. Catálogos de opciones acotados al alcance, sin descargar fichas completas. Invalidar al cambiar sesión, cobertura, datos o permisos. [Conciliación](../migracion/etapa-4-8-activos-local.md).
+
+MOD-071 · [Simulación local de activos sin archivar](../migracion/etapa-4-8-activos-local.md). Aislar la preparación de cualquier vista u operación de inventario. Resolver adscripción y validar todas las referencias antes de considerar cada propuesta.
+
 MOD-069 · Buscar modelo automáticamente por nombre, fabricante o número en todo el catálogo elegible al crear o editar. Devolver `modelMatches` al filtrar, con el total de opciones elegibles que coinciden. Conservar aparte la selección aunque quede fuera del filtro, indicar si no hay coincidencias y ofrecer más solo si las hay. La preparación de edición usa una transacción de solo lectura. No buscar por notas privadas ni ofrecer opciones inactivas. Conservar permisos, área, versión de edición y validación al guardar. El listado de bienes conserva su búsqueda por áreas anterior a la paginación.
 
 **3.3 · Transferencias.** Se admite la revisión técnica por el mismo operador autorizado de Sistemas, con la [comprobación conjunta de permisos](../seguridad.md#decisión-institucional-de-33--22-de-diciembre-de-2026). El destino físico no concede acceso administrativo.

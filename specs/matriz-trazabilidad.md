@@ -1,5 +1,11 @@
 # Matriz de trazabilidad
 
+MOD-073 · RN-ACT-049 · [Aislamiento y retorno](migracion/etapa-4-8-revision.md), [Activos](modulo-activos/spec.md), [pruebas](modulo-activos/pruebas.md). Adaptador de revisión, control de reservas, marcas en Áreas y consulta. Incorporación sujeta al cotejo y ratificación del expediente privado.
+
+MOD-072 · RN-ACT-048 · Validado en local, sin habilitación remota. [Conciliación y ensayo](migracion/etapa-4-8-activos-local.md), [consulta](modulo-activos/spec.md), [tareas](modulo-activos/tareas.md), [pruebas](modulo-activos/pruebas.md) y [contrato](integraciones.md).
+
+MOD-071 · RN-ACT-004 a 006 · [Ensayo 4.8](migracion/etapa-4-8-activos-local.md), [spec](modulo-activos/spec.md), [tareas](modulo-activos/tareas.md) y [pruebas](modulo-activos/pruebas.md).
+
 MOD-070 · RN-AUT-001 a 007, RN-PER-001/004/005, DEC-MIG-010/012/013 y CA-02/06/08/11/14/15 · [Usuarios 4.7](migracion/etapa-4-7-usuarios-local.md), [spec](modulo-usuarios/spec.md), [tareas](modulo-usuarios/tareas.md), [pruebas](modulo-usuarios/pruebas.md), [adaptador local](../scripts/migracion/usuarios.mjs) y [regresión sintética](../scripts/migracion/pruebas-usuarios.mjs). [Constructor de lote](../scripts/migracion/lote-usuarios.mjs) y [pruebas](../scripts/migracion/pruebas-lote-usuarios.mjs). Carga comprobada y cierre condicionado en staging. CA-12 integral pendiente.
 
 MOD-069 · RN-MOD-018 y RN-ACT-003 · [Modelos](modulo-modelos-activos/spec.md), [selección en Activos](modulo-activos/spec.md) y [validación](modulo-modelos-activos/pruebas.md#mod-069--búsqueda-global). Búsqueda global comprobada en staging el 30 de diciembre de 2026. [Motor compartido](../functions/src/model-search.ts), [regresión en emulador](../functions/src/asset-models-firestore.spec.ts) y [pruebas de selección](../src/app/features/inventory/model-selector.spec.ts).

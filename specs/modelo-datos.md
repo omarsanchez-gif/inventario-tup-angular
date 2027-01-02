@@ -1,5 +1,11 @@
 # Modelo de datos
 
+MOD-073 · El [contrato de revisión](migracion/etapa-4-8-revision.md) delimita control, fichas, reservas y saldos privados. Las áreas nuevas inicializan revisionBusquedaActivos en servidor. Completar ausencias con precondición, sin tocar el resto del documento.
+
+## MOD-072 · Proyección de solo lectura
+
+Se consultan numeroSerie del bien, modeloNo, fabricanteId y categoriaId del modelo y nombres asociados. areaDestinoId distingue destino físico y custodiaId identifica el vínculo. Sin evidencia de destino, asignado verdadero no implica por sí solo asignación personal. La proyección derivada caduca por sesión, perfil, revisión de área y revisión de catálogo. Sin campos persistentes nuevos.
+
 **3.3.5 · Idempotencia.** `activos/{activoId}/operaciones_custodia/{solicitudId}` vincula la huella del comando, operador, activo, versión, referencias y territorios. En un único commit se actualizan el puntero de custodia y `areaDestinoId`, versión, revisión de búsqueda, historial, pendiente aplicable y, si hay cita, versión e invitación. El evento `custodia-{solicitudId}` de la visita conserva respuesta anterior, técnico y estado de aviso. `programadoPor` conserva el destinatario de la respuesta. El cursor de Modelos comprueba `control_catalogos/modelos.version` al listar. Los comprobantes no tienen acceso directo desde cliente.
 
 **Custodia 3.3.2.** `activos/{id}/custodias/{vinculo}` conserva la entrega y, en su caso, la salida. El puntero vigente es `custodiaId`. Procedencia de cada extremo, tipo de destino, vigencia, vínculo anterior y salida permiten distinguir movimientos TUP e históricos sin exponer el lote a la vista. Hechos externos por instancia, clase e ID estable. El lote identifica recepción, nunca crea otra identidad. La transferencia une dos vínculos por un mismo hecho. Conservar operador, precisión, zona, referencia y literal acreditados sin inferirlos del área actual.

@@ -1,5 +1,13 @@
 # Reglas de negocio
 
+## RN-ACT-049 · Inventario institucional en revisión
+
+MOD-073. Separar fichas, reservas y saldos del lote del inventario operativo. Durante la incorporación se suspenden altas en destino. Después se consultan ambas reservas con la misma placa normalizada. Una verificación administrativa nunca equivale a una entrega ni a apertura. Véase el [procedimiento de revisión](migracion/etapa-4-8-revision.md).
+
+## RN-ACT-048 · Consulta acotada y preparación
+
+MOD-072. Aplicar perfil activo, Ver y cobertura canónica antes de buscar, sugerir opciones, filtrar, contar y paginar. Administración consulta todas las áreas registradas. Sin adscripción válida no hay disponibilidad operativa. La búsqueda incluye placa, nombre, serie, modelo y número, categoría, fabricante, campus, área y estado. Distinguir asignación personal, física, ausencia confirmada y condición desconocida. El filtro no concede derechos. [Procedimiento local](migracion/etapa-4-8-activos-local.md).
+
 ## Autenticación
 
 - RN-AUT-001: Todo acceso privado requiere Firebase Authentication con Google.

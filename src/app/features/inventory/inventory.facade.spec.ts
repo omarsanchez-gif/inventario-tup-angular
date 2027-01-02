@@ -35,6 +35,24 @@ describe('ACT-021 miniaturas de Activos', () => {
     }
     return { facade, scope, load, respond, user, detail, list, areas, thumbnails };
   }
+  it('MOD-072 descarta resultados y opciones tardías después de filtrar e invalidar', async () => {
+    const { facade, list } = setup();
+    let settle!: (value: unknown) => void;
+    const first = new Promise((resolve) => {
+      settle = resolve;
+    });
+    const options = { categorias: [], fabricantes: [{ id: 'f', nombre: 'Marca' }] };
+    const filter = { view: 'activo', search: '0005', includeFilters: true } as const;
+    list.mockReturnValueOnce(first).mockResolvedValueOnce({ items: [], options, total: 0 });
+    const pending = facade.load(filter, null, null, false);
+    await facade.load({ ...filter, fabricanteId: 'f' }, null, null, false);
+    settle({ items: [], total: 44, options: { categorias: [], fabricantes: [] } });
+    await pending;
+    expect(facade.page()?.total).toBe(0);
+    expect(facade.choices()).toEqual(options);
+    facade.clear();
+    expect(facade.choices()).toBeUndefined();
+  });
   it('ACT-023 recibe todas las opciones sin segunda llamada y respeta el filtro territorial', async () => {
     const { facade, list, areas } = setup();
     const options = [{ id: 'a', nombre: 'Prueba', campus: 'T' }];

@@ -260,6 +260,7 @@ export function createAdminAreasRepository(
         const nextCount = increment(campusSnapshot.data() ?? {});
         transaction.create(reference, {
           ...input,
+          revisionBusquedaActivos: FieldValue.serverTimestamp(),
           activo: true,
           fechaCreacion: FieldValue.serverTimestamp(),
           fechaActualizacion: FieldValue.serverTimestamp(),
