@@ -1,5 +1,7 @@
 # Activos individuales · pruebas propuestas
 
+MOD-073 · El [cotejo posterior](../migracion/etapa-4-8-revision.md) verificó las 27 unidades en staging. La matriz privada automatizada recorrió 336 páginas y probó placas al inicio, centro y final, serie, filtros, casos con y sin imagen y recarga. La inspección en escritorio y móvil se hizo por muestreo. En la aplicación ordinaria se comprobó que las placas en revisión quedaban fuera de la búsqueda y que los seis filtros devolvían exclusivamente resultados preexistentes. Los escenarios con perfiles de área distintos se acreditaron en emulador.
+
 MOD-073 · RESP-010 y RESP-011 deben esperar la ficha y comprobar el valor asociado al término Responsiva. La opción Pendiente de Estado y una celda de la lista no son evidencia de la ficha. Tras revocar el permiso comprobar que desaparecen término y valor. La repetición integral en serie acreditó 119 de 119 en emuladores, sin ampliar límites.
 
 MOD-073 · Nueve pruebas con node --test scripts/migracion/pruebas-activos-local.mjs. Ensayo independiente sobre emulador aislado. Restauración de 160 documentos, 27 marcas nuevas y dos intactas, concurrencia, interrupción previa, reanudación por contenido, 27 unidades conciliadas, acceso anónimo denegado y reversión con huella de partida. Validar que una reserva de revisión impide altas aun después del cotejo. Verificar totales y cobertura sin publicar las fichas.

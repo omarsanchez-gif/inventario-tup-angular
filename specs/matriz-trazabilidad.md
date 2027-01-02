@@ -1,6 +1,6 @@
 # Matriz de trazabilidad
 
-MOD-073 · RN-ACT-049 · [Aislamiento y retorno](migracion/etapa-4-8-revision.md), [Activos](modulo-activos/spec.md), [pruebas](modulo-activos/pruebas.md). Adaptador de revisión, control de reservas, marcas en Áreas y consulta. Incorporación sujeta al cotejo y ratificación del expediente privado.
+MOD-073 · RN-ACT-049 · [Aislamiento y retorno](migracion/etapa-4-8-revision.md), [Activos](modulo-activos/spec.md), [pruebas](modulo-activos/pruebas.md). Adaptador de revisión, control de reservas, marcas en Áreas y consulta. Cierre condicionado tras ratificación, lectura de cada unidad y conciliación del lote en revisión. La repetición no produjo diferencias. CA-12 integral sigue abierto.
 
 MOD-072 · RN-ACT-048 · Validado en local, sin habilitación remota. [Conciliación y ensayo](migracion/etapa-4-8-activos-local.md), [consulta](modulo-activos/spec.md), [tareas](modulo-activos/tareas.md), [pruebas](modulo-activos/pruebas.md) y [contrato](integraciones.md).
 

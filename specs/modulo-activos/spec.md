@@ -1,6 +1,6 @@
 # Activos individuales
 
-MOD-073 · [4.8-C](../migracion/etapa-4-8-revision.md). Proteger las placas retenidas durante el alta sin transferir los bienes a las operaciones comunes. Verificar las revisiones de las áreas y las etiquetas relacionadas antes de reutilizar resultados.
+MOD-073 · [4.8-C](../migracion/etapa-4-8-revision.md). Proteger las placas retenidas durante el alta sin transferir los bienes a las operaciones comunes. Verificar las revisiones de las áreas y las etiquetas relacionadas antes de reutilizar resultados. Tras el cierre condicionado, la consulta habitual mantiene sus saldos operativos. Solo Sistemas puede revisar la matriz privada cotejada.
 
 MOD-072 · Búsqueda parcial y automática a 300 ms, tolerante a mayúsculas y acentos, con ceros preservados. Combinar campus, área, categoría, fabricante, estado y condición de asignación antes de paginar en diez. Mantener responsable, imagen y etiqueta documental cuando estén autorizados. Limpiar y cambiar filtros devuelve a página uno. Catálogos de opciones acotados al alcance, sin descargar fichas completas. Invalidar al cambiar sesión, cobertura, datos o permisos. [Conciliación](../migracion/etapa-4-8-activos-local.md).
 
