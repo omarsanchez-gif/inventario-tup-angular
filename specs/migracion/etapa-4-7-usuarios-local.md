@@ -1,0 +1,42 @@
+# 4.7 · Usuarios y correspondencias
+
+## Cierre oficial por aceptación condicionada · 30 de diciembre de 2026
+
+MOD-070. Sistemas aprobó el cierre al cumplir los controles del lote y ratificó la excepción temporal exclusiva. Quedan conciliadas 55 referencias de origen, con 41 altas, cuatro vínculos a perfiles protegidos y diez referencias históricas sin alta. Los otros dos perfiles previos se conservaron. El directorio de staging pasó de 6 a 47 de 500. Revisar capacidad al alcanzar 400.
+
+- Se contrastaron correo corregido, identidad en Authentication y revisiones del directorio. No se transfirió acceso al buzón sustituido ni se eliminó la identidad previa de la cuenta excluida. Se conservaron cuatro UID vinculados. Los 41 nuevos permanecían sin UID en el corte final. Se mantuvo el administrador de Sistemas.
+- La transacción confirmó 44 escrituras, 41 altas y tres ajustes mediante máscara de las dos acciones personales. La repetición produjo cero escrituras. Sin cambios de otras concesiones, áreas, roles, expedientes o referencias. La navegación posterior actualizó únicamente el último acceso del administrador. [Validación del listado](../modulo-usuarios/pruebas.md#mod-070--incorporación-en-staging).
+- Se verificaron 157 correspondencias de bienes con 37 titulares y los movimientos del corte, sin migrar activos. Se mantienen las excepciones territoriales y una referencia histórica de departamento sin fila. Catorce grupos de documentos conservaron su huella. La consulta de metadatos de solicitudes no mostró llamadas de emisión o envío.
+- Se consumió la ventana de incorporación. La recuperación comprobada es específica del directorio y depende del perfil de Windows. CA-12 integral sigue pendiente. No se autorizan despliegues, publicación ni inicio de 4.8. El manifiesto, la ratificación, los identificadores, la copia cifrada, las huellas y la matriz permanecen en el expediente privado externo.
+
+## Intervención autorizada · 30 de diciembre de 2026
+
+Sistemas confirmó el padrón, la dirección individual corregida, la separación de referencias eliminadas, los titulares vigentes y la exclusión de una cuenta funcional. Ratificó la ausencia de revocaciones expresas vigentes en tres perfiles compatibles, la ventana exclusiva y el manifiesto del expediente privado. Solo se permiten altas ordinarias y esos tres ajustes de lecturas personales, en una única transacción de staging. Sin cambios de Authentication, credenciales, identidad existente, coberturas o privilegios administrativos.
+
+El [constructor puro](../../scripts/migracion/lote-usuarios.mjs) exige altas con UID nulo e inexistencia del ID. Para los ajustes limita la máscara a las dos lecturas y exige la revisión observada. El coordinador privado compara la huella completa del directorio dentro de la transacción. Rechaza cambios en el saldo, vigencia, revisión del ejecutable, destinatarios o controles. Reutiliza el [núcleo incremental](../../scripts/migracion/core.mjs). El retorno operativo requiere autorización aparte. No hay transporte remoto en el repositorio.
+
+Se acreditó la restauración de la copia cifrada en el emulador aislado, la carrera de dos intentos, el rechazo de revisiones antiguas, un corte antes de confirmar, la pérdida del acuse, la repetición y la reversión. La excepción se limita al lote ratificado. No acredita CA-12 integral ni permite iniciar 4.8.
+
+## Antecedente · simulación del 30 de diciembre de 2026
+
+MOD-070 · Solo extracción, comparación de lectura y simulación local, pasos 1 y 2 del [procedimiento](procedimiento-incremental.md). El cierre de 4.6 no presta una excepción a este módulo. En este corte inicial faltaban la validación de identidades por Sistemas y CA-12 integral. Los resultados posteriores constan en el cierre.
+
+### Decisiones de Sistemas
+
+- Todo colaborador institucionalmente activo deberá poder autenticarse con Google y correo institucional verificado y disponer de las dos consultas personales. El acceso o su ausencia en el origen no acredita la relación laboral. Tampoco la acreditan la existencia de un bien, un departamento, el dominio o la coincidencia de nombres.
+- La proyección respeta el contrato de `createAuthorizedUser`, verificado en emulador. Una carga futura requiere aprobación del padrón y mecanismo independiente, sin invocar el alta operativa. Perfil `usuario`, sin cobertura automática, con `misResponsivas.ver`, `misMantenimientos.ver` y UID nulo hasta el primer acceso válido. Nada de contraseñas, permisos de origen, creación anticipada de identidades ni avisos. Solo Sistemas puede tener administración integral, generar responsivas o programar mantenimientos. Esta restricción de asignación exige comprobar el padrón de Sistemas. La aplicación autoriza por perfil, sin verificar la adscripción laboral.
+- Conservar usuarios, identificadores, UID, rol, permisos, revocaciones, cobertura y relaciones de destino. Un administrador ya dispone de consulta por rol. Proponer por separado la regularización explícita de lecturas faltantes. Un mapa vacío no acredita por qué faltan. No actualizar en bloque ni reactivar al iniciar sesión. Conservar bajas como referencias históricas sin conceder acceso.
+- Mantener separadas las claves de origen y de destino. Corroborar el correo canónico con identificadores compartidos y datos de nombre, sin unir personas por similitud. Correo reutilizado, buzón funcional, contradicción o vínculo dudoso quedan retenidos. Sin ID interno nuevo hasta contar con acuse. Preservar el historial por referencia original. El estado del bien, la adscripción y el destinatario físico o personal son independientes.
+
+### Comprobación local
+
+1. Verificar el hash del respaldo autorizado antes y después de la lectura y el de cada matriz previa. Comparar dos cortes de lectura de los perfiles y vínculos de custodia del destino con máscara de campos. Evitar la navegación autenticada, que registra el último acceso. El laboratorio opera sobre copias privadas, separado de la lectura del servicio.
+2. Conciliar por ID los bienes contabilizados, separando la exclusión de prueba, el modelo original protegido y las excepciones territoriales. Contrastar entregas, devoluciones, destino y marca de tiempo con la instantánea. Un movimiento anterior sin fecha conserva su precisión según DEC-MIG-010. No duplicar entregas ni producir efectos secundarios.
+3. El [adaptador](../../scripts/migracion/usuarios.mjs) reutiliza validaciones y huellas del núcleo. Solo proyecta perfiles en memoria. La revisión, la base y el prefijo del lote protegen el ensayo de reanudación y reversión. Ejecutar `node --test scripts/migracion/pruebas-usuarios.mjs` con datos ficticios. No existe comando de aplicación. Para las pruebas del servicio usar exclusivamente Authentication y Firestore emulados con proyecto demo y datos sintéticos.
+4. La [verificación de Usuarios](../modulo-usuarios/pruebas.md#mod-070--simulación-de-usuarios) cubre el nuevo adaptador y la vía canónica. La matriz interactiva, los saldos detallados, las propuestas individuales, las referencias y los comprobantes se conservan en el expediente privado externo. Ningún archivo de entrada o salida con datos institucionales se incluye en Git.
+
+### Reservas del ensayo inicial
+
+- [CA-02, 06, 11, 14 y 15](criterios-aceptacion.md) con evidencia parcial de origen. Queda una referencia departamental ausente en una fila histórica, sin inferir adscripción. Los identificadores y fechas de las custodias actuales coinciden con los movimientos disponibles. La continuidad entre personas y las equivalencias pendientes requieren resolución institucional. Las excepciones sin ubicación se conservan.
+- CA-07 y 08 con evidencia limitada al laboratorio y a la lectura. CA-18 no habilita saneamiento. La comprobación de capacidad del directorio complementa CA-05 sin extender el alcance de CA-19 para Modelos. Sin efectos administrativos reales. La capacidad cubre la propuesta. Antes de exceder 500 perfiles totales hay que sustituir las lecturas acotadas del directorio, sus selectores y la validación transaccional común. El límite de lectura de 501 detecta desborde y no habilita otro tramo.
+- Antes de cualquier escritura deben existir padrón confirmado, propuesta definitiva, cotejo renovado, recuperación y autorización específicas conforme a los pasos siguientes. Este ensayo no sustituye el respaldo del entorno, el control de concurrencia en destino ni la aceptación de Sistemas.

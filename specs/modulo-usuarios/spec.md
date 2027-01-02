@@ -4,6 +4,10 @@
 
 El módulo base y el incremento de permisos para Categorías, Fabricantes, Modelos, Campus y Áreas están implementados. La publicación se limita a staging.
 
+## MOD-070 · Correspondencias de 4.7
+
+Aplican las [decisiones de Sistemas](../migracion/etapa-4-7-usuarios-local.md#decisiones-de-sistemas) para la incorporación independiente por lote. La vigencia laboral confirmada habilita el acceso personal con independencia de la marca de origen. Conservar el límite de 500 perfiles incluidos los inactivos y revisar su ampliación al alcanzar 400. Para una regularización exigir confirmación individual de compatibilidad del rol y ausencia de revocación expresa vigente. Nunca reasignar una identidad existente por correo reciclado, restaurar permisos automáticamente ni usar la referencia territorial como cobertura.
+
 ## Objetivo
 
 Permitir que `admin` gestione las autorizaciones institucionales del sistema.

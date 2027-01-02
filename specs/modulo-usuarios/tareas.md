@@ -1,5 +1,12 @@
 # Tareas: Usuarios
 
+## MOD-070 · Usuarios y correspondencias 4.7
+
+- [x] Comparar los cortes en lectura, distinguir acceso y vigencia laboral, contrastar custodias y preparar la revisión privada.
+- [x] Probar la [proyección](../migracion/etapa-4-7-usuarios-local.md), los límites y el aislamiento de las consultas personales.
+- [x] Recibir la resolución institucional, contrastar identidades, ratificar el alcance de permisos y comprobar la recuperación específica.
+- [x] Ejecutar el lote ratificado, revisar el directorio completo y comprobar la repetición sin altas adicionales. Cierre condicionado a la reserva de recuperación integral.
+
 ## Responsivas · etapa 2
 
 Verificada en `inventario-stg` desde `808368a` el 8 de diciembre de 2026.
