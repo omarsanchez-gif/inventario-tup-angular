@@ -2162,10 +2162,14 @@ test('RESP-010 RESP-011 filters current responsivas, preserves the page and revo
     const row = page.getByRole('row').filter({ hasText: 'R4-00' });
     await expect(row.getByText('Pendiente', { exact: true })).toBeVisible();
     await row.getByRole('link', { name: 'R4-00' }).click();
-    await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/activos\/ficha\//u);
+    const documentState = page.locator('dt:text-is("Responsiva") + dd');
+    await expect(documentState).toBeVisible();
+    await expect(documentState).toHaveText('Pendiente');
     await profile.update({ 'permisos.responsivas': [] });
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.getByText('Responsiva', { exact: true })).toHaveCount(0);
+    await expect(documentState).toHaveCount(0);
     await expect(page.getByText('Pendiente', { exact: true })).toHaveCount(0);
   } finally {
     await profile.update({ areaIds: [] });

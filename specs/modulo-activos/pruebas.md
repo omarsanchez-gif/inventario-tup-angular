@@ -1,5 +1,7 @@
 # Activos individuales · pruebas propuestas
 
+MOD-073 · RESP-010 y RESP-011 deben esperar la ficha y comprobar el valor asociado al término Responsiva. La opción Pendiente de Estado y una celda de la lista no son evidencia de la ficha. Tras revocar el permiso comprobar que desaparecen término y valor. La repetición integral en serie acreditó 119 de 119 en emuladores, sin ampliar límites.
+
 MOD-073 · Nueve pruebas con node --test scripts/migracion/pruebas-activos-local.mjs. Ensayo independiente sobre emulador aislado. Restauración de 160 documentos, 27 marcas nuevas y dos intactas, concurrencia, interrupción previa, reanudación por contenido, 27 unidades conciliadas, acceso anónimo denegado y reversión con huella de partida. Validar que una reserva de revisión impide altas aun después del cotejo. Verificar totales y cobertura sin publicar las fichas.
 
 MOD-072 · Laboratorio local del 2 de enero de 2027. Pasaron las 246 pruebas Angular, 116 unitarias de Functions, 7 del adaptador, 8 de trazabilidad y 15 recorridos dirigidos de Chromium. Las 119 de integración tienen evidencia de éxito consolidada. Tras corregir el cursor anterior, la ejecución conjunta acreditó 108 y se cubrieron los 11 restantes al separar las bases de prueba de Modelos y Usuarios. Ejecutar los archivos de integración en serie con un solo trabajador para que un reinicio del emulador no borre datos de otra prueba. Capturas privadas a 1440, 390 y 320 px. Sin verificación visual remota.
