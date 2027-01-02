@@ -1,5 +1,17 @@
 # Pruebas: Usuarios
 
+## MOD-070 · Incorporación en staging
+
+El 30 de diciembre de 2026 pasaron cuatro [casos adicionales](../../scripts/migracion/pruebas-lote-usuarios.mjs) del constructor de altas y de la máscara de permisos, además de los ocho del ensayo. La copia protegida restauró los seis perfiles en emulador. Se verificaron confirmación normal y con acuse perdido, corte obsoleto, interrupción, carrera, reanudación, bloqueo ante edición ajena y retorno al contenido original.
+
+En [Usuarios](https://inventario-stg.web.app/usuarios) se recorrieron dos veces cinco páginas de 10, 10, 10, 10 y 7 filas, antes y después de recargar. Se conservaron 47 correos distintos con los mismos nombres, roles, estados y accesos. El filtro encontró el correo individual corregido, su apellido y el último registro. Cero coincidencias para el buzón sustituido y la referencia funcional excluida. La revisión canónica confirmó cuatro UID anteriores, un administrador y las dos lecturas personales en los 46 perfiles ordinarios. Las sesiones individuales nuevas no se iniciaron.
+
+## MOD-070 · Simulación de Usuarios
+
+El 30 de diciembre de 2026 pasaron ocho [pruebas sintéticas del adaptador](../../scripts/migracion/pruebas-usuarios.mjs) y 22 comprobaciones en Authentication y Firestore emulados. Se invocaron los manejadores compilados con datos ficticios, sin comunicación con Google real. Se comprobó primer vínculo del UID, rechazo por dominio, verificación, inactividad y conflicto, concurrencia por correo, preservación de permisos y ausencia de cobertura automática. Dos titulares consultaron solo sus proyecciones de lectura. Se rechazaron la suplantación y la administración por el perfil ordinario.
+
+El ensayo del directorio y el selector de destinatarios incluyó 50, 100, 250 y 500 perfiles, con dos inactivos. Se probaron el filtrado Angular antes de cortar páginas, la búsqueda del último correo y los destinatarios activos. A 500 se rechazó un alta y a 1.000 se rechazaron las consultas de desborde. Es una prueba funcional local, sin medición de latencia de producción. Ver [alcance y reservas](../migracion/etapa-4-7-usuarios-local.md).
+
 ## Responsivas · etapa 2
 
 Verificada en `inventario-stg` desde `808368a` el 8 de diciembre de 2026.
