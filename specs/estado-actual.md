@@ -1,8 +1,8 @@
 # Estado actual del Sistema Institucional de Inventario TUP
 
-## Activos 4.8-C · preparación y control
+## Activos 4.8-C · cierre por aceptación condicionada del 2 de enero de 2027
 
-A partir del [ensayo A y B](migracion/etapa-4-8-activos-local.md), Sistemas autorizó integrar, verificar compatibilidad y preparar la [incorporación aislada](migracion/etapa-4-8-revision.md). El expediente privado conserva saldos, conciliación y recuperación. La intervención puntual de staging excluye producción, movimientos, fotos individuales y apertura. Pendientes la evidencia de versión y la ratificación del conjunto exacto antes de la carga. CA-12 integral abierto. No iniciar 4.9.
+Tras el [ensayo A y B](migracion/etapa-4-8-activos-local.md) se completó la [incorporación en revisión privada](migracion/etapa-4-8-revision.md). Las 27 unidades se verificaron en staging y la segunda simulación dio cero altas y cero modificaciones. Sistemas conserva el expediente privado. La excepción del lote quedó agotada. Los bienes permanecen fuera de operación, los casos pendientes siguen separados y Snipe-IT continúa como fuente operativa. CA-12 integral sigue abierto. **4.9 permanece bloqueada.**
 
 ## Usuarios 4.7 · cierre por aceptación condicionada del 30 de diciembre de 2026
 

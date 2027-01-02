@@ -1,7 +1,7 @@
 # Consulta territorial de Activos
 
 - [x] MOD-073 · Preparar separación física, saldos privados, revisión de marcas y bloqueo de altas. Ensayar recuperación en emulador.
-- [ ] MOD-073 · Confirmar versión integrada, compatibilidad remota y ratificación antes de incorporar. Conciliar y comprobar retorno antes del cierre condicionado.
+- [x] MOD-073 · Acreditar compatibilidad y ratificación, incorporar en revisión y conciliar por lectura independiente. Retorno específico probado en emulador. [Cierre condicionado](../migracion/etapa-4-8-revision.md) sin apertura operativa.
 
 - [x] MOD-072 · Conciliar, implementar búsqueda y filtros, medir escala, ejecutar regresiones y preparar dictamen local sin despliegue.
 
